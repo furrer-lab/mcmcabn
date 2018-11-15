@@ -1,0 +1,51 @@
+model{
+
+###-----------------------
+###Gaussian nodes
+###-----------------------
+a ~ dnorm(mu.a, precision.a); #Gausianne response
+mu.a <- 0; #linear regression
+
+precision.a <- 1; 
+
+###-----------------------
+###Gaussian nodes
+###-----------------------
+b ~ dnorm(mu.b, precision.b); #Gausianne response
+mu.b <- 0 + 0.09*a; #linear regression
+
+precision.b <- 1; 
+
+###-----------------------
+###Gaussian nodes
+###-----------------------
+c ~ dnorm(mu.c, precision.c); #Gausianne response
+mu.c <- 0 + 0.09*a + 0.09*b; #linear regression
+
+precision.c <- 1; 
+
+###-----------------------
+###Gaussian nodes
+###-----------------------
+d ~ dnorm(mu.d, precision.d); #Gausianne response
+mu.d <- 0 + 0.04*c; #linear regression
+
+precision.d <- 1; 
+
+###-----------------------
+###Gaussian nodes
+###-----------------------
+e ~ dnorm(mu.e, precision.e); #Gausianne response
+mu.e <- 0.08 + 0.02*b; #linear regression
+
+precision.e <- 1; 
+
+###-----------------------
+###Gaussian nodes
+###-----------------------
+f ~ dnorm(mu.f, precision.f); #Gausianne response
+mu.f <- 0 + 0.05*e; #linear regression
+
+precision.f <- 1; 
+
+}

@@ -1,0 +1,19 @@
+Package: mcmcabn
+Title: Flexible implementation of an MCMC sampler for DAGs.
+Version: 0.0.0.9000
+Authors@R: c(person("Gilles", "Kratzer", role = c("aut", "cre"),
+             email = "gilles.kratzer@math.uzh.ch",
+             comment = c(ORCID = "0000-0002-5929-8935")),
+             person("Reinhard", "Furrer", role = c("ctb"), 
+             email = "reinhard.furrer@math.uzh.ch",
+             comment = c(ORCID = "0000-0002-6319-2332"))) 
+Author: Gilles Kratzer [aut, cre] (<https://orcid.org/0000-0002-5929-8935>), 
+        Reinhard Furrer [ctb] (<https://orcid.org/0000-0002-6319-2332>)
+Maintainer: Gilles Kratzer <gilles.kratzer@math.uzh.ch>
+Description: Flexible implementation of an MCMC sampler for DAGs. It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <doi:10.1007/s10994-008-5057-7> and the Markov blanket resampling from Su and Borsuk (2016) <doi:>
+Depends: R (>= 3.5.1)
+License: GPL-3
+Encoding: UTF-8
+LazyData: true
+Imports: gRbase, abn
+RoxygenNote: 6.1.0
