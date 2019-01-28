@@ -16,6 +16,9 @@ library(testthat)
 
 context("General tests")
 
-test_that("Test discretization() entropy.data()",{})
+test_that("mc3",{
+
+
+})
 
 

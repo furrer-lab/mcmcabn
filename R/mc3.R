@@ -2,7 +2,12 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
 
   ##construction of neighbours list
   neighbours.list <- NULL
+  alpha <- 0
 
+  ##choose mc move
+  mc.move <- sample(x = c("removal","addition","reversal"),size = 1)
+
+  switch(mc.move,"removal"={
   ##Removal of an arc
   for(a in 1:n.var){
     for(b in 1:n.var){
@@ -12,20 +17,23 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
         neighbours.list[[length(neighbours.list)+1]] <- tmp
       }
     }
-  }
+  }},"addition"={
 
   ##Addition of an arc
   for(a in 1:n.var){
     for(b in 1:n.var){
       if((dag.tmp[a,b]==0 & dag.tmp[b,a]==0) & sum(dag.tmp[a,])<=(max.parents-1)){
         tmp <- dag.tmp
+        print(tmp)
         tmp[a,b] <- 1
+
+
         if(!identical(topoSortMAT(amat = tmp,index = FALSE),character(0))){
           neighbours.list[[length(neighbours.list)+1]] <- tmp
         }
       }
     }
-  }
+  }},"reversal"={
 
   ##Reversal of an arc
   for(a in 1:n.var){
@@ -40,15 +48,19 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
       }
     }
   }
+  })
+
 
   ##choose of an mcmc move
   n.G <- length(neighbours.list)
+  if(!is.null(n.G)){
   mcmc.move <- sample(x = 1:n.G,size = 1,replace = FALSE)
   dag.gprime <- neighbours.list[[mcmc.move]]
 
   ##construction of neighbours list of GPRIME
   neighbours.list.gprime <- NULL
 
+  switch(mc.move,"removal"={
   ##Removal of an arc
   for(a in 1:n.var){
     for(b in 1:n.var){
@@ -58,20 +70,21 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
         neighbours.list.gprime[[length(neighbours.list.gprime)+1]] <- tmp
       }
     }
-  }
+  }},"addition"={
 
   ##Addition of an arc
   for(a in 1:n.var){
     for(b in 1:n.var){
       if((dag.tmp[a,b]==0 & dag.tmp[b,a]==0) & sum(dag.tmp[a,])<=(max.parents-1)){
         tmp <- dag.gprime
+        print(tmp)
         tmp[a,b] <- 1
         if(!identical(topoSortMAT(amat = tmp,index = FALSE),character(0))){
           neighbours.list.gprime[[length(neighbours.list.gprime)+1]] <- tmp
         }
       }
     }
-  }
+  }},"reversal"={
 
   ##Reveral of an arc
   for(a in 1:n.var){
@@ -85,7 +98,7 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
         }
       }
     }
-  }
+  }})
 
   n.Gprime <- length(neighbours.list.gprime)
 
@@ -96,8 +109,8 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
 
     #Koivisto priors
     if(prior==2){
-      prior.G <- prod(1/choose(n = (n.var-1),k = sum(dag.tmp[a,])),prior.G)
-      prior.Gprime <- prod(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
+      prior.G <- sum(1/choose(n = (n.var-1),k = sum(dag.tmp[a,])),prior.G)
+      prior.Gprime <- sum(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
     }
 
     sc.tmp <- sc[score.cache$children==a,]
@@ -106,13 +119,12 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
   }
 
   alpha <- min(exp((score.Gprime + log(prior.Gprime) + log(n.Gprime)) - ((score.G + log(prior.G)) + log(n.G))),1)
-
+  }
   score <- score.G
 
   if(rbinom(n = 1,size = 1,prob = alpha)==1){
     dag.tmp <- dag.gprime
     score <- score.Gprime
-    cat("Regular move")
   }
 
   return(list(dag.tmp=dag.tmp, score=score, alpha=alpha))

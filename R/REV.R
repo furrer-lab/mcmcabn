@@ -1,6 +1,45 @@
 REV<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose){
-  #neighbours.list <- NULL
 
+#stor number of edges
+
+n.edges <- sum(dag.tmp)
+
+#randomly select one
+
+selected.edge <- which(x = dag.tmp==1,arr.ind = TRUE)[sample(x = 1:n.edges,1),]
+
+#store current parent set
+
+parent.set <- dag.tmp[selected.edge[1],]
+
+#remove parent set
+dag.M.dot <- dag.tmp
+dag.M.dot[selected.edge[1],] <- 0
+
+ancestors()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  ##old code
   ##sum of logs
 
   sumlogs<-function(x){
@@ -24,6 +63,7 @@ REV<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
     for(b in 1:n.var){
       if(dag.tmp[a,b]==1 & sum(dag.tmp[b,])<=(max.parents-1)){
         tmp <- dag.tmp
+        #print(tmp)
         tmp[a,b] <- 0
         tmp[b,a] <- 1
         if(!identical(topoSortMAT(amat = tmp,index = FALSE),character(0))){
@@ -153,7 +193,6 @@ REV<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
         if(verbose)cat("REV move\n");
         score <- score.Gprime
       }
-
 
   return(list(dag.tmp=dag.tmp, score=score, alpha=alpha))
 }

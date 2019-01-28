@@ -1,0 +1,80 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\begin{document}
+
+\title{mcmcabn: an R package for Bayesian Networks model averaging using structural MCMC methods 
+}
+
+\author{\IEEEauthorblockN{1\textsuperscript{st} Gilles Kratzer}
+\IEEEauthorblockA{\textit{Applied statistics group} \\
+\textit{Zurich University}\\
+Zurich, Switzerland \\
+gilles.kratzer@math.uzh.ch}
+\and
+\IEEEauthorblockN{2\textsuperscript{nd} Reinhard Furrer}
+\IEEEauthorblockA{\textit{Applied statistics group} \\
+\IEEEauthorblockA{\textit{Applied statistics group} \\
+\textit{Zurich University}\\
+Zurich, Switzerland \\
+reinhard.furrer@math.uzh.ch}
+}}
+
+\maketitle
+
+\begin{abstract}
+Bayesian networks modelling (BN) is extensively used in systems epidemiology. Usually it consists in selecting and reporting the best fitting structure conditional to the data. A practical major concern is avoiding overfitting. Indeed, due to its extreme flexibility and richness, BN modelling is know to be prone to learning too complex network. Many approaches have been proposed to control for it. Unfortunately, they essentially all rely on very crude decisions. An arc either is present and then supported by the data or not. In practice, with limited data sampled from complex system. This approach seems too simplistic in practice. An alternative would be to use Monte-Carlo Markov Chain Model Choice (MCMCMC) over the network to learn the landscape of reasonably supported network. Then to present all possible arc with their MCMC support. This paper present an R implementation of a structural MCMCMC that is particularly suitable to analyse systems epidemiology dataset.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bayesian Networks, graph theory, structural learning, MCMC sampling
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Bayesian Networks modelling is becoming more and more popular in systems epidemiology [XXX]. It is highly suitable for epidemiological datasets that are messy and highly correlated or when it is not clear which variable would be the outcome, like in animal welfare for example [XXX]. It is also well adapted in context where no prior model exist or when field experts want data driven approach to select optimal models. In system epidemiology, which is a highly interdisciplinary research field, many concerns have been raised against BN modelling.  A fully data driven approach could select models that are statistically supported  by the data, but that do not have plausible epidemiological interpretation. To overcome this limitation there is a popular workaround: one can either ban or retain some part of the structure to account for those biological constrains. This ends up in a semi supervised approach. Once this first guiding step is performed, all other arcs are either present or absent in the model. From a practical and modelling perspective, a major concern is linked to tendency of BN modelling to overfit the data. Consequently, to select overly complicated models that will generalise poorly. Then parametric or non parametric approach are used to prune the selected structure. Usually a unique pruned and theory compatible structure is reported. Albeit being popular and accepted, this process made very crude choices regarding the possible connections in the model and diminish the range of possible interpretation. Indeed, an arc is either present of absent. This is exceptionally rudimentary taken into account the massive a priori possible structures.
+
+In contrast to other field, the acceptance rate of BN modelling, represented by Directed Acyclic Graphs (DAGs), is relatively low compared to more traditional statistical approach within the epidemiological community. Even in situations where expert models are hard to identify or where more holistic approach would be preferable. Traditional regression based on expert model are preferred. A possible retraining factor is the high popularity of the p-values in epidemiology that act as proxies for significance and leads to rich and smooth interpretation of regression models. However being not recommended by many statistical associations, those tools are tentative to asses the plausibility of covariate in a model on a continuous scale. The p-values are certainly not the best answers but they are well accepted from an interpretation point of view. 
+
+A possible counterpart in BN modelling, would be the so called Monte Carlo Markov Chain Model Choice (MCMCMC) which sample over all possible structures and move from structures to structure according to their support by the data. Indeed, the posterior probability of any high level feature could be obtained from a Markov chain sample computed from graph structure using equation \eqref{eq}. $f$ is any structural query, $D$ is the data, $S$ is the set of visited structures $G$ and $p(G|D)$ is the posterior distribution of the structures.
+
+\begin{equation}
+E[f|D] \approx \frac{1}{S} \sum_{s=1}^{S}f(G^s), \text{ where } G^s \sim p(G|D)\label{eq}
+\end{equation}
+
+\section{Approach}
+
+Sampling BN using MCMC algorithm is a complicated task. The classical structural approach is to make single-edge operation (addition, deletion and reversal of an edge). It is known that naive structural approaches will fail to efficiently sample BN landscape in large problems. Indeed, it mix slowly and for large problem is hardly converge. A popular solution is to sample from the space of node ordering using order MCMC sampling scheme [XXX]. But it is not possible to explicitly express prior on graph structures in this context. This is of particular importance in systems epidemiology where the data are usually scarce then the posterior depends heavily on the prior choice. Again, from a data analysis point of view this would weaken the analysis and made it not fully adapted. Two structurally transparent workarounds have been proposed: the new edge reversal move [XXX] and the Markov Blanket Resampling [XXX]. The first approach proposed to make a reversal move in resampling the parent set. The classical reversal move depends on the global configuration of the parents and children, and then fail to propose MCMC jumps that produce valid but very different DAGs in a unique move. The second idea is to applied the same idea but to the entire Markov Blanket of a randomly chosen node. 
+
+\section{Simulation}
+
+\section{Outlook}
+
+
+
+\section*{Acknowledgement}
+We would like to thank Fraser Ian Lewis for the fruitful discussions about model averaging in BN modelling context that leads to this paper.
+
+\section*{References}
+
+\begin{thebibliography}{00}
+\bibitem{b1} G. Eason, B. Noble, and I. N. Sneddon, ``On certain integrals of Lipschitz-Hankel type involving products of Bessel functions,'' Phil. Trans. Roy. Soc. London, vol. A247, pp. 529--551, April 1955.
+\bibitem{b2} J. Clerk Maxwell, A Treatise on Electricity and Magnetism, 3rd ed., vol. 2. Oxford: Clarendon, 1892, pp.68--73.
+\bibitem{b3} I. S. Jacobs and C. P. Bean, ``Fine particles, thin films and exchange anisotropy,'' in Magnetism, vol. III, G. T. Rado and H. Suhl, Eds. New York: Academic, 1963, pp. 271--350.
+\bibitem{b4} K. Elissa, ``Title of paper if known,'' unpublished.
+\bibitem{b5} R. Nicole, ``Title of paper with only first word capitalized,'' J. Name Stand. Abbrev., in press.
+\bibitem{b6} Y. Yorozu, M. Hirano, K. Oka, and Y. Tagawa, ``Electron spectroscopy studies on magneto-optical media and plastic substrate interface,'' IEEE Transl. J. Magn. Japan, vol. 2, pp. 740--741, August 1987 [Digests 9th Annual Conf. Magnetics Japan, p. 301, 1982].
+\bibitem{b7} M. Young, The Technical Writer's Handbook. Mill Valley, CA: University Science, 1989.
+\end{thebibliography}
+\vspace{12pt}
+
+
+\end{document}

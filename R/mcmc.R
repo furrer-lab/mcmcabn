@@ -95,7 +95,7 @@ mcmc <- function(score.cache = NULL,
     ####################################################
 
     if(rbinom(n = 1,size = 1,prob = prob.rev)==1){
-
+      #if(verbose){print("REV move")}
       out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
       dag.tmp <- out$dag.tmp
       score <- out$score
@@ -112,6 +112,8 @@ mcmc <- function(score.cache = NULL,
     }
   }
 
+  out.scores[1] <- score
+
   ###EOF: Burnin phase!
 
   if(verbose) cat("Start MCMC search \n");
@@ -122,8 +124,10 @@ mcmc <- function(score.cache = NULL,
      j <- 0
     while(j<=mcmc.scheme[2]){
 
-      if(rbinom(n = 1,size = 1,prob = prob.rev)==1){
+      #if()
 
+      if(rbinom(n = 1,size = 1,prob = prob.rev)==1){
+      if(verbose){print("fuck"); print( dag.tmp)}
         out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
         dag.tmp <- out$dag.tmp
         score <- out$score

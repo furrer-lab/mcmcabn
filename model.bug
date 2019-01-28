@@ -1,51 +1,39 @@
 model{
 
 ###-----------------------
-###Gaussian nodes
+###Binomial nodes
 ###-----------------------
-a ~ dnorm(mu.a, precision.a); #Gausianne response
-mu.a <- 0; #linear regression
-
-precision.a <- 1; 
+a ~ dbern(p.a); #Binary response
+logit(p.a) <- 0; #Logistic regression 
 
 ###-----------------------
-###Gaussian nodes
+###Binomial nodes
 ###-----------------------
-b ~ dnorm(mu.b, precision.b); #Gausianne response
-mu.b <- 0 + 0.09*a; #linear regression
-
-precision.b <- 1; 
+b ~ dbern(p.b); #Binary response
+logit(p.b) <- 0 + 0.6*a; #Logistic regression 
 
 ###-----------------------
-###Gaussian nodes
+###Binomial nodes
 ###-----------------------
-c ~ dnorm(mu.c, precision.c); #Gausianne response
-mu.c <- 0 + 0.09*a + 0.09*b; #linear regression
-
-precision.c <- 1; 
+c ~ dbern(p.c); #Binary response
+logit(p.c) <- 0 + 0.6*a + 0.6*b; #Logistic regression 
 
 ###-----------------------
-###Gaussian nodes
+###Binomial nodes
 ###-----------------------
-d ~ dnorm(mu.d, precision.d); #Gausianne response
-mu.d <- 0 + 0.04*c; #linear regression
-
-precision.d <- 1; 
+d ~ dbern(p.d); #Binary response
+logit(p.d) <- 0 + 0.266666666666667*c; #Logistic regression 
 
 ###-----------------------
-###Gaussian nodes
+###Binomial nodes
 ###-----------------------
-e ~ dnorm(mu.e, precision.e); #Gausianne response
-mu.e <- 0.08 + 0.02*b; #linear regression
-
-precision.e <- 1; 
+e ~ dbern(p.e); #Binary response
+logit(p.e) <- 0.533333333333333 + 0.133333333333333*b; #Logistic regression 
 
 ###-----------------------
-###Gaussian nodes
+###Binomial nodes
 ###-----------------------
-f ~ dnorm(mu.f, precision.f); #Gausianne response
-mu.f <- 0 + 0.05*e; #linear regression
-
-precision.f <- 1; 
+f ~ dbern(p.f); #Binary response
+logit(p.f) <- 0 + 0.333333333333333*e; #Logistic regression 
 
 }
