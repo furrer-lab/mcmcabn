@@ -22,7 +22,6 @@ gilles.kratzer@math.uzh.ch}
 \and
 \IEEEauthorblockN{2\textsuperscript{nd} Reinhard Furrer}
 \IEEEauthorblockA{\textit{Applied statistics group} \\
-\IEEEauthorblockA{\textit{Applied statistics group} \\
 \textit{Zurich University}\\
 Zurich, Switzerland \\
 reinhard.furrer@math.uzh.ch}
@@ -31,7 +30,17 @@ reinhard.furrer@math.uzh.ch}
 \maketitle
 
 \begin{abstract}
-Bayesian networks modelling (BN) is extensively used in systems epidemiology. Usually it consists in selecting and reporting the best fitting structure conditional to the data. A practical major concern is avoiding overfitting. Indeed, due to its extreme flexibility and richness, BN modelling is know to be prone to learning too complex network. Many approaches have been proposed to control for it. Unfortunately, they essentially all rely on very crude decisions. An arc either is present and then supported by the data or not. In practice, with limited data sampled from complex system. This approach seems too simplistic in practice. An alternative would be to use Monte-Carlo Markov Chain Model Choice (MCMCMC) over the network to learn the landscape of reasonably supported network. Then to present all possible arc with their MCMC support. This paper present an R implementation of a structural MCMCMC that is particularly suitable to analyse systems epidemiology dataset.
+  Bayesian network (BN) modelling is extensively used in systems epidemiology. Usually it consists
+  in selecting and reporting the best fitting structure conditional to the data. A major practical
+  concern is avoiding overfitting. Indeed, due to its extreme flexibility and richness, BN modelling
+  is known to be prone to learn, i.e., fit, too complex networks. Many approaches have been proposed
+  to control for it. Unfortunately, they essentially all rely on very crude decisions. An arc either
+  is present and then supported by the data or not. In practice, with limited data sampled from
+  complex system. This approach seems too simplistic in practice. An alternative would be to use
+  Monte-Carlo Markov chain model choice (MCMCMC) over the network to learn the landscape of
+  reasonably supported network. Then to present all possible arcs with their MCMC support. This paper
+  present an R implementation of a structural MCMCMC that is particularly suitable to analyse
+  systems epidemiology datasets.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -40,7 +49,23 @@ Bayesian Networks, graph theory, structural learning, MCMC sampling
 
 \section{Introduction}
 
-Bayesian Networks modelling is becoming more and more popular in systems epidemiology [XXX]. It is highly suitable for epidemiological datasets that are messy and highly correlated or when it is not clear which variable would be the outcome, like in animal welfare for example [XXX]. It is also well adapted in context where no prior model exist or when field experts want data driven approach to select optimal models. In system epidemiology, which is a highly interdisciplinary research field, many concerns have been raised against BN modelling.  A fully data driven approach could select models that are statistically supported  by the data, but that do not have plausible epidemiological interpretation. To overcome this limitation there is a popular workaround: one can either ban or retain some part of the structure to account for those biological constrains. This ends up in a semi supervised approach. Once this first guiding step is performed, all other arcs are either present or absent in the model. From a practical and modelling perspective, a major concern is linked to tendency of BN modelling to overfit the data. Consequently, to select overly complicated models that will generalise poorly. Then parametric or non parametric approach are used to prune the selected structure. Usually a unique pruned and theory compatible structure is reported. Albeit being popular and accepted, this process made very crude choices regarding the possible connections in the model and diminish the range of possible interpretation. Indeed, an arc is either present of absent. This is exceptionally rudimentary taken into account the massive a priori possible structures.
+Bayesian Networks modelling is becoming more and more popular in systems epidemiology [XXX]. It is
+highly suitable for epidemiological datasets that are messy and highly correlated or when it is not
+clear which variable would be the outcome, like in animal welfare for example [XXX]. It is also well
+adapted in context where no prior model exists or when field experts want a data driven approach to
+select optimal models. In system epidemiology, which is a highly interdisciplinary research field,
+many concerns have been raised against BN modelling.  A fully data driven approach could select
+models that are statistically supported by the data, but that do not have plausible epidemiological
+interpretation. To overcome this limitation there is a popular workaround: one can either ban or
+retain some parts of the structure to account for those biological constrains. This ends up in a semi
+supervised approach. Once this first guiding step is performed, all other arcs are either present or
+absent in the model. From a practical and modelling perspective, a major concern is linked to
+tendency of BN modelling to overfit the data. Consequently, to select overly complicated models that
+will generalise poorly. Then parametric or non parametric approach are used to prune the selected
+structure. Usually a unique pruned and theory compatible structure is reported. Albeit being popular
+and accepted, this process made very crude choices regarding the possible connections in the model
+and diminish the range of possible interpretation. Indeed, an arc is either present of absent. This
+is exceptionally rudimentary taken into account the massive a priori possible structures.
 
 In contrast to other field, the acceptance rate of BN modelling, represented by Directed Acyclic Graphs (DAGs), is relatively low compared to more traditional statistical approach within the epidemiological community. Even in situations where expert models are hard to identify or where more holistic approach would be preferable. Traditional regression based on expert model are preferred. A possible retraining factor is the high popularity of the p-values in epidemiology that act as proxies for significance and leads to rich and smooth interpretation of regression models. However being not recommended by many statistical associations, those tools are tentative to asses the plausibility of covariate in a model on a continuous scale. The p-values are certainly not the best answers but they are well accepted from an interpretation point of view. 
 
