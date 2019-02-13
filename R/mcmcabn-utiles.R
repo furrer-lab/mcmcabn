@@ -1,10 +1,128 @@
+###############################################################################
+## abn-internal.R ---
+## Author          : Gilles Kratzer
+## Document created   : 13/02/2018
+## Last modification  :
+###############################################################################
+
+##-------------------------------------------------------------------------
+##Internal function that call multiple times strsplit() and remove space
+##-------------------------------------------------------------------------
+
+strsplits <- function(x, splits, ...)
+{
+  for (split in splits)
+  {
+    x <- unlist(strsplit(x, split, ...))
+  }
+  x<-gsub(" ", "", x, fixed = TRUE) #remove space
+  return(x[!x == ""]) # Remove empty values
+}
+
+##-------------------------------------------------------------------------
+##Internal function that produce a square matrix length(name) with {0,1}
+##depending on f.
+##f have to start with ~
+##terms are entries of name
+##terms are separated by +
+## term1 | term2 indicates col(term1) row(term2) puts a 1
+## term1 | term2:term3: ... : is used as a sep
+## . = all terms in name
+##-------------------------------------------------------------------------
+
+formula.mcmcabn<-function(f, name){
+
+  name_orignial<-name
+
+  f<-as.character(f)
+
+  ##tests for consistence ----------------------------------------------------------------------
+  ##start as a formula
+  if(!grepl('~',f[1],fixed = T)){stop("DAG specifications should start with a ~")}
+
+  ##transformation name + or | or : or . or name to name_name
+  if(sum((c("+", "|", ":", ".") %in% unlist(strsplit(name,split = c("")))))!=0){
+    for(i in 1:length(name)){
+      if(sum(unlist(strsplit(name[i],split = c(""))) %in% c("+"))!=0){
+        f[[2]]<-gsub(name[i],gsub("+", "_", name[i],fixed = TRUE),f[[2]],fixed = TRUE)
+        name[i]<-gsub("+", "_", name[i],fixed = TRUE)
+      }
+      if(sum(unlist(strsplit(name[i],split = c(""))) %in% c("|"))!=0){
+        f[[2]]<-gsub(name[i],gsub("|", "_", name[i],fixed = TRUE),f[[2]],fixed = TRUE)
+        name[i]<-gsub("|", "_", name[i],fixed = TRUE)
+      }
+      if(sum(unlist(strsplit(name[i],split = c(""))) %in% c(":"))!=0){
+        f[[2]]<-gsub(name[i],gsub(":", "_", name[i],fixed = TRUE),f[[2]],fixed = TRUE)
+        name[i]<-gsub(":", "_", name[i],fixed = TRUE)
+      }
+      if(sum(unlist(strsplit(name[i],split = c(""))) %in% c("."))!=0){
+        f[[2]]<-gsub(name[i],gsub(".", "_", name[i],fixed = TRUE),f[[2]],fixed = TRUE)
+        name[i]<-gsub(".", "_", name[i],fixed = TRUE)
+      }
+    }
+  }
+
+  ##collapse name
+  name.c<-paste(name, collapse=':')
+  ##Split by terms
+  f.p<-strsplit(x = f[[2]],split = "+", fixed=TRUE)
+
+  ##nothing more than name variable in the dag formula
+  tmp.test<-strsplits(x = f[[2]],splits = c("+", "|", ":", "."), fixed=TRUE)
+  if(sum(!(tmp.test %in% name))!=0){stop("DAG formulation contains some variables not in provided names")}
+  ##End of tests for consistence ----------------------------------------------------------------
+
+  ##creat the void matrix
+  out<-matrix(data = 0,nrow = length(name),ncol = length(name))
+
+  ##delete all spaces
+  f.p<-gsub(" ", "", f.p[[1]], fixed = TRUE)
+
+  ##replace "." by all names
+  f.p.completed<-gsub(".",name.c,f.p, fixed = TRUE)
+
+  ##atomization of left term
 
 
-ancestors<-function(dag.m, node){while (condition) {
+  ##contruction of the output matrix
+  for(i in 1:length(f.p)){
+    tmp<-f.p.completed[i]
 
-}}
+    ##forget unique terms -> test for |
+    if(grepl('|',tmp,fixed = TRUE)){
 
+      ##split wrt |
+      tmp.p<-strsplit(x = tmp,split = "|", fixed=TRUE)
 
-descendants<-function(dag.m, node){while (condition) {
+      ##test for multiple terms and contruction of the list first term
+      if(grepl(':',tmp.p[[1]][1])){tmp.p.p.1<-strsplit(x = tmp.p[[1]][1],split = ":", fixed=TRUE)}
+      if(!grepl(':',tmp.p[[1]][1])){tmp.p.p.1<-tmp.p[[1]][1]}
 
-}}
+      ##test for multiple terms and contruction of the list second term
+      if(grepl(':',tmp.p[[1]][2])){tmp.p.p.2<-strsplit(x = tmp.p[[1]][2],split = ":", fixed=TRUE)}
+      if(!grepl(':',tmp.p[[1]][2])){tmp.p.p.2<-tmp.p[[1]][2]}
+
+      ##loop over the
+      for(j in 1:length(tmp.p.p.1[[1]])){
+        for(k in 1:length(tmp.p.p.2[[1]])){
+          ##update of matrix
+          out[grep(tmp.p.p.1[[1]][j],name),grep(tmp.p.p.2[[1]][k],name)]<-1
+
+        }
+      }
+    }
+
+  }
+
+  ##avoid auto dependance
+  diag(out)<-0
+
+  ##only 0 and 1
+  out[out>1] <- 1
+
+  ##naming
+  colnames(out)<-name_orignial
+  rownames(out)<-name_orignial
+  ##output
+  return(out)
+}

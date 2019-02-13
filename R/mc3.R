@@ -5,7 +5,15 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
   alpha <- 0
 
   ##choose mc move
-  mc.move <- sample(x = c("removal","addition","reversal"),size = 1)
+  if(sum(dag.tmp)>0){
+    if(sum(dag.tmp)<n.var*max.parents){
+      mc.move <- sample(x = c("removal","addition","reversal"),size = 1)
+    }else{
+      mc.move<-"removal" #rep
+    }
+  }else{
+    mc.move <- "addition" #rep
+  }
 
   switch(mc.move,"removal"={
   ##Removal of an arc
@@ -24,7 +32,7 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
     for(b in 1:n.var){
       if((dag.tmp[a,b]==0 & dag.tmp[b,a]==0) & sum(dag.tmp[a,])<=(max.parents-1)){
         tmp <- dag.tmp
-        print(tmp)
+        #print(tmp)
         tmp[a,b] <- 1
 
 
@@ -53,7 +61,7 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
 
   ##choose of an mcmc move
   n.G <- length(neighbours.list)
-  if(!is.null(n.G)){
+  if(0!=n.G){
   mcmc.move <- sample(x = 1:n.G,size = 1,replace = FALSE)
   dag.gprime <- neighbours.list[[mcmc.move]]
 
@@ -77,7 +85,7 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
     for(b in 1:n.var){
       if((dag.tmp[a,b]==0 & dag.tmp[b,a]==0) & sum(dag.tmp[a,])<=(max.parents-1)){
         tmp <- dag.gprime
-        print(tmp)
+        #print(tmp)
         tmp[a,b] <- 1
         if(!identical(topoSortMAT(amat = tmp,index = FALSE),character(0))){
           neighbours.list.gprime[[length(neighbours.list.gprime)+1]] <- tmp
@@ -119,13 +127,14 @@ mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose
   }
 
   alpha <- min(exp((score.Gprime + log(prior.Gprime) + log(n.Gprime)) - ((score.G + log(prior.G)) + log(n.G))),1)
-  }
+
+
   score <- score.G
 
-  if(rbinom(n = 1,size = 1,prob = alpha)==1){
+  if(!is.null(dag.gprime) & rbinom(n = 1,size = 1,prob = alpha)==1){
     dag.tmp <- dag.gprime
     score <- score.Gprime
-  }
+  }}
 
   return(list(dag.tmp=dag.tmp, score=score, alpha=alpha))
 

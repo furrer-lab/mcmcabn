@@ -51,7 +51,7 @@ mcmc <- function(score.cache = NULL,
     colnames(dag.tmp) <- rownames(dag.tmp)<-name.dag<-sample(1:n.var)
     dag.tmp<-dag.tmp[order(name.dag),order(name.dag)]
   }
-  if(is.matrix(start.dag)) dag.tmp <- start.dag
+  if(is.matrix(start.dag)){dag.tmp <- start.dag;colnames(dag.tmp) <- rownames(dag.tmp)<-1:n.var}
 
   ##scores
   if(score %in% c("bic", "aic", "mdl")){
@@ -127,7 +127,7 @@ mcmc <- function(score.cache = NULL,
       #if()
 
       if(rbinom(n = 1,size = 1,prob = prob.rev)==1){
-      if(verbose){print("fuck"); print( dag.tmp)}
+      #if(verbose){print("fuck"); print( dag.tmp)}
         out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
         dag.tmp <- out$dag.tmp
         score <- out$score
