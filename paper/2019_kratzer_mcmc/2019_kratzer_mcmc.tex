@@ -12,7 +12,7 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 \begin{document}
 
-\title{Is a unique Bayesian network enough to accurately represent your data?}
+\title{Is a single unique Bayesian network enough to accurately represent your data?}
 
 \author{\IEEEauthorblockN{1\textsuperscript{st} Gilles Kratzer}
 \IEEEauthorblockA{\textit{Applied statistics group} \\
@@ -32,13 +32,14 @@ reinhard.furrer@math.uzh.ch}
 \begin{abstract}
   Bayesian network (BN) modelling is extensively used in systems epidemiology. Usually it consists
   in selecting and reporting the best fitting structure conditional to the data. A major practical
-  concern is avoiding overfitting, on account of its extreme flexibility and modelling richness. Many approaches have been proposed
-  to control for it. Unfortunately, they essentially all rely on very crude decisions. An arc either
-  is present and then supported by the data or not. In practice, with limited data sampled from
-  complex system. This approach seems too simplistic in practice. An alternative would be to use
-  Monte-Carlo Markov chain model choice (MC$^3$) over the network to learn the landscape of
-  reasonably supported network. Then to present all possible arcs with their MCMC support. This paper
-  present an R implementation, called \textsc{mcmcabn}, of a flexible structural MC$^3$ that is accessible to non specialists.
+  concern is avoiding overfitting, on account of its extreme flexibility and its modelling
+  richness. Many approaches have been proposed to control for it. Unfortunately, they essentially
+  all rely on very crude decisions. An arc is either present and then supported by the data or
+  not. In practice, with limited data sampled from complex system, this approach seems too
+  simplistic. An alternative would be to use Monte Carlo Markov chain model choice (MC$^3$) over the
+  network to learn the landscape of reasonably supported networks. Then to present all possible arcs
+  with their MCMC support. This paper present an R implementation, called \textsc{mcmcabn}, of a
+  flexible structural MC$^3$ that is accessible to non specialists.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -47,24 +48,25 @@ Bayesian Networks, graph theory, structural learning, MCMC sampling
 
 \section{Introduction}
 
-Bayesian Networks modelling is becoming more and more popular in systems epidemiology \cite{b1,b2}. It is
-highly suitable for epidemiological datasets that are messy and highly correlated or when it is not
-clear which variable would be the outcome. It is also well
-adapted in context where no prior model exists or when experts want a data driven approach to
-select optimal models. However in highly interdisciplinary research field,
-some concerns have been raised against BN modelling. %\rf{is this not a contradiction compared to the first sentence} 
-A fully data driven approach could select
-models that are statistically supported by the data, but that does not have plausible epidemiological
-interpretation. To overcome this limitation there exists a popular workaround: one can either ban or
-retain some parts of the structure to account for those biological constrains. This modelling approach thus ends up in a semi
+Bayesian Networks modelling is becoming more and more popular in systems epidemiology
+\cite{b1,b2}. It is highly suitable for epidemiological datasets that are messy and highly
+correlated or when it is not clear which variable would be the outcome. It is also well adapted in
+context where no prior model exists or when experts want a data driven approach to select optimal
+models. However in highly interdisciplinary research field, some concerns have been raised against
+BN modelling.  A fully data driven approach could select a model that is statistically supported by
+the data, but that does not have plausible epidemiological interpretation. To overcome this
+limitation there exists a popular workaround: one can either ban or retain some parts of the
+structure to account for those biological constrains. This modelling approach thus ends up in a semi
 supervised approach. Once this first guiding step is performed, all other arcs are either present or
-absent in the model. From a practical and modelling perspective, a major concern is the
-tendency of BN modelling to overfit the data. Consequently, to select overly complicated models that
-will generalise poorly. Then parametric or non parametric approaches are used to prune the selected
-structure. Usually a unique pruned and theory-compatible structure is reported. Albeit being popular
-and accepted, this process makes very crude choices regarding the possible connections in the model
-and diminish the range of possible interpretation. Indeed, an arc is either present of absent. This
-is exceptionally rudimentary taken into account the massive a priori possible structures.
+absent in the model. 
+
+From a practical and modelling perspective, a major concern of BN modelling is the tendency to
+overfit the data and to select overly complicated models that will generalise poorly. To compensate
+parametric or non parametric approaches prune the selected structure and usually a unique and
+theory-compatible structure is reported. Albeit being popular and accepted, this process makes very
+crude choices regarding the possible connections in the model and diminish the range of possible
+interpretation. Indeed, an arc is either present of absent. This is exceptionally rudimentary taken
+into account the massive a priori possibilities of structures.
 
 %In contrast to other fields, the acceptance rate \rf{which?} of BN modelling, represented by directed acyclic
 %graphs (DAGs), is relatively low compared to more traditional statistical approach within the
@@ -77,47 +79,56 @@ is exceptionally rudimentary taken into account the massive a priori possible st
 %plausibility of covariate in a model on a continuous scale. The p-values are certainly not the best
 %answers but they are well accepted from an interpretation point of view. %\gk{note RF}
 
-Classically in statistics any relationship between variables is given with an estimate of their data support. A possible counterpart in BN modelling, would be the so called Monte Carlo Markov chain model choice
-(MCMCMC) which sample over all possible structures and move from structures to structure according
-to their support by the data. Indeed, the posterior probability of any structural feature could be
-obtained from a Markov chain sample computed from graph structure using equation \eqref{eq}.
-
+Classically in statistics any relationship between variables is given with an estimate of their data
+support. A possible counterpart in BN modelling, would be the so called Monte Carlo Markov chain
+model choice (MC$^3$) which sample over all possible structures and move from structures to
+structure according to their support by the data. Indeed, the posterior probability of any
+structural feature could be obtained from a Markov chain sample computed from graph structure by
 \begin{equation}
 E[f|D] \approx \frac{1}{S} \sum_{s=1}^{S}f(G^s), \text{ where } G^s \sim p(G|D)\label{eq}
 \end{equation}
-where
- $f$ is
-any structural query, $D$ is the data, $S$ is the set of visited structures $G$ and $p(G|D)$ is the
-posterior distribution of the structures.
+where $f$ is any structural query, $D$ is the data, $S$ is the set of visited structures $G$ and
+$p(G|D)$ is the posterior distribution of the structures.
 
-\section{Approach}
+\section{Outline of the Approach}
 
-Sampling BN using MCMC algorithm is a complicated task. The classical structural approach is to make
-single-edge operation (addition, deletion and reversal of an edge). It is known that naive
+Sampling BN using MCMC algorithms is a complicated task. The classical structural approach is to
+make single-edge operations (addition, deletion and reversal of an edge). It is known that naive
 structural approaches will fail to efficiently sample BN landscape in large problems. Indeed,
 sampling algorithms mix slowly and for large problem hardly converge. A popular solution is to
 sample from the space of node ordering using order MCMC sampling scheme \cite{b3}. But it is not
-possible to explicitly express prior on graph structures in this context. This is of particular
+possible to explicitly express priors on graph structures in this context. This is of particular
 importance in systems epidemiology where the data are usually scarce and, as a result, the posterior
 depends heavily on the prior choice. Again, from a data analysis point of view this would weaken the
 analysis and render it not fully adapted. Two structurally transparent workarounds have been
-proposed: the new edge reversal move \cite{b4} and the Markov blanket resampling \cite{b5}. The first
-approach proposed to make a reversal move in resampling the parent set. The classical reversal move
-depends on the global configuration of the parents and children, and then fail to propose MCMC jumps
-that produce valid but very different DAGs in a unique move. The second idea is to apply the same
-idea but to the entire Markov blanket of a randomly chosen node.
+proposed: the new edge reversal move \cite{b4} and the Markov blanket resampling \cite{b5}. The
+former advocates to make a reversal move in resampling the parent set. However, the classical
+reversal move depends on the global configuration of the parents and children, and then fails to
+propose MCMC jumps that produce valid but very different DAGs in a unique move. In the latter the
+same idea is applied but to the entire Markov blanket of a randomly chosen node.
 
 \section{Simulation Study}
 
-In order to show in practice the usability of this approach for a typical systems epidemiology dataset, a simulation study has been performed. A sparse BN of 5 nodes has been selected, see~\ref{fig:dag}. The network has 5 arcs and a maximum of two parents. Then 250, 500, 1000, 10'000 binomial observations have been simulated from the DAG. A cache of score for each possible set of parent has been computed for each simulated dataset. The synthetic data has been generated using the R package \textsc{abn} \cite{b6}.  Afterwards, 10$^5$ sampling steps have been performed for each datasets. For computational reasons, the starting point of the MCMC chain is the true model and no burn-in phase nor thinning have been considered. All computations have been performed using R.
+To illustrate the usability of the approach for a typical systems epidemiology dataset, we simulate
+a sparse BN of five nodes and five arcs (Fig.~\ref{fig:dag}).  Then 250, 500, 1000, 10'000 binomial
+observations have been simulated from the DAG. A cache of score for each possible set of parent has
+been computed for each simulated dataset. The synthetic data has been generated using the R package
+\textsc{abn} \cite{b6}.  Afterwards, 10$^5$ sampling steps have been performed for each
+datasets. For computational reasons, the starting point of the MCMC chain is the true model and no
+burn-in phase nor thinning have been considered. All computations have been performed using R.
 
 \begin{figure}[htbp]
   \centerline{\includegraphics[scale=0.53]{figure/sorted_dags}}
-  \caption{Normalized maximal score in function of the sorted simulated DAGs on a logarithmic scale for different sample sizes.}
+  \caption{Normalized maximal score in function of the sorted simulated DAGs on a logarithmic scale
+    for different sample sizes.}
   \label{fig1}
 \end{figure}
 
-Figure~\ref{fig1} shows that the number of generated DAGs ordered by maximal scores. As one can see the more observations the less variability in term of structure is generated during the MCMC exploration accordingly to the number of observations. 
+Figure~\ref{fig1} illustrates the variability of the scores over the MCMC steps. For visual clarity,
+the scores are normalized and the MCMC samples have been reordered (increasing score). As dataset
+size increases less variability in term of structure is generated during the MCMC exploration. As we
+have started at the true model we observe genuine sampling variability and not burn-in effects.
+
 
 \begin{figure}[htbp]
   \centerline{\includegraphics[scale=0.53]{figure/dag_posterior}}
@@ -125,53 +136,75 @@ Figure~\ref{fig1} shows that the number of generated DAGs ordered by maximal sco
   \label{fig2}
 \end{figure}
 
-Figure~\ref{fig1} shows the frequencies of sampled DAGs decreasingly ordered for the largest dataset. One can see that 250 observations is not enough to accurately sample the space of DAGs. Overall one can see that increasing the number of observations increase the accuracy of sampling the DAG space (as expected). 
+Figure~\ref{fig2} shows the frequencies of sampled DAGs ordered by decreasing score of the largest
+dataset. For this, the posterior consists almost exclusively of four DAGs of relatively similar
+score. The truth is captured in 1/3 of the cases.  However, 250 observations is not enough to
+accurately sample the space of DAGs. Compared to 500 observations, 1000 observations lead to a
+substantial improvement of having high frequencies of the dominant DAGs.
 
 \section{Discussion}
+With the proposed approach it is possible to find the optimal network by MCMC over DAG
+structures. However, much more efficient algorithms have been proposed and are already implemented
+in the R package \textsc{abn} \cite{b6} and thus the most desirable feature of the presented
+approach is to enrich the analysis by computing structural queries over the DAG landscape.  Examples
+of such queries are shown in Fig.~\ref{fig:dag}, where, not surprisingly, more observations lead to
+better structural estimates. Here, the relationships between nodes are not directed.
 
-MCMC over DAG structures could be used to find the optimal network. However some very efficient algorithms have been proposed and are implemented in the R package \textsc{abn} \cite{b6}, then from an applied perspective the most desirable feature of this approach is to enrich the analysis by computing structural queries over the DAG landscape. Some example of such queries are shown in~\ref{fig:dag}. The relationships between nodes are not directed. The colour code indicates if the link is expected (green) or not (red).
-%\begin{figure}
-\begin{table}[]
-%\raisebox{2.2cm}[0pt][0pt]{
-%\parbox[c]{11.5cm}{
-% Please add the following required packages to your document preamble:
-% \usepackage[table,xcdraw]{xcolor}
-% If you use beamer only pass "xcolor=table" option, i.e. \documentclass[xcolor=table]{beamer}
+\begin{figure}[h]
 \begin{footnotesize}
+\raisebox{-12mm}[2cm][1cm]{\includegraphics[scale=.38]{figure/dag}}
+\tabcolsep4pt
 \begin{tabular}{l|r|r|r|r}
 \hline
-\textbf{Queries [\%]}                & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{250}} & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{500}} & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{1000}} & \multicolumn{1}{c}{\cellcolor[HTML]{C0C0C0}\textbf{10000}} \\ \hline
+\textbf{Queries}                & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{250}} & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{500}} & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{1000}} & \multicolumn{1}{c}{\cellcolor[HTML]{C0C0C0}\textbf{10000}} \\ \hline
 \cellcolor[HTML]{FE0000}A - D & 1.8                                                     & 3.6                                                    & 1.3                                                      & 1.1                                                      \\ \hline
 \cellcolor[HTML]{34FF34}A - B  & 5.3                                                     & 99.9                                                    & 100                                                        & 100                                                        \\ \hline
 \cellcolor[HTML]{FE0000}B - C & 2.4                                                     & 34.0                                                    & 0                                                          & 0                                                          \\ \hline
 \end{tabular}
 \end{footnotesize}
-\qquad
-\begin{minipage}[c]{0.05\textwidth}%
-\centering
-\includegraphics[scale=.4]{figure/dag}
-\caption{Structural queries}
-\label{fig:dag}
-\end{minipage}
-\end{table}
+\caption{Five node DAG (left) and summaries of associated structural queries (\%) (right). Green indicates if
+the link is expected and red if not.} \label{fig:dag}
+\end{figure}
 
-As one can see, more observations leads to better structural estimates over the MCMC samples.
 
-%\section*{Acknowledgment}
-%We would like to thank Fraser Ian Lewis for the fruitful discussions about model averaging in BN modelling context that lead to this paper.
+% \begin{table}[]
+% %\raisebox{2.2cm}[0pt][0pt]{
+% %\parbox[c]{11.5cm}{
+% % Please add the following required packages to your document preamble:
+% % \usepackage[table,xcdraw]{xcolor}
+% % If you use beamer only pass "xcolor=table" option, i.e. \documentclass[xcolor=table]{beamer}
+% \begin{footnotesize}
+% \begin{tabular}{l|r|r|r|r}
+% \hline
+% \textbf{Queries [\%]}                & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{250}} & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{500}} & \multicolumn{1}{c|}{\cellcolor[HTML]{C0C0C0}\textbf{1000}} & \multicolumn{1}{c}{\cellcolor[HTML]{C0C0C0}\textbf{10000}} \\ \hline
+% \cellcolor[HTML]{FE0000}A - D & 1.8                                                     & 3.6                                                    & 1.3                                                      & 1.1                                                      \\ \hline
+% \cellcolor[HTML]{34FF34}A - B  & 5.3                                                     & 99.9                                                    & 100                                                        & 100                                                        \\ \hline
+% \cellcolor[HTML]{FE0000}B - C & 2.4                                                     & 34.0                                                    & 0                                                          & 0                                                          \\ \hline
+% \end{tabular}
+% \end{footnotesize}
+% \qquad
+% \begin{minipage}[c]{0.05\textwidth}%
+% \centering
+% \includegraphics[scale=.4]{figure/dag}
+% \caption{Structural queries}
+% \label{fig:dag}
+% \end{minipage}
+% \end{table}
 
-%\section*{References}
 
-%8pm
+
+\section*{Acknowledgment}
+We would like to thank Fraser I. Lewis for the fruitful discussions about model averaging in BN modelling context that lead to this paper.
+
 
 \begin{thebibliography}{00}
-%\gk{first reference will be replaced by the second paper as soon as it will be accepted. I will say during the review round that "the first was replace by a more recent reference". Is it ok for you?}
-\bibitem{b1} S. Ruchti, A. R. Meier, H. W\"{u}rbel, G. Kratzer, S. G. Gebhardt-Henrich, S. Hartnack, "Pododermatitis in group housed rabbit does in Switzerland?Prevalence, severity and risk factors", Preventive Veterinary Medicine, vol 158, pp. 114--121, October 2018.
-\bibitem{b2} A. Comin, A. Jeremiasson, G. Kratzer, L. Keeling, "Revealing the structure of the associations between housing system, facilities, management and welfare of commercial laying hens using Additive Bayesian Networks", Preventive Veterinary Medicine, vol 164, pp. 23-32, January 2019.
-\bibitem{b3} N. Friedman, D. Koller, "Being Bayesian about network structure", Machine Learning, 50, pp. 95?126, 2003.
-\bibitem{b4} M. Grzegorczyk, D. Husmeier, "Improving the structure MCMC sampler for Bayesian networks by introducing a new edge reversal move", Machine Learning, 71(2-3), pp. 265, 2008.
-\bibitem{b5} C. Su,M. E. Borsuk, "Improving structure MCMC for Bayesian networks through Markov blanket resampling", The Journal of Machine Learning Research, 17(1), pp. 4042-4061, 2016.
-\bibitem{b6} G. Kratzer, M. Pittavino, F. I. Lewis and F. Reinhard, "abn: an R package for modelling multivariate data using additive Bayesian networks". R package version 1.3.  https://CRAN.R-project.org/package=abn (2018)
+%\gk{first reference will be replaced by the second paper as soon as it will be accepted. I will say during the review round that "the first was replace by a more recent reference". Is it ok for you?} \rf{sure}
+\bibitem{b1} S. Ruchti, A. R. Meier, H. W\"{u}rbel, G. Kratzer, S. G. Gebhardt-Henrich, S. Hartnack, ``Pododermatitis in group housed rabbit does in Switzerland--Prevalence, severity and risk factors'', Preventive Veterinary Medicine, vol. 158, pp. 114--121, October 2018.
+\bibitem{b2} A. Comin, A. Jeremiasson, G. Kratzer, L. Keeling, ``Revealing the structure of the associations between housing system, facilities, management and welfare of commercial laying hens using Additive Bayesian Networks'', Preventive Veterinary Medicine, vol. 164, pp. 23-32, January 2019.
+\bibitem{b3} N. Friedman, D. Koller, ``Being Bayesian about network structure'', Machine Learning, vol. 50, pp. 95--126, 2003.
+\bibitem{b4} M. Grzegorczyk, D. Husmeier, ``Improving the structure MCMC sampler for Bayesian networks by introducing a new edge reversal move'', Machine Learning, vol. 71(2-3), pp. 265, 2008.
+\bibitem{b5} C. Su, M. E. Borsuk, ``Improving structure MCMC for Bayesian networks through Markov blanket resampling'', The Journal of Machine Learning Research, vol. 17(1), pp. 4042-4061, 2016.
+\bibitem{b6} G. Kratzer, M. Pittavino, F. I. Lewis and R. Furrer, ``abn: an R package for modelling multivariate data using additive Bayesian networks''. R package version 1.3.  https://CRAN.R-project.org/package=abn (2018)
 \end{thebibliography}
 \vspace{12pt}
 
