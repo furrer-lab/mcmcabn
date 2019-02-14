@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.14159265-2.6-1.40.19 (TeX Live 2018) (preloaded format=pdflatex 2019.1.6)  13 FEB 2019 20:08
+This is pdfTeX, Version 3.14159265-2.6-1.40.19 (TeX Live 2018) (preloaded format=pdflatex 2019.1.6)  14 FEB 2019 09:02
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -527,45 +527,21 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/sc' in size <9> not available
 
 
 ]
-<figure/sorted_dags.pdf, id=17, 407.5225pt x 361.35pt>
+<figure/sorted_dags.pdf, id=17, 433.62pt x 289.08pt>
 File: figure/sorted_dags.pdf Graphic file (type pdf)
 <use figure/sorted_dags.pdf>
-Package pdftex.def Info: figure/sorted_dags.pdf  used on input line 115.
-(pdftex.def)             Requested size: 215.98589pt x 191.51459pt.
+Package pdftex.def Info: figure/sorted_dags.pdf  used on input line 121.
+(pdftex.def)             Requested size: 229.8175pt x 153.21165pt.
 <figure/dag_posterior.pdf, id=18, 361.35pt x 361.35pt>
 File: figure/dag_posterior.pdf Graphic file (type pdf)
 <use figure/dag_posterior.pdf>
-Package pdftex.def Info: figure/dag_posterior.pdf  used on input line 123.
+Package pdftex.def Info: figure/dag_posterior.pdf  used on input line 134.
 (pdftex.def)             Requested size: 191.51459pt x 191.51459pt.
-
-
-LaTeX Warning: No positions in optional float specifier.
-               Default added (so using `tbp') on input line 134.
-
 <figure/dag.pdf, id=19, 289.08pt x 289.08pt>
 File: figure/dag.pdf Graphic file (type pdf)
 <use figure/dag.pdf>
-Package pdftex.def Info: figure/dag.pdf  used on input line 152.
-(pdftex.def)             Requested size: 115.62994pt x 115.62994pt.
-
-Overfull \hbox (89.82837pt too wide) in paragraph at lines 152--153
- [][] 
- []
-
-
-Overfull \hbox (3.73428pt too wide) in paragraph at lines 153--153
- []\OT1/ptm/m/n/8 TABLE I 
- []
-
-
-Overfull \hbox (20.74174pt too wide) in paragraph at lines 153--153
- []\OT1/ptm/m/sc/8 Structural 
- []
-
-
-Overfull \hbox (3.91792pt too wide) in paragraph at lines 153--153
- \OT1/ptm/m/sc/8 queries 
- []
+Package pdftex.def Info: figure/dag.pdf  used on input line 155.
+(pdftex.def)             Requested size: 109.85153pt x 109.85153pt.
 
 
 ** Conference Paper **
@@ -581,13 +557,13 @@ Before submitting the final camera ready copy, remember to:
 [2 <./figure/sorted_dags.pdf> <./figure/dag_posterior.pdf> <./figure/dag.pdf>]
 (./2019_kratzer_mcmc.aux) ) 
 Here is how much of TeX's memory you used:
- 4553 strings out of 492616
- 65959 string characters out of 6128983
- 140429 words of memory out of 5000000
- 8384 multiletter control sequences out of 15000+600000
- 48368 words of font info for 107 fonts, out of 8000000 for 9000
+ 4551 strings out of 492616
+ 65939 string characters out of 6128983
+ 139429 words of memory out of 5000000
+ 8383 multiletter control sequences out of 15000+600000
+ 46644 words of font info for 105 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 41i,11n,35p,815b,302s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 41i,11n,35p,330b,302s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/local/texlive/2018/texmf-dist/fonts/enc/dvips/
 base/8r.enc}</usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/
 cmex10.pfb></usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/c
@@ -600,10 +576,10 @@ fb></usr/local/texlive/2018/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb>
 /texlive/2018/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/local/texlive/
 2018/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/local/texlive/2018/texmf
 -dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on 2019_kratzer_mcmc.pdf (2 pages, 248859 bytes).
+Output written on 2019_kratzer_mcmc.pdf (2 pages, 146714 bytes).
 PDF statistics:
- 76 PDF objects out of 1000 (max. 8388607)
- 54 compressed objects within 1 object stream
+ 84 PDF objects out of 1000 (max. 8388607)
+ 59 compressed objects within 1 object stream
  0 named destinations out of 1000 (max. 500000)
  16 words of extra memory for PDF output out of 10000 (max. 10000000)
 

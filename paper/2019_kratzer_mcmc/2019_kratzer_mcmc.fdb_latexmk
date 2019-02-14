@@ -1,5 +1,5 @@
 # Fdb version 3
-["pdflatex"] 1550084920 "2019_kratzer_mcmc.tex" "2019_kratzer_mcmc.pdf" "2019_kratzer_mcmc" 1550084921
+["pdflatex"] 1550131355 "2019_kratzer_mcmc.tex" "2019_kratzer_mcmc.pdf" "2019_kratzer_mcmc" 1550131355
   "/usr/local/texlive/2018/texmf-dist/fonts/enc/dvips/base/8r.enc" 1480098666 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/local/texlive/2018/texmf-dist/fonts/map/fontname/texfonts.map" 1511824771 3332 103109f5612ad95229751940c61aada0 ""
   "/usr/local/texlive/2018/texmf-dist/fonts/tfm/adobe/times/ptmb7t.tfm" 1480098689 2172 fd0c924230362ff848a33632ed45dc23 ""
@@ -95,13 +95,13 @@
   "/usr/local/texlive/2018/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1546794438 3144931 ca5eecf6fcc67d721efa730257859d2a ""
   "/usr/local/texlive/2018/texmf-var/web2c/pdftex/pdflatex.fmt" 1546794532 4227022 7ecdb8640e1ac59cebd883979cd67e5d ""
   "/usr/local/texlive/2018/texmf.cnf" 1523934483 577 0b39adfd7c93507ff20c9c14c2f1a33f ""
-  "2019_kratzer_mcmc.aux" 1550084920 1259 812a53ee8e4b84c42da42120c12c63ba ""
-  "2019_kratzer_mcmc.tex" 1550084918 12685 5636c62302bf55f51fcee1b24d1a80da ""
+  "2019_kratzer_mcmc.aux" 1550131355 1394 bfd11e6005a07f22f69ede7577b6fbce ""
+  "2019_kratzer_mcmc.tex" 1550131352 14340 f1325fbdc547a3f44c0430054e828175 ""
   "IEEEtran.cls" 1440654524 288304 b67b6fc6c2abb39f9b461923f5199343 ""
   "figure/dag.pdf" 1550082831 4688 548c39cf14978c4edb79e1cc4a78bfc2 ""
   "figure/dag_posterior.pdf" 1550051746 8964 ddf27c4f32054c9bffeaeba824c83004 ""
-  "figure/sorted_dags.pdf" 1550051751 123845 87b9b1def517e7c0b2606a9cd71e29fa ""
+  "figure/sorted_dags.pdf" 1550131223 22610 f1959812e84b6620b1a56be58a3469e6 ""
   (generated)
-  "2019_kratzer_mcmc.log"
   "2019_kratzer_mcmc.aux"
   "2019_kratzer_mcmc.pdf"
+  "2019_kratzer_mcmc.log"
