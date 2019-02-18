@@ -3,31 +3,31 @@ model{
 ###-----------------------
 ###Binomial nodes
 ###-----------------------
-a ~ dbern(p.a); #Binary response
-logit(p.a) <- 0.1 + 2.7*c; #Logistic regression 
+A ~ dbern(p.A); #Binary response
+logit(p.A) <- 0 + 0.45*C; #Logistic regression 
 
 ###-----------------------
 ###Binomial nodes
 ###-----------------------
-b ~ dbern(p.b); #Binary response
-logit(p.b) <- 0.1 + 2.7*a + 2.7*e; #Logistic regression 
+B ~ dbern(p.B); #Binary response
+logit(p.B) <- 0.45 + 0.45*A + 0.45*E; #Logistic regression 
 
 ###-----------------------
 ###Binomial nodes
 ###-----------------------
-c ~ dbern(p.c); #Binary response
-logit(p.c) <- 0.1; #Logistic regression 
+C ~ dbern(p.C); #Binary response
+logit(p.C) <- 0; #Logistic regression 
 
 ###-----------------------
 ###Binomial nodes
 ###-----------------------
-d ~ dbern(p.d); #Binary response
-logit(p.d) <- 0.1 + 2.7*e; #Logistic regression 
+D ~ dbern(p.D); #Binary response
+logit(p.D) <- 0 + 0.45*E; #Logistic regression 
 
 ###-----------------------
 ###Binomial nodes
 ###-----------------------
-e ~ dbern(p.e); #Binary response
-logit(p.e) <- 0.1 + 2.7*c; #Logistic regression 
+E ~ dbern(p.E); #Binary response
+logit(p.E) <- 0.45 + 0.45*C; #Logistic regression 
 
 }
