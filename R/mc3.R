@@ -1,4 +1,4 @@
-mc3<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, prior, verbose){
+mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior, verbose){
 
   ##construction of neighbours list
   neighbours.list <- NULL

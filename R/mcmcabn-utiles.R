@@ -126,3 +126,40 @@ formula.mcmcabn<-function(f, name){
   ##output
   return(out)
 }
+
+##-------------------------------------------------------------------------
+##Ancestor function
+##-------------------------------------------------------------------------
+
+is.integer0 <- function(x)
+{
+  is.integer(x) && length(x) == 0L
+}
+
+ancestors<-function(nodes, dag){
+   if(!is.integer0(which(x = dag[nodes,]==1,arr.ind = TRUE))){
+     tmp <- which(x = dag[nodes,]==1,arr.ind = TRUE)
+    return(unname(c(tmp,ancestors(nodes = tmp,dag = dag))))
+    }else{
+    return(NULL)
+  }
+}
+
+##-------------------------------------------------------------------------
+##Descendant function
+##-------------------------------------------------------------------------
+
+descendants<-function(nodes, dag){
+  diag(dag)<-0
+  if(!is.integer0(which(x = dag[,nodes]==1,arr.ind = TRUE)) && diag(dag)==0){
+    if(length(nodes)==1){
+    tmp <- unname(which(x = dag[,nodes]==1,arr.ind = TRUE))}else{
+      tmp <- t(unname(which(x = dag[,nodes]==1,arr.ind = TRUE)))[1,]
+    }
+    return(unique(unname(c(tmp,descendants(nodes = (tmp),dag = dag)))))
+  }else{
+    return(NULL)
+  }
+}
+
+range01 <- function(x){(x-min(x))/(max(x)-min(x))}

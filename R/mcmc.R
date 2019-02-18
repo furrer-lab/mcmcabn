@@ -94,9 +94,9 @@ mcmc <- function(score.cache = NULL,
     ##REV move
     ####################################################
 
-    if(rbinom(n = 1,size = 1,prob = prob.rev)==1){
-      #if(verbose){print("REV move")}
-      out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
+    if(rbinom(n = 1,size = 1,prob = prob.rev)==1 & sum(dag.tmp)!=0){
+      if(verbose){print("REV move")}
+      out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
       dag.tmp <- out$dag.tmp
       score <- out$score
 
@@ -124,11 +124,9 @@ mcmc <- function(score.cache = NULL,
      j <- 0
     while(j<=mcmc.scheme[2]){
 
-      #if()
-
       if(rbinom(n = 1,size = 1,prob = prob.rev)==1){
-      #if(verbose){print("fuck"); print( dag.tmp)}
-        out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
+      if(verbose){print("REV move")}
+        out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
         dag.tmp <- out$dag.tmp
         score <- out$score
         alpha <- out$alpha
