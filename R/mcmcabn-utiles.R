@@ -136,21 +136,28 @@ is.integer0 <- function(x)
   is.integer(x) && length(x) == 0L
 }
 
-ancestors<-function(nodes, dag){
-   if(!is.integer0(which(x = dag[nodes,]==1,arr.ind = TRUE))){
-     tmp <- which(x = dag[nodes,]==1,arr.ind = TRUE)
-    return(unname(c(tmp,ancestors(nodes = tmp,dag = dag))))
-    }else{
-    return(NULL)
-  }
-}
+##-------------------------------------------------------------------------
+##Ancestor function
+##-------------------------------------------------------------------------
+
+
+#
+# ancestors<-function(nodes, dag){
+#   diag(dag)<-0
+#    if(!is.integer0(which(x = dag[nodes,]==1,arr.ind = TRUE))){
+#      tmp <- which(x = dag[nodes,]==1,arr.ind = TRUE)
+#     return(unname(c(tmp,ancestors(nodes = tmp,dag = dag))))
+#     }else{
+#     return(NULL)
+#   }
+# }
 
 ##-------------------------------------------------------------------------
 ##Descendant function
 ##-------------------------------------------------------------------------
 
 descendants<-function(nodes, dag){
-  diag(dag)<-0
+  if(!identical(topoSortMAT(amat = dag,index = FALSE),character(0))){
   if(!is.integer0(which(x = dag[,nodes]==1,arr.ind = TRUE)) && diag(dag)==0){
     if(length(nodes)==1){
     tmp <- unname(which(x = dag[,nodes]==1,arr.ind = TRUE))}else{
@@ -160,6 +167,10 @@ descendants<-function(nodes, dag){
   }else{
     return(NULL)
   }
-}
+  }
+  return("Not a DAG")
+  }
 
 range01 <- function(x){(x-min(x))/(max(x)-min(x))}
+
+'%!in%' <- function(x,y)!('%in%'(x,y))

@@ -20,10 +20,26 @@ mcmc <- function(score.cache = NULL,
                  start.dag = NULL,
                  dag.retained = NULL,
                  dag.banned = NULL,
-                 prob.rev = 0.15,
+                 prob.rev = 0.05,
+                 prob.mbr = 0.05,
                  prior = 2){
 
+  ####################################################
+  ##Tests
+  ####################################################
+
+  if(is.null(score.cache))stop("A cache of score should be provided. YOu can produce it using the R package abn.")
+  if(is.character(score)) score <- tolower(score)
+  score <- c("bic", "aic", "mdl", "mlik")[pmatch(score,c("bic", "aic", "mdl", "mlik"))]
+  if(score %!in% c("bic", "aic", "mdl", "mlik"))stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
+  if(max(rowSums(score.cache$node.defn))<max.parents)stop("Check max.parents. It should be the same as the one used in abn::buildscorecache() R function")
+  if(length(mcmc.scheme)!=3)stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned).")
+
+  ##end of tests
+
   n.var <- length(data.dists)
+
+  prob.mc3 <- 1-(prob.rev+prob.mbr)
 
   ##output
   out.dags <- array(data = NA,dim = c(n.var,n.var,mcmc.scheme[1]+1))
@@ -90,27 +106,30 @@ mcmc <- function(score.cache = NULL,
 
   while(j<=mcmc.scheme[3]){
 
-    ####################################################
-    ##REV move
-    ####################################################
+    ##method choice:
 
-    if(rbinom(n = 1,size = 1,prob = prob.rev)==1 & sum(dag.tmp)!=0){
-      if(verbose){print("REV move")}
-      out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
-      dag.tmp <- out$dag.tmp
-      score <- out$score
+    method.choice <- sample(x = c("mc3","REV","MBR"),size = 1,prob = c(prob.mc3,prob.rev,prob.mbr))
+
+switch (method.choice, "mc3" = {
+        out <- mc3(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
+        dag.tmp <- out$dag.tmp
+        score <- out$score
+        },
+        "REV" = {
+          if(verbose){print("REV move")}
+          out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
+          dag.tmp <- out$dag.tmp
+          score <- out$score
+        },
+        "MBR" = {
+          if(verbose){print("MBR move")}
+          out <- MBR(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
+          dag.tmp <- out$dag.tmp
+          score <- out$score
+        })
 
       j<-j+1
-    }#EOF: REV move
-    else{
-
-      out <- mc3(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
-      dag.tmp <- out$dag.tmp
-      score <- out$score
-
-      j<-j+1
-    }
-  }
+    }#EOF
 
   out.scores[1] <- score
 
@@ -124,24 +143,30 @@ mcmc <- function(score.cache = NULL,
      j <- 0
     while(j<=mcmc.scheme[2]){
 
-      if(rbinom(n = 1,size = 1,prob = prob.rev)==1){
-      if(verbose){print("REV move")}
-        out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
-        dag.tmp <- out$dag.tmp
-        score <- out$score
-        alpha <- out$alpha
+      method.choice <- sample(x = c("mc3","REV","MBR"),size = 1,prob = c(prob.mc3,prob.rev,prob.mbr))
 
-        j <- j+1 ## while update
-
-      }#EOF: REV move
-      else{
-
+      switch (method.choice, "mc3" = {
         out <- mc3(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior,verbose)
         dag.tmp <- out$dag.tmp
         score <- out$score
         alpha <- out$alpha
-        j <- j+1 ## while update
-        }
+      },
+      "REV" = {
+        if(verbose){print("REV move")}
+        out <- REV(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
+        dag.tmp <- out$dag.tmp
+        score <- out$score
+        alpha <- out$alpha
+      },
+      "MBR" = {
+        if(verbose){print("MBR move")}
+        out <- MBR(n.var,(dag.tmp),max.parents,sc,score.cache,score,verbose)
+        dag.tmp <- out$dag.tmp
+        score <- out$score
+        alpha <- out$alpha
+      })
+
+      j<-j+1
      }#EOF mcmc search
 
      out.dags[,,mcmc.search+1] <- dag.tmp
