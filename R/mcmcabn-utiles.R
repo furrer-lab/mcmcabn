@@ -1,5 +1,5 @@
 ###############################################################################
-## abn-internal.R ---
+## mcmcabn-utiles.R ---
 ## Author          : Gilles Kratzer
 ## Document created   : 13/02/2018
 ## Last modification  :
@@ -127,14 +127,6 @@ formula.mcmcabn<-function(f, name){
   return(out)
 }
 
-##-------------------------------------------------------------------------
-##Ancestor function
-##-------------------------------------------------------------------------
-
-is.integer0 <- function(x)
-{
-  is.integer(x) && length(x) == 0L
-}
 
 ##-------------------------------------------------------------------------
 ##Ancestor function
@@ -153,17 +145,17 @@ is.integer0 <- function(x)
 # }
 
 ##-------------------------------------------------------------------------
-##Descendant function
+##descendent function
 ##-------------------------------------------------------------------------
 
-descendants<-function(nodes, dag){
+descendents<-function(nodes, dag){
   if(!identical(topoSortMAT(amat = dag,index = FALSE),character(0))){
   if(!is.integer0(which(x = dag[,nodes]==1,arr.ind = TRUE)) && diag(dag)==0){
     if(length(nodes)==1){
     tmp <- unname(which(x = dag[,nodes]==1,arr.ind = TRUE))}else{
       tmp <- t(unname(which(x = dag[,nodes]==1,arr.ind = TRUE)))[1,]
     }
-    return(unique(unname(c(tmp,descendants(nodes = (tmp),dag = dag)))))
+    return(unique(unname(c(tmp,descendents(nodes = (tmp),dag = dag)))))
   }else{
     return(NULL)
   }
@@ -171,6 +163,23 @@ descendants<-function(nodes, dag){
   return("Not a DAG")
   }
 
+##-------------------------------------------------------------------------
+##range function
+##-------------------------------------------------------------------------
+
 range01 <- function(x){(x-min(x))/(max(x)-min(x))}
 
+##-------------------------------------------------------------------------
+##not in function
+##-------------------------------------------------------------------------
+
 '%!in%' <- function(x,y)!('%in%'(x,y))
+
+##-------------------------------------------------------------------------
+##is.integer0
+##-------------------------------------------------------------------------
+
+is.integer0 <- function(x)
+{
+  is.integer(x) && length(x) == 0L
+}

@@ -1,8 +1,9 @@
-mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior, verbose){
+mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior.choice,prior.lambda, verbose){
 
   ##construction of neighbours list
   neighbours.list <- NULL
   alpha <- 0
+  rejection <- 1
 
   ##choose mc move
   if(sum(dag.tmp)>0){
@@ -116,9 +117,14 @@ mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior, verbos
   for(a in 1:n.var){
 
     #Koivisto priors
-    if(prior==2){
+    if(prior.choice==2){
       prior.G <- sum(1/choose(n = (n.var-1),k = sum(dag.tmp[a,])),prior.G)
       prior.Gprime <- sum(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
+    }
+
+    if(prior.choice==3){
+      prior.G <- sum(prior.lambda * exp(-prior.lambda*abs(dag.tmp[a,]-prior.lambda[a,])),prior.G)
+      prior.Gprime <-sum(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
     }
 
     sc.tmp <- sc[score.cache$children==a,]
@@ -134,8 +140,11 @@ mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior, verbos
   if(!is.null(dag.gprime) & rbinom(n = 1,size = 1,prob = alpha)==1){
     dag.tmp <- dag.gprime
     score <- score.Gprime
+    rejection <- 0
   }}
 
-  return(list(dag.tmp=dag.tmp, score=score, alpha=alpha))
-
-}
+  return(list(dag.tmp = dag.tmp,
+              score = score,
+              alpha = alpha,
+              rejection = rejection))
+}#EOF

@@ -1,6 +1,8 @@
 REV<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, verbose){
 
-#stor number of edges
+  rejection <- 1
+
+  #stor number of edges
 
 n.edges <- sum(dag.tmp)
 
@@ -16,24 +18,24 @@ parent.set <- dag.tmp[selected.edge[1],]
 dag.M.dot <- dag.tmp
 dag.M.dot[selected.edge[1],] <- 0
 
-#store descendant
+#store descendents
 # j row
 # i col
 
-descendants.M.dot.i <- descendants(nodes = unname(selected.edge[2]),dag = dag.M.dot)
-descendants.M.dot.j <- descendants(nodes = unname(selected.edge[1]),dag = dag.M.dot)
+descendents.M.dot.i <- descendents(nodes = unname(selected.edge[2]),dag = dag.M.dot)
+descendents.M.dot.j <- descendents(nodes = unname(selected.edge[1]),dag = dag.M.dot)
 
 #mark all parent sets of i score that do not include j
 
 sc.tmp <- sc[score.cache$children==selected.edge[2],]
 sc.tmp <- sc.tmp[sc.tmp[,selected.edge[1]]==1,]
 
-# remove descendants of i
-if(!is.null(descendants.M.dot.i)){
-  if(length(descendants.M.dot.i)==1){
-    sc.tmp <- sc.tmp[sc.tmp[,descendants.M.dot.i]==0,]
+# remove descendents of i
+if(!is.null(descendents.M.dot.i)){
+  if(length(descendents.M.dot.i)==1){
+    sc.tmp <- sc.tmp[sc.tmp[,descendents.M.dot.i]==0,]
   }else{
-    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendants.M.dot.i]==0)==length(descendants.M.dot.i),]}
+    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.dot.i]==0)==length(descendents.M.dot.i),]}
 }
 
 #sample new parent set
@@ -58,18 +60,18 @@ dag.M.cross <- dag.M.dot
 dag.M.cross[selected.edge[2],] <- new.parent.i
 
 #descendant of i
-descendants.M.cross.i <- descendants(nodes = unname(selected.edge[2]),dag = dag.M.cross)
-descendants.M.cross.j <- descendants(nodes = unname(selected.edge[1]),dag = dag.M.cross)
+descendents.M.cross.i <- descendents(nodes = unname(selected.edge[2]),dag = dag.M.cross)
+descendents.M.cross.j <- descendents(nodes = unname(selected.edge[1]),dag = dag.M.cross)
 
 # score node j not descendant of M
 sc.tmp <- sc[score.cache$children==selected.edge[1],]
 
-# remove descendants of i
-if(!is.null(descendants.M.cross.j)){
-  if(length(descendants.M.cross.j)==1){
-    sc.tmp <- sc.tmp[sc.tmp[,descendants.M.cross.j]==0,]
+# remove descendents of i
+if(!is.null(descendents.M.cross.j)){
+  if(length(descendents.M.cross.j)==1){
+    sc.tmp <- sc.tmp[sc.tmp[,descendents.M.cross.j]==0,]
   }else{
-  sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendants.M.cross.j]==0)==length(descendants.M.cross.j),]}
+  sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.cross.j]==0)==length(descendents.M.cross.j),]}
 }
 
 #sample new parent set
@@ -102,12 +104,12 @@ n.edges.tilde <- sum(dag.M.tilde)
 # score node j that do not include i
 sc.tmp <- sc[score.cache$children==selected.edge[1],]
 sc.tmp <- sc.tmp[sc.tmp[,selected.edge[2]]==1,]
-# remove descendants of i
-if(!is.null(descendants.M.dot.j)){
-  if(length(descendants.M.dot.j)==1){
-    sc.tmp <- sc.tmp[sc.tmp[,descendants.M.dot.j]==0,]
+# remove descendents of i
+if(!is.null(descendents.M.dot.j)){
+  if(length(descendents.M.dot.j)==1){
+    sc.tmp <- sc.tmp[sc.tmp[,descendents.M.dot.j]==0,]
   }else{
-    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendants.M.dot.j]==0)==length(descendants.M.dot.j),]}
+    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.dot.j]==0)==length(descendents.M.dot.j),]}
 }
 
 if(is.vector(sc.tmp)){
@@ -121,15 +123,15 @@ dag.M.tilde.cross <- dag.M.dot
 dag.M.tilde.cross[selected.edge[1],] <- parent.set
 
 #descendant
-descendants.M.tilde.cross.i <- descendants(nodes = unname(selected.edge[2]),dag = dag.M.tilde.cross)
+descendents.M.tilde.cross.i <- descendents(nodes = unname(selected.edge[2]),dag = dag.M.tilde.cross)
 
 
 sc.tmp <- sc[score.cache$children==selected.edge[2],]
-if(!is.null(descendants.M.tilde.cross.i)){
-  if(length(descendants.M.tilde.cross.i)==1){
-    sc.tmp <- sc.tmp[sc.tmp[,descendants.M.tilde.cross.i]==0,]
+if(!is.null(descendents.M.tilde.cross.i)){
+  if(length(descendents.M.tilde.cross.i)==1){
+    sc.tmp <- sc.tmp[sc.tmp[,descendents.M.tilde.cross.i]==0,]
   }else{
-    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendants.M.tilde.cross.i]==0)==length(descendants.M.tilde.cross.i),]}
+    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.tilde.cross.i]==0)==length(descendents.M.tilde.cross.i),]}
   }
 
 if(is.vector(sc.tmp)){
@@ -141,11 +143,12 @@ if(is.vector(sc.tmp)){
 ##############################
 ## Acceptance probability
 ##############################
-score.A <- n.edges/n.edges.tilde * exp( z.star.x.i.M.dot - z.star.x.j.M.dot + z.x.j.M.cross - z.x.j.M.cross)
+
+score.A <- n.edges/n.edges.tilde * exp(z.star.x.i.M.dot - z.star.x.j.M.dot + z.x.j.M.cross - z.x.j.M.cross)
 A <- min(1,score.A)
 
 if(rbinom(n = 1,size = 1,prob = A)==1){
-
+  rejection <- 0
   dag.tmp <- dag.M.tilde
   score.M.tilde <- 0
   for(a in 1:n.var){
@@ -156,9 +159,11 @@ if(rbinom(n = 1,size = 1,prob = A)==1){
   score <- score.M.tilde
 }
 }}#EOFif
-if(is.null(A)){A<-0}
+if(is.null(A)){A <- 0}
+
 ##############################
 ## Return
 ##############################
-  return(list(dag.tmp = dag.tmp, score = score, alpha=A))
+
+  return(list(dag.tmp = dag.tmp, score = score, alpha=A, rejection = rejection))
 }#EOF

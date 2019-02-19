@@ -1,0 +1,151 @@
+---
+title: "mcmcabn: a structural MCMC sampler for DAGs learned from observed systemic datasets"
+author: "Gilles Kratzer, Reinhard Furrer"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{mcmcabn}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\usepackage[utf8]{inputenc}
+bibliography: bib_mcmcabn.bib
+---
+
+```{r setup, include = FALSE, cache = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, 
+  comment = "#>", 
+  fig.width = 6, fig.height = 6, fig.align = "center"
+)
+options(digits = 3)
+```
+
+**What is the package design for?**
+
+The three main problems addressed by this R package are: 1. selecting the most probable structure based on a cache of pre-computed scores, 2. controlling for overfitting, and 3. sampling the landscape of high scoring networks which can be used as an alternative to parametric bootstrapping. The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only **one** structure! 
+
+**How does it work?**
+
+The *mcmcabn* R package takes a cache of pre-computed score as input (possibly computed using  **buildscorecache()** function from *abn* R package). Then *mcmcabn* generates Monte Carlo Markoc Chain (MCMC) samples from the posterior distribution of the most supported Directed Acyclic Graphs (DAGs). To do so user should choose a structural prior and a learning scheme. *mcmcabn* is equipped with multiple structural priors: the so-called Koivisto prior, an uninformative prior, the Ellis prior, a modular flat prior and a possibly user define prior and three algorithms for inferring the structure of Bayesian networks: the classical Monte Carlo Markov Chain Model Choice (MC^3), the new edge reversal (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016).
+
+**What are the R package functionalities?**
+
+The workhorse of the R package is the *mcmc()* function. It generates MCMC samples from the posterior distribution of the data supperted DAGs. This object can be summarized with a comprehensive verbal description or a plot. From those samples one can either compute the most probable structure and plot the cumulative maximum score achieved or query it using *query()* R function using formula statement. For example what is the probability have an arc between two nodes, one node being in the Markov blanket of another or what is the probability to **not** have an arc between two nodes?
+
+**What is the structure of this document?**
+
+We first illustrate the package with a simple example. In a second step we compare the output of the main function *mcmc()* with alternative approaches. Then some details are provided. For a full description of the technical details we refer to the original publication [XXX]. 
+
+# Simple *mcmcabn* example
+
+The package is available through [CRAN](https://CRAN.R-project.org/package=mcmcabn) and can be installed directly in R: 
+
+```{r,eval=FALSE}
+install.packages("mcmcabn")
+```
+
+Once installed, the *mcmcabn* R package can be loaded using:
+
+```{r,eval=TRUE}
+library(mcmcabn)
+```
+
+Let us start with a ranking example from the *bnlearn* R package [XXX]. The first example is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer or bronchitis) and visits to Asia. 
+
+First thing first, one need to precompute a cache of scores. We use the R package **abn** to do it. 
+
+```{r, warning = FALSE, message = FALSE}
+library(bnlearn) #for the dataset
+library(abn)
+library(ggplot2) #plotting
+library(ggpubr) #plotting
+library(cowplot) #plotting
+
+#renaming columns of the dataset
+colnames(asia)<-c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+
+#lets define the distribution list
+dist <- list(Asia = "binomial",
+            Smoking = "binomial",
+            Tuberculosis = "binomial",
+            LungCancer = "binomial", 
+            Bronchitis = "binomial",
+            Either = "binomial",
+            XRay = "binomial", 
+            Dyspnea = "binomial")
+
+#plot the BN as described in the paper
+plotabn(dag.m = ~Asia|Tuberculosis + 
+          Tuberculosis|Either + 
+          Either|XRay:Dyspnea + 
+          Smoking|Bronchitis:LungCancer + 
+          LungCancer|Either + 
+          Bronchitis|Dyspnea,
+        data.dists = dist,
+        edgedir = "cp",
+        fontsize.node = 20,
+        edge.arrowwise = 3)
+```
+
+
+For the first search, it is advised to limite the number of parent per node to 2.
+
+```{r}
+#loglikelihood scores
+bsc.compute <- buildscorecache(data.df = asia,
+                                 data.dists = dist,
+                                 max.parents = 2)
+```
+
+Let us use the *mcmc()* function. One needs to define the score used (here is the marginal likelihood `mlik`). The maximum of number of parent per node (same as the one used in *buildscorecache()*). The MCMC learning scheme: number of MCMC samples, number of thinned sampled (to avoid autocorrelation) and the length of the burn in phase. We decide to initiate the algorithm with a random dag `start.dag = "random"`. The probability for the REV and the MBR jumps are set to 5%. During first searches, it is a good idea to keep those probability low. Indeed, REV and MBR are computationally costly. We select the Koivisto prior (`prior.choice = 2`). 
+
+```{r}
+mcmc.out <- mcmc(score.cache = bsc.compute,
+                  score = "mlik",
+                  data.dists = dist,
+                  max.parents = 2,
+                  mcmc.scheme = c(500,10,500),
+                  seed = 42,
+                  verbose = FALSE,
+                  start.dag = "random",
+                  prob.rev = 0.05,
+                  prob.mbr = 0.05, 
+                  prior.choice = 2)
+```
+
+We can check that we reach the maximum possible DAG score even with a small number of MCMC steps.
+
+```{r}
+
+#maximum score get from the MCMC sampler
+max(mcmc.out$scores)
+
+#maximum scoring network using exact search (not MCMC based) 
+dag <- mostprobable(score.cache = bsc.compute)
+fitabn(dag.m = dag,data.df = asia,data.dists = dist)$mlik
+```
+
+
+
+The function *mcmc()* returns a list with multiple entries: "dags", "scores", "alpha" and "method".
+
+- dags: is the list of sampled DAGs.
+- scores is the list of DAGs scores.
+- alpha is the acceptance probability of the Metropolis-Hasting sampler.
+- method is the algorithm chosen for the index MCMC step.
+
+One can plot the output using *plot()*
+
+```{r}
+plot(mcmc.out)
+```
+
+One can also plot the cumulative best score over the MCMC steps.
+
+```{r}
+plot(mcmc.out,max.score = TRUE)
+```
+
+As one can see the def
+## Alternative approaches
+
+# Bibliography

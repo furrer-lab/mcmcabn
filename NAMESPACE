@@ -1,6 +1,15 @@
 export(mcmc,
-	   REV,
-       mc3)
+query
+)
        
        importFrom(gRbase, topoSortMAT)
        importFrom(stats,rbinom)
+       importFrom(ggplot2,ggplot)
+       import(abn)
+       import(ggpubr)
+       import(cowplot)
+       import(bnlearn)
+       
+       
+#methods for class mcmcabn
+S3method(plot, mcmcabn)

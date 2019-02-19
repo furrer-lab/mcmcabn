@@ -1,91 +1,63 @@
-% varrank.Rd ---
+% mcmc.Rd ---
 % Author           : Gilles Kratzer
-% Created on :       29.11.2017
+% Created on :       18.02.2019
 % Last modification :
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\name{varrank}
-\alias{varrank}
-\title{Heuristics Tools Based on Mutual Information for Variable Ranking and Feature Selection}
+\name{mcmcabn}
+\alias{mcmcabn}
+\title{Structural MCMC sampler for DAGs.}
 
 \usage{
-varrank(data.df = NULL, variable.important = NULL, method =
-                 c("battiti", "kwak", "peng", "estevez"), algorithm =
-                 c("forward", "backward"),
-                 scheme = c("mid", "miq"),
-                 discretization.method = NULL, ratio = NULL, n.var =
-                 NULL, verbose = TRUE)
+mcmcabn(score.cache = NULL,
+                 score = "mlik",
+                 data.dists = NULL,
+                 max.parents = 1,
+                 mcmc.scheme = c(100,1000,1000), #returned, #thinned, #burned
+                 seed = 42,
+                 verbose = FALSE,
+                 start.dag = NULL,
+                 dag.retained = NULL,
+                 dag.banned = NULL,
+                 prob.rev = 0.05,
+                 prob.mbr = 0.05,
+                 prior.choice = 2
                  }
 
 \arguments{
-  \item{data.df}{a named data frame with either numeric or factor variables.}
-  \item{variable.important}{a list of variables that is the target variables.}
-  \item{method}{the method to be used. See \sQuote{Details}. Default is \code{"estevez"}.}
-  \item{algorithm}{the algorithm scheme to be used. Default is '\code{"forward"}.}
-  \item{scheme}{the scheme search to be used. \code{"mid"} and \code{"miq"} stands for the Mutual Information Difference and Quotient schemes, respectively. Those are two ways to combine the relevance and redundancy. They are the two most used mRMRe schemes}
-  \item{discretization.method}{a character vector giving the discretization method to use. See \code{\link{discretization}}.}
-  \item{ratio}{parameter to be used in \code{"battiti"} and \code{"kwak"}.}
-  \item{n.var}{number of variables to be returned}
-  \item{verbose}{logical. Should a progress bar be plotted? As the search scheme.}
+  \item{score.cache}{output from \code{buildscorecache()} from the \code{abn} R package.}
+  \item{score}{character giving which network score should be used to sample the DAGs landscape.}
+  \item{max.parents}{a constant giving the maximum number of parents allowed.}
+  \item{mcmc.scheme}{a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn in phase.}
+\item{seed}{a non-negative integer which sets the seed.}
+\item{verbose}{extra output, see output for details.}
+  \item{start.dag}{a DAG given as a matrix, see details for format, which can be used to explicity provide a starting point for the structural search. Alternativelly charachter "random" will select a random DAG as strating point.}
+   \item{dag.banned}{a matrix or a formula statement defining which arcs are not permitted - banned - see details for format. Note that colnames and rownames must be set, otherwise same row/column names as \code{score.cache} will be assumed. If set as NULL an empty matrix is assumed.}
+  \item{dag.retained}{a matrix or a formula statement (see details for format) defining which arcs are must be retained in any model search, see details for format. Note that colnames and rownames must be set, otherwise same row/column names as \code{score.cache} will be assumed. If set as NULL an empty matrix is assumed.}
+\item{prob.rev}{probability of selecting a new edge reversal.}
+\item{prob.mbr}{proability of selecting a Markov blanket resampling move.}
+  \item{prior.choice}{an integer, 1 or 2, where 1 is a uniform structural prior and 2 uses a weighted prior, see details}
   }
 
 \description{
-This function heuristically estimates the variables ranks based on mutual information with multiple model and multiple search schemes.
+This function is a structural Monte Carlo Markov Chain Model Choice (MC^3) that is equipped with two radical possible MCMC moves that are purposed to accelerate chain mixing.
 }
 
-\details{
-By default \code{varrank} performs a variable ranking based on forward search algorithm using mutual information. The scoring is based on one of the four models implemented. The input dataset can be discrete, continuous or mixed variables. The target variables can be a set.
-The filter approach based on mutual information is the Minimum Redundancy Maximum Relevance (mRMRe) algorithm. A general formulation of the ensemble of mRMRe techniques is, given a set of features F, a subset of important features C, a candidate feature f_i and possibly some already selected features f_s in S. The local score function for a mid scheme (Mutual Information Difference) is expressed as:
+\details{The procedure runs a structural Monte Carlo Markov Chain Model Choice (MC^3) to find the most probable posterior network (DAG). The default algorithm is based on three MCMC move: edge addition, edge deletion and edge reversal. This algorithm is known as the MC^3 (Monte Carlo Markov Chain Model Choice). It is know to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then two radical MCMC move are implemented and can be probability wise tunned by user. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the  Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children, but then fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.
 
-\deqn{g_i(A, C, S, f_i) = MI(f_i;C) - \sum_{f_s} A(f_i, f_s, C) MI(f_i; f_s)}{%
-g_i(A, C, S, F) = MI(f_i;C) - \sum_{f_s} A(f_i, f_s, C) MI(f_i; f_s)}
+The classical MC^3 is unbiased but ineficient in mixing, the two radical MCMC alternative move are known to massivelly accelerate mixing without introducing biases. But those move are computationally expensive. Then low frequencies are advised.
 
-Depending of the value method, the value of A and B will be set accordingly to:
+The parameter prior.choice determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favours parent combinations with either very low or very high cardinality which may not be appropriate. This prior is used when prior.choice=2. When prior.choice=1 an uninformative prior is used where parent combinations of all cardinalities are equally likely.
 
-\code{battiti} defined A=B, where B is a user defined parameter (called ratio). Battiti (1994).
-
-\code{kwak} defined A = B MI(f_s;C)/H(f_s), where B a user defined parameter (called ratio). Kwak et al. (2002).
-
-\code{peng} defined A=1/|S|. Peng et al. (2005).
-
-\code{estevez} defined A = 1/|S| min(H(f_i), H(f_s)). Estévez et al. (2009).
-
-The search algorithm implemented are a forward search i.e. start with an empty set S and fill in. The the returned list is ranked by decreasing order of relevance. A backward search which start with a full set i.e. all variables except \code{variable.importance} are considered as selected and the returned list is in increasing order of relevance based solely on mutual information estimation. Thus a backward search will only check for relevance and not for redundancy. \code{n.var} is optional if it is not provided, all candidate variables will be ranked.
+MCMC sampler came with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn in phase length (i.e throwing away first MCMC iterations) should be adequatelly chosen.
 }
 
-\value{A list with an entry for the variables ranked and another entry for the score for each ranked variables.}
+\value{A list with an entry for the list of sampled DAGs, the list of scores and the acceptance probability.}
 
 \author{Gilles Kratzer}
 
-\references{Kratzer, G. Furrer, R.  "varrank: an R package for variable ranking based on mutual information with applications to system epidemiology"}
+\references{Kratzer, G. Furrer, R.  "Is a single unique Bayesian network enough to accurately represent your data?". arXiv preprint.}
 
 \examples{
-library(mlbench)
-data(PimaIndiansDiabetes)
-
-##forward search for all variables
-varrank(data.df = PimaIndiansDiabetes,
-  method = "estevez",
-  variable.important = "diabetes",
-  discretization.method = "sturges",
-  algorithm = "forward", scheme = "mid")
-
-##forward search for 3 variables
-varrank(data.df = PimaIndiansDiabetes,
-  method = "estevez",
-  variable.important = "diabetes",
-  discretization.method = "sturges",
-  algorithm = "forward",
-  scheme = "mid",
-  n.var=3)
-
-##backward search for all variables
-varrank(data.df = PimaIndiansDiabetes,
-  method = "peng",
-  variable.important = "diabetes",
-  discretization.method = "sturges",
-  algorithm = "backward",
-  scheme = "mid",
-  n.var=NULL)
 
 }
