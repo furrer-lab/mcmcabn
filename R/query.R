@@ -1,7 +1,7 @@
 ################################################################################
 ## query.R ---
 ## Author          : Gilles Kratzer
-## Document created: 13/02/2018
+## Document created: 13/02/2019
 ## -
 ################################################################################
 
@@ -10,8 +10,73 @@
 ##
 ##-------------------------------------------------------------------------
 
-query <- function(mcmc = NULL,
-                 formula = NULL,
-                 dist = NULL){
+query <- function(mcmcabn = NULL,
+                 formula = NULL){
 
+  if(is.null(formula)){
+    out <- apply(mcmcabn$dags,1:2, mean)
+    colnames(out)<-rownames(out)<-names(mcmcabn$dist)
+    return(out)
+
+  }else{
+
+    f<-as.character(formula)
+
+    ##start as a formula
+    if(!grepl('~',f[1],fixed = TRUE)){stop("DAG specifications should start with a ~")}
+
+    if(grepl('-',f[2],fixed = TRUE)){
+
+      formula <- sapply(strsplit(f[2], "[-]"), function(x)
+        if(length(x) >1) paste(x[1], paste(x[-1], collapse="+"), sep="-") else x)
+
+      f<-strsplit(x = formula,split = "-", fixed=TRUE)
+      f.1<-paste0("~",f[[1]][1])
+      f.2<-paste0("~",f[[1]][2])
+
+      m.1 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.1), fixed = TRUE)),name = names(mcmcabn$dist))
+      m.2 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.2), fixed = TRUE)),name = names(mcmcabn$dist))
+
+      n <- length(mcmcabn$scores)
+      n.var <- length(mcmcabn$dist)
+      m.array <- array(data = 0,dim = c(n.var,n.var,n))
+      for(i in 1:n.var){
+        for(j in 1:n.var){
+          if(m.1[i,j]==1){m.array[i,j,]<-1}
+          if(m.2[i,j]==1){m.array[i,j,]<- -1}
+        }
+      }
+
+      prob.1 <- which(x = m.array==1,arr.ind = TRUE)
+      prob.2 <- which(x = m.array==-1,arr.ind = TRUE)
+
+      res.1 <- apply(matrix(data = mcmcabn$dags[prob.1],ncol = sum(m.1),byrow = TRUE), 1, prod)
+      res.2 <- apply(matrix(data = mcmcabn$dags[prob.2],ncol = sum(m.2),byrow = TRUE), 1, prod)
+
+      out <- sum(res.1*res.2)/n
+      return(out)
+
+    }else{
+
+
+  m <- formula.mcmcabn(f = formula,name = names(mcmcabn$dist))
+
+  #creat array
+  n <- length(mcmcabn$scores)
+  n.var <- length(dist)
+  m.array <- array(data = 0,dim = c(n.var,n.var,n))
+  for(i in 1:n.var){
+    for(j in 1:n.var){
+      if(m[i,j]==1){m.array[i,j,]<-1}
+    }
+  }
+
+  prob <- which(x = m.array==1,arr.ind = TRUE)
+
+  out <- sum(apply(matrix(data = mcmcabn$dags[prob],ncol = sum(m),byrow = TRUE), 1, prod))/n
+
+  return(out)
+
+    }
+  }
 }#eof

@@ -1,21 +1,15 @@
 ###############################################################################
 ## print.mcmcabn.R ---
 ## Author          : Gilles Kratzer
-## Last modified   : 05/02/2018
+## Last modified   : 05/02/2019
 ##                 :
 ###############################################################################
 
-print.varrank <- function(x, digits=5, ...){
-
-  out <- as.matrix(round(t(diag(x[[2]])),digits = digits))
-
-  if(!is.null(rownames(out))) {
-  rownames(out)<-c("Scores")
-  cat("Ordered variables (decreasing importance):\n \n")
-  print(out, ...)
-  }else{
-    print(x[[1]], ...)
-  }
+print.mcmcabn <- function(x, ...){
+  cat("Posterior Bayesian network score estimated using MCMC:")
+  cat("Number of Burn in steps: ",(x$burnin),"\n",sep = "")
+  cat("Number of MCMC steps: ",(x$iterations),"\n",sep = "")
+  cat("Thinning: ",(x$thinning),"\n\n",sep = "")
 
   invisible(x)
 

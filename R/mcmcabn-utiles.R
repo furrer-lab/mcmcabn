@@ -37,8 +37,6 @@ formula.mcmcabn<-function(f, name){
   f<-as.character(f)
 
   ##tests for consistence ----------------------------------------------------------------------
-  ##start as a formula
-  if(!grepl('~',f[1],fixed = T)){stop("DAG specifications should start with a ~")}
 
   ##transformation name + or | or : or . or name to name_name
   if(sum((c("+", "|", ":", ".") %in% unlist(strsplit(name,split = c("")))))!=0){
@@ -69,7 +67,7 @@ formula.mcmcabn<-function(f, name){
 
   ##nothing more than name variable in the dag formula
   tmp.test<-strsplits(x = f[[2]],splits = c("+", "|", ":", "."), fixed=TRUE)
-  if(sum(!(tmp.test %in% name))!=0){stop("DAG formulation contains some variables not in provided names")}
+  if(sum(!(tmp.test %in% name))!=0){stop("Formula contains some variables not used in the mcmcabn search")}
   ##End of tests for consistence ----------------------------------------------------------------
 
   ##creat the void matrix

@@ -1,0 +1,21 @@
+title: mcmcabn
+url: 
+
+authors:
+  Gilles Kratzer:
+    href: "https://gilleskratzer.netlify.com/"
+
+navbar:
+  type: inverse
+  left:
+    - icon: fa-home
+      href: index.html
+    - icon: fa-newspaper-o
+      text: "news"
+      href: news/index.html
+    - icon: fa-file-code-o
+      text: "functions"
+      href: reference/index.html
+    - icon: fa-gitlab fa-lg
+      text: "gitlab"
+      href: https://git.math.uzh.ch/gkratz/mcmcabn

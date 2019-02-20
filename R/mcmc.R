@@ -1,7 +1,7 @@
 ################################################################################
-## mcmc.R ---
+## mcmcabn.R ---
 ## Author          : Gilles Kratzer
-## Document created: 22/10/2018
+## Document created: 22/10/2019
 ## -
 ################################################################################
 
@@ -10,7 +10,7 @@
 ##
 ##-------------------------------------------------------------------------
 
-mcmc <- function(score.cache = NULL,
+mcmcabn <- function(score.cache = NULL,
                  score = "mlik",
                  data.dists = NULL,
                  max.parents = 1,
@@ -201,8 +201,10 @@ switch (method.choice, "MC3" = {
             alpha = out.alpha,
             method = out.method,
             rejection = out.rejection,
-            iterations = mcmc.scheme[1]*mcmc.scheme[2],
-            thinning = mcmc.scheme[2]
+            iterations = mcmc.scheme[1]*(mcmc.scheme[2]+1),
+            thinning = mcmc.scheme[2],
+            burnin = mcmc.scheme[3],
+            dist = data.dists
             )
 
   class(out) <- "mcmcabn"

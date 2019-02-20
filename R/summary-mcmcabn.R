@@ -5,31 +5,27 @@
 ##                 :
 ###############################################################################
 
-summary.mcmcabn <- function(object, ...){
+summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975), ...){
 
-  cat("Number of MCMC steps: ",length(object$scores),"\n",sep = "")
+  cat("MCMC summary:\n",sep = "")
 
+  cat("Number of Burn in steps: ",(object$burnin),"\n",sep = "")
+  cat("Number of MCMC steps: ",(object$iterations),"\n",sep = "")
+  cat("Thinning: ",(object$thinning),"\n\n",sep = "")
 
+  cat("Maximum score: ", max(object$scores),"\n",sep = "")
+  cat("Empirical mean: ", mean(object$scores),"\n",sep = "")
+  cat("Empirical standard deviation: ", sd(object$scores),"\n",sep = "")
+  #cat("Standard error of the mean: ", sd(object$scores)/sqrt(object$iterations),"\n\n",sep = "")
 
-  if(object$algorithm=="forward") out1 <- as.matrix(round(t(diag(object$distance.m)),digits = digits))
-  if(object$algorithm=="backward") out1 <- as.matrix(round(t(diag(object$distance.m[dim(object$distance.m)[2]:1,])),digits = digits))
+  cat("Quantiles of the posterior network score:\n")
 
-  out2<-as.matrix(round(object$distance.m,digits = digits))
-  out2[!is.finite(out2)] <- " "
-  out2 <- as.data.frame(out2)
-  rownames(out1)<-c("Scores")
-
-  cat("Number of variables ranked: ",dim(out1)[2],"\n",sep = "")
-  cat(object[[3]], " search using ", object[[4]]," method \n",sep = "")
-  cat("(",object[[5]]," scheme) \n \n",sep = "")
-
-  if(object[[3]]=="forward") cat("Ordered variables (decreasing importance):\n")
-  if(object[[3]]=="backward") cat("Ordered variables (increasing importance):\n")
-
-  print(out1, ...)
-  cat("\n ---")
-  cat("\n \n Matrix of scores: \n")
+  out2<-matrix(data = quantile(x = object$scores,probs = quantiles),nrow = 1,ncol = length(quantiles),dimnames = list("BN score", quantiles))
 
   print(out2, ...)
+
+  cat("\n\nAcceptance rate: ", 1-mean(object$rejection),"\n",sep = "")
+  cat("Sample size adjusted for autocorrelation: ", unname(effectiveSize(mcmc.out$scores)),"\n",sep = "")
+
 
 }#EOF

@@ -13,15 +13,20 @@ bibliography: bib_mcmcabn.bib
 ```{r setup, include = FALSE, cache = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE, 
-  comment = "#>", 
-  fig.width = 6, fig.height = 6, fig.align = "center"
+  comment = "#>",fig.width = 6, fig.height = 6, fig.align = "center"
 )
 options(digits = 3)
 ```
 
 **What is the package design for?**
 
-The three main problems addressed by this R package are: 1. selecting the most probable structure based on a cache of pre-computed scores, 2. controlling for overfitting, and 3. sampling the landscape of high scoring networks which can be used as an alternative to parametric bootstrapping. The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only **one** structure! 
+The three main problems addressed by this R package are: 
+
+1. selecting the most probable structure based on a cache of pre-computed scores
+2. controlling for overfitting
+3. sampling the landscape of high scoring networks which can be used as an alternative to parametric bootstrapping. 
+
+The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only **one** structure! 
 
 **How does it work?**
 
@@ -82,8 +87,8 @@ plotabn(dag.m = ~Asia|Tuberculosis +
           Bronchitis|Dyspnea,
         data.dists = dist,
         edgedir = "cp",
-        fontsize.node = 20,
-        edge.arrowwise = 3)
+        fontsize.node = 10,
+        edge.arrowwise = 1)
 ```
 
 
@@ -96,25 +101,36 @@ bsc.compute <- buildscorecache(data.df = asia,
                                  max.parents = 2)
 ```
 
-Let us use the *mcmc()* function. One needs to define the score used (here is the marginal likelihood `mlik`). The maximum of number of parent per node (same as the one used in *buildscorecache()*). The MCMC learning scheme: number of MCMC samples, number of thinned sampled (to avoid autocorrelation) and the length of the burn in phase. We decide to initiate the algorithm with a random dag `start.dag = "random"`. The probability for the REV and the MBR jumps are set to 5%. During first searches, it is a good idea to keep those probability low. Indeed, REV and MBR are computationally costly. We select the Koivisto prior (`prior.choice = 2`). 
+Let us use the *mcmc()* function. One needs to define the score used (here is the marginal likelihood `mlik`). The maximum of number of parent per node (same as the one used in *buildscorecache()*). The MCMC learning scheme: number of MCMC samples, number of thinned sampled (to avoid autocorrelation) and the length of the burn in phase. Here we choose: 500 returned MCMC steps and 10 thinned steps in between. This means that 5000 = 10*500 total MCMC steps have been performed. The burn in phase is 500 steps. We decide to initiate the algorithm with a random dag `start.dag = "random"`. This means that the function will randomly select a valid DAG. In this context, valid means no cycle and an appropriate max number of parent. The probability for the REV and the MBR jumps are set to 5%. It is usually a good idea to keep those probability low. Indeed, REV and MBR are computationally costly. We select the Koivisto prior (`prior.choice = 2`).
 
-```{r}
-mcmc.out <- mcmc(score.cache = bsc.compute,
+Let us run this search ...
+
+```{r, eval=FALSE}
+mcmc.out <- mcmcabn(score.cache = bsc.compute,
                   score = "mlik",
                   data.dists = dist,
                   max.parents = 2,
-                  mcmc.scheme = c(500,10,500),
+                  mcmc.scheme = c(10000,9,1000),
                   seed = 42,
                   verbose = FALSE,
                   start.dag = "random",
-                  prob.rev = 0.05,
-                  prob.mbr = 0.05, 
+                  prob.rev = 0.025,
+                  prob.mbr = 0.025, 
                   prior.choice = 2)
 ```
 
-We can check that we reach the maximum possible DAG score even with a small number of MCMC steps.
+The function *mcmcabn()* returns a list with multiple entries: "dags", "scores", "alpha" and "method".
+
+- dags: is the list of sampled DAGs.
+- scores is the list of DAGs scores.
+- alpha is the acceptance probability of the Metropolis-Hasting sampler.
+- method is the algorithm chosen for the index MCMC step.
+
+The object `mcmc.out` is of class `mcmcabn`. We can check that we reach the maximum possible posterior DAG score even with a small number of MCMC steps.
 
 ```{r}
+##to speed up building of the vignette, we store the output
+load(file = "../data/mcmc_run_asia.rda")
 
 #maximum score get from the MCMC sampler
 max(mcmc.out$scores)
@@ -124,28 +140,59 @@ dag <- mostprobable(score.cache = bsc.compute)
 fitabn(dag.m = dag,data.df = asia,data.dists = dist)$mlik
 ```
 
-
-
-The function *mcmc()* returns a list with multiple entries: "dags", "scores", "alpha" and "method".
-
-- dags: is the list of sampled DAGs.
-- scores is the list of DAGs scores.
-- alpha is the acceptance probability of the Metropolis-Hasting sampler.
-- method is the algorithm chosen for the index MCMC step.
-
-One can plot the output using *plot()*
+One can plot the output using the *plot()*. On the graph below, one can see the trace plot of the posterior structure score. The dashed red line is the maximum reached score (as expected = -11151). The colored dot on the trace plot indicate when different methods have been used. The densities on the left represent the relative occuring frequencies of the methods. 
 
 ```{r}
 plot(mcmc.out)
 ```
 
-One can also plot the cumulative best score over the MCMC steps.
+One can also plot the cumulative best score over the MCMC steps. On this graph one can see the cumulated maximum posterior structure score (as expected = -11151). The dashed red line is the maximum reached score. The colored dot on the trace plot indicate when different methods have been used.
 
 ```{r}
 plot(mcmc.out,max.score = TRUE)
 ```
 
-As one can see the def
-## Alternative approaches
+On can also plot the summary of the MCMC run:
+
+```{r}
+summary(mcmc.out)
+```
+
+The chosen number of MCMC steps is certainly not sufficient to draw any valid conclusion form the posterior sample. But one can still query it. Below is displayed the individual frequencies of the arcs.
+
+```{r}
+query(mcmcabn = mcmc.out)
+```
+
+
+The `query()` function recognize fomula statements. So it is possible to explicitelly query: **what is the probability of LungCancer node being children of the Smoking node?**
+
+```{r}
+query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking)
+```
+This means that an arrow from Smoking to LungCancer appears in `r query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking,dist = dist)*100`% of the sampled DAGs. 
+
+One can also ask more complicated strctural requests. If want to know **what is the probability of Smoking node being parent of both LungCancer and Bronchitis node?**
+
+```{r}
+query(mcmcabn = mcmc.out,formula = ~ LungCancer|Smoking+Bronchitis|Smoking)
+```
+
+It means that an arrow from Smoking to LungCancer **and** an arrow from Smoking to Bronchitis appears in `r query(mcmcabn = mcmc.out,formula = ~ LungCancer|Smoking+Bronchitis|Smoking,dist = dist)*100`% of the sampled DAGs. This probability cannot be read in the first matrix above. Indeed, it is a joint statement. 
+
+If one want to query 
+
+```{r}
+query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking+Bronchitis|Smoking-Tuberculosis|Smoking-XRay|Bronchitis)
+```
+
+
+## Technical fundations
+
+This part aimed at describing the implemented methodology in *mcmcabn*. 
+
+### Algorithms
+
+### Prior
 
 # Bibliography

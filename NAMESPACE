@@ -1,10 +1,12 @@
-export(mcmc,
-query
+export(mcmcabn,
+query,
+plot.mcmcabn
 )
        
        importFrom(gRbase, topoSortMAT)
        importFrom(stats,rbinom)
        importFrom(ggplot2,ggplot)
+       importFrom(coda,effectiveSize)
        import(abn)
        import(ggpubr)
        import(cowplot)
@@ -12,4 +14,6 @@ query
        
        
 #methods for class mcmcabn
+S3method(plot, mcmcabn)
+S3method(summary, mcmcabn)
 S3method(plot, mcmcabn)
