@@ -66,7 +66,7 @@ library(ggpubr) #plotting
 library(cowplot) #plotting
 
 #renaming columns of the dataset
-colnames(asia)<-c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+colnames(asia) <- c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
 
 #lets define the distribution list
 dist <- list(Asia = "binomial",
@@ -111,12 +111,12 @@ mcmc.out <- mcmcabn(score.cache = bsc.compute,
                   data.dists = dist,
                   max.parents = 2,
                   mcmc.scheme = c(10000,9,1000),
-                  seed = 42,
+                  seed = 6,
                   verbose = FALSE,
                   start.dag = "random",
-                  prob.rev = 0.025,
-                  prob.mbr = 0.025, 
-                  prior.choice = 2)
+                  prob.rev = 0.005,
+                  prob.mbr = 0.005, 
+                  prior.choice = 1)
 ```
 
 The function *mcmcabn()* returns a list with multiple entries: "dags", "scores", "alpha" and "method".
@@ -170,7 +170,7 @@ The `query()` function recognize fomula statements. So it is possible to explici
 ```{r}
 query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking)
 ```
-This means that an arrow from Smoking to LungCancer appears in `r query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking,dist = dist)*100`% of the sampled DAGs. 
+This means that an arrow from Smoking to LungCancer appears in `r query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking)*100`% of the sampled DAGs. 
 
 One can also ask more complicated strctural requests. If want to know **what is the probability of Smoking node being parent of both LungCancer and Bronchitis node?**
 
@@ -178,20 +178,39 @@ One can also ask more complicated strctural requests. If want to know **what is 
 query(mcmcabn = mcmc.out,formula = ~ LungCancer|Smoking+Bronchitis|Smoking)
 ```
 
-It means that an arrow from Smoking to LungCancer **and** an arrow from Smoking to Bronchitis appears in `r query(mcmcabn = mcmc.out,formula = ~ LungCancer|Smoking+Bronchitis|Smoking,dist = dist)*100`% of the sampled DAGs. This probability cannot be read in the first matrix above. Indeed, it is a joint statement. 
+It means that an arrow from Smoking to LungCancer **and** an arrow from Smoking to Bronchitis appears in `r query(mcmcabn = mcmc.out,formula = ~ LungCancer|Smoking+Bronchitis|Smoking)*100`% of the sampled DAGs. This probability cannot be read in the first matrix above. Indeed, it is a joint statement. 
 
-If one want to query 
+If one want to query positive and negative statements such as **What is the probability of previous statement when there is no arc from Smoking to Tuberculosis and from Bronchitis to XRay?**
 
 ```{r}
 query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking+Bronchitis|Smoking-Tuberculosis|Smoking-XRay|Bronchitis)
 ```
+Essentially zero! 
 
+### Formula statement: tutorial
+
+The **formula** statement has been designed to ease querying over the MCMC sample. It  without explicitly 
+writing an adjacency matrix (which can be painful when the number of variables 
+increases). The `formula` argument can be provided using typically a formula like:
+~ node1|parent1:parent2 + node2:node3|parent3. The formula statement has to 
+start with `~`. In this example, node1 has two parents (parent1 and parent2). 
+node2 and node3 have the same parent3. The parents names have to exactly match 
+those given in name. `:` is the separator between either children or parents, 
+`|` separates children (left side) and parents (right side), `+` separates 
+terms, `.` replaces all the variables in name. Additionnaly, when one want to exclude an arc simply put `-` in front of that statement. Then a formula like:
+~ -node1|parent1 exclude all DAGs that have an arc between parent1 and node1. Alternativelly, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. the 1 indicates the requested arcs, the -1 the excludes and the 0 all other entries that are not subject to constrain. The rows indicated the set of parents of the index nodes. The order of rows and column should be the same as the one used in the `mcmcabn()` function in the `data.dist` argument. the The matrix should not be named but be squared.
 
 ## Technical fundations
 
-This part aimed at describing the implemented methodology in *mcmcabn*. 
+This part aimed at describing the implemented methodology in *mcmcabn*. The rational for mcmcabn is that MCMC over DAGs allow the user to query the familly of high scoring DAGs and then draw more general conclusion than using only one DAG. The rational for using structural algorithms for sampling the DAG space and not the classical node odering MCMC described by Friedman and Koller (2003) is that it biased. Additionaly, it is not transparent regarding the prior. One characteristic of systems epidemiology dataset is that data are scarce, then in a Bayesian setting the prior play a major role to model complex systems. Finally, structural approaches allows user defined prior which is of great interest.
+
+Classically, structure MCMC is done using the algorithm described by Madigan and York (1995) and Giudici and Castelo (2003). It is called the Monte Carlo Markov Chain Model Choice (MC^3). It is an algorithm based on a single edge move: deletion, addition or reversal. This algorithm is known to be slow in mixing and easily stuck in local maxima. Then updates have been proposed. The ideas is to perform a drastic change in the proposed DAG in order to cross low probability regions easily. 
 
 ### Algorithms
+
+Two structurally transparent workarounds have been proposed: the new edge reversal move (REV) and the Markov blanket resampling (MBR). The former advocates to make a reversal move in resampling the parent set. Indeed, the classical reversal move depends on the global configuration of the parents and children, and then fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. It is know to be unbiased but the assumption of ergodicity do not necessarily hold. In the latter the same idea is applied but to the entire Markov blanket of a randomly chosen node.
+
+We believe that having those three algorithm in a unique function with user adjustable relative frequency could only lead to better results. Indeed, those three algorithm work very differently, then it is assumed by the authors that they could be complementary
 
 ### Prior
 

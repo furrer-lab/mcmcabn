@@ -7,7 +7,7 @@
 
 plot.mcmcabn <- function(x,
                          max.score = FALSE,
-                      ...){
+                         ...){
   dta <- data.frame(x[-1])
   dta$X <- 1:length(x$scores)
   max.score. <- max(x$scores)

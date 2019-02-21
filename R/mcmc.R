@@ -145,6 +145,7 @@ switch (method.choice, "MC3" = {
     }#EOF
 
   out.scores[1] <- score
+  out.dags[,,1] <- dag.tmp
 
   ###EOF: Burnin phase!
 

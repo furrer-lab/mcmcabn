@@ -7,7 +7,6 @@
 ##Purpose: Test the mcmcabn sofware
 
 Sys.setenv("R_TESTS" = "")
-library(datasets)
 library(testthat)
 
 ##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -21,4 +20,23 @@ test_that("mc3",{
 
 })
 
+test_that("REV",{
+
+
+})
+
+test_that("MBR",{
+
+
+})
+
+test_that("mcmcabn",{
+
+
+})
+
+test_that("query",{
+
+
+})
 

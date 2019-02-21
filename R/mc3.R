@@ -122,6 +122,7 @@ mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior.choice,
       prior.Gprime <- sum(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
     }
 
+    #user prior
     if(prior.choice==3){
       prior.G <- sum(prior.lambda * exp(-prior.lambda*abs(dag.tmp[a,]-prior.lambda[a,])),prior.G)
       prior.Gprime <-sum(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)

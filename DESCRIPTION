@@ -1,6 +1,6 @@
 Package: mcmcabn
 Title: Flexible implementation of a structural MCMC sampler for DAGs
-Version: 0.0.0.9000
+Version: 0.1
 Authors@R: c(person("Gilles", "Kratzer", role = c("aut", "cre"),
              email = "gilles.kratzer@math.uzh.ch",
              comment = c(ORCID = "0000-0002-5929-8935")),
@@ -10,10 +10,12 @@ Authors@R: c(person("Gilles", "Kratzer", role = c("aut", "cre"),
 Author: Gilles Kratzer [aut, cre] (<https://orcid.org/0000-0002-5929-8935>), 
         Reinhard Furrer [ctb] (<https://orcid.org/0000-0002-6319-2332>)
 Maintainer: Gilles Kratzer <gilles.kratzer@math.uzh.ch>
-Description: Flexible implementation of a structural MCMC sampler for DAGs. It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <doi:10.1007/s10994-008-5057-7> and the Markov blanket resampling from Su and Borsuk (2016) <doi:>. The two main problems that can be addressed by this package is selecting the most probable structure based on a cache of pre-computed scores and the sampling of the landscape of high scoring networks which can be used as an alternative to parametric bootstrapping. 
-Depends: R (>= 3.5.1)
+Description: Flexible implementation of a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling from Su and Borsuk (2016). It supports three priors: the one from Koivisto and Sood (2004), an uninformative prior and a user defined prior. The three main problems that can be addressed by this R package is selecting the most probable structure based on a cache of pre-computed scores, controlling for overfitting and sampling the landscape of high scoring structures which can be used as an alternative to parametric bootstrapping and allow the end user to make model averaging with DAGs.
+Depends: R (>= 3.5.0)
 License: GPL-3
 Encoding: UTF-8
 LazyData: true
-Imports: gRbase, abn, bnlearn, coda, ggplot2, ggpubr, cowplot
+Imports: gRbase, abn, coda, ggplot2, ggpubr, cowplot
+Suggests: bnlearn, knitr, rmarkdown
 RoxygenNote: 6.1.1
+VignetteBuilder: knitr

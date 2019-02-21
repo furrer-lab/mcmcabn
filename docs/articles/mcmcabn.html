@@ -57,7 +57,7 @@
   </a>
 </li>
 <li>
-  <a href="https://git.math.uzh.ch/gkratz/varrank">
+  <a href="https://git.math.uzh.ch/gkratz/mcmcabn">
     <span class="fa fa-gitlab fa-lg"></span>
      
     gitlab
@@ -89,7 +89,13 @@
     
     
 <p><strong>What is the package design for?</strong></p>
-<p>The three main problems addressed by this R package are: 1. selecting the most probable structure based on a cache of pre-computed scores, 2. controlling for overfitting, and 3. sampling the landscape of high scoring networks which can be used as an alternative to parametric bootstrapping. The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only <strong>one</strong> structure!</p>
+<p>The three main problems addressed by this R package are:</p>
+<ol style="list-style-type: decimal">
+<li>selecting the most probable structure based on a cache of pre-computed scores</li>
+<li>controlling for overfitting</li>
+<li>sampling the landscape of high scoring networks which can be used as an alternative to parametric bootstrapping.</li>
+</ol>
+<p>The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only <strong>one</strong> structure!</p>
 <p><strong>How does it work?</strong></p>
 <p>The <em>mcmcabn</em> R package takes a cache of pre-computed score as input (possibly computed using <strong>buildscorecache()</strong> function from <em>abn</em> R package). Then <em>mcmcabn</em> generates Monte Carlo Markoc Chain (MCMC) samples from the posterior distribution of the most supported Directed Acyclic Graphs (DAGs). To do so user should choose a structural prior and a learning scheme. <em>mcmcabn</em> is equipped with multiple structural priors: the so-called Koivisto prior, an uninformative prior, the Ellis prior, a modular flat prior and a possibly user define prior and three algorithms for inferring the structure of Bayesian networks: the classical Monte Carlo Markov Chain Model Choice (MC^3), the new edge reversal (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016).</p>
 <p><strong>What are the R package functionalities?</strong></p>
@@ -151,12 +157,12 @@ bsc.compute &lt;-<span class="st"> </span><span class="kw"><a href="https://www.
                   <span class="dt">score =</span> <span class="st">"mlik"</span>,
                   <span class="dt">data.dists =</span> dist,
                   <span class="dt">max.parents =</span> <span class="dv">2</span>,
-                  <span class="dt">mcmc.scheme =</span> <span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/c">c</a></span>(<span class="dv">1000</span>,<span class="dv">9</span>,<span class="dv">500</span>),
+                  <span class="dt">mcmc.scheme =</span> <span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/c">c</a></span>(<span class="dv">10000</span>,<span class="dv">9</span>,<span class="dv">1000</span>),
                   <span class="dt">seed =</span> <span class="dv">42</span>,
                   <span class="dt">verbose =</span> <span class="ot">FALSE</span>,
                   <span class="dt">start.dag =</span> <span class="st">"random"</span>,
-                  <span class="dt">prob.rev =</span> <span class="fl">0.05</span>,
-                  <span class="dt">prob.mbr =</span> <span class="fl">0.05</span>, 
+                  <span class="dt">prob.rev =</span> <span class="fl">0.025</span>,
+                  <span class="dt">prob.mbr =</span> <span class="fl">0.025</span>, 
                   <span class="dt">prior.choice =</span> <span class="dv">2</span>)</code></pre></div>
 <p>The function <em>mcmcabn()</em> returns a list with multiple entries: “dags”, “scores”, “alpha” and “method”.</p>
 <ul>
@@ -166,7 +172,10 @@ bsc.compute &lt;-<span class="st"> </span><span class="kw"><a href="https://www.
 <li>method is the algorithm chosen for the index MCMC step.</li>
 </ul>
 <p>The object <code>mcmc.out</code> is of class <code>mcmcabn</code>. We can check that we reach the maximum possible posterior DAG score even with a small number of MCMC steps.</p>
-<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="co">#maximum score get from the MCMC sampler</span>
+<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r">##to speed up building of the vignette, we store the output
+<span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/load">load</a></span>(<span class="dt">file =</span> <span class="st">"../data/mcmc_run_asia.rda"</span>)
+
+<span class="co">#maximum score get from the MCMC sampler</span>
 <span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/Extremes">max</a></span>(mcmc.out<span class="op">$</span>scores)
 <span class="co">#&gt; [1] -11151</span>
 
@@ -176,7 +185,7 @@ dag &lt;-<span class="st"> </span><span class="kw"><a href="https://www.rdocumen
 <span class="co">#&gt; Total sets g(S) to be evaluated over: 256</span>
 <span class="kw"><a href="https://www.rdocumentation.org/packages/abn/topics/fitabn">fitabn</a></span>(<span class="dt">dag.m =</span> dag,<span class="dt">data.df =</span> asia,<span class="dt">data.dists =</span> dist)<span class="op">$</span>mlik
 <span class="co">#&gt; [1] -11151</span></code></pre></div>
-<p>One can plot the output using the <em>plot()</em>. On the graph below, one can see the trace plot of the posterior structure score. The dashed red line is the maximum reached score (as expected = -11151). The colored dot on the trace plot indicate when different methods have been used. The densities on the left represent the relative occurence frequencies of the methods.</p>
+<p>One can plot the output using the <em>plot()</em>. On the graph below, one can see the trace plot of the posterior structure score. The dashed red line is the maximum reached score (as expected = -11151). The colored dot on the trace plot indicate when different methods have been used. The densities on the left represent the relative occuring frequencies of the methods.</p>
 <div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw"><a href="https://www.rdocumentation.org/packages/graphics/topics/plot">plot</a></span>(mcmc.out)</code></pre></div>
 <p><img src="mcmcabn_files/figure-html/unnamed-chunk-7-1.png" width="576" style="display: block; margin: auto;"></p>
 <p>One can also plot the cumulative best score over the MCMC steps. On this graph one can see the cumulated maximum posterior structure score (as expected = -11151). The dashed red line is the maximum reached score. The colored dot on the trace plot indicate when different methods have been used.</p>
@@ -185,30 +194,61 @@ dag &lt;-<span class="st"> </span><span class="kw"><a href="https://www.rdocumen
 <p>On can also plot the summary of the MCMC run:</p>
 <div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/summary">summary</a></span>(mcmc.out)
 <span class="co">#&gt; MCMC summary:</span>
-<span class="co">#&gt; Number of Burn in steps: 500</span>
-<span class="co">#&gt; Number of MCMC steps: 10000</span>
+<span class="co">#&gt; Number of Burn in steps: 1000</span>
+<span class="co">#&gt; Number of MCMC steps: 1e+05</span>
 <span class="co">#&gt; Thinning: 9</span>
 <span class="co">#&gt; </span>
 <span class="co">#&gt; Maximum score: -11151</span>
-<span class="co">#&gt; Empirical mean: -11683</span>
-<span class="co">#&gt; Empirical standard deviation: 524</span>
+<span class="co">#&gt; Empirical mean: -11675</span>
+<span class="co">#&gt; Empirical standard deviation: 531</span>
 <span class="co">#&gt; Quantiles of the posterior network score:</span>
 <span class="co">#&gt;           0.025   0.25    0.5   0.75  0.975</span>
-<span class="co">#&gt; BN score -12827 -12187 -11499 -11271 -11159</span>
+<span class="co">#&gt; BN score -13023 -12127 -11466 -11263 -11156</span>
 <span class="co">#&gt; </span>
 <span class="co">#&gt; </span>
-<span class="co">#&gt; Acceptance rate: 0.303</span>
-<span class="co">#&gt; Sample size adjusted for autocorrelation: 97</span></code></pre></div>
-<p>The chosen number of MCMC steps is certainly not sufficient to draw any valid conclusion form the posterior sample. But one can still query it.</p>
-<p>If one want to know <em>what is the probability of LungCancer node being </em></p>
-<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw">query</span>(<span class="dt">mcmcabn =</span> mcmc.out,<span class="dt">formula =</span> <span class="op">~</span>LungCancer<span class="op">|</span>Smoking,<span class="dt">dist =</span> dist)
-<span class="co">#&gt; [1] 0.409</span></code></pre></div>
-<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw">query</span>(<span class="dt">mcmcabn =</span> mcmc.out,<span class="dt">formula =</span> <span class="op">~</span>LungCancer<span class="op">|</span>Smoking<span class="op">+</span>Smoking<span class="op">|</span>LungCancer,<span class="dt">dist =</span> dist)
-<span class="co">#&gt; [1] 0.686</span></code></pre></div>
+<span class="co">#&gt; Acceptance rate: 0.25</span>
+<span class="co">#&gt; Sample size adjusted for autocorrelation: 439</span></code></pre></div>
+<p>The chosen number of MCMC steps is certainly not sufficient to draw any valid conclusion form the posterior sample. But one can still query it. Below is displayed the individual frequencies of the arcs.</p>
+<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw">query</span>(<span class="dt">mcmcabn =</span> mcmc.out)
+<span class="co">#&gt;                Asia Smoking Tuberculosis LungCancer Bronchitis Either</span>
+<span class="co">#&gt; Asia         0.0000  0.0438       0.1008     0.0430     0.0406 0.0766</span>
+<span class="co">#&gt; Smoking      0.0130  0.0000       0.0435     0.2718     0.3458 0.1531</span>
+<span class="co">#&gt; Tuberculosis 0.0303  0.1824       0.0000     0.3291     0.0083 0.4575</span>
+<span class="co">#&gt; LungCancer   0.0078  0.4355       0.1595     0.0000     0.0400 0.3393</span>
+<span class="co">#&gt; Bronchitis   0.0162  0.5455       0.0112     0.0533     0.0000 0.1163</span>
+<span class="co">#&gt; Either       0.0099  0.2340       0.2737     0.3036     0.0746 0.0000</span>
+<span class="co">#&gt; XRay         0.0164  0.2201       0.2814     0.2405     0.0429 0.4167</span>
+<span class="co">#&gt; Dyspnea      0.0102  0.1868       0.0916     0.1908     0.5922 0.4002</span>
+<span class="co">#&gt;                XRay Dyspnea</span>
+<span class="co">#&gt; Asia         0.0519  0.0515</span>
+<span class="co">#&gt; Smoking      0.1100  0.1712</span>
+<span class="co">#&gt; Tuberculosis 0.1814  0.1053</span>
+<span class="co">#&gt; LungCancer   0.2143  0.2009</span>
+<span class="co">#&gt; Bronchitis   0.0559  0.3156</span>
+<span class="co">#&gt; Either       0.3485  0.3162</span>
+<span class="co">#&gt; XRay         0.0000  0.1158</span>
+<span class="co">#&gt; Dyspnea      0.1415  0.0000</span></code></pre></div>
+<p>The <code>query()</code> function recognize fomula statements. So it is possible to explicitelly query: <strong>what is the probability of LungCancer node being children of the Smoking node?</strong></p>
+<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw">query</span>(<span class="dt">mcmcabn =</span> mcmc.out,<span class="dt">formula =</span> <span class="op">~</span>LungCancer<span class="op">|</span>Smoking)
+<span class="co">#&gt; [1] 0.435</span></code></pre></div>
+<p>This means that an arrow from Smoking to LungCancer appears in 43.546% of the sampled DAGs.</p>
+<p>One can also ask more complicated strctural requests. If want to know <strong>what is the probability of Smoking node being parent of both LungCancer and Bronchitis node?</strong></p>
+<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw">query</span>(<span class="dt">mcmcabn =</span> mcmc.out,<span class="dt">formula =</span> <span class="op">~</span><span class="st"> </span>LungCancer<span class="op">|</span>Smoking<span class="op">+</span>Bronchitis<span class="op">|</span>Smoking)
+<span class="co">#&gt; [1] 0.229</span></code></pre></div>
+<p>It means that an arrow from Smoking to LungCancer <strong>and</strong> an arrow from Smoking to Bronchitis appears in 22.868% of the sampled DAGs. This probability cannot be read in the first matrix above. Indeed, it is a joint statement.</p>
+<p>If one want to query positive and negative statements such as <strong>What is the probability of previous statement when there is no arc from Smoking to Tuberculosis and from Bronchitis to XRay?</strong></p>
+<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw">query</span>(<span class="dt">mcmcabn =</span> mcmc.out,<span class="dt">formula =</span> <span class="op">~</span>LungCancer<span class="op">|</span>Smoking<span class="op">+</span>Bronchitis<span class="op">|</span>Smoking<span class="op">-</span>Tuberculosis<span class="op">|</span>Smoking<span class="op">-</span>XRay<span class="op">|</span>Bronchitis)
+<span class="co">#&gt; [1] 9e-04</span></code></pre></div>
+<p>Essentially zero!</p>
+<div id="formula-statement-tutorial" class="section level3">
+<h3 class="hasAnchor">
+<a href="#formula-statement-tutorial" class="anchor"></a>Formula statement: tutorial</h3>
+<p>The <strong>formula</strong> statement has been designed to ease querying over the MCMC sample. It without explicitly writing an adjacency matrix (which can be painful when the number of variables increases). The <code>formula</code> argument can be provided using typically a formula like: ~ node1|parent1:parent2 + node2:node3|parent3. The formula statement has to start with <code>~</code>. In this example, node1 has two parents (parent1 and parent2). node2 and node3 have the same parent3. The parents names have to exactly match those given in name. <code>:</code> is the separator between either children or parents, <code>|</code> separates children (left side) and parents (right side), <code>+</code> separates terms, <code>.</code> replaces all the variables in name. Additionnaly, when one want to exclude an arc simply put <code>-</code> in front of that statement. Then a formula like: ~ -node1|parent1 exclude all DAGs that have an arc between parent1 and node1. Alternativelly, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. the 1 indicates the requested arcs, the -1 the excludes and the 0 all other entries that are not subject to constrain. The rows indicated the set of parents of the index nodes. The order of rows and column should be the same as the one used in the <code><a href="../reference/mcmc.html">mcmcabn()</a></code> function in the <code>data.dist</code> argument. the The matrix should not be named but be squared.</p>
+</div>
 <div id="technical-fundations" class="section level2">
 <h2 class="hasAnchor">
 <a href="#technical-fundations" class="anchor"></a>Technical fundations</h2>
-<p>This part aimed at describing the methodology used to</p>
+<p>This part aimed at describing the implemented methodology in <em>mcmcabn</em>.</p>
 <div id="algorithms" class="section level3">
 <h3 class="hasAnchor">
 <a href="#algorithms" class="anchor"></a>Algorithms</h3>

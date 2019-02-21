@@ -13,17 +13,42 @@
 query <- function(mcmcabn = NULL,
                  formula = NULL){
 
+  if(!(!is.matrix(formula) || !is.null(formula) || !class(formula)=="formula")){stop("Formula statment should be given using either a matrix or a formula. Alternativelly, the argument could be null to return all individual arc support")}
+
+  if(is.matrix(formula)){
+
+    n <- length(mcmcabn$scores)
+    n.var <- length(mcmcabn$dist)
+    m.array <- array(data = 0,dim = c(n.var,n.var,n))
+    for(i in 1:n.var){
+      for(j in 1:n.var){
+        if(formula[i,j]==1){m.array[i,j,]<-1}
+        if(formula[i,j]==-1){m.array[i,j,]<- -1}
+      }
+    }
+
+    prob.1 <- which(x = m.array==1,arr.ind = TRUE)
+    prob.2 <- which(x = m.array==-1,arr.ind = TRUE)
+
+    res.1 <- apply(matrix(data = mcmcabn$dags[prob.1],ncol = sum(m.1),byrow = TRUE), 1, prod)
+    res.2 <- apply(matrix(data = mcmcabn$dags[prob.2],ncol = sum(m.2),byrow = TRUE), 1, prod)
+
+    out <- sum(res.1*res.2)/n
+    return(out)
+  }
+
   if(is.null(formula)){
     out <- apply(mcmcabn$dags,1:2, mean)
     colnames(out)<-rownames(out)<-names(mcmcabn$dist)
     return(out)
 
-  }else{
+  }
+
+  if(class(formula)=="formula"){
 
     f<-as.character(formula)
 
-    ##start as a formula
-    if(!grepl('~',f[1],fixed = TRUE)){stop("DAG specifications should start with a ~")}
+    if(!grepl('~',f[1],fixed = TRUE)){stop("Formula specifications should start with a ~")}
 
     if(grepl('-',f[2],fixed = TRUE)){
 
@@ -77,6 +102,5 @@ query <- function(mcmcabn = NULL,
 
   return(out)
 
-    }
-  }
+    }}
 }#eof

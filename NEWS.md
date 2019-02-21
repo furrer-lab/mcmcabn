@@ -1,3 +1,3 @@
-## mcmcabn 0.0.900:  
+## mcmcabn 0.1:  
 
-* first release on CRAN
+* mcmcabn(), query(), summary(), print() and plot() functions
