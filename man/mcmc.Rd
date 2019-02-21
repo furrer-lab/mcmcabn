@@ -70,8 +70,9 @@ Werhli, A. V., & Husmeier, D. (2007). "Reconstructing gene regulatory networks w
 Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1 - 22. doi:http://dx.doi.org/10.18637/jss.v035.i03.
 }
 
-\donotrun{
+
 \examples{
+\dontrun{
 ## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)
 
 data("mcmc_run_asia")

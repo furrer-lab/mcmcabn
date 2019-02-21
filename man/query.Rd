@@ -53,9 +53,16 @@ query(mcmcabn = mcmc.out)
 ## what is the probability of LungCancer node being children of the Smoking node?
 query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking)
 
-## what is the probability of Smoking node being parent of both LungCancer and Bronchitis node?
-query(mcmcabn = mcmc.out,formula = ~ LungCancer|Smoking+Bronchitis|Smoking)
+## what is the probability of Smoking node being parent of
+## both LungCancer and Bronchitis node?
+query(mcmcabn = mcmc.out,
+formula = ~ LungCancer|Smoking+Bronchitis|Smoking)
 
-## what is the probability of previous statement when there is no arc from Smoking to Tuberculosis and from Bronchitis to XRay?
-query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking+Bronchitis|Smoking-Tuberculosis|Smoking-XRay|Bronchitis)
+## what is the probability of previous statement,
+## when there is no arc from Smoking to Tuberculosis and from Bronchitis to XRay?
+query(mcmcabn = mcmc.out,
+formula = ~LungCancer|Smoking +
+Bronchitis|Smoking -
+Tuberculosis|Smoking -
+XRay|Bronchitis)
 }

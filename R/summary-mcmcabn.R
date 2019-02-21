@@ -25,7 +25,7 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
   print(out2, ...)
 
   cat("\n\nAcceptance rate: ", 1-mean(object$rejection),"\n",sep = "")
-  cat("Sample size adjusted for autocorrelation: ", unname(effectiveSize(mcmc.out$scores)),"\n",sep = "")
+  cat("Sample size adjusted for autocorrelation: ", unname(effectiveSize(object$scores)),"\n",sep = "")
 
 
 }#EOF

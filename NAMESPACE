@@ -8,7 +8,7 @@ plot.mcmcabn
        importFrom(ggplot2,ggplot)
        importFrom(coda,effectiveSize)
        import(abn)
-       importFrom(ggplot2,aes,geom_line,geom_hline,geom_text,geom_point,labs,scale_color_manual,geom_density,scale_fill_manual,coord_flip,scale_colour_manual)
+       importFrom(ggplot2,aes,geom_line,geom_hline,geom_text,geom_point,labs,scale_color_manual,geom_density,scale_fill_manual,coord_flip,scale_colour_manual, aes_string)
        importFrom(ggpubr, theme_pubr)
        importFrom(cowplot, ggdraw, axis_canvas, insert_yaxis_grob)
        importFrom("graphics", "plot")

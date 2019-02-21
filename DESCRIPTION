@@ -1,5 +1,5 @@
 Package: mcmcabn
-Title: Flexible implementation of a structural MCMC sampler for DAGs
+Title: Flexible Implementation of a Structural MCMC Sampler for DAGs
 Version: 0.1
 Authors@R: c(person("Gilles", "Kratzer", role = c("aut", "cre"),
              email = "gilles.kratzer@math.uzh.ch",
@@ -19,3 +19,4 @@ Imports: gRbase, abn, coda, ggplot2, ggpubr, cowplot
 Suggests: bnlearn, knitr, rmarkdown
 RoxygenNote: 6.1.1
 VignetteBuilder: knitr
+URL: https://www.math.uzh.ch/pages/mcmcabn/
