@@ -20,7 +20,7 @@ plot.mcmcabn <- function(x,
     geom_line(alpha = 0.5) +
     geom_hline(yintercept = max.score., linetype="dashed", color = "red", alpha = 0.8) +
     geom_text(aes(0,max.score.,label = round(max.score., digits = 2), vjust = -.5),color="red")+
-    geom_point(data = dta[dta$method %in% c("REV", "MBR"),],aes_string(color = factor("method")))+
+    geom_point(data = dta[dta$method %in% c("REV", "MBR"),],aes_string(color = "factor(method)"))+
     #geom_point(aes(color=as.factor(method)))+
     labs(x = "DAG index", y = "DAG scores",colour="Methods",title = "Trace plot") + theme_pubr() +
     scale_color_manual(values = c("#F2C500", "#56B4E9"))
@@ -46,7 +46,7 @@ p<-ggplot(data = dta,aes_string(x = "X",y = "cummax"))+
   geom_line() +
   geom_hline(yintercept = max.score., linetype="dashed", color = "red", alpha = 0.8) +
   geom_text(aes(0,max.score.,label = round(max.score., digits = 2), vjust = -.5),color="red") +
-  geom_point(data = dta[dta$method %in% c("REV", "MBR"),],aes_string(color = factor("method")))+
+  geom_point(data = dta[dta$method %in% c("REV", "MBR"),],aes_string(color = "factor(method)"))+
   theme_pubr() +
   scale_colour_manual(values = c("#F2C500", "#56B4E9")) +
   labs(x = "DAG index", y = "DAG scores",color="Methods",title = "Trace plot")

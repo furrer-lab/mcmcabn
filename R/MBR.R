@@ -95,22 +95,36 @@ for (j in order.child) {
   #from score take out parent + descendant
   sc.tmp <- sc[score.cache$children==j,]
   sc.tmp <- sc.tmp[sc.tmp[,selected.node]==1,]
-
+#print(class(sc.tmp))
   # remove descendents of i
+
+if(is.null(ncol(sc.tmp))){
+  if(!is.null(descendents.j)){
+    if(length(descendents.j)==1){
+      sc.tmp <- sc.tmp[sc.tmp[descendents.j]==0]
+    }else{
+      sc.tmp <- sc.tmp[sum(sc.tmp[descendents.j]==0)==length(descendents.j)]}
+  }
+}else{
   if(!is.null(descendents.j)){
     if(length(descendents.j)==1){
       sc.tmp <- sc.tmp[sc.tmp[,descendents.j]==0,]
     }else{
       sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.j]==0)==length(descendents.j),]}
   }
+}
+
 
   if(nrow(sc.tmp)>0 || is.vector(sc.tmp)){
+    if(!identical(unname(sc.tmp[length(sc.tmp)]), numeric(0))){
 
     if(is.vector(sc.tmp)){
       new.parent.j <- sc.tmp
       new.parent.j<-new.parent.j[-length(new.parent.j)]
 
       #store partition function
+      #print(sc.tmp[length(sc.tmp)])
+
       score.G[j] <- sc.tmp[length(sc.tmp)]
 
     }else{
@@ -122,7 +136,7 @@ for (j in order.child) {
     }
 
   dag.G.1[j,] <- new.parent.j
-}
+}}
 }}}
 
   dag.MBR <- dag.G.1
@@ -198,16 +212,30 @@ if(!is.character(descendents.j)){
       sc.tmp <- sc.tmp[sc.tmp[,selected.node]==1,]
 
       # remove descendents of j
-      if(!is.null(descendents.j)){
-        if(length(descendents.j)==1){
-          sc.tmp <- sc.tmp[sc.tmp[,descendents.j]==0,]
-        }else{
-          sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.j]==0)==length(descendents.j),]}
+      if(is.null(ncol(sc.tmp))){
+        if(!is.null(descendents.j)){
+          if(length(descendents.j)==1){
+            sc.tmp <- sc.tmp[sc.tmp[descendents.j]==0]
+          }else{
+            sc.tmp <- sc.tmp[sum(sc.tmp[descendents.j]==0)==length(descendents.j)]}
+        }
+
+      }else{
+        if(!is.null(descendents.j)){
+          if(length(descendents.j)==1){
+            sc.tmp <- sc.tmp[sc.tmp[,descendents.j]==0,]
+          }else{
+            sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.j]==0)==length(descendents.j),]}
+        }
       }
 
       dag.G.1[j,] <- dag.tmp[j,]
 
-      score.G.prime[j] <- sum(sc.tmp[,ncol(sc.tmp)])
+      if(is.null(ncol(sc.tmp))){
+  score.G.prime[j] <- sum(sc.tmp[length(sc.tmp)])
+}else{
+  score.G.prime[j] <- sum(sc.tmp[,ncol(sc.tmp)])}
+
     }}}
 
 

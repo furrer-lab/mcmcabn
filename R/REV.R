@@ -31,12 +31,23 @@ sc.tmp <- sc[score.cache$children==selected.edge[2],]
 sc.tmp <- sc.tmp[sc.tmp[,selected.edge[1]]==1,]
 
 # remove descendents of i
-if(!is.null(descendents.M.dot.i)){
-  if(length(descendents.M.dot.i)==1){
-    sc.tmp <- sc.tmp[sc.tmp[,descendents.M.dot.i]==0,]
-  }else{
-    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.dot.i]==0)==length(descendents.M.dot.i),]}
+if(is.null(ncol(sc.tmp))){
+  if(!is.null(descendents.M.dot.i)){
+    if(length(descendents.M.dot.i)==1){
+      sc.tmp <- sc.tmp[sc.tmp[descendents.M.dot.i]==0]
+    }else{
+      sc.tmp <- sc.tmp[sum(sc.tmp[descendents.M.dot.i]==0)==length(descendents.M.dot.i)]}
+  }
+}else{
+  if(!is.null(descendents.M.dot.i)){
+    if(length(descendents.M.dot.i)==1){
+      sc.tmp <- sc.tmp[sc.tmp[,descendents.M.dot.i]==0,]
+    }else{
+      sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.dot.i]==0)==length(descendents.M.dot.i),]}
+  }
 }
+
+
 
 #sample new parent set
 
@@ -105,11 +116,25 @@ n.edges.tilde <- sum(dag.M.tilde)
 sc.tmp <- sc[score.cache$children==selected.edge[1],]
 sc.tmp <- sc.tmp[sc.tmp[,selected.edge[2]]==1,]
 # remove descendents of i
+if(is.vector(sc.tmp)){
 if(!is.null(descendents.M.dot.j)){
   if(length(descendents.M.dot.j)==1){
-    sc.tmp <- sc.tmp[sc.tmp[,descendents.M.dot.j]==0,]
+
+    sc.tmp <- sc.tmp[sc.tmp[descendents.M.dot.j]==0] #
   }else{
-    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.dot.j]==0)==length(descendents.M.dot.j),]}
+    #print(class(sc.tmp))
+    #print(descendents.M.dot.j)
+    sc.tmp <- sc.tmp[sum(sc.tmp[descendents.M.dot.j]==0)==length(descendents.M.dot.j)]}
+}}else{
+  if(!is.null(descendents.M.dot.j)){
+    if(length(descendents.M.dot.j)==1){
+
+      sc.tmp <- sc.tmp[sc.tmp[,descendents.M.dot.j]==0,]
+    }else{
+      #print(class(sc.tmp))
+      #print(descendents.M.dot.j)
+      sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.M.dot.j]==0)==length(descendents.M.dot.j),]}
+  }
 }
 
 if(is.vector(sc.tmp)){

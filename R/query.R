@@ -88,7 +88,7 @@ query <- function(mcmcabn = NULL,
 
   #creat array
   n <- length(mcmcabn$scores)
-  n.var <- length(dist)
+  n.var <- length(mcmcabn$dist)
   m.array <- array(data = 0,dim = c(n.var,n.var,n))
   for(i in 1:n.var){
     for(j in 1:n.var){

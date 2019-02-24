@@ -8,6 +8,7 @@ vignette: >
   %\VignetteEngine{knitr::rmarkdown}
   %\usepackage[utf8]{inputenc}
 bibliography: bib_mcmcabn.bib
+link-citations: yes
 ---
 
 ```{r setup, include = FALSE, cache = FALSE}
@@ -28,23 +29,23 @@ options(digits = 3)
 
 The three main problems addressed by this R package are: 
 
-1. selecting the most probable structure based on a cache of pre-computed scores
-2. controlling for overfitting
-3. sampling the landscape of high scoring networks which can be used as an alternative to parametric bootstrapping. 
+1. selecting the most probable structure based on a cache of pre-computed scores.
+2. controlling for overfitting.
+3. sampling the landscape of high scoring structures. 
 
-The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only **one** structure! 
+The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only **one** structure. Indeed, it allows user to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the *true* marginal impact, so one can determine if it's magnitude is big enough to consider as a worthwhile intervention. 
 
 **How does it work?**
 
-The *mcmcabn* R package takes a cache of pre-computed score as input (possibly computed using  **buildscorecache()** function from *abn* R package). Then *mcmcabn* generates Monte Carlo Markoc Chain (MCMC) samples from the posterior distribution of the most supported Directed Acyclic Graphs (DAGs). To do so user should choose a structural prior and a learning scheme. *mcmcabn* is equipped with multiple structural priors: the so-called Koivisto prior, an uninformative prior, the Ellis prior, a modular flat prior and a possibly user define prior and three algorithms for inferring the structure of Bayesian networks: the classical Monte Carlo Markov Chain Model Choice (MC^3), the new edge reversal (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016).
+The `mcmcabn` R package takes a cache of pre-computed score as input (possibly computed using  `buildscorecache()` function from `abn` R package). Then `mcmcabn()` function generates Monte Carlo Markoc Chain (MCMC) samples from the posterior distribution of the most supported Directed Acyclic Graphs (DAGs). To do so user should choose a structural prior and a learning scheme. `mcmcabn` is equipped with multiple structural priors: the so-called Koivisto prior, an uninformative prior, the Ellis prior, a modular flat prior and a possibly user define prior and three algorithms for inferring the structure of Bayesian networks: the classical Monte Carlo Markov Chain Model Choice ($MC^3$), the new edge reversal (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016).
 
 **What are the R package functionalities?**
 
-The workhorse of the R package is the *mcmc()* function. It generates MCMC samples from the posterior distribution of the data supperted DAGs. This object can be summarized with a comprehensive verbal description or a plot. From those samples one can either compute the most probable structure and plot the cumulative maximum score achieved or query it using *query()* R function using formula statement. For example what is the probability have an arc between two nodes, one node being in the Markov blanket of another or what is the probability to **not** have an arc between two nodes?
+The workhorse of the R package is the `mcmcabn()` function. It generates MCMC samples from the posterior distribution of the data supperted DAGs. This object can be summarized with a comprehensive verbal description or a plot. From those samples one can either compute the most probable structure and plot the cumulative maximum score achieved or query it using `query()` R function using formula statement. For example what is the probability have an arc between two nodes, one node being in the Markov blanket of another or what is the probability to **not** have an arc between two nodes? Alternativelly, one can query the frequency of an arc in one direction relative to the oppposite direction.
 
 **What is the structure of this document?**
 
-We first illustrate the package with a simple example. In a second step we compare the output of the main function *mcmc()* with alternative approaches. Then some details are provided. For a full description of the technical details we refer to the original publication [XXX]. 
+We first illustrate the package with a simple example. Then some more theoretical details are provided. For a full description of the technical details we refer to the original publication [XXX]. 
 
 # Simple *mcmcabn* example
 
@@ -60,13 +61,13 @@ Once installed, the *mcmcabn* R package can be loaded using:
 library(mcmcabn)
 ```
 
-Let us start with a ranking example from the *bnlearn* R package [XXX]. The first example is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer or bronchitis) and visits to Asia. 
+Let us start with a ranking example from the `bnlearn` R package [XXX]. The first example is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer or bronchitis) and visits to Asia. 
 
-First thing first, one need to precompute a cache of scores. We use the R package **abn** to do it. 
+First thing first, one need to precompute a cache of scores. We use the R package `abn` to do it. 
 
 ```{r, warning = FALSE, message = FALSE}
 library(bnlearn) #for the dataset
-library(abn)
+library(abn) #to precompute the scores 
 library(ggplot2) #plotting
 library(ggpubr) #plotting
 library(cowplot) #plotting
@@ -95,7 +96,7 @@ dag  <- dagify(Tuberculosis~Asia,
                Either~LungCancer,
                Dyspnea~Bronchitis)
 
-  ggdag_classic(dag) + theme_dag_blank()
+  ggdag_classic(dag,size = 6) + theme_dag_blank()
 
 ```
 
@@ -109,7 +110,7 @@ bsc.compute <- buildscorecache(data.df = asia,
                                  max.parents = 2)
 ```
 
-Let us use the *mcmc()* function. One needs to define the score used (here is the marginal likelihood `mlik`). The maximum of number of parent per node (same as the one used in *buildscorecache()*). The MCMC learning scheme: number of MCMC samples, number of thinned sampled (to avoid autocorrelation) and the length of the burn in phase. Here we choose: 500 returned MCMC steps and 10 thinned steps in between. This means that 5000 = 10*500 total MCMC steps have been performed. The burn in phase is 500 steps. We decide to initiate the algorithm with a random dag `start.dag = "random"`. This means that the function will randomly select a valid DAG. In this context, valid means no cycle and an appropriate max number of parent. The probability for the REV and the MBR jumps are set to 5%. It is usually a good idea to keep those probability low. Indeed, REV and MBR are computationally costly. We select the Koivisto prior (`prior.choice = 2`).
+Let us use the `mcmcabn()` function. One needs to define the score used (here is the marginal likelihood `mlik`). The maximum of number of parent per node (same as the one used in `buildscorecache()`). The MCMC learning scheme: number of MCMC samples, number of thinned sampled (to avoid autocorrelation) and the length of the burn in phase. Here we choose: 1000 returned MCMC steps and 99 thinned steps in between. This means that for every return MCMC move 99 have been thinned. The burn in phase is 10k steps. We decide to initiate the algorithm with a random dag `start.dag = "random"`. This means that the function will randomly select a valid DAG. In this context, valid means no cycle and an appropriate max number of parent. The probability for the REV and the MBR jumps are set to 3%. It is usually a good idea to keep those probability low. Indeed, REV and MBR are efficient in producing high scoring structure but computationally costly compared to classical MCMC jumps. We select the Koivisto prior (`prior.choice = 2`).
 
 Let us run this search ...
 
@@ -118,27 +119,32 @@ mcmc.out <- mcmcabn(score.cache = bsc.compute,
                   score = "mlik",
                   data.dists = dist,
                   max.parents = 2,
-                  mcmc.scheme = c(10000,9,1000),
-                  seed = 6,
+                  mcmc.scheme = c(1000,99,10000),
+                  seed = 42,
                   verbose = FALSE,
                   start.dag = "random",
-                  prob.rev = 0.005,
-                  prob.mbr = 0.005, 
-                  prior.choice = 1)
+                  prob.rev = 0.03,
+                  prob.mbr = 0.03, 
+                  prior.choice = 2)
 ```
 
-The function *mcmcabn()* returns a list with multiple entries: "dags", "scores", "alpha" and "method".
+The function `mcmcabn()` returns a list with multiple entries: "dags", "scores", "alpha", "method", "rejection", "iteration", "thinning", "burnin", "dist".
 
 - dags: is the list of sampled DAGs.
 - scores is the list of DAGs scores.
 - alpha is the acceptance probability of the Metropolis-Hasting sampler.
 - method is the algorithm chosen for the index MCMC step.
+- rejection if a MCMC jumps is rejected or not.
+- iterations is the total number of MCMC iterations.
+- thinning is the number of thinned MCMC moves for one returned.
+- burnin is the length of the burn in phase.
+- dist is the list giving the distribution for each node in the network.
 
 The object `mcmc.out` is of class `mcmcabn`. We can check that we reach the maximum possible posterior DAG score even with a small number of MCMC steps.
 
 ```{r}
 ##to speed up building of the vignette, we store the output
-load(file = "../data/mcmc_run_asia.rda")
+data("mcmc_run_asia")
 
 #maximum score get from the MCMC sampler
 max(mcmc.out$scores)

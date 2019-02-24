@@ -1,6 +1,8 @@
-# mcmcabn (PUBLIC)
 
-!!! UNSTABLE VERSION !!!
+
+# mcmcabn: An R Package for sampling DAGs using structural MCMC
+
+(PUBLIC) !!! UNSTABLE VERSION !!!
 
 mcmcabn is a one man show (me!) and made of more than 10000 lines of code which are not bug free! So use it with caution and awareness.
 

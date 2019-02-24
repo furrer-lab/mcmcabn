@@ -4,7 +4,7 @@ plot.mcmcabn
 )
        
        importFrom(gRbase, topoSortMAT)
-       importFrom(stats,rbinom)
+       importFrom(stats,rbinom, acf)
        importFrom(ggplot2,ggplot)
        importFrom(coda,effectiveSize)
        import(abn)
