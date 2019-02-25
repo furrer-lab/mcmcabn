@@ -1,0 +1,33 @@
+model{
+
+###-----------------------
+###Binomial nodes
+###-----------------------
+A ~ dbern(p.A); #Binary response
+logit(p.A) <- 0 + 1*C; #Logistic regression 
+
+###-----------------------
+###Binomial nodes
+###-----------------------
+B ~ dbern(p.B); #Binary response
+logit(p.B) <- 1 + 1*A + 1*E; #Logistic regression 
+
+###-----------------------
+###Binomial nodes
+###-----------------------
+C ~ dbern(p.C); #Binary response
+logit(p.C) <- 0; #Logistic regression 
+
+###-----------------------
+###Binomial nodes
+###-----------------------
+D ~ dbern(p.D); #Binary response
+logit(p.D) <- 0 + 1*E; #Logistic regression 
+
+###-----------------------
+###Binomial nodes
+###-----------------------
+E ~ dbern(p.E); #Binary response
+logit(p.E) <- 1 + 1*C; #Logistic regression 
+
+}

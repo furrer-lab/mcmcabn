@@ -114,18 +114,18 @@ mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior.choice,
   ##prior computation
   prior.G <- prior.Gprime <- 1
   score.G <- score.Gprime <- 0
-  for(a in 1:n.var){
 
+  #user prior
+  if(prior.choice==3){
+    prior.G <- exp(-prior.lambda*sum(abs(dag.tmp-prior.dag)))
+    prior.Gprime <-exp(-prior.lambda*sum(abs(dag.gprime-prior.dag)))
+  }
+
+  for(a in 1:n.var){
     #Koivisto priors
     if(prior.choice==2){
-      prior.G <- sum(1/choose(n = (n.var-1),k = sum(dag.tmp[a,])),prior.G)
-      prior.Gprime <- sum(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
-    }
-
-    #user prior
-    if(prior.choice==3){
-      prior.G <- sum(exp(-prior.lambda*abs(dag.tmp[a,]-prior.dag[a,])),prior.G)
-      prior.Gprime <-sum(exp(-prior.lambda*abs(dag.gprime[a,]-prior.dag[a,])),prior.Gprime)
+      prior.G <- prod(1/choose(n = (n.var-1),k = sum(dag.tmp[a,])),prior.G)
+      prior.Gprime <- prod(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
     }
 
     sc.tmp <- sc[score.cache$children==a,]
@@ -133,12 +133,14 @@ mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior.choice,
     score.Gprime <- sum(min(sc.tmp[(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag.gprime[a,])))),n.var+1]),score.Gprime)
   }
 
-  alpha <- min(exp((score.Gprime + log(prior.Gprime) + log(n.Gprime)) - ((score.G + log(prior.G)) + log(n.G))),1)
+  #alpha <- min(exp((score.Gprime + log(prior.Gprime) + log(n.Gprime)) - ((score.G + log(prior.G)) + log(n.G))),1)
+  alpha <- min(exp(score.Gprime - score.G)*(n.G/n.Gprime)*(prior.Gprime/prior.G),1)
+
 
 
   score <- score.G
 
-  if(!is.null(dag.gprime) & rbinom(n = 1,size = 1,prob = alpha)==1){
+  if(!is.null(dag.gprime) && rbinom(n = 1,size = 1,prob = alpha)==1){
     dag.tmp <- dag.gprime
     score <- score.Gprime
     rejection <- 0

@@ -21,7 +21,7 @@ ___
 
 # mcmcabn: a structural MCMC sampler for DAGs learned from observed systemic datasets
 
-## Installation
+## Quick start
 
 You can install `mcmabn` with:
 

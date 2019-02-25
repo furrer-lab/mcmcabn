@@ -1,12 +1,15 @@
 REV<-function(n.var, dag.tmp, max.parents, sc,score.cache, score, verbose){
 
   rejection <- 1
+  A <- 0
 
   #stor number of edges
 
 n.edges <- sum(dag.tmp)
 
 #randomly select one
+
+if(sum(dag.tmp)!=0){
 
 selected.edge <- which(x = dag.tmp==1,arr.ind = TRUE)[sample(x = 1:n.edges,size = 1),]
 
@@ -183,8 +186,8 @@ if(rbinom(n = 1,size = 1,prob = A)==1){
     }
   score <- score.M.tilde
 }
-}}#EOFif
-if(is.null(A)){A <- 0}
+}}}#EOFif
+
 
 ##############################
 ## Return

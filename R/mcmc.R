@@ -33,15 +33,20 @@ mcmcabn <- function(score.cache = NULL,
   score <- c("bic", "aic", "mdl", "mlik")[pmatch(score,c("bic", "aic", "mdl", "mlik"))]
   if(score %!in% c("bic", "aic", "mdl", "mlik"))stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
   if(max(rowSums(score.cache$node.defn))<max.parents)stop("Check max.parents. It should be the same as the one used in abn::buildscorecache() R function")
-  if(length(mcmc.scheme)!=3)stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned).")
+  if(length(mcmc.scheme)!=3)stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")
+  if(!is.numeric(mcmc.scheme[1]) | !is.numeric(mcmc.scheme[2]) | !is.numeric(mcmc.scheme[3]) | mcmc.scheme[1]<0 | mcmc.scheme[2]<0 | mcmc.scheme[3]<0){stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")}
   if(max.parents<1 || max.parents>length(data.dists))stop("max.parents makes no sense.")
   if(is.numeric(prob.rev) && prob.rev>1 && prob.rev<0)stop("prob.rev should be a probability.")
   if(is.numeric(prob.mbr) && prob.mbr>1 && prob.mbr<0)stop("prob.mbr should be a probability.")
   if(is.matrix(start.dag) && dim(start.dag)!=c(length(data.dists),length(data.dists)))stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
+  if(is.matrix(start.dag) && is.null(topoSortMAT((start.dag)))){stop("start.dag should be a named DAG.")}
   if(length(data.dists)!=max(score.cache$children))stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
+  if(length(data.dists)==0 || is.null(names(data.dists))){stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")}
   if(is.matrix(prior.dag)){prior.choice <- 3}
+  if(prior.choice %!in% 1:3){stop("prior.choice should be either 1,2 or 3.")}
   if(is.matrix(prior.dag) && is.null(prior.lambda)){prior.lambda <- 1}
-  if(is.matrix(prior.dag) && dim(prior.dag)==c(length(data.dists),length(data.dists)))stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
+  if(is.matrix(prior.dag) && dim(prior.dag)!=c(length(data.dists),length(data.dists)))stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
+
   ##end of tests
 
   n.var <- length(data.dists)
@@ -68,15 +73,20 @@ mcmcabn <- function(score.cache = NULL,
 
   ##start random matrix
   if(is.null(start.dag)){start.dag <- "random"}
-  if(start.dag=="random"){
+  if(is.character(start.dag) && start.dag=="random"){
     vec.tmp <- c(rep(1,max.parents),rep(0,2*n.var-max.parents))
     for(lines in 1:(n.var-1)){
       dag.tmp[1+lines,1:lines] <- sample(vec.tmp)[1:lines]
     }
     colnames(dag.tmp) <- rownames(dag.tmp)<-name.dag<-sample(1:n.var)
-    dag.tmp<-dag.tmp[order(name.dag),order(name.dag)]
+    dag.tmp <- dag.tmp[order(name.dag),order(name.dag)]
   }
-  if(is.matrix(start.dag)){dag.tmp <- start.dag;colnames(dag.tmp) <- rownames(dag.tmp)<-1:n.var}
+
+  if(is.matrix(start.dag)){
+    start.dag[start.dag!=0] <- 1
+    diag(start.dag) <- 0
+    dag.tmp <- start.dag
+    colnames(dag.tmp) <- rownames(dag.tmp) <- 1:n.var}
 
   ##scores
   if(score %in% c("bic", "aic", "mdl")){

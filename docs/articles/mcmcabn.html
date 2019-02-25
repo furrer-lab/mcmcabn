@@ -112,7 +112,7 @@
 <p><strong>What are the R package functionalities?</strong></p>
 <p>The workhorse of the R package is the <code><a href="../reference/mcmc.html">mcmcabn()</a></code> function. It generates MCMC samples from the posterior distribution of the data supported DAGs. This object can be summarized with a comprehensive verbal description or a plot. From those samples one can either compute the most probable structure and plot the cumulative maximum score achieved or query it using <code><a href="../reference/query.html">query()</a></code> R function using formula statement. For example what is the probability have an arc between two nodes, one node being in the Markov blanket of another or what is the probability to <strong>not</strong> have an arc between two nodes? Alternatively, one can query the frequency of an arc in one direction relative to the opposite direction.</p>
 <p><strong>What is the structure of this document?</strong></p>
-<p>We first illustrate the package with a simple example. Then some more theoretical details are provided. For a full description of the technical details we refer to the original publication [XXX].</p>
+<p>We first illustrate the package with a simple example. Then some more theoretical details are provided. For a full description of the technical details we refer to the original publication.</p>
 <div id="simple-mcmcabn-example" class="section level1">
 <h1 class="hasAnchor">
 <a href="#simple-mcmcabn-example" class="anchor"></a>Simple <em>mcmcabn</em> example</h1>
@@ -120,7 +120,7 @@
 <div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw"><a href="https://www.rdocumentation.org/packages/utils/topics/install.packages">install.packages</a></span>(<span class="st">"mcmcabn"</span>)</code></pre></div>
 <p>Once installed, the <code>mcmcabn</code> R package can be loaded using:</p>
 <div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/library">library</a></span>(mcmcabn)</code></pre></div>
-<p>Let us start with a ranking example from the <code>bnlearn</code> R package [XXX]. The first example is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer or bronchitis) and visits to Asia.</p>
+<p>Let us start with a ranking example from the <code>bnlearn</code> R package from Scutari (2010). The first example is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer or bronchitis) and visits to Asia.</p>
 <p>First thing first, one need to precompute a cache of scores. We use the R package <code>abn</code> to do it.</p>
 <div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/library">library</a></span>(bnlearn) <span class="co">#for the dataset</span>
 <span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/library">library</a></span>(abn) <span class="co">#to precompute the scores </span>
@@ -312,7 +312,7 @@ dag &lt;-<span class="st"> </span><span class="kw"><a href="https://www.rdocumen
 <div id="priors" class="section level3">
 <h3 class="hasAnchor">
 <a href="#priors" class="anchor"></a>Priors</h3>
-<p>Three priors are implemented in mcmcabn R package. The parameter <code>prior.choice</code> determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior, called Koivisto prior, is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality <span class="math inline">\(|G_n|\)</span> is proportional to 1/[N-1 choose |G|] where there are N nodes in total.</p>
+<p>Three priors are implemented in <code>mcmcabn</code> R package. The parameter <code>prior.choice</code> determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior, called Koivisto prior, is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality <span class="math inline">\(|G_n|\)</span> is proportional to 1/[N-1 choose |G|] where there are N nodes in total.</p>
 <p>Explicitly, the Koivisto prior is given by</p>
 <p><span class="math display">\[p(G) = \frac{1}{z}\prod_{n=1}^N {N-1 \choose |G_n|}^{-1}\]</span></p>
 <p>As we are in a MCMC setting and we will compute an Hasting ratio, the normalizing constant <span class="math inline">\(z\)</span> will cancelled out. Then we will never explicitly compute it.</p>
@@ -342,7 +342,8 @@ Grzegorczyk, M.Husmeier, D. “Improving the structure MCMC sampler for Bayesian
 Su, C.Borsuk, M. E. “Improving structure MCMC for Bayesian networks through Markov blanket resampling”, The Journal of Machine Learning Research, vol. 17(1), pp. 4042-4061, 2016.
 Koivisto, M. V. (2004). Exact Structure Discovery in Bayesian Networks, Journal of Machine Learning Research, vol 5, 549-573.
 Werhli, A. V., &amp; Husmeier, D. (2007). “Reconstructing gene regulatory networks with Bayesian networks by combining expression data with multiple sources of prior knowledge”. Statistical Applications in Genetics and Molecular Biology, 6 (Article 15).
-Imoto, S., Higuchi, T., Goto, T., Tashiro, K., Kuhara, S., &amp; Miyano, S. (2003). Using Bayesian networks for estimating gene networks from microarrays and biological knowledge. In Proceedings of the European Conference on Computational Biology.</div>
+Imoto, S., Higuchi, T., Goto, T., Tashiro, K., Kuhara, S., &amp; Miyano, S. (2003). Using Bayesian networks for estimating gene networks from microarrays and biological knowledge. In Proceedings of the European Conference on Computational Biology.
+Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1 - 22. <a href="doi:http://dx.doi.org/10.18637/jss.v035.i03" class="uri">doi:http://dx.doi.org/10.18637/jss.v035.i03</a>.</div>
 </div>
   </div>
 

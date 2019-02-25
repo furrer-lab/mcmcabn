@@ -1,13 +1,15 @@
 ###############################################################################
 ## test.R ---
 ## Author          : Gilles Kratzer
-## Document created: 14/11/2018
+## Document created: 25/02/2019
 ###############################################################################
 
-##Purpose: Test the mcmcabn sofware
+##Purpose: Test the mcmcabn software
 
 Sys.setenv("R_TESTS" = "")
 library(testthat)
+library(abn)
+library(bnlearn)
 
 ##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ##General tests
@@ -17,23 +19,341 @@ context("General tests")
 
 test_that("mc3",{
 
+  #add arrow
+  dist <- list(A="binomial",
+               B="binomial",
+               C="binomial",
+               D="binomial",
+               E="binomial")
+
+  data.param <- matrix(data = c(0,0,0.9,0,0,0.9,0,0.9,0,0.9,0,0,0,0,0,0,0,0,0,0.9,0,0,0.9,0,0.9),nrow = 5L,ncol = 5L,byrow = T)
+
+  diag(data.param)<-0.5
+  colnames(data.param) <- rownames(data.param) <- names(dist)
+
+  out.sim.0 <- invisible(simulateabn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132))
+
+  bsc.compute.0 <- buildscorecache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
+
+  mc3.out <- mcmcabn(score.cache = bsc.compute.0,
+                  score = "mlik",
+                  data.dists = dist,
+                  max.parents = 3,
+                  mcmc.scheme = c(1000,0,0),
+                  seed = 42,
+                  verbose = FALSE,
+                  start.dag = "random",
+                  prob.rev = 0,
+                  prob.mbr = 0,
+                  prior.choice = 1)
+
+  dag <- mostprobable(score.cache = bsc.compute.0,prior.choice = 1)
+  expect_equal(max(mc3.out$scores),fitabn(dag.m = dag,data.df = out.sim.0,data.dists = dist)$mlik)
+
+  mc3.out <- mcmcabn(score.cache = bsc.compute.0,
+                     score = "mlik",
+                     data.dists = dist,
+                     max.parents = 3,
+                     mcmc.scheme = c(5000,0,0),
+                     seed = 56,
+                     verbose = FALSE,
+                     start.dag = "random",
+                     prob.rev = 0,
+                     prob.mbr = 0,
+                     prior.choice = 2)
+
+  dag <- mostprobable(score.cache = bsc.compute.0,prior.choice = 2)
+  expect_equal(round(max(mc3.out$scores),digits = 0),round(fitabn(dag.m = dag,data.df = out.sim.0,data.dists = dist)$mlik,digits = 0))
+
+  data.param.eq <- matrix(data = 0,nrow = 5,ncol = 5)
+  mc3.out <- mcmcabn(score.cache = bsc.compute.0,
+                     score = "mlik",
+                     data.dists = dist,
+                     max.parents = 1,
+                     mcmc.scheme = c(1000,0,0),
+                     seed = 42,
+                     verbose = FALSE,
+                     start.dag = "random",
+                     prob.rev = 0,
+                     prob.mbr = 0,
+                     prior.dag = data.param.eq,
+                     prior.lambda = 5,
+                     prior.choice = 3)
+
+  expect_false(table(apply(mc3.out$dags,3, sum))[1]<500)
+
+  data.param.eq <- matrix(data = 1,nrow = 5,ncol = 5)
+  mc3.out <- mcmcabn(score.cache = bsc.compute.0,
+                     score = "mlik",
+                     data.dists = dist,
+                     max.parents = 1,
+                     mcmc.scheme = c(1000,0,0),
+                     seed = 42,
+                     verbose = FALSE,
+                     start.dag = "random",
+                     prob.rev = 0,
+                     prob.mbr = 0,
+                     prior.dag = data.param.eq,
+                     prior.lambda = 5,
+                     prior.choice = 3)
+
+  expect_false(table(apply(mc3.out$dags,3, sum))[1]>500)
 
 })
 
 test_that("REV",{
 
+  dist <- list(A="binomial",
+               B="binomial",
+               C="binomial",
+               D="binomial",
+               E="binomial")
+
+  data.param <- matrix(data = c(0,0.9,0,0.9,0,0,0,0,0,0,0.9,0.9,0,0,0,0,0,0,0.9,0,0,0,0,0.9,0),nrow = 5L,ncol = 5L,byrow = T)
+
+  diag(data.param)<-0.5
+  colnames(data.param) <- rownames(data.param) <- names(dist)
+
+  out.sim.0 <- invisible(simulateabn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132))
+
+  bsc.compute.0 <- buildscorecache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
+
+  mc3.out <- mcmcabn(score.cache = bsc.compute.0,
+                     score = "mlik",
+                     data.dists = dist,
+                     max.parents = 3,
+                     mcmc.scheme = c(100,0,0),
+                     seed = 23213,
+                     verbose = FALSE,
+                     start.dag = "random",
+                     prob.rev = 0.5,
+                     prob.mbr = 0,
+                     prior.choice = 1)
+
+  dag <- mostprobable(score.cache = bsc.compute.0,prior.choice = 1)
+  expect_equal(max(mc3.out$scores),fitabn(dag.m = dag,data.df = out.sim.0,data.dists = dist)$mlik)
+
+  expect_silent(mcmcabn(score.cache = bsc.compute.0,
+                        score = "mlik",
+                        data.dists = dist,
+                        max.parents = 3,
+                        mcmc.scheme = c(100,0,0),
+                        seed = 32132,
+                        verbose = FALSE,
+                        start.dag = "random",
+                        prob.rev = 1,
+                        prob.mbr = 0,
+                        prior.choice = 1))
 
 })
 
 test_that("MBR",{
 
+  dist <- list(A="binomial",
+               B="binomial",
+               C="binomial",
+               D="binomial",
+               E="binomial")
+
+  data.param <- matrix(data = c(0,0,0.9,0.9,0,0,0.9,0,0,0.9,0,0,0,0,0,0,0,0,0,0.9,0,0,0,0,0),nrow = 5L,ncol = 5L,byrow = T)
+
+  diag(data.param)<-0.5
+  colnames(data.param) <- rownames(data.param) <- names(dist)
+
+  out.sim.0 <- invisible(simulateabn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132))
+
+  bsc.compute.0 <- buildscorecache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
+
+  mc3.out <- mcmcabn(score.cache = bsc.compute.0,
+                     score = "mlik",
+                     data.dists = dist,
+                     max.parents = 3,
+                     mcmc.scheme = c(100,0,0),
+                     seed = 23213,
+                     verbose = FALSE,
+                     start.dag = "random",
+                     prob.rev = 0,
+                     prob.mbr = 0.1,
+                     prior.choice = 2)
+
+  dag <- mostprobable(score.cache = bsc.compute.0,prior.choice = 1)
+  expect_equal(max(mc3.out$scores),fitabn(dag.m = dag,data.df = out.sim.0,data.dists = dist)$mlik)
+
+  expect_silent(mcmcabn(score.cache = bsc.compute.0,
+                        score = "mlik",
+                        data.dists = dist,
+                        max.parents = 3,
+                        mcmc.scheme = c(1000,0,0),
+                        seed = 32132,
+                        verbose = FALSE,
+                        start.dag = "random",
+                        prob.rev = 0,
+                        prob.mbr = 1,
+                        prior.choice = 1))
 
 })
 
 test_that("mcmcabn",{
 
+  dist<-list(A="binomial",
+             B="binomial",
+             C="binomial",
+             D="binomial",
+             E="binomial")
 
-})
+  data.param.0 <- matrix(data = c(0,0,1,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1),nrow = 5L,ncol = 5L,byrow = T)
+  colnames(data.param.0) <- rownames(data.param.0) <- names(dist)
+
+  out.sim.0 <- invisible(simulateabn(data.dists = dist,n.chains = 1,n.adapt = 20,n.thin = 1,n.iter = 100,data.param = data.param.0, simulate = TRUE,seed = 132))
+
+  bsc.compute.0 <- buildscorecache(data.df = out.sim.0, data.dists = dist,  max.parents = 2)
+
+  expect_error(mcmcabn(score.cache = bsc.compute.0,
+                       score = "blabla",
+                       data.dists = dist,
+                       max.parents = 1,
+                       mcmc.scheme = c(5,0,0),
+                       seed = 2343,
+                       verbose = FALSE,
+                       start.dag = "random",
+                       prob.rev = 0,
+                       prob.mbr = 0,
+                       prior.choice = 1))
+
+  expect_error(mcmcabn(score.cache = bsc.compute.0,
+                       score = "mlik",
+                       data.dists = unname(dist),
+                       max.parents = 1,
+                       mcmc.scheme = c(5,0,0),
+                       seed = 2343,
+                       verbose = FALSE,
+                       start.dag = "random",
+                       prob.rev = 0,
+                       prob.mbr = 0,
+                       prior.choice = 1))
+
+  expect_error(mcmcabn(score.cache = bsc.compute.0,
+                       score = "mlik",
+                       data.dists = unname(dist),
+                       max.parents = 0,
+                       mcmc.scheme = c(5,0,0),
+                       seed = 2343,
+                       verbose = FALSE,
+                       start.dag = "random",
+                       prob.rev = 0,
+                       prob.mbr = 0,
+                       prior.choice = 1))
+
+  expect_error(mcmcabn(score.cache = bsc.compute.0,
+                       score = "mlik",
+                       data.dists = dist,
+                       max.parents = 0,
+                       mcmc.scheme = c(-1,0,0),
+                       seed = 2343,
+                       verbose = FALSE,
+                       start.dag = "random",
+                       prob.rev = 0,
+                       prob.mbr = 0,
+                       prior.choice = 1))
+
+  expect_error(mcmcabn(score.cache = bsc.compute.0,
+                       score = "mlik",
+                       data.dists = dist,
+                       max.parents = 1,
+                       mcmc.scheme = c(1,0,0),
+                       seed = 2343,
+                       verbose = FALSE,
+                       start.dag = "random",
+                       prob.rev = 0,
+                       prob.mbr = 0,
+                       prior.choice = 15))
+
+  expect_error(mcmcabn(score.cache = bsc.compute.0,
+                       score = "mlik",
+                       data.dists = dist,
+                       max.parents = 1,
+                       mcmc.scheme = c(1,0,0),
+                       seed = 2343,
+                       verbose = FALSE,
+                       start.dag = "random",
+                       prob.rev = -0.1,
+                       prob.mbr = 0,
+                       prior.choice = 1))
+
+
+  expect_error(mcmcabn(score.cache = bsc.compute.0,
+                       score = "mlik",
+                       data.dists = dist,
+                       max.parents = 1,
+                       mcmc.scheme = c(1,0,0),
+                       seed = 2343,
+                       verbose = FALSE,
+                       start.dag = "random",
+                       prob.rev = -0.1,
+                       prob.mbr = 0,
+                       prior.choice = 1))
+
+##asia
+
+  dist.asia <- list(Asia = "binomial",
+                    Smoking = "binomial",
+                    Tuberculosis = "binomial",
+                    LungCancer = "binomial",
+                    Bronchitis = "binomial",
+                    Either = "binomial",
+                    XRay = "binomial",
+                    Dyspnea = "binomial")
+
+  colnames(asia) <- c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+
+
+  bsc.compute.asia <- buildscorecache(data.df = asia,
+                                      data.dists = dist.asia,
+                                      max.parents = 2)
+
+
+  mcmc.out.asia <- mcmcabn(score.cache = bsc.compute.asia,
+                           score = "mlik",
+                           data.dists = dist.asia,
+                           max.parents = 2,
+                           mcmc.scheme = c(1000,0,0),
+                           seed = 42,
+                           verbose = FALSE,
+                           start.dag = "random",
+                           prob.rev = 0.03,
+                           prob.mbr = 0.03,
+                           prior.choice = 2)
+
+  max(mcmc.out.asia$scores)
+
+  #maximum scoring network using exact search (not MCMC based)
+  dag <- mostprobable(score.cache = bsc.compute.asia)
+  fitabn(dag.m = dag,data.df = asia,data.dists = dist.asia)$mlik
+
+  data.param.var.0 <- matrix(data = 0,nrow = 5L,ncol = 5L,byrow = T)
+  diag(data.param.var.0)<-0.1
+  dag<-plotabn(dag.m = data.param.0,data.dists = dist,plot = FALSE)
+  colnames(dag)<-rownames(dag)<-1:5
+
+  out.sim.0 <- simulateabn(data.dists = dist,n.chains = 1,n.adapt = 20,n.thin = 1,n.iter = 100,data.param = data.param.0, simulate = TRUE,seed = 132)
+
+  bsc.compute.0 <- buildscorecache(data.df = out.sim.0, data.dists = dist,  max.parents = 2)
+
+  mc3.out.0<-mcmcabn(score.cache = bsc.compute.0,
+                  score = "mlik",
+                  data.dists = dist,
+                  max.parents = 2,
+                  mcmc.scheme = c(1000,1,1000),
+                  seed = 2343,
+                  verbose = TRUE,
+                  start.dag = "random",
+                  #algo = "mc3",
+                  prob.rev = 0,
+                  prob.mbr = 0,
+                  prior = 2)
+
+
+  })
 
 test_that("query",{
 
