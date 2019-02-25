@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 
 ___
 
-# mcmcabn: An R Package for sampling DAGs using structural MCMC
+# mcmcabn: a structural MCMC sampler for DAGs learned from observed systemic datasets
 
 ## Installation
 
@@ -29,7 +29,17 @@ You can install `mcmabn` with:
 install.packages("mcmcabn")
 ```
 
-mcmcabn is a flexible implementation of a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling from Su and Borsuk (2016). It supports three priors: the one from Koivisto and Sood (2004), an uninformative prior and a user defined prior. The three main problems that can be addressed by this R package is selecting the most probable structure based on a cache of pre-computed scores, controlling for overfitting and sampling the landscape of high scoring structures which can be used as an alternative to parametric bootstrapping and allow the end user to make model averaging with DAGs.
+The three main problems addressed by this R package are:
+
+- selecting the most probable structure based on a cache of pre-computed scores.
+- controlling for overfitting.
+- sampling the landscape of high scoring structures.
+The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only one structure. Indeed, it allows user to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it’s magnitude is big enough to consider as a worthwhile intervention.
+
+## Description
+
+mcmcabn is a flexible implementation of a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <https://doi.org/10.1007/s10994-008-5057-7> and the Markov blanket resampling from Su and Borsuk (2016) <http://jmlr.org/papers/v17/su16a.html>. It supports three priors: a prior controlling for structure complexity from Koivisto and Sood (2004) <http://dl.acm.org/citation.cfm?id=1005332.1005352>, an uninformative prior and a user defined prior. The three main problems that can be addressed by this R package are selecting the most probable structure based on a cache of pre-computed scores, controlling for overfitting and sampling the landscape of high scoring structures. It allows to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it's magnitude is big enough to consider as a worthwhile intervention.
+
 ___
 
 ## What's New 

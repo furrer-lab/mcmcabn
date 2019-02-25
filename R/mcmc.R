@@ -124,7 +124,7 @@ mcmcabn <- function(score.cache = NULL,
     method.choice <- sample(x = c("MC3","REV","MBR"),size = 1,prob = c(prob.mc3,prob.rev,prob.mbr))
 
 switch (method.choice, "MC3" = {
-        out <- mc3(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior.choice,prior.lambda,verbose)
+        out <- mc3(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior.choice,prior.lambda,prior.dag,verbose)
         dag.tmp <- out$dag.tmp
         score <- out$score
         },
@@ -160,7 +160,7 @@ switch (method.choice, "MC3" = {
       method.choice <- sample(x = c("MC3","REV","MBR"),size = 1,prob = c(prob.mc3,prob.rev,prob.mbr))
 
       switch (method.choice, "MC3" = {
-        out <- mc3(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior.choice,prior.lambda,verbose)
+        out <- mc3(n.var,(dag.tmp),max.parents,sc,score.cache,score,prior.choice,prior.lambda,prior.dag,verbose)
         dag.tmp <- out$dag.tmp
         score <- out$score
         alpha <- out$alpha

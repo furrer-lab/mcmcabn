@@ -10,12 +10,19 @@ navbar:
   left:
     - icon: fa-home
       href: index.html
+    - text: "Vignette"
+      href: articles/mcmcabn.html
     - icon: fa-newspaper-o
       text: "news"
       href: news/index.html
     - icon: fa-file-code-o
       text: "functions"
       href: reference/index.html
+  right:
     - icon: fa-gitlab fa-lg
       text: "gitlab"
       href: https://git.math.uzh.ch/gkratz/mcmcabn
+    - icon: fa-lg fa-twitter
+      text: "twitter"
+      href: http://twitter.com/GillesKratzer
+

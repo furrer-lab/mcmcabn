@@ -1,4 +1,4 @@
-mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior.choice,prior.lambda, verbose){
+mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior.choice,prior.lambda,prior.dag, verbose){
 
   ##construction of neighbours list
   neighbours.list <- NULL
@@ -124,8 +124,8 @@ mc3<-function(n.var, dag.tmp, max.parents, sc ,score.cache, score, prior.choice,
 
     #user prior
     if(prior.choice==3){
-      prior.G <- sum(prior.lambda * exp(-prior.lambda*abs(dag.tmp[a,]-prior.lambda[a,])),prior.G)
-      prior.Gprime <-sum(1/choose(n = (n.var-1),k = sum(dag.gprime[a,])),prior.Gprime)
+      prior.G <- sum(exp(-prior.lambda*abs(dag.tmp[a,]-prior.dag[a,])),prior.G)
+      prior.Gprime <-sum(exp(-prior.lambda*abs(dag.gprime[a,]-prior.dag[a,])),prior.Gprime)
     }
 
     sc.tmp <- sc[score.cache$children==a,]
