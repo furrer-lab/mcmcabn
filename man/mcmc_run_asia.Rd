@@ -12,9 +12,9 @@
      The data contains an object of class mcmcabn and a cache of score compute with abn R package.
      \itemize{
 
-     \item \code{bsc.compute}: cache of score with a maximum of two parents per node.
-     \item \code{dist}: a named list giving the distribution for each node in the network.
-     \item \code{mcmc.out}: an object of class mcmcabn.
+     \item \code{bsc.compute.asia}: cache of score with a maximum of two parents per node.
+     \item \code{dist.asia}: a named list giving the distribution for each node in the network.
+     \item \code{mcmc.out.asia}: an object of class mcmcabn.
      }}
 
 \examples{
@@ -34,7 +34,7 @@ colnames(asia) <- c("Asia",
   "Dyspnea")
 
 #lets define the distribution list
-dist <- list(Asia = "binomial",
+dist.asia <- list(Asia = "binomial",
             Smoking = "binomial",
             Tuberculosis = "binomial",
             LungCancer = "binomial",
@@ -43,21 +43,21 @@ dist <- list(Asia = "binomial",
             XRay = "binomial",
             Dyspnea = "binomial")
 
-bsc.compute <- buildscorecache(data.df = asia,
-                                 data.dists = dist,
+bsc.compute.asia <- buildscorecache(data.df = asia,
+                                 data.dists = dist.asia,
                                  max.parents = 2)
 
-mcmc.out <- mcmcabn(score.cache = bsc.compute,
+mcmc.out.asia <- mcmcabn(score.cache = bsc.compute.asia,
                   score = "mlik",
-                  data.dists = dist,
+                  data.dists = dist.asia,
                   max.parents = 2,
-                  mcmc.scheme = c(10000,9,1000),
-                  seed = 6,
+                  mcmc.scheme = c(1000,99,1000),
+                  seed = 42,
                   verbose = FALSE,
                   start.dag = "random",
-                  prob.rev = 0.005,
-                  prob.mbr = 0.005,
-                  prior.choice = 1)
+                  prob.rev = 0.03,
+                  prob.mbr = 0.03,
+                  prior.choice = 2)
 }
 }
 

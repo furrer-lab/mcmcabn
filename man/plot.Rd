@@ -34,6 +34,9 @@ Alboukadel Kassambara (2018). ggpubr: 'ggplot2' Based Publication Ready Plots. R
 
 Claus O. Wilke (2019). cowplot: Streamlined Plot Theme and Plot Annotations for 'ggplot2'. R package version 0.9.4. https://CRAN.R-project.org/package=cowplot
 
+M. Barrett (2018). ggdag: Analyze and Create Elegant Directed Acyclic Graphs. R package version
+  0.1.0. https://CRAN.R-project.org/package=ggdag
+
 Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1 - 22. doi:http://dx.doi.org/10.18637/jss.v035.i03.
 }
 
@@ -44,5 +47,5 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 data("mcmc_run_asia")
 
 #plot the mcmc run
-plot(mcmc.out)
+plot(mcmc.out.asia)
 }}

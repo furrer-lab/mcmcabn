@@ -16,23 +16,27 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
   cat("Maximum score: ", max(object$scores),"\n",sep = "")
   cat("Empirical mean: ", mean(object$scores),"\n",sep = "")
   cat("Empirical standard deviation: ", sd(object$scores),"\n",sep = "")
-  #cat("Standard error of the mean: ", sd(object$scores)/sqrt(object$iterations),"\n\n",sep = "")
 
   cat("Quantiles of the posterior network score:\n")
 
-  out2 <- matrix(data = quantile(x = object$scores,probs = quantiles),nrow = 1,ncol = length(quantiles),dimnames = list("BN score", quantiles))
+  out1 <- matrix(data = quantile(x = object$scores,probs = quantiles),nrow = 1,ncol = length(quantiles),dimnames = list("BN score", quantiles))
+
+  print(out1, ...)
+
+  cat("\n\nGlobal acceptance rate: ", 1-mean(object$rejection),"\n",sep = "")
+
+  out2<- matrix(data = table(object$method,object$rejection),ncol = 2,dimnames = list(levels(factor(object$method)),c("Accepted", "Rejected")))
 
   print(out2, ...)
 
-  cat("\n\nAcceptance rate: ", 1-mean(object$rejection),"\n",sep = "")
-  cat("Sample size adjusted for autocorrelation: ", unname(effectiveSize(object$scores)),"\n",sep = "")
+  cat("\n\nSample size adjusted for autocorrelation: ", unname(effectiveSize(object$scores)),"\n",sep = "")
 
   unname(acf(object$scores, lag.max = 10, plot = FALSE))
 
 
   cat("\nAutocorrelations by lag:\n")
 
-  out2 <- matrix(data = acf(mcmc.out$scores, lag.max = 10, plot = FALSE)$acf,nrow = 1,ncol = (lag.max+1),dimnames = list("acf",acf(mcmc.out$scores, lag.max = 10, plot = FALSE)$lag))
+  out2 <- matrix(data = acf(object$scores, lag.max = 10, plot = FALSE)$acf,nrow = 1,ncol = (lag.max+1),dimnames = list("acf",acf(object$scores, lag.max = 10, plot = FALSE)$lag))
 
   print(out2, ...)
 

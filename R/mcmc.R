@@ -205,7 +205,7 @@ switch (method.choice, "MC3" = {
             iterations = mcmc.scheme[1]*(mcmc.scheme[2]+1),
             thinning = mcmc.scheme[2],
             burnin = mcmc.scheme[3],
-            dist = data.dists
+            data.dist = data.dists
             )
 
   class(out) <- "mcmcabn"

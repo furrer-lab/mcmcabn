@@ -82,7 +82,7 @@ Werhli, A. V., & Husmeier, D. (2007). "Reconstructing gene regulatory networks w
 
 Imoto, S., Higuchi, T., Goto, T., Tashiro, K., Kuhara, S., & Miyano, S. (2003). Using Bayesian networks for estimating gene networks from microarrays and biological knowledge. In Proceedings of the European Conference on Computational Biology.
 
-
+For the asia dataset:
 
 Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1 - 22. doi:http://dx.doi.org/10.18637/jss.v035.i03.
 }
@@ -94,17 +94,17 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 
 data("mcmc_run_asia")
 
-mcmc.out <- mcmcabn(score.cache = bsc.compute,
+mcmc.out.asia <- mcmcabn(score.cache = bsc.compute.asia,
                   score = "mlik",
-                  data.dists = dist,
+                  data.dists = dist.asia,
                   max.parents = 2,
-                  mcmc.scheme = c(10000,9,1000),
-                  seed = 6,
+                  mcmc.scheme = c(1000,99,10000),
+                  seed = 42,
                   verbose = FALSE,
                   start.dag = "random",
-                  prob.rev = 0.005,
-                  prob.mbr = 0.005,
-                  prior.choice = 1)
+                  prob.rev = 0.03,
+                  prob.mbr = 0.03,
+                  prior.choice = 2)
 
-summary(mcmc.out)
+summary(mcmc.out.asia)
 }}

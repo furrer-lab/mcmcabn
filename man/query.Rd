@@ -48,19 +48,19 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 data("mcmc_run_asia")
 
 ##return a named matrix with individual arc support
-query(mcmcabn = mcmc.out)
+query(mcmcabn = mcmc.out.asia)
 
 ## what is the probability of LungCancer node being children of the Smoking node?
-query(mcmcabn = mcmc.out,formula = ~LungCancer|Smoking)
+query(mcmcabn = mcmc.out.asia,formula = ~LungCancer|Smoking)
 
 ## what is the probability of Smoking node being parent of
 ## both LungCancer and Bronchitis node?
-query(mcmcabn = mcmc.out,
+query(mcmcabn = mcmc.out.asia,
 formula = ~ LungCancer|Smoking+Bronchitis|Smoking)
 
 ## what is the probability of previous statement,
 ## when there is no arc from Smoking to Tuberculosis and from Bronchitis to XRay?
-query(mcmcabn = mcmc.out,
+query(mcmcabn = mcmc.out.asia,
 formula = ~LungCancer|Smoking +
 Bronchitis|Smoking -
 Tuberculosis|Smoking -
