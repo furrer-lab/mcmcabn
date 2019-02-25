@@ -34,7 +34,8 @@ The three main problems addressed by this R package are:
 - selecting the most probable structure based on a cache of pre-computed scores.
 - controlling for overfitting.
 - sampling the landscape of high scoring structures.
-The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only one structure. Indeed, it allows user to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it’s magnitude is big enough to consider as a worthwhile intervention.
+
+The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to only **one** structure. Indeed, it allows user to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it’s magnitude is big enough to consider as a worthwhile intervention.
 
 ## Description
 
