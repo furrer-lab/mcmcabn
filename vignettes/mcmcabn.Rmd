@@ -181,7 +181,7 @@ query(mcmcabn = mcmc.out.asia)
 The `query()` function recognize formula statements. So it is possible to explicitly query: **what is the probability of LungCancer node being children of the Smoking node?**
 
 ```{r}
-query(mcmcabn = mcmc.out.asia, formula = ~LungCancer|Smoking)
+query(mcmcabn = mcmc.out.asia, formula = ~ LungCancer|Smoking)
 ```
 This means that an arrow from Smoking to LungCancer appears in `r query(mcmcabn = mcmc.out.asia,formula = ~LungCancer|Smoking)*100`% of the sampled DAGs. 
 

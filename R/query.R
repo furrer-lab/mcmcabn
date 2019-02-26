@@ -22,8 +22,8 @@ query <- function(mcmcabn = NULL,
     m.array <- array(data = 0,dim = c(n.var,n.var,n))
     for(i in 1:n.var){
       for(j in 1:n.var){
-        if(formula[i,j]==1){m.array[i,j,]<-1}
-        if(formula[i,j]==-1){m.array[i,j,]<- -1}
+        if(formula[i,j]==1){m.array[i,j,] <- 1}
+        if(formula[i,j]==-1){m.array[i,j,] <- -1}
       }
     }
 
