@@ -18,7 +18,7 @@ query <- function(mcmcabn = NULL,
   if(is.matrix(formula)){
 
     n <- length(mcmcabn$scores)
-    n.var <- length(mcmcabn$dist)
+      n.var <- length(mcmcabn$data.dist)
     m.array <- array(data = 0,dim = c(n.var,n.var,n))
     for(i in 1:n.var){
       for(j in 1:n.var){
@@ -39,14 +39,14 @@ query <- function(mcmcabn = NULL,
 
   if(is.null(formula)){
     out <- apply(mcmcabn$dags,1:2, mean)
-    colnames(out)<-rownames(out)<-names(mcmcabn$dist)
+    colnames(out)<-rownames(out)<-names(mcmcabn$data.dist)
     return(out)
 
   }
 
   if(class(formula)=="formula"){
 
-    f<-as.character(formula)
+    f <- as.character(formula)
 
     if(!grepl('~',f[1],fixed = TRUE)){stop("Formula specifications should start with a ~")}
 
@@ -59,11 +59,11 @@ query <- function(mcmcabn = NULL,
       f.1<-paste0("~",f[[1]][1])
       f.2<-paste0("~",f[[1]][2])
 
-      m.1 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.1), fixed = TRUE)),name = names(mcmcabn$dist))
-      m.2 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.2), fixed = TRUE)),name = names(mcmcabn$dist))
+      m.1 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.1), fixed = TRUE)),name = names(mcmcabn$data.dist))
+      m.2 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.2), fixed = TRUE)),name = names(mcmcabn$data.dist))
 
       n <- length(mcmcabn$scores)
-      n.var <- length(mcmcabn$dist)
+      n.var <- length(mcmcabn$data.dist)
       m.array <- array(data = 0,dim = c(n.var,n.var,n))
       for(i in 1:n.var){
         for(j in 1:n.var){
@@ -84,11 +84,11 @@ query <- function(mcmcabn = NULL,
     }else{
 
 
-  m <- formula.mcmcabn(f = formula,name = names(mcmcabn$dist))
+  m <- formula.mcmcabn(f = formula,name = names(mcmcabn$data.dist))
 
   #creat array
   n <- length(mcmcabn$scores)
-  n.var <- length(mcmcabn$dist)
+  n.var <- length(mcmcabn$data.dist)
   m.array <- array(data = 0,dim = c(n.var,n.var,n))
   for(i in 1:n.var){
     for(j in 1:n.var){

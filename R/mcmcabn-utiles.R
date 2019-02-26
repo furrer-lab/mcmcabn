@@ -6,6 +6,50 @@
 ###############################################################################
 
 ##-------------------------------------------------------------------------
+##Internal function to test input of mcmcabn()
+##-------------------------------------------------------------------------
+
+.tests.mcmcabn <- function(score.cache,
+            data.dists,
+            max.parents,
+            mcmc.scheme,
+            seed,
+            verbose,
+            start.dag,
+            prior.dag,
+            prior.lambda,
+            prob.rev,
+            prob.mbr,
+            prior.choice){
+  #start tests
+if(is.null(score.cache))stop("A cache of score should be provided. YOu can produce it using the R package abn.")
+
+if(max(rowSums(score.cache$node.defn))<max.parents)stop("Check max.parents. It should be the same as the one used in abn::buildscorecache() R function")
+
+if(length(mcmc.scheme)!=3)stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")
+
+if(!is.numeric(mcmc.scheme[1]) | !is.numeric(mcmc.scheme[2]) | !is.numeric(mcmc.scheme[3]) | mcmc.scheme[1]<0 | mcmc.scheme[2]<0 | mcmc.scheme[3]<0){stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")}
+
+if(max.parents<1 || max.parents>length(data.dists))stop("max.parents makes no sense.")
+
+if(is.numeric(prob.rev) && prob.rev>1 && prob.rev<0)stop("prob.rev should be a probability.")
+
+if(is.numeric(prob.mbr) && prob.mbr>1 && prob.mbr<0)stop("prob.mbr should be a probability.")
+
+if(is.matrix(start.dag) && dim(start.dag)!=c(length(data.dists),length(data.dists)))stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
+
+if(is.matrix(start.dag) && is.null(topoSortMAT((start.dag)))){stop("start.dag should be a named DAG.")}
+
+if(length(data.dists)!=max(score.cache$children))stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
+
+if(length(data.dists)==0 || is.null(names(data.dists))){stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")}
+
+if(prior.choice %!in% 1:3){stop("prior.choice should be either 1,2 or 3.")}
+
+if(is.matrix(prior.dag) && dim(prior.dag)!=c(length(data.dists),length(data.dists)))stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
+}
+
+##-------------------------------------------------------------------------
 ##Internal function that call multiple times strsplit() and remove space
 ##-------------------------------------------------------------------------
 
@@ -129,18 +173,6 @@ formula.mcmcabn<-function(f, name){
 ##-------------------------------------------------------------------------
 ##Ancestor function
 ##-------------------------------------------------------------------------
-
-
-#
-# ancestors<-function(nodes, dag){
-#   diag(dag)<-0
-#    if(!is.integer0(which(x = dag[nodes,]==1,arr.ind = TRUE))){
-#      tmp <- which(x = dag[nodes,]==1,arr.ind = TRUE)
-#     return(unname(c(tmp,ancestors(nodes = tmp,dag = dag))))
-#     }else{
-#     return(NULL)
-#   }
-# }
 
 ##-------------------------------------------------------------------------
 ##descendent function
