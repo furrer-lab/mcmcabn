@@ -25,7 +25,7 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
 
   cat("\n\nGlobal acceptance rate: ", 1-mean(object$rejection),"\n",sep = "")
 
-  out2<- matrix(data = table(object$method,object$rejection),ncol = 2,dimnames = list(levels(factor(object$method)),c("Accepted", "Rejected")))
+  out2 <- matrix(data = table(object$method,object$rejection),ncol = 2,dimnames = list(levels(factor(object$method)),c("Accepted", "Rejected")))
 
   print(out2, ...)
 

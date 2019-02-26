@@ -23,12 +23,12 @@ ___
 
 ## Quick start
 
-To install `mcmabn` you need essentially two R packages: `abn` and `gRbase` and those packages requires some libraries stored on bioconductor:
+To install `mcmabn` you need two R packages: [abn](https://CRAN.R-project.org/package=abn) and [gRbase](https://CRAN.R-project.org/package=gRbase) that requires libraries stored not stored on [CRAN](https://cran.r-project.org/) but on [bioconductor](http://www.bioconductor.org/):
 
 ``` r
 if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
-BiocManager::install("RBGL","Rgraphviz",  version = "3.8")
+BiocManager::install(c("RBGL","Rgraphviz","graph"),  version = "3.8")
 
 install.packages("mcmcabn", dependencies = TRUE)
 ```

@@ -90,7 +90,7 @@
       <h1>mcmcabn: a structural MCMC sampler for DAGs learned from observed systemic datasets</h1>
                         <h4 class="author">Gilles Kratzer, Reinhard Furrer</h4>
             
-            <h4 class="date">2019-02-25</h4>
+            <h4 class="date">2019-02-26</h4>
       
       
       <div class="hidden name"><code>mcmcabn.Rmd</code></div>
@@ -254,7 +254,7 @@ dag &lt;-<span class="st"> </span><span class="kw"><a href="https://www.rdocumen
 <span class="co">#&gt; XRay         0.0000  0.1079</span>
 <span class="co">#&gt; Dyspnea      0.1508  0.0000</span></code></pre></div>
 <p>The <code><a href="../reference/query.html">query()</a></code> function recognize formula statements. So it is possible to explicitly query: <strong>what is the probability of LungCancer node being children of the Smoking node?</strong></p>
-<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw"><a href="../reference/query.html">query</a></span>(<span class="dt">mcmcabn =</span> mcmc.out.asia, <span class="dt">formula =</span> <span class="op">~</span>LungCancer<span class="op">|</span>Smoking)
+<div class="sourceCode"><pre class="sourceCode r"><code class="sourceCode r"><span class="kw"><a href="../reference/query.html">query</a></span>(<span class="dt">mcmcabn =</span> mcmc.out.asia, <span class="dt">formula =</span> <span class="op">~</span><span class="st"> </span>LungCancer<span class="op">|</span>Smoking)
 <span class="co">#&gt; [1] 0.401</span></code></pre></div>
 <p>This means that an arrow from Smoking to LungCancer appears in 40.06% of the sampled DAGs.</p>
 <p>One can also ask more complicated structural requests. If want to know <strong>what is the probability of Smoking node being parent of both LungCancer and Bronchitis node?</strong></p>
