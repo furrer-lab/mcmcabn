@@ -257,6 +257,7 @@ Two structurally transparent workarounds have been proposed: the new edge revers
 We believe that having those three algorithms in a unique function with user adjustable relative frequencies could only lead to better results. Indeed, those three algorithms work very differently. Indeed, the MC^3 is very stable and sample efficiently the nearby region. The REV and MBR could produce large MCMC jumps but different then possibly complementary.
 
 The general method is the Metropolis Hasting algorithm. Essentially, it is a sequential application of two steps:
+
 1. a new DAG is proposed from some proposal distribution Q
 2. the proposed DAG is accepted with some acceptance probability A
 
