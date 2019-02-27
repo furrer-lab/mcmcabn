@@ -16,7 +16,7 @@ License: GPL-3
 Encoding: UTF-8
 LazyData: true
 Imports: gRbase, abn, coda, ggplot2, ggpubr, cowplot
-Suggests: bnlearn, knitr, rmarkdown, ggdag
+Suggests: bnlearn, knitr, rmarkdown, ggdag, testthat
 RoxygenNote: 6.1.1
 VignetteBuilder: knitr
 URL: https://www.math.uzh.ch/pages/mcmcabn/

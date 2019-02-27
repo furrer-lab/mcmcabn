@@ -7,8 +7,8 @@
 ##Purpose: Test the mcmcabn software
 
 Sys.setenv("R_TESTS" = "")
-library(testthat)
-library(abn)
+#library(testthat)
+#library(abn)
 library(bnlearn)
 
 ##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
