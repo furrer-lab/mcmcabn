@@ -18,3 +18,4 @@ Suggests: bnlearn, knitr, rmarkdown, ggdag, testthat
 VignetteBuilder: knitr
 URL: https://www.math.uzh.ch/pages/mcmcabn/
 BugReports: https://git.math.uzh.ch/gkratz/mcmcabn/issues
+RoxygenNote: 6.1.1

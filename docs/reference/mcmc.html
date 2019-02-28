@@ -32,7 +32,7 @@
 
 <meta property="og:title" content="Structural MCMC sampler for DAGs — mcmcabn" />
 
-<meta property="og:description" content="This function is a structural Monte Carlo Markov Chain Model Choice (MC^3) that is equipped with two radical possible MCMC moves that are purposed to accelerate chain mixing." />
+<meta property="og:description" content="This function is a structural Monte Carlo Markov Chain Model Choice (MC)^3 sampler that is equipped with two large scale MCMC moves that are purposed to accelerate chain mixing." />
 <meta name="twitter:card" content="summary" />
 
 
@@ -128,7 +128,7 @@
 
     <div class="ref-description">
     
-    <p>This function is a structural Monte Carlo Markov Chain Model Choice (MC^3) that is equipped with two radical possible MCMC moves that are purposed to accelerate chain mixing.</p>
+    <p>This function is a structural Monte Carlo Markov Chain Model Choice (MC)^3 sampler that is equipped with two large scale MCMC moves that are purposed to accelerate chain mixing.</p>
     
     </div>
 
@@ -159,7 +159,7 @@
     </tr>
     <tr>
       <th>data.dists</th>
-      <td><p>a named list giving the distribution for each node in the network, see details</p></td>
+      <td><p>a named list giving the distribution for each node in the network, see details.</p></td>
     </tr>
     <tr>
       <th>max.parents</th>
@@ -199,17 +199,17 @@
     </tr>
     <tr>
       <th>prior.choice</th>
-      <td><p>an integer, 1 or 2, where 1 is a uniform structural prior and 2 uses a weighted prior, see details</p></td>
+      <td><p>an integer, 1 or 2, where 1 is a uniform structural prior and 2 uses a weighted prior, see details.</p></td>
     </tr>
     </table>
     
     <h2 class="hasAnchor" id="details"><a class="anchor" href="#details"></a>Details</h2>
 
-    <p>The procedure runs a structural Monte Carlo Markov Chain Model Choice (MC^3) to find the most probable posterior network (DAG). The default algorithm is based on three MCMC move: edge addition, edge deletion and edge reversal. This algorithm is known as the MC^3 (Monte Carlo Markov Chain Model Choice). It is know to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then two radical MCMC move are implemented and can be probability wise tuned by user. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the  Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children, but then fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.</p>
-<p>The classical MC^3 is unbiased but inefficient in mixing, the two radical MCMC alternative move are known to massively accelerate mixing without introducing biases. But those move are computationally expensive. Then low frequencies are advised.</p>
-<p>The parameter prior.choice determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favours parent combinations with either very low or very high cardinality which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When prior.choice=1 an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyper parameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
+    <p>The procedure runs a structural Monte Carlo Markov Chain Model Choice (MC)^3 to find the most probable posterior network (DAG). The default algorithm is based on three MCMC move: edge addition, edge deletion and edge reversal. This algorithm is known as the (MC)^3. It is known to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then large scale MCMC moves are implemented. Their relative frequency can be set by the user. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children and fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The REV move sample globally a new set of parent. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.</p>
+<p>The classical (MC)^3 is unbiased but inefficient in mixing, the two radical MCMC alternative move are known to massively accelerate mixing without introducing biases. But those move are computationally expensive. Then low frequencies are advised. The REV move is not necessarily ergotic , then it should not be used alone.</p>
+<p>The parameter <code>prior.choice</code> determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favours parent combinations with either very low or very high cardinality which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When prior.choice=1 an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyper parameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
 <p>MCMC sampler came with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn in phase length (i.e throwing away first MCMC iterations) should be adequately chosen.</p>
-<p>Binary variables must be declared as factors with two levels, and the argument data.dists must be a list with named arguments, one for each of the variables in <code>data.df</code> (except a grouping variable - if present), where each entry is either "poisson","binomial", or "gaussian"</p>
+<p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either "poisson","binomial", or "gaussian"</p>
     
     <h2 class="hasAnchor" id="value"><a class="anchor" href="#value"></a>Value</h2>
 
