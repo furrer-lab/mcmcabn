@@ -9,16 +9,16 @@
      \usage{data("mcmc_run_asia")}
 
 \format{
-     The data contains an object of class mcmcabn.
+     The data contains an object of class \code{mcmcabn}.
      \itemize{
-     \item \code{mcmc.out.asia}: an object of class mcmcabn.
+     \item \code{mcmc.out.asia}: an object of class \code{mcmcabn}.
      }}
 
 \examples{
 \dontrun{
 ## This data set was generated using the following code:
 library(bnlearn) #for the dataset
-library(abn) #for the cache of score function
+library(abn) #for the cache of scores computing function
 
 #renaming columns of the dataset
 colnames(asia) <- c("Asia",

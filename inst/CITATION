@@ -3,7 +3,7 @@ citHeader("To cite `mcmcabn` package in publication use:")
 citEntry(entry = "Article",
   title        = "Is a single unique Bayesian network enough to accurately represent your data?",
   author       = personList(as.person("Gilles Kratzer"), as.person("Reinhard Furrer")),
-  year         = "2018",
+  year         = "2019",
   journal      ="arXiv preprint arXiv:1902.06641",
   textVersion  =
   paste("Kratzer, G. and Furrer, R. (2019). Is a single unique Bayesian network enough to accurately represent your data?. arXiv preprint arXiv:1902.06641"),

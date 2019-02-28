@@ -5,10 +5,7 @@ print.mcmcabn <- function(x, ...) {
     cat("Number of Burn in steps: ", (x$burnin), "\n", sep = "")
     cat("Number of MCMC steps: ", (x$iterations), "\n", sep = "")
     cat("Thinning: ", (x$thinning), "\n\n", sep = "")
-    
+
     invisible(x)
-    
+
 }  #EOF
-TRUE
-TRUE
-TRUE
