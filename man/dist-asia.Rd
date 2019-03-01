@@ -2,8 +2,8 @@
 \docType{data}
 \alias{dist.asia}
 
-\title{Named list of distribution to analyze asia dataset}
-\description{Named list of distribution to analyze asia dataset
+\title{Named list of distributions to analyze asia dataset}
+\description{Named list of distribution to analyze asia dataset.
 }
 
      \usage{data("mcmc_run_asia")}

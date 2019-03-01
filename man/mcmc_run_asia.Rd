@@ -3,7 +3,7 @@
 \alias{mcmc_run_asia}
 
 \title{MCMC search from the synthetic asia dataset for use with mcmcabn library examples}
-\description{10^5 MCMC runs with 1000 burn in run from the asia synthetic datasets from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010).
+\description{10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010).
 }
 
      \usage{data("mcmc_run_asia")}

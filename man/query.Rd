@@ -32,7 +32,7 @@ terms, `.` replaces all the variables in name. Additional, when one want to excl
 If the formula argument is not provided the function returns the average support of all individual arcs using a named matrix.
 }
 
-\value{A probability}
+\value{A frequency for the requested query. Alternatively a matrix with arc-wise frequencies.}
 
 \author{Gilles Kratzer}
 
