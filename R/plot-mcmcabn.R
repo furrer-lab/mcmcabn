@@ -16,7 +16,7 @@ plot.mcmcabn <- function(x, max.score = FALSE, ...) {
             "#56B4E9"))
 
         y_density <- axis_canvas(original_plot, axis = "y", coord_flip = TRUE) + geom_density(data = dta, aes_string(x = "scores",
-            fill = factor("method")), color = NA, alpha = 0.5) + scale_fill_manual(values = c("#F2C500", "#37454B",
+            fill = "factor(method)"), color = NA, alpha = 0.3) + scale_fill_manual(values = c("#F2C500", "#37454B",
             "#56B4E9")) + coord_flip()
 
         # create the combined plot
