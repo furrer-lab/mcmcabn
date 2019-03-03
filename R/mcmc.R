@@ -60,6 +60,24 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         dag.tmp <- dag.tmp[order(name.dag), order(name.dag)]
     }
 
+    if (is.character(start.dag) && start.dag == "hc"){
+
+      start.dag <- search.heuristic(score.cache,
+                       score,
+                       data.dists,
+                       max.parents,
+                       num.searches = 100,
+                       max.steps = 500,
+                       seed,
+                       verbose,
+                       start.dag = NULL,
+                       dag.retained = NULL,
+                       dag.banned = NULL,
+                       algo = "hc",
+                       tabu.memory = 10,
+                       temperature = 0.9)
+    }
+
     if (is.matrix(start.dag)) {
         start.dag[start.dag != 0] <- 1
         diag(start.dag) <- 0

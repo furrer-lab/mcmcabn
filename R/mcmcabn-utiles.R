@@ -8,7 +8,7 @@
     prob.rev, prob.mbr, prior.choice) {
     # start tests
     if (is.null(score.cache))
-        stop("A cache of score should be provided. YOu can produce it using the R package abn.")
+        stop("A cache of score should be provided. You can produce it using the R package abn.")
 
     if (max(rowSums(score.cache$node.defn)) < max.parents)
         stop("Check max.parents. It should be the same as the one used in abn::buildscorecache() R function")

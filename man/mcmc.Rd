@@ -32,7 +32,7 @@ mcmcabn(score.cache = NULL,
   \item{mcmc.scheme}{a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn in phase.}
 \item{seed}{a non-negative integer which sets the seed.}
 \item{verbose}{extra output, see output for details.}
-  \item{start.dag}{a DAG given as a matrix, see details for format, which can be used to explicitly provide a starting point for the structural search. Alternatively character "random" will select a random DAG as starting point.}
+  \item{start.dag}{a DAG given as a matrix, see details for format, which can be used to explicitly provide a starting point for the structural search. Alternatively character "random" will select a random DAG as starting point. Character "hc" will call a hill-climber to select a DAG as starting point.}
   \item{prior.dag}{user defined prior. It should be given as a matrix where entries range from zero to one. 0.5 is non-informative for the given arc.}
 \item{prior.lambda}{hyper parameter representing the strength of belief in the user defined prior.}
 \item{prob.rev}{probability of selecting a new edge reversal.}

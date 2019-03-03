@@ -4,6 +4,8 @@ url: https://www.math.uzh.ch/pages/mcmcabn/
 authors:
   Gilles Kratzer:
     href: "https://gilleskratzer.netlify.com/"
+  Reinhard Furrer:
+    href: "https://user.math.uzh.ch/furrer/"
 
 navbar:
   type: inverse
