@@ -75,7 +75,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                        dag.banned = NULL,
                        algo = "hc",
                        tabu.memory = 10,
-                       temperature = 0.9)
+                       temperature = 0.9)$dag
     }
 
     if (is.matrix(start.dag)) {

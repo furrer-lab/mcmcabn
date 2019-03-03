@@ -2,17 +2,18 @@
 \docType{data}
 \alias{mcmc_run_asia}
 
-\title{MCMC search from the synthetic asia dataset for use with mcmcabn library examples}
-\description{10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010).
+\title{List of files to reproduce examples \code{mcmcabn} library.}
+
+\description{10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010). Named list of distributions and pre-computed scores.
 }
 
-     \usage{data("mcmc_run_asia")}
+     \usage{mcmc_run_asia}
 
 \format{
-     The data contains an object of class mcmcabn and a cache of score compute with abn R package.
+     The data contains an object of class mcmcabn and a cache of score computed using
+     \link[abn:build_score_cache]{buildscorecache} from the \code{abn} R package.
      \itemize{
-
-     \item \code{bsc.compute.asia}: cache of score with a maximum of two parents per node.
+     \item \code{bsc.compute.asia}: cache of score with a maximum of two parents per node computed using \link[abn:build_score_cache]{buildscorecache} from the \code{abn} R package.
      \item \code{dist.asia}: a named list giving the distribution for each node in the network.
      \item \code{mcmc.out.asia}: an object of class mcmcabn.
      }}

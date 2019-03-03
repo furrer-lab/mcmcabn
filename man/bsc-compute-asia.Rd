@@ -6,10 +6,10 @@
 \description{This dataframe contains a cache of pre-computed scores with a maximum of two parents per node for the asia dataset.
 }
 
-     \usage{data("mcmc_run_asia")}
+     \usage{bsc.compute.asia}
 
 \format{
-     The data contains a cache of pre-computed scores with a maximum of two parents per node.
+     The data contains a cache of pre-computed scores with a maximum of two parents per node using \link[abn:build_score_cache]{buildscorecache} from the \code{abn} R package.
      \itemize{
      \item \code{bsc.compute.asia}: cache of score with a maximum of two parents per node.
      }}

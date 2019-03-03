@@ -6,7 +6,7 @@
 \description{Named list of distribution to analyze asia dataset.
 }
 
-     \usage{data("mcmc_run_asia")}
+     \usage{dist.asia}
 
 \format{
      The data contains a cache of pre-computed scores with a maximum of two parents per node.

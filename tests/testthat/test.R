@@ -317,7 +317,7 @@ test_that("mcmcabn",{
                            score = "mlik",
                            data.dists = dist.asia,
                            max.parents = 2,
-                           mcmc.scheme = c(1000,0,0),
+                           mcmc.scheme = c(500,0,0),
                            seed = 456,
                            verbose = FALSE,
                            start.dag = "random",
@@ -326,9 +326,22 @@ test_that("mcmcabn",{
                            prior.choice = 2)
 
 
-
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostprobable(score.cache = bsc.compute.asia)
+  expect_equal(max(mcmc.out.asia$scores),fitabn(dag.m = dag,data.df = asia,data.dists = dist.asia)$mlik)
+
+  mcmc.out.asia <- mcmcabn(score.cache = bsc.compute.asia,
+                           score = "mlik",
+                           data.dists = dist.asia,
+                           max.parents = 2,
+                           mcmc.scheme = c(250,0,0),
+                           seed = 789,
+                           verbose = FALSE,
+                           start.dag = "hc",
+                           prob.rev = 0.1,
+                           prob.mbr = 0.1,
+                           prior.choice = 2)
+
   expect_equal(max(mcmc.out.asia$scores),fitabn(dag.m = dag,data.df = asia,data.dists = dist.asia)$mlik)
 
   ## marks datasets
@@ -436,7 +449,6 @@ test_that("query",{
                                     prob.mbr = 0.1,
                                     prior.choice = 2)
 
-
 expect_true(is.matrix(query(mcmcabn = mcmc.out.gaussian.test)))
 
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[1,2],query(mcmcabn = mcmc.out.gaussian.test,formula = ~A|B))
@@ -444,3 +456,6 @@ expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[2,3],query(mcmcabn = mcmc.o
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6,1],query(mcmcabn = mcmc.out.gaussian.test,formula = ~G|A))
 })
 
+#delete file temporary file
+if (file.exists("model.bug")) {
+  file.remove("model.bug")}

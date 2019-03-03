@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>MCMC search from the synthetic asia dataset for use with mcmcabn library examples — mcmc_run_asia • mcmcabn</title>
+<title>List of files to reproduce examples <code>mcmcabn</code> library. — mcmc_run_asia • mcmcabn</title>
 
 <!-- jquery -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script>
@@ -30,9 +30,9 @@
 
 
 
-<meta property="og:title" content="MCMC search from the synthetic asia dataset for use with mcmcabn library examples — mcmc_run_asia" />
+<meta property="og:title" content="List of files to reproduce examples <code>mcmcabn</code> library. — mcmc_run_asia" />
 
-<meta property="og:description" content="10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)." />
+<meta property="og:description" content="10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010). Named list of distributions and pre-computed scores." />
 <meta name="twitter:card" content="summary" />
 
 
@@ -121,23 +121,24 @@
 <div class="row">
   <div class="col-md-9 contents">
     <div class="page-header">
-    <h1>MCMC search from the synthetic asia dataset for use with mcmcabn library examples</h1>
+    <h1>List of files to reproduce examples <code>mcmcabn</code> library.</h1>
     
     <div class="hidden name"><code>mcmc_run_asia.Rd</code></div>
     </div>
 
     <div class="ref-description">
     
-    <p>10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010).</p>
+    <p>10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010). Named list of distributions and pre-computed scores.</p>
     
     </div>
 
-    <pre class="usage"><span class='fu'><a href='https://www.rdocumentation.org/packages/utils/topics/data'>data</a></span>(<span class='st'>"mcmc_run_asia"</span>)</pre>
+    <pre class="usage"><span class='no'>mcmc_run_asia</span></pre>
         
     <h2 class="hasAnchor" id="format"><a class="anchor" href="#format"></a>Format</h2>
 
-    <p>The data contains an object of class mcmcabn and a cache of score compute with abn R package.</p><ul>
-<li><p><code>bsc.compute.asia</code>: cache of score with a maximum of two parents per node.</p></li>
+    <p>The data contains an object of class mcmcabn and a cache of score computed using
+     buildscorecache from the <code>abn</code> R package.</p><ul>
+<li><p><code>bsc.compute.asia</code>: cache of score with a maximum of two parents per node computed using buildscorecache from the <code>abn</code> R package.</p></li>
 <li><p><code>dist.asia</code>: a named list giving the distribution for each node in the network.</p></li>
 <li><p><code>mcmc.out.asia</code>: an object of class mcmcabn.</p></li>
 </ul>

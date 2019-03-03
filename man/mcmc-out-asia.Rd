@@ -2,11 +2,11 @@
 \docType{data}
 \alias{mcmc.out.asia}
 
-\title{MCMC search from the synthetic asia dataset for use with mcmcabn library examples}
+\title{MCMC searches from the synthetic asia dataset for use with mcmcabn library examples}
 \description{This dataframe contains a cache of pre-computed scores with a maximum of two parents per node for the asia dataset.
 }
 
-     \usage{data("mcmc_run_asia")}
+     \usage{mcmc.out.asia}
 
 \format{
      The data contains an object of class \code{mcmcabn}.
