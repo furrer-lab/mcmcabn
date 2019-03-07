@@ -91,16 +91,23 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 
 
 \examples{
-\dontrun{
 ## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)
+
+# the number of MCMC run is delibaretelly chosen too small (computing time)
+# no thinning (usually not recommended)
+# no burn-in (usually not recommended,
+# even if not supported by any theoretical arguments)
 
 data("mcmc_run_asia")
 
-mcmc.out.asia <- mcmcabn(score.cache = bsc.compute.asia,
+# let us run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps
+# with a random DAG as starting point
+
+mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
                   score = "mlik",
                   data.dists = dist.asia,
                   max.parents = 2,
-                  mcmc.scheme = c(1000,99,10000),
+                  mcmc.scheme = c(100,0,0),
                   seed = 42,
                   verbose = FALSE,
                   start.dag = "random",
@@ -108,5 +115,66 @@ mcmc.out.asia <- mcmcabn(score.cache = bsc.compute.asia,
                   prob.mbr = 0.03,
                   prior.choice = 2)
 
-summary(mcmc.out.asia)
-}}
+summary(mcmc.out.asia.small)
+
+# Uniquelly with MC3 moves
+
+mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
+                  score = "mlik",
+                  data.dists = dist.asia,
+                  max.parents = 2,
+                  mcmc.scheme = c(100,0,0),
+                  seed = 42,
+                  verbose = FALSE,
+                  start.dag = "random",
+                  prob.rev = 0,
+                  prob.mbr = 0,
+                  prior.choice = 2)
+
+summary(mcmc.out.asia.small)
+
+#let us define a starting DAG (empty matrix = no arcs)
+startDag <- matrix(data = 0,nrow = 8,ncol = 8)
+#name it
+colnames(startDag) <- rownames(startDag) <- names(dist.asia)
+# Additionally, let us use the non informative prior
+
+mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
+                  score = "mlik",
+                  data.dists = dist.asia,
+                  max.parents = 2,
+                  mcmc.scheme = c(100,0,0),
+                  seed = 42,
+                  verbose = FALSE,
+                  start.dag = startDag,
+                  prob.rev = 0,
+                  prob.mbr = 0,
+                  prior.choice = 1)
+
+summary(mcmc.out.asia.small)
+
+# let us define our very own prior
+# we know that there should be a link between Smoking and LungCancer nodes
+
+# empty matrix
+priorDag <- matrix(data = 0,nrow = 8,ncol = 8)
+# name it
+colnames(priorDag) <- rownames(priorDag) <- names(dist.asia)
+# parent = smoking; child = LungCancer
+priorDag["LungCancer","Smoking"] <- 1
+
+mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
+                               score = "mlik",
+                               data.dists = dist.asia,
+                               max.parents = 2,
+                               mcmc.scheme = c(100,0,0),
+                               seed = 42,
+                               verbose = FALSE,
+                               start.dag = startDag,
+                               prob.rev = 0,
+                               prob.mbr = 0,
+                               prior.choice = 3,
+                               prior.dag = priorDag)
+
+summary(mcmc.out.asia.small)
+}

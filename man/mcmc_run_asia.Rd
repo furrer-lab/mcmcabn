@@ -19,7 +19,7 @@
      }}
 
 \examples{
-\dontrun{
+\donttest{
 ## This data set was generated using the following code:
 library(bnlearn) #for the dataset
 library(abn) #for the cache of score function

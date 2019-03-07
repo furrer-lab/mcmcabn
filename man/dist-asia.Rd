@@ -15,7 +15,6 @@
      }}
 
 \examples{
-\dontrun{
 ## This data set was generated using the following code:
 library(bnlearn) #for the dataset
 
@@ -38,7 +37,6 @@ dist.asia <- list(Asia = "binomial",
             Either = "binomial",
             XRay = "binomial",
             Dyspnea = "binomial")
-}
 }
 
 \keyword{datasets}
