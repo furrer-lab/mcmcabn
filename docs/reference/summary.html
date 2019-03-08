@@ -173,13 +173,35 @@ summary(object,
     
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><span class='co'># NOT RUN {</span>
-<span class='co'>## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)</span>
-<span class='fu'><a href='https://www.rdocumentation.org/packages/utils/topics/data'>data</a></span>(<span class='st'>"mcmc_run_asia"</span>)
-
+    <pre class="examples"><div class='input'><span class='co'>## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)</span>
 <span class='co'>#summary the MCMC run</span>
-<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia</span>)
-<span class='co'># }</span></pre>
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia</span>)</div><div class='output co'>#&gt; MCMC summary:
+#&gt; Number of Burn in steps: 10000
+#&gt; Number of MCMC steps: 1e+05
+#&gt; Thinning: 99
+#&gt; 
+#&gt; Maximum score: -11151.14
+#&gt; Empirical mean: -11696.06
+#&gt; Empirical standard deviation: 544.0571
+#&gt; Quantiles of the posterior network score:
+#&gt;              0.025      0.25      0.5      0.75     0.975
+#&gt; BN score -13198.51 -12149.93 -11499.1 -11271.92 -11156.35
+#&gt; 
+#&gt; 
+#&gt; Global acceptance rate: 0.2577423
+#&gt;     Accepted Rejected
+#&gt; MBR        0       32
+#&gt; MC3      247      698
+#&gt; REV       11       13
+#&gt; 
+#&gt; 
+#&gt; Sample size adjusted for autocorrelation: 380.8894
+#&gt; 
+#&gt; Autocorrelations by lag:
+#&gt;     0         1         2          3          4          5          6
+#&gt; acf 1 0.3996997 0.2091346 0.07279787 0.04835775 0.03308019 0.00552735
+#&gt;                7           8           9          10
+#&gt; acf 0.0004674749 -0.01328015 -0.02254146 -0.01459581</div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">
     <h2>Contents</h2>

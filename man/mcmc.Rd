@@ -108,7 +108,7 @@ mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
                   data.dists = dist.asia,
                   max.parents = 2,
                   mcmc.scheme = c(100,0,0),
-                  seed = 42,
+                  seed = 321,
                   verbose = FALSE,
                   start.dag = "random",
                   prob.rev = 0.03,
@@ -133,12 +133,19 @@ mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
 
 summary(mcmc.out.asia.small)
 
-#let us define a starting DAG (empty matrix = no arcs)
-startDag <- matrix(data = 0,nrow = 8,ncol = 8)
-#name it
-colnames(startDag) <- rownames(startDag) <- names(dist.asia)
-# Additionally, let us use the non informative prior
+#let us define a starting DAG
+startDag <- matrix(data = c(0, 0, 0, 1, 0, 0, 0, 0,
+                            0, 0, 1, 0, 0, 0, 0, 0,
+                            1, 0, 0, 0, 0, 0, 0, 0,
+                            0, 0, 0, 0, 0, 1, 0, 0,
+                            0, 0, 0, 0, 0, 0, 0, 0,
+                            0, 0, 0, 0, 0, 0, 0, 0,
+                            0, 0, 0, 0, 0, 0, 0, 0,
+                            0, 0, 0, 0, 0, 0, 0, 0),nrow = 8,ncol = 8, byrow = TRUE)
 
+colnames(startDag) <- rownames(startDag) <- names(dist.asia)
+
+# Additionally, let us use the non informative prior
 mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
                   score = "mlik",
                   data.dists = dist.asia,
@@ -156,8 +163,8 @@ summary(mcmc.out.asia.small)
 # let us define our very own prior
 # we know that there should be a link between Smoking and LungCancer nodes
 
-# empty matrix
-priorDag <- matrix(data = 0,nrow = 8,ncol = 8)
+# uninformative prior matrix
+priorDag <- matrix(data = 0.5,nrow = 8,ncol = 8)
 # name it
 colnames(priorDag) <- rownames(priorDag) <- names(dist.asia)
 # parent = smoking; child = LungCancer

@@ -30,11 +30,15 @@
     if (is.numeric(prob.mbr) && prob.mbr > 1 && prob.mbr < 0)
         stop("prob.mbr should be a probability.")
 
-    if (is.matrix(start.dag) && dim(start.dag) != c(length(data.dists), length(data.dists)))
+    if (is.matrix(start.dag) && (dim(start.dag)[1] != length(data.dists)))
         stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
 
     if (is.matrix(start.dag) && is.null(topoSortMAT((start.dag)))) {
         stop("start.dag should be a named DAG.")
+    }
+
+    if (is.matrix(start.dag) && max(rowSums(start.dag))>max.parents) {
+      stop("start.dag should not have more parent than max.parent argument.")
     }
 
     if (length(data.dists) != max(score.cache$children))
@@ -48,7 +52,7 @@
         stop("prior.choice should be either 1,2 or 3.")
     }
 
-    if (is.matrix(prior.dag) && dim(prior.dag) != c(length(data.dists), length(data.dists)))
+    if (is.matrix(prior.dag) && dim(prior.dag)[1] != length(data.dists))
         stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
 }
 
@@ -186,7 +190,7 @@ formula.mcmcabn <- function(f, name) {
 
 descendents <- function(nodes, dag) {
     if (!identical(topoSortMAT(amat = dag, index = FALSE), character(0))) {
-        if (!is.integer0(which(x = dag[, nodes] == 1, arr.ind = TRUE)) && diag(dag) == 0) {
+        if (!is.integer0(which(x = dag[, nodes] == 1, arr.ind = TRUE)) && sum(diag(dag)) == 0) {
             if (length(nodes) == 1) {
                 tmp <- unname(which(x = dag[, nodes] == 1, arr.ind = TRUE))
             } else {

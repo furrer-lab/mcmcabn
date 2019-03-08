@@ -142,11 +142,16 @@
     
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><span class='co'># NOT RUN {</span>
-<span class='co'>## This data set was generated using the following code:</span>
-<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/library'>library</a></span>(<span class='no'>bnlearn</span>) <span class='co'>#for the dataset</span>
-<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/library'>library</a></span>(<span class='no'>abn</span>) <span class='co'>#for the cache of score function</span>
-
+    <pre class="examples"><div class='input'><span class='co'>## This data set was generated using the following code:</span>
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/library'>library</a></span>(<span class='no'>bnlearn</span>) <span class='co'>#for the dataset</span></div><div class='output co'>#&gt; <span class='message'></span>
+#&gt; <span class='message'>Attaching package: ‘bnlearn’</span></div><div class='output co'>#&gt; <span class='message'>The following object is masked from ‘package:testthat’:</span>
+#&gt; <span class='message'></span>
+#&gt; <span class='message'>    compare</span></div><div class='output co'>#&gt; <span class='message'>The following object is masked from ‘package:stats’:</span>
+#&gt; <span class='message'></span>
+#&gt; <span class='message'>    sigma</span></div><div class='input'><span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/library'>library</a></span>(<span class='no'>abn</span>) <span class='co'>#for the cache of score function</span></div><div class='output co'>#&gt; <span class='message'>Loading required package: nnet</span></div><div class='output co'>#&gt; <span class='message'>Loading required package: Cairo</span></div><div class='output co'>#&gt; <span class='message'>Loading required package: MASS</span></div><div class='output co'>#&gt; <span class='message'>Loading required package: lme4</span></div><div class='output co'>#&gt; <span class='warning'>Warning: package ‘lme4’ was built under R version 3.5.2</span></div><div class='output co'>#&gt; <span class='message'>Loading required package: Matrix</span></div><div class='output co'>#&gt; <span class='message'></span>
+#&gt; <span class='message'>Attaching package: ‘abn’</span></div><div class='output co'>#&gt; <span class='message'>The following object is masked from ‘package:bnlearn’:</span>
+#&gt; <span class='message'></span>
+#&gt; <span class='message'>    mb</span></div><div class='input'>
 <span class='co'>#renaming columns of the dataset</span>
 <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/colnames'>colnames</a></span>(<span class='no'>asia</span>) <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='st'>"Asia"</span>,
   <span class='st'>"Smoking"</span>,
@@ -169,20 +174,7 @@
 
 <span class='no'>bsc.compute.asia</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/abn/topics/build_score_cache'>buildscorecache</a></span>(<span class='kw'>data.df</span> <span class='kw'>=</span> <span class='no'>asia</span>,
                                  <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
-                                 <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>)
-
-<span class='no'>mcmc.out.asia</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='mcmc.html'>mcmcabn</a></span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
-                  <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
-                  <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
-                  <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
-                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>1000</span>,<span class='fl'>99</span>,<span class='fl'>1000</span>),
-                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>42</span>,
-                  <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
-                  <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='st'>"random"</span>,
-                  <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
-                  <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
-                  <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>)
-<span class='co'># }</span></pre>
+                                 <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>)</div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">
     <h2>Contents</h2>

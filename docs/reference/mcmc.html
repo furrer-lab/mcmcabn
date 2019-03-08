@@ -234,25 +234,194 @@
     
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><span class='co'># NOT RUN {</span>
-<span class='co'>## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)</span>
+    <pre class="examples"><div class='input'><span class='co'>## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)</span>
+
+<span class='co'># the number of MCMC run is delibaretelly chosen too small (computing time)</span>
+<span class='co'># no thinning (usually not recommended)</span>
+<span class='co'># no burn-in (usually not recommended,</span>
+<span class='co'># even if not supported by any theoretical arguments)</span>
 
 <span class='fu'><a href='https://www.rdocumentation.org/packages/utils/topics/data'>data</a></span>(<span class='st'>"mcmc_run_asia"</span>)
 
-<span class='no'>mcmc.out.asia</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
+<span class='co'># let us run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps</span>
+<span class='co'># with a random DAG as starting point</span>
+
+<span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
                   <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
                   <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
                   <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
-                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>1000</span>,<span class='fl'>99</span>,<span class='fl'>10000</span>),
-                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>42</span>,
+                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>100</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
+                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>321</span>,
                   <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
                   <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='st'>"random"</span>,
                   <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
                   <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
                   <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>)
 
-<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia</span>)
-<span class='co'># }</span></pre>
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
+#&gt; Number of Burn in steps: 0
+#&gt; Number of MCMC steps: 100
+#&gt; Thinning: 0
+#&gt; 
+#&gt; Maximum score: -11370.47
+#&gt; Empirical mean: -12614.7
+#&gt; Empirical standard deviation: 1392.967
+#&gt; Quantiles of the posterior network score:
+#&gt;              0.025      0.25       0.5      0.75     0.975
+#&gt; BN score -15127.73 -13458.25 -12044.84 -11371.57 -11370.47
+#&gt; 
+#&gt; 
+#&gt; Global acceptance rate: 0.3168317
+#&gt;     Accepted Rejected
+#&gt; MBR        0        2
+#&gt; MC3       30       67
+#&gt; REV        2        0
+#&gt; 
+#&gt; 
+#&gt; Sample size adjusted for autocorrelation: 1.406361
+#&gt; 
+#&gt; Autocorrelations by lag:
+#&gt;     0         1         2         3         4         5         6         7
+#&gt; acf 1 0.9722601 0.9437878 0.9152083 0.8843368 0.8535088 0.8225977 0.7915496
+#&gt;             8         9        10
+#&gt; acf 0.7605535 0.7286543 0.6975366</div><div class='input'>
+<span class='co'># Uniquelly with MC3 moves</span>
+
+<span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
+                  <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
+                  <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
+                  <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
+                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>100</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
+                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>42</span>,
+                  <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
+                  <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='st'>"random"</span>,
+                  <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0</span>,
+                  <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0</span>,
+                  <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>)
+
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
+#&gt; Number of Burn in steps: 0
+#&gt; Number of MCMC steps: 100
+#&gt; Thinning: 0
+#&gt; 
+#&gt; Maximum score: -13046.48
+#&gt; Empirical mean: -13667.21
+#&gt; Empirical standard deviation: 777.3341
+#&gt; Quantiles of the posterior network score:
+#&gt;              0.025      0.25      0.5      0.75     0.975
+#&gt; BN score -15147.68 -14640.66 -13136.8 -13136.28 -13046.48
+#&gt; 
+#&gt; 
+#&gt; Global acceptance rate: 0.3960396
+#&gt;     Accepted Rejected
+#&gt; MC3       40       61
+#&gt; 
+#&gt; 
+#&gt; Sample size adjusted for autocorrelation: 1.732075
+#&gt; 
+#&gt; Autocorrelations by lag:
+#&gt;     0        1         2         3         4         5         6         7
+#&gt; acf 1 0.965945 0.9316219 0.8967652 0.8616907 0.8313675 0.8032237 0.7761743
+#&gt;             8         9        10
+#&gt; acf 0.7491203 0.7197729 0.6902472</div><div class='input'>
+<span class='co'>#let us define a starting DAG</span>
+<span class='no'>startDag</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/matrix'>matrix</a></span>(<span class='kw'>data</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
+                            <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
+                            <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
+                            <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
+                            <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
+                            <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
+                            <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
+                            <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>),<span class='kw'>nrow</span> <span class='kw'>=</span> <span class='fl'>8</span>,<span class='kw'>ncol</span> <span class='kw'>=</span> <span class='fl'>8</span>, <span class='kw'>byrow</span> <span class='kw'>=</span> <span class='fl'>TRUE</span>)
+
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/colnames'>colnames</a></span>(<span class='no'>startDag</span>) <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/colnames'>rownames</a></span>(<span class='no'>startDag</span>) <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/names'>names</a></span>(<span class='no'>dist.asia</span>)
+
+<span class='co'># Additionally, let us use the non informative prior</span>
+<span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
+                  <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
+                  <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
+                  <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
+                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>100</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
+                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>42</span>,
+                  <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
+                  <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='no'>startDag</span>,
+                  <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0</span>,
+                  <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0</span>,
+                  <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>1</span>)
+
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
+#&gt; Number of Burn in steps: 0
+#&gt; Number of MCMC steps: 100
+#&gt; Thinning: 0
+#&gt; 
+#&gt; Maximum score: -12351.24
+#&gt; Empirical mean: -12726.16
+#&gt; Empirical standard deviation: 574.7013
+#&gt; Quantiles of the posterior network score:
+#&gt;              0.025      0.25       0.5      0.75     0.975
+#&gt; BN score -14160.15 -12492.22 -12461.74 -12449.72 -12351.25
+#&gt; 
+#&gt; 
+#&gt; Global acceptance rate: 0.3960396
+#&gt;     Accepted Rejected
+#&gt; MC3       40       61
+#&gt; 
+#&gt; 
+#&gt; Sample size adjusted for autocorrelation: 2.557271
+#&gt; 
+#&gt; Autocorrelations by lag:
+#&gt;     0        1         2         3         4         5         6         7
+#&gt; acf 1 0.950125 0.8971036 0.8441016 0.7908641 0.7417565 0.6928941 0.6438907
+#&gt;             8         9        10
+#&gt; acf 0.5983815 0.5505099 0.5010223</div><div class='input'>
+<span class='co'># let us define our very own prior</span>
+<span class='co'># we know that there should be a link between Smoking and LungCancer nodes</span>
+
+<span class='co'># uninformative prior matrix</span>
+<span class='no'>priorDag</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/matrix'>matrix</a></span>(<span class='kw'>data</span> <span class='kw'>=</span> <span class='fl'>0.5</span>,<span class='kw'>nrow</span> <span class='kw'>=</span> <span class='fl'>8</span>,<span class='kw'>ncol</span> <span class='kw'>=</span> <span class='fl'>8</span>)
+<span class='co'># name it</span>
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/colnames'>colnames</a></span>(<span class='no'>priorDag</span>) <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/colnames'>rownames</a></span>(<span class='no'>priorDag</span>) <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/names'>names</a></span>(<span class='no'>dist.asia</span>)
+<span class='co'># parent = smoking; child = LungCancer</span>
+<span class='no'>priorDag</span>[<span class='st'>"LungCancer"</span>,<span class='st'>"Smoking"</span>] <span class='kw'>&lt;-</span> <span class='fl'>1</span>
+
+<span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
+                               <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
+                               <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
+                               <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
+                               <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>100</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
+                               <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>42</span>,
+                               <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
+                               <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='no'>startDag</span>,
+                               <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0</span>,
+                               <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0</span>,
+                               <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>3</span>,
+                               <span class='kw'>prior.dag</span> <span class='kw'>=</span> <span class='no'>priorDag</span>)
+
+<span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
+#&gt; Number of Burn in steps: 0
+#&gt; Number of MCMC steps: 100
+#&gt; Thinning: 0
+#&gt; 
+#&gt; Maximum score: -12351.24
+#&gt; Empirical mean: -12726.16
+#&gt; Empirical standard deviation: 574.7013
+#&gt; Quantiles of the posterior network score:
+#&gt;              0.025      0.25       0.5      0.75     0.975
+#&gt; BN score -14160.15 -12492.22 -12461.74 -12449.72 -12351.25
+#&gt; 
+#&gt; 
+#&gt; Global acceptance rate: 0.3960396
+#&gt;     Accepted Rejected
+#&gt; MC3       40       61
+#&gt; 
+#&gt; 
+#&gt; Sample size adjusted for autocorrelation: 2.557271
+#&gt; 
+#&gt; Autocorrelations by lag:
+#&gt;     0        1         2         3         4         5         6         7
+#&gt; acf 1 0.950125 0.8971036 0.8441016 0.7908641 0.7417565 0.6928941 0.6438907
+#&gt;             8         9        10
+#&gt; acf 0.5983815 0.5505099 0.5010223</div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">
     <h2>Contents</h2>

@@ -142,6 +142,7 @@ mc3 <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, prior.choic
 
         # alpha <- min(exp((score.Gprime + log(prior.Gprime) + log(n.Gprime)) - ((score.G + log(prior.G)) + log(n.G))),1)
         alpha <- min(exp(score.Gprime - score.G) * (n.G/n.Gprime) * (prior.Gprime/prior.G), 1)
+        if(!is.numeric(alpha)) alpha <- 0
 
 
 
