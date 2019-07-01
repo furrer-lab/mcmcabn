@@ -378,7 +378,7 @@ test_that("mcmcabn",{
 
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostprobable(score.cache = bsc.compute.marks)
-  expect_equal(max(mcmc.out.marks$scores),fitabn(dag.m = dag,data.df = marks,data.dists = dist.marks)$mlik)
+  expect_equal(max(mcmc.out.marks$scores),fitabn(object = dag,data.df = marks,data.dists = dist.marks)$mlik)
 
   ##tests
   data(gaussian.test)
@@ -403,7 +403,7 @@ test_that("mcmcabn",{
                             data.dists = dist.gaussian.test,
                             max.parents = 2,
                             mcmc.scheme = c(250,0,0),
-                            seed = 678,
+                            seed = 123,
                             verbose = FALSE,
                             start.dag = "random",
                             prob.rev = 0.1,
@@ -414,7 +414,7 @@ test_that("mcmcabn",{
 
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostprobable(score.cache = bsc.compute.gaussian.test)
-  expect_equal(max(mcmc.out.gaussian.test$scores),fitabn(dag.m = dag,data.df = gaussian.test,data.dists = dist.gaussian.test)$mlik)
+  expect_equal(max(mcmc.out.gaussian.test$scores),fitabn(object = dag,data.df = gaussian.test,data.dists = dist.gaussian.test)$mlik)
 
   })
 

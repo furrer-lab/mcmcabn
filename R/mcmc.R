@@ -75,7 +75,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                        tabu.memory = 10,
                        temperature = 0.9)
 
-      start.dag <- start.dag[["dags"]][[which.is.max(x = unlist(start.dag$scores))]]
+      start.dag <- start.dag[["dags"]][[which.max(x = unlist(start.dag$scores))]]
 
     }
 
