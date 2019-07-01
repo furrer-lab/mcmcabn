@@ -256,35 +256,43 @@
                   <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='st'>"random"</span>,
                   <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
                   <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
-                  <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>)
-
+                  <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>)</div><div class='output co'>#&gt; [1] -12044.84
+#&gt; [1] -12122.55
+#&gt; [1] -12044.84
+#&gt; [1] -11348.45
+#&gt; [1] -11348.45
+#&gt; [1] -11343.06
+#&gt; [1] -11343.06
+#&gt; [1] -11343.06
+#&gt; [1] -11338.42
+#&gt; [1] -12429.65</div><div class='input'>
 <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/summary'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
 #&gt; Number of Burn in steps: 0
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
-#&gt; Maximum score: -11370.47
-#&gt; Empirical mean: -12614.7
-#&gt; Empirical standard deviation: 1392.967
+#&gt; Maximum score: -11252.53
+#&gt; Empirical mean: -12577.33
+#&gt; Empirical standard deviation: 1420.952
 #&gt; Quantiles of the posterior network score:
 #&gt;              0.025      0.25       0.5      0.75     0.975
-#&gt; BN score -15127.73 -13458.25 -12044.84 -11371.57 -11370.47
+#&gt; BN score -15127.73 -13458.25 -12044.84 -11338.42 -11254.25
 #&gt; 
 #&gt; 
-#&gt; Global acceptance rate: 0.3168317
+#&gt; Global acceptance rate: 0.3366337
 #&gt;     Accepted Rejected
-#&gt; MBR        0        2
-#&gt; MC3       30       67
-#&gt; REV        2        0
+#&gt; MBR        2        2
+#&gt; MC3       32       63
+#&gt; REV        0        2
 #&gt; 
 #&gt; 
-#&gt; Sample size adjusted for autocorrelation: 1.406361
+#&gt; Sample size adjusted for autocorrelation: 1.429643
 #&gt; 
 #&gt; Autocorrelations by lag:
-#&gt;     0         1         2         3         4         5         6         7
-#&gt; acf 1 0.9722601 0.9437878 0.9152083 0.8843368 0.8535088 0.8225977 0.7915496
+#&gt;     0         1         2         3         4         5        6         7
+#&gt; acf 1 0.9718074 0.9436429 0.9153732 0.8849037 0.8544765 0.823888 0.7931788
 #&gt;             8         9        10
-#&gt; acf 0.7605535 0.7286543 0.6975366</div><div class='input'>
+#&gt; acf 0.7625209 0.7275857 0.6933869</div><div class='input'>
 <span class='co'># Uniquelly with MC3 moves</span>
 
 <span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
