@@ -255,7 +255,7 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                 score.MBR <- score.dag(dag = dag.MBR,bsc.score = score.cache,sc = sc)
                 #score.A <- exp(z.i.G.0 - z.star.i.G.prime.0 + sum(score.G) - sum(score.G.prime))
                 score.A <- exp(- score + score.MBR)
-print(score);print(score.MBR)
+
 
                 A <- min(1, score.A)
 
@@ -271,7 +271,7 @@ print(score);print(score.MBR)
                   # }
                   score <- score.MBR
 
-                  print(score.MBR)
+
                 }
             }
         }  #EOIF
