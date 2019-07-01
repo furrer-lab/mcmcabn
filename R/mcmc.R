@@ -148,7 +148,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
             if (verbose) {
                 print("MBR move")
             }
-            out <- MBR(n.var, (dag.tmp), max.parents, sc, score.cache, score, verbose)
+            out <- MBR(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose)
             dag.tmp <- out$dag.tmp
             score <- out$score
         })
