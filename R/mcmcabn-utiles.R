@@ -209,8 +209,10 @@ descendents <- function(nodes, dag) {
 ##-------------------------------------------------------------------------
 
 range01 <- function(x) {
-    (x - min(x))/(max(x) - min(x))
-}
+  if(length(x)==1){return(1)}
+  if(length(x)==2){return(x-min(x))}else{
+    return((x - min(x))/(max(x) - min(x)))
+}}
 
 ##-------------------------------------------------------------------------
 ## not in function
@@ -234,7 +236,7 @@ score.dag <- function(dag,bsc.score,sc){
   n.var <- dim(dag)[1]
   score <- 0
   for (a in 1:n.var) {
-    sc.tmp <- sc[bsc.score$children == a, ]
+    sc.tmp <- sc[bsc.score$children == a, ,drop=FALSE]
     score <- sum(min(sc.tmp[(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag[a,])))), n.var + 1]), score)
   }
   return(score)

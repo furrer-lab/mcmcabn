@@ -42,6 +42,16 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     ## seeding
     set.seed(seed = seed)
 
+    ## structural restriction
+
+    retain <- score.cache$dag.retained
+    ban <- score.cache$dag.banned
+
+    if(is.null(retain)){retain <- matrix(data = 0, nrow = n.var, ncol = n.var)}
+
+    if(is.null(ban)){ban <- matrix(data = 0, nrow = n.var, ncol = n.var)}
+
+
     ## Initializing matrix
     dag.tmp <- matrix(data = 0, nrow = n.var, ncol = n.var)
 
@@ -103,7 +113,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     ## scoring init
     score.init <- 0
     for (a in 1:n.var) {
-        sc.tmp <- sc[score.cache$children == as.numeric(colnames(dag.tmp)[a]), ]
+        sc.tmp <- sc[score.cache$children == as.numeric(colnames(dag.tmp)[a]), ,drop = FALSE]
         score.init <- sum(min(sc.tmp[which(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag.tmp[a,
             ])))), n.var + 1]), score.init)
 
@@ -134,7 +144,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
 
         switch(method.choice, MC3 = {
-            out <- mc3(n.var, (dag.tmp), max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
+            out <- mc3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
                 verbose)
             dag.tmp <- out$dag.tmp
             score <- out$score
@@ -142,14 +152,14 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
             if (verbose) {
                 print("REV move")
             }
-            out <- REV(n.var, (dag.tmp), max.parents, sc, score.cache, score, verbose)
+            out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose)
             dag.tmp <- out$dag.tmp
             score <- out$score
         }, MBR = {
             if (verbose) {
                 print("MBR move")
             }
-            out <- MBR(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose)
+            out <- MBR(n.var, dag.tmp,retain, ban, max.parents, sc, score.cache, score, verbose)
             dag.tmp <- out$dag.tmp
             score <- out$score
         })
@@ -175,7 +185,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
             method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
 
             switch(method.choice, MC3 = {
-                out <- mc3(n.var, (dag.tmp), max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
+                out <- mc3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
                   verbose)
                 dag.tmp <- out$dag.tmp
                 score <- out$score
@@ -185,7 +195,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                 if (verbose) {
                   print("REV move")
                 }
-                out <- REV(n.var, (dag.tmp), max.parents, sc, score.cache, score, verbose)
+                out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose)
                 dag.tmp <- out$dag.tmp
                 score <- out$score
                 alpha <- out$alpha
@@ -194,7 +204,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                 if (verbose) {
                   print("MBR move")
                 }
-                out <- MBR(n.var, (dag.tmp), max.parents, sc, score.cache, score, verbose)
+                out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose)
                 dag.tmp <- out$dag.tmp
                 score <- out$score
                 alpha <- out$alpha

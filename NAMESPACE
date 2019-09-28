@@ -14,6 +14,7 @@ print.mcmcabn
        importFrom(cowplot, ggdraw, axis_canvas, insert_yaxis_grob)
        importFrom(graphics, plot)
        importFrom(stats, as.formula, dist, quantile, sd)
+       importFrom(matrixStats, logSumExp)
        
 #methods for class mcmcabn
 S3method(plot, mcmcabn)

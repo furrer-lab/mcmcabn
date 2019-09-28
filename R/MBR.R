@@ -1,4 +1,4 @@
-MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
+MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose) {
 
     ## scores
     score.G <- 0
@@ -16,68 +16,40 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
 
     # store current parent set
 
-    parent.set <- dag.tmp[selected.node, ]
+    parent.set <- dag.tmp[selected.node, ,drop=FALSE]
 
     # remove parent set + co parent
     dag.G.0 <- dag.tmp
-
-    tmp <- which(x = dag.G.0[, selected.node] == 1, arr.ind = TRUE)
-    if (!is.integer0(tmp)) {
-        dag.G.0[tmp[1], -selected.node] <- 0
-    }
-
-    dag.G.0[selected.node, ] <- 0
 
     # descendant of node i
 
     descendents.i <- descendents(nodes = selected.node, dag = dag.G.0)
 
+    #delete parent of children of node i
+    dag.G.0[descendents.i, -selected.node] <- 0
+
+    dag.G.0[selected.node, ] <- 0
 
     # from score take out parent + descendant
-    sc.tmp <- sc[score.cache$children == selected.node, ]
-    if (sum(parent.set) == 1) {
-        sc.tmp <- sc.tmp[sc.tmp[, c(as.logical(parent.set), FALSE)] == 0, ]
-    }
-    if (sum(parent.set) > 1) {
-        sc.tmp <- sc.tmp[rowSums(sc.tmp[, c(as.logical(parent.set), FALSE)]) == sum(parent.set), ]
-    }
+    sc.tmp <- sc[score.cache$children == selected.node, ,drop=FALSE]
 
-    # remove descendents of i
-    if (!is.null(descendents.i)) {
-        if (length(descendents.i) == 1) {
-            if (is.null(dim(sc.tmp))) {
-                sc.tmp <- sc.tmp[sc.tmp[descendents.i] == 0]
-            } else {
-                sc.tmp <- sc.tmp[sc.tmp[, descendents.i] == 0, ]
-            }
+    sc.tmp <- sc.tmp[rowSums(sc.tmp[, c(as.logical(parent.set), FALSE),drop=FALSE]) == sum(parent.set), ,drop=FALSE]
+    sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.i, drop=FALSE] == 0) == length(descendents.i), ,drop=FALSE]
 
-        } else {
-
-            if (is.null(dim(sc.tmp))) {
-                sc.tmp <- sc.tmp[sum(sc.tmp[descendents.i] == 0) == length(descendents.i)]
-            } else {
-                sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.i] == 0) == length(descendents.i), ]
-            }
-        }
-    }
     # sample new parent set
-    if (nrow(sc.tmp) > 0 || is.vector(sc.tmp))
-        {
 
-            if (is.vector(sc.tmp)) {
-                new.parent.i <- sc.tmp
-                new.parent.i <- new.parent.i[-length(new.parent.i)]
-                # store partition function
-                z.i.G.0 <- sc.tmp[length(sc.tmp)]
-            } else {
-                # sample a new parent set
-                new.parent.i <- sc.tmp[sample(x = 1:nrow(sc.tmp), size = 1, prob = range01(sc.tmp[, ncol(sc.tmp)] -
-                  sum(sc.tmp[, ncol(sc.tmp)]))), ]
-                new.parent.i <- new.parent.i[-length(new.parent.i)]
+    if(nrow(sc.tmp)==0){new.parent.i <- matrix(data = 0,nrow =  1,ncol = n.var+1)}
+    if(nrow(sc.tmp)==1){new.parent.i <- sc.tmp
+    }else{
+        new.parent.i <- sc.tmp[sample(x = 1:nrow(sc.tmp), size = 1, prob = range01(sc.tmp[, ncol(sc.tmp)] - sum(sc.tmp[, ncol(sc.tmp)]))), ,drop=FALSE]
+        }
 
-                z.i.G.0 <- (sum(sc.tmp[, ncol(sc.tmp)]))
-            }
-            # dag G1
+    new.parent.i <- new.parent.i[,-length(new.parent.i)]
+
+
+    z.i.G.0 <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
+
+
             dag.G.1 <- dag.G.0
             dag.G.1[selected.node, ] <- new.parent.i
 
@@ -92,57 +64,26 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                   # descendant of node j
 
                   descendents.j <- descendents(nodes = j, dag = dag.G.1)
-                  if (!is.character(descendents.j)) {
 
 
                     # from score take out parent + descendant
-                    sc.tmp <- sc[score.cache$children == j, ]
-                    sc.tmp <- sc.tmp[sc.tmp[, selected.node] == 1, ]
-                    # print(class(sc.tmp)) remove descendents of i
+                    sc.tmp <- sc[score.cache$children == j, , drop=FALSE]
+                    sc.tmp <- sc.tmp[sc.tmp[, selected.node] == 1,,drop=FALSE]
 
-                    if (is.null(ncol(sc.tmp))) {
-                      if (!is.null(descendents.j)) {
-                        if (length(descendents.j) == 1) {
-                          sc.tmp <- sc.tmp[sc.tmp[descendents.j] == 0]
-                        } else {
-                          sc.tmp <- sc.tmp[sum(sc.tmp[descendents.j] == 0) == length(descendents.j)]
-                        }
-                      }
-                    } else {
-                      if (!is.null(descendents.j)) {
-                        if (length(descendents.j) == 1) {
-                          sc.tmp <- sc.tmp[sc.tmp[, descendents.j] == 0, ]
-                        } else {
-                          sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.j] == 0) == length(descendents.j), ]
-                        }
-                      }
-                    }
+                    sc.tmp <- sc.tmp[rowSums(sc.tmp[,descendents.j,drop=FALSE] == 0) == length(descendents.j),, drop=FALSE]
 
+                    # sample a new parent set
 
-                    if (nrow(sc.tmp) > 0 || is.vector(sc.tmp)) {
-                      if (!identical(unname(sc.tmp[length(sc.tmp)]), numeric(0))) {
-
-                        if (is.vector(sc.tmp)) {
-                          new.parent.j <- sc.tmp
-                          new.parent.j <- new.parent.j[-length(new.parent.j)]
-
-                          # store partition function print(sc.tmp[length(sc.tmp)])
-
-                          score.G[j] <- sc.tmp[length(sc.tmp)]
-
-                        } else {
-                          # sample a new parent set
-                          new.parent.j <- sc.tmp[sample(x = 1:nrow(sc.tmp), size = 1, prob = range01(sc.tmp[, ncol(sc.tmp)] -
-                            sum(sc.tmp[, ncol(sc.tmp)]))), ]
-                          new.parent.j <- new.parent.j[-length(new.parent.j)]
-
-                          score.G[j] <- sum(sc.tmp[, ncol(sc.tmp)])
+                    if(nrow(sc.tmp)==0){new.parent.j <- matrix(data = 0,nrow =  1,ncol = n.var+1)}
+                    if(nrow(sc.tmp)==1){new.parent.i <- sc.tmp}
+                    if(nrow(sc.tmp)>1){
+                        new.parent.j <- sc.tmp[sample(x = 1:nrow(sc.tmp), size = 1, prob = range01(sc.tmp[, ncol(sc.tmp)] - sum(sc.tmp[, ncol(sc.tmp)]))), ,drop=FALSE]
                         }
 
-                        dag.G.1[j, ] <- new.parent.j
-                      }
-                    }
-                  }
+                    new.parent.j <- new.parent.j[-length(new.parent.j)]
+
+                    score.G[j] <- logSumExp(sc.tmp[, ncol(sc.tmp)])
+
                 }
             }
 
@@ -166,13 +107,10 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
 
 
             # from score take out parent + descendant
-            sc.tmp <- sc[score.cache$children == selected.node, ]
+            sc.tmp <- sc[score.cache$children == selected.node, ,drop=FALSE]
             if (sum(parent.set.G.1) != 0) {
-                if (sum(parent.set.G.1) == 1) {
-                  sc.tmp <- sc.tmp[sc.tmp[, c(as.logical(parent.set.G.1), FALSE)] == 0, ]
-                } else {
-                  sc.tmp <- sc.tmp[rowSums(sc.tmp[, c(as.logical(parent.set.G.1), FALSE)]) == sum(parent.set.G.1), ]
-                }
+
+                  sc.tmp <- sc.tmp[rowSums(sc.tmp[, c(as.logical(parent.set.G.1), FALSE),drop=FALSE]) == sum(parent.set.G.1), ,drop=FALSE]
 
                 # remove descendents of i
                 if (!is.null(descendents.i)) {
@@ -180,7 +118,7 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                     if (is.null(dim(sc.tmp))) {
                       sc.tmp <- sc.tmp[sc.tmp[descendents.i] == 0]
                     } else {
-                      sc.tmp <- sc.tmp[sc.tmp[, descendents.i] == 0, ]
+                      sc.tmp <- sc.tmp[sc.tmp[, descendents.i] == 0, ,drop=FALSE]
                     }
 
                   } else {
@@ -188,7 +126,7 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                     if (is.null(dim(sc.tmp))) {
                       sc.tmp <- sc.tmp[sum(sc.tmp[descendents.i] == 0) == length(descendents.i)]
                     } else {
-                      sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.i] == 0) == length(descendents.i), ]
+                      sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.i,drop=FALSE] == 0) == length(descendents.i), ,drop=FALSE]
                     }
                   }
                 }
@@ -198,7 +136,7 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                   z.star.i.G.prime.0 <- sc.tmp[length(sc.tmp)]
 
                 } else {
-                  z.star.i.G.prime.0 <- sum(sc.tmp[, ncol(sc.tmp)])
+                  z.star.i.G.prime.0 <- logSumExp(sc.tmp[, ncol(sc.tmp)])
                 }
 
                 # equivalent to G1
@@ -214,8 +152,8 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                     descendents.j <- descendents(nodes = j, dag = dag.G.1)
                     if (!is.character(descendents.j)) {
                       # from score take out parent + descendant
-                      sc.tmp <- sc[score.cache$children == j, ]
-                      sc.tmp <- sc.tmp[sc.tmp[, selected.node] == 1, ]
+                      sc.tmp <- sc[score.cache$children == j, ,drop=FALSE]
+                      sc.tmp <- sc.tmp[sc.tmp[, selected.node] == 1, ,drop=FALSE]
 
                       # remove descendents of j
                       if (is.null(ncol(sc.tmp))) {
@@ -232,7 +170,7 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                           if (length(descendents.j) == 1) {
                             sc.tmp <- sc.tmp[sc.tmp[, descendents.j] == 0, ]
                           } else {
-                            sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.j] == 0) == length(descendents.j), ]
+                            sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.j,drop=FALSE] == 0) == length(descendents.j), ]
                           }
                         }
                       }
@@ -240,9 +178,9 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
                       dag.G.1[j, ] <- dag.tmp[j, ]
 
                       if (is.null(ncol(sc.tmp))) {
-                        score.G.prime[j] <- sum(sc.tmp[length(sc.tmp)])
+                        score.G.prime[j] <- logSumExp(sc.tmp[length(sc.tmp)])
                       } else {
-                        score.G.prime[j] <- sum(sc.tmp[, ncol(sc.tmp)])
+                        score.G.prime[j] <- logSumExp(sc.tmp[, ncol(sc.tmp)])
                       }
 
                     }
@@ -251,30 +189,22 @@ MBR <- function(n.var, dag.tmp, max.parents, sc, score.cache, score, verbose) {
 
 
                 ############################## Acceptance probability
-
-                score.MBR <- score.dag(dag = dag.MBR,bsc.score = score.cache,sc = sc)
-                #score.A <- exp(z.i.G.0 - z.star.i.G.prime.0 + sum(score.G) - sum(score.G.prime))
-                score.A <- exp(- score + score.MBR)
-
-
+                n.edges.tilde <- sum(dag.G.1)
+                score.A <-  ( z.i.G.0 / z.star.i.G.prime.0  *  sum(is.finite(score.G)) / sum(is.finite(score.G.prime)))
+#score.A <- n.edges/n.edges.tilde * ((z.star.x.i.M.dot) / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))
+                if(is.nan(score.A)){score.A <- 0}
+                if((score.A)<0){score.A <- 0}
                 A <- min(1, score.A)
 
 
                 if (rbinom(n = 1, size = 1, prob = A) == 1) {
                   rejection <- 0
                   dag.tmp <- dag.MBR
-                  #score.MBR <- 0
-                  # for (a in 1:n.var) {
-                  #   sc.tmp <- sc[score.cache$children == a, ]
-                  #   score.MBR <- sum(min(sc.tmp[(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag.tmp[a,
-                  #     ])))), n.var + 1]), score.MBR)
-                  # }
-                  score <- score.MBR
 
+                  score <- score.dag(dag = dag.MBR,bsc.score = score.cache,sc = sc)
 
                 }
             }
-        }  #EOIF
     if (is.null(A)) {
         A <- 0
     }
