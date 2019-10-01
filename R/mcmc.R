@@ -5,13 +5,13 @@
 ##-------------------------------------------------------------------------
 
 mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = 1, mcmc.scheme = c(100, 1000,
-    1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 0,
+    1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, scaling = 0,
     prior.choice = 2) {
 
     #################################################### Tests
 
     .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-        prob.rev, prob.mbr, prior.choice,heating)
+        prob.rev, prob.mbr, prior.choice,scaling)
 
     ## end of tests
 
@@ -117,8 +117,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
     sc.scaled <- sc
     tmp.fact <- abs(max(sc[,ncol(sc)]))
-    if(heating>0){
-      sc.scaled[,ncol(sc)] <- sc[,ncol(sc)]/(heating * tmp.fact)
+    if(scaling>0){
+      sc.scaled[,ncol(sc)] <- sc[,ncol(sc)]/(scaling * tmp.fact)
     }
 
 
@@ -155,6 +155,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
         method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
 
+        #if(heating=="auto"){factor <- 1/(j+1)}
+
         switch(method.choice, MC3 = {
             out <- mc3(n.var, (dag.tmp), retain, ban, max.parents, sc,sc.scaled, score.cache, score, prior.choice, prior.lambda, prior.dag,
                 verbose)
@@ -177,7 +179,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         })
 
         j <- j + 1
-    }  #EOF
+    }  #EOF Burn in
 
     out.scores[1] <- score
     out.dags[, , 1] <- dag.tmp

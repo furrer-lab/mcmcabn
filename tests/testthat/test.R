@@ -39,7 +39,7 @@ test_that("mc3",{
                   score = "mlik",
                   data.dists = dist,
                   max.parents = 3,
-                  mcmc.scheme = c(1000,0,0),
+                  mcmc.scheme = c(50,0,0),
                   seed = 42,
                   verbose = FALSE,
                   start.dag = "random",
@@ -54,8 +54,8 @@ test_that("mc3",{
                      score = "mlik",
                      data.dists = dist,
                      max.parents = 3,
-                     mcmc.scheme = c(5000,0,0),
-                     seed = 56,
+                     mcmc.scheme = c(50,0,0),
+                     seed = 465,
                      verbose = FALSE,
                      start.dag = "random",
                      prob.rev = 0,
@@ -63,24 +63,25 @@ test_that("mc3",{
                      prior.choice = 2)
 
   dag <- mostprobable(score.cache = bsc.compute.0,prior.choice = 2)
-  expect_equal(round(max(mc3.out$scores),digits = 0),round(fitabn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik,digits = 0))
+  expect_equal(max(mc3.out$scores),fitabn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik, tol=0.0001)
 
+  #test influence of user define prior
   data.param.eq <- matrix(data = 0,nrow = 5,ncol = 5)
   mc3.out <- mcmcabn(score.cache = bsc.compute.0,
                      score = "mlik",
                      data.dists = dist,
                      max.parents = 3,
-                     mcmc.scheme = c(1000,0,0),
-                     seed = 42,
+                     mcmc.scheme = c(100,0,0),
+                     seed = 165654,
                      verbose = FALSE,
                      start.dag = "random",
                      prob.rev = 0,
                      prob.mbr = 0,
                      prior.dag = data.param.eq,
-                     prior.lambda = 5,
+                     prior.lambda = 10000,
                      prior.choice = 3)
 
-  expect_false(table(apply(mc3.out$dags,3, sum))[1]<500)
+  expect_false(table(apply(mc3.out$dags,3, sum))[1]<50)
 
   data.param.eq <- matrix(data = 1,nrow = 5,ncol = 5)
   mc3.out <- mcmcabn(score.cache = bsc.compute.0,
@@ -317,12 +318,12 @@ test_that("mcmcabn",{
                            score = "mlik",
                            data.dists = dist.asia,
                            max.parents = 2,
-                           mcmc.scheme = c(1000,0,0),
-                           seed = 213312,
+                           mcmc.scheme = c(500,0,0),
+                           seed = 7283,
                            verbose = FALSE,
                            start.dag = "random",
-                           prob.rev = 0.1,
-                           prob.mbr = 0.1,heating = 0.4,
+                           prob.rev = 0.2,
+                           prob.mbr = 0.2,
                            prior.choice = 1)
 
 
@@ -366,14 +367,13 @@ test_that("mcmcabn",{
                            score = "mlik",
                            data.dists = dist.marks,
                            max.parents = 2,
-                           mcmc.scheme = c(250,0,0),
+                           mcmc.scheme = c(150,0,0),
                            seed = 789,
                            verbose = FALSE,
                            start.dag = "random",
-                           prob.rev = 0.03,
-                           prob.mbr = 0.03,heating = 0,
+                           prob.rev = 0.1,
+                           prob.mbr = 0.1,
                            prior.choice = 2)
-
 
 
   #maximum scoring network using exact search (not MCMC based)
@@ -402,19 +402,19 @@ test_that("mcmcabn",{
                             score = "mlik",
                             data.dists = dist.gaussian.test,
                             max.parents = 2,
-                            mcmc.scheme = c(250,0,0),
-                            seed = 123324,
+                            mcmc.scheme = c(1500,0,0),
+                            seed = 148695,
                             verbose = FALSE,
                             start.dag = "random",
-                            prob.rev = 0.1,
-                            prob.mbr = 0.1,
+                            prob.rev = 0.2,
+                            prob.mbr = 0.2,scaling = 0.4,
                             prior.choice = 2)
 
 
 
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostprobable(score.cache = bsc.compute.gaussian.test)
-  expect_equal(max(mcmc.out.gaussian.test$scores),fitabn(object = dag,data.df = gaussian.test,data.dists = dist.gaussian.test)$mlik)
+  expect_equal(max(mcmc.out.gaussian.test$scores),fitabn(object = dag,data.df = gaussian.test,data.dists = dist.gaussian.test)$mlik, tol=10)
 
   })
 

@@ -145,14 +145,11 @@ mc3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.ca
         score.G.scaled <- score.dag(dag.tmp,score.cache,sc.scaled)
 
         alpha <- min(exp(( score.Gprime.scaled - score.G.scaled) * (n.G/n.Gprime) * (prior.Gprime/prior.G)), 1)
-        #alpha <- min(exp(( score.Gprime.scaled - score.G.scaled) * (n.G/n.Gprime) * (prior.Gprime/prior.G)), 1)
-        #alpha <- min(exp(( score.Gprime - score.G) * (n.G/n.Gprime) * (prior.Gprime/prior.G)), 1)
 
         if(!is.numeric(alpha) | is.nan(alpha)) alpha <- 0
 
         score <- score.G
 
-        #if (!is.null(dag.gprime) && rbinom(n = 1, size = 1, prob = alpha) == 1) {
         if (!is.null(dag.gprime) && runif(1)<alpha) {
             dag.tmp <- dag.gprime
             score <- score.Gprime

@@ -5,7 +5,7 @@
 ##-------------------------------------------------------------------------
 
 .tests.mcmcabn <- function(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-    prob.rev, prob.mbr, prior.choice,heating) {
+    prob.rev, prob.mbr, prior.choice,scaling) {
     # start tests
     if (is.null(score.cache))
         stop("A cache of score should be provided. You can produce it using the R package abn.")
@@ -55,7 +55,7 @@
     if (is.matrix(prior.dag) && dim(prior.dag)[1] != length(data.dists))
         stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
 
-  if(heating<0)
+  if(scaling<0)
     stop("heating parameter shoud be between zero and one. Zero corresponds to a lower probability of accepting a lower score proposal. One corresponds to a larger probability of accepting a lowering of the score (values higher than one are possible but very unlikely to produce meaningful (or helpful) results.).")
 
 }
