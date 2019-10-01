@@ -5,13 +5,13 @@
 ##-------------------------------------------------------------------------
 
 mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = 1, mcmc.scheme = c(100, 1000,
-    1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 0.5,
+    1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 0,
     prior.choice = 2) {
 
     #################################################### Tests
 
     .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-        prob.rev, prob.mbr, prior.choice)
+        prob.rev, prob.mbr, prior.choice,heating)
 
     ## end of tests
 
@@ -117,9 +117,10 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
     sc.scaled <- sc
     tmp.fact <- abs(max(sc[,ncol(sc)]))
-    sc.scaled[,ncol(sc)] <- sc[,ncol(sc)] *(tmp.fact - heating * tmp.fact)/tmp.fact
+    if(heating>0){
+      sc.scaled[,ncol(sc)] <- sc[,ncol(sc)]/(heating * tmp.fact)
+    }
 
-    #print(sc.scaled)
 
     ## scoring init
     score.init <- score.dag(dag.tmp,score.cache,sc)

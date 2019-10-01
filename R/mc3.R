@@ -153,7 +153,7 @@ mc3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.ca
         score <- score.G
 
         #if (!is.null(dag.gprime) && rbinom(n = 1, size = 1, prob = alpha) == 1) {
-        if (!is.null(dag.gprime) && runif(1)<=alpha) {
+        if (!is.null(dag.gprime) && runif(1)<alpha) {
             dag.tmp <- dag.gprime
             score <- score.Gprime
             rejection <- 0

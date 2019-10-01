@@ -187,9 +187,10 @@ if(FALSE){
                   }
                 }
 
-}
+            }
+            }
                 ############################## Acceptance probability
-                n.edges.tilde <- sum(dag.G.1)
+                n.edges.tilde <- sum(dag.MBR)
 
                 #score.A <-  ( z.i.G.0 / z.star.i.G.prime.0  *  sum(is.finite(score.G)) / sum(is.finite(score.G.prime)))
                 #score.A <- n.edges/n.edges.tilde * ((z.star.x.i.M.dot) / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))
@@ -199,7 +200,7 @@ if(FALSE){
 
                 A <- min(exp(( s.proposed - s.current) * (n.edges/n.edges.tilde) ), 1)
 
-                # if(is.nan(score.A)){score.A <- 0}
+                if(is.nan(A)){A <- 0}
                 # if((score.A)<0){score.A <- 0}
                 # A <- min(1, score.A)
 
@@ -211,7 +212,7 @@ if(FALSE){
                   score <- score.dag(dag = dag.MBR,bsc.score = score.cache,sc = sc)
 
                 }
-            }
+
     if (is.null(A)) {
         A <- 0
     }
