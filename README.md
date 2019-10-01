@@ -8,7 +8,7 @@ mcmcabn is a one-man-show (me!) and made of more than 10'000 lines of code which
 
 ## Installation
 
-`install.packages("https://git.math.uzh.ch/gkratz/mcmcabn/raw/master/mcmcabn_0.1.tar.gz", repo=NULL, type="source")`
+`install.packages("https://git.math.uzh.ch/gkratz/mcmcabn/raw/master/mcmcabn_0.3.tar.gz", repo=NULL, type="source")`
 
 CRAN: https://CRAN.R-project.org/package=mcmcabn
 Website: https://www.math.uzh.ch/pages/mcmcabn/
