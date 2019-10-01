@@ -1,4 +1,4 @@
-REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose) {
+REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose) {
 
     rejection <- 1
     A <- 0
@@ -9,10 +9,10 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
     # randomly select one
 
-    if (sum(dag.tmp) != 0){
+    if (sum(dag.tmp*(1-retain)*(1-t(ban))) != 0){
 
             #i->j
-            selected.edge <- which(x = ((dag.tmp*(1-retain)*(1-t(ban))) == 1), arr.ind = TRUE)[sample(x = 1:n.edges, size = 1), ,drop=FALSE]
+            selected.edge <- which(x = ((dag.tmp*(1-retain)*(1-t(ban))) == 1), arr.ind = TRUE)[sample(x = 1:sum(dag.tmp*(1-retain)*(1-t(ban))), size = 1), ,drop=FALSE]
 
             # store current parent set (j)
             parent.set <- dag.tmp[selected.edge[1], ,drop=FALSE]
@@ -42,7 +42,8 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
                     sum(sc.tmp[, ncol(sc.tmp)]))), ,drop=FALSE]
                   new.parent.i <- new.parent.i[-length(new.parent.i)]
                   # store partition function
-                  z.star.x.i.M.dot <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
+                  #z.star.x.i.M.dot <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
+                  #z.star.x.i.M.dot <- (sum(sc.tmp[, ncol(sc.tmp)]))
 
                 # M direct sum
                 dag.M.cross <- dag.M.dot
@@ -67,7 +68,8 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
                     new.parent.j <- new.parent.j[-length(new.parent.j)]
 
                     # store partition function
-                    z.x.j.M.cross <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
+                    #z.x.j.M.cross <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
+                    #z.x.j.M.cross <- (sum(sc.tmp[, ncol(sc.tmp)]))
 
                   # M tilde
 
@@ -78,12 +80,13 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
                   ############################## computing acceptance probability ##############################################
 
+                  if(FALSE){
                   # score node j that do not include i
                   sc.tmp <- sc[score.cache$children == selected.edge[1], ,drop=FALSE]
                   sc.tmp <- sc.tmp[sc.tmp[, selected.edge[2]] == 1, ,drop=FALSE]
                   sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.M.dot.j,drop=FALSE] == 0) == length(descendents.M.dot.j), ,drop=FALSE]
 
-                  z.star.x.j.M.dot <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
+                  #z.star.x.j.M.dot <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
 
                   dag.M.tilde.cross <- dag.M.dot
                   dag.M.tilde.cross[selected.edge[1],] <- parent.set
@@ -97,26 +100,27 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
                         ,drop=FALSE]
                     }
                     z.x.i.M.tilde.cross <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
-
+                  }
 
                   ############################## Acceptance probability
 
-                  score.A <- n.edges/n.edges.tilde * ((z.star.x.i.M.dot) / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))
-                  if(is.nan(score.A)){score.A <- 0}
-                  if((score.A)<0){score.A <- 0}
-                  A <- min(1, score.A)
+                  #score.A <- min(exp((z.star.x.i.M.dot / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))*n.edges/n.edges.tilde),1)
+                  s.proposed <- score.dag(dag.M.tilde,score.cache,sc.scaled)
+                  s.current <- score.dag(dag.tmp,score.cache,sc.scaled)
 
-                  if (rbinom(n = 1, size = 1, prob = A) == 1) {
+                  A <- min(exp(( s.proposed - s.current) * (n.edges/n.edges.tilde) ), 1)
+
+                  #if(is.nan(score.A)){score.A <- 0}
+
+                  #if((score.A)<0){score.A <- 0}
+
+                  #A <- min(1, score.A)
+
+                  #if (rbinom(n = 1, size = 1, prob = A) == 1) {
+                  if (runif(1)<A){
                     rejection <- 0
                     dag.tmp <- dag.M.tilde
-                    score.M.tilde <- 0
-                    for (a in 1:n.var) {
-
-                      sc.tmp <- sc[score.cache$children == a, , drop=FALSE]
-                      score.M.tilde <- sum(min(sc.tmp[(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag.tmp[a,
-                        ])))), n.var + 1]), score.M.tilde)
-                    }
-                    score <- score.M.tilde
+                    score <- score.dag(dag.M.tilde,score.cache,sc)
                   }
     }#eoif
 

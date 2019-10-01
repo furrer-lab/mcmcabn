@@ -53,6 +53,8 @@ ___
 
 - 18/02/2019 - new pre-print [Is a single unique Bayesian network enough to accurately represent your data?](https://arxiv.org/pdf/1902.06641.pdf) on arXiv
 
+- 01/07/2019 - mcmcabn 0.2 available on CRAN
+
 ____
 
 **`mcmcabn` is developed and maintained by [Gilles Kratzer](https://gilleskratzer.netlify.com/) and [Prof. Dr. Reinhard Furrer](https://user.math.uzh.ch/furrer/) from 

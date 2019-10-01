@@ -5,3 +5,7 @@
 ## mcmcabn 0.2:
 
 * patch to make compatible with abn 2.0
+
+## mcmcabn 0.3:
+
+* update mcmcabn to make it compatible with constraints imported from the cache of scores

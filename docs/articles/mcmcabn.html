@@ -30,7 +30,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">mcmcabn</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">0.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">0.3</span>
       </span>
     </div>
 
@@ -150,7 +150,7 @@
 <a class="sourceLine" id="cb3-19" data-line-number="19">                  <span class="dt">Dyspnea =</span> <span class="st">"binomial"</span>)</a>
 <a class="sourceLine" id="cb3-20" data-line-number="20"></a>
 <a class="sourceLine" id="cb3-21" data-line-number="21"><span class="co">#plot the BN as described in the paper</span></a>
-<a class="sourceLine" id="cb3-22" data-line-number="22">dag  &lt;-<span class="st"> </span><span class="kw"><a href="https://malco.io/ggdag//reference/dagify.html">dagify</a></span>(Tuberculosis<span class="op">~</span>Asia,</a>
+<a class="sourceLine" id="cb3-22" data-line-number="22">dag  &lt;-<span class="st"> </span><span class="kw"><a href="https://www.rdocumentation.org/packages/ggdag/topics/dagify">dagify</a></span>(Tuberculosis<span class="op">~</span>Asia,</a>
 <a class="sourceLine" id="cb3-23" data-line-number="23">               Either<span class="op">~</span>Tuberculosis,</a>
 <a class="sourceLine" id="cb3-24" data-line-number="24">               XRay<span class="op">~</span>Either,</a>
 <a class="sourceLine" id="cb3-25" data-line-number="25">               Dyspnea<span class="op">~</span>Either,</a>
@@ -159,7 +159,7 @@
 <a class="sourceLine" id="cb3-28" data-line-number="28">               Either<span class="op">~</span>LungCancer,</a>
 <a class="sourceLine" id="cb3-29" data-line-number="29">               Dyspnea<span class="op">~</span>Bronchitis)</a>
 <a class="sourceLine" id="cb3-30" data-line-number="30"></a>
-<a class="sourceLine" id="cb3-31" data-line-number="31"><span class="kw"><a href="https://malco.io/ggdag//reference/ggdag_classic.html">ggdag_classic</a></span>(dag, <span class="dt">size =</span> <span class="dv">6</span>) <span class="op">+</span><span class="st"> </span><span class="kw"><a href="https://malco.io/ggdag//reference/theme_dag_blank.html">theme_dag_blank</a></span>()</a></code></pre></div>
+<a class="sourceLine" id="cb3-31" data-line-number="31"><span class="kw"><a href="https://www.rdocumentation.org/packages/ggdag/topics/ggdag_classic">ggdag_classic</a></span>(dag, <span class="dt">size =</span> <span class="dv">6</span>) <span class="op">+</span><span class="st"> </span><span class="kw"><a href="https://www.rdocumentation.org/packages/ggdag/topics/theme_dag_blank">theme_dag_blank</a></span>()</a></code></pre></div>
 <p><img src="mcmcabn_files/figure-html/unnamed-chunk-3-1.png" width="672" style="display: block; margin: auto;"></p>
 <p>For the first search, it is advised to limit the number of parents per node to 2, which is the maximum number of parent of the network.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb4-1" data-line-number="1"><span class="co">#loglikelihood scores</span></a>

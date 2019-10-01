@@ -63,7 +63,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">mcmcabn</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">0.2</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">0.3</span>
       </span>
     </div>
 
@@ -263,28 +263,28 @@
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
-#&gt; Maximum score: -11252.53
-#&gt; Empirical mean: -12577.33
-#&gt; Empirical standard deviation: 1420.952
+#&gt; Maximum score: -11511.4
+#&gt; Empirical mean: -13093.47
+#&gt; Empirical standard deviation: 1155.325
 #&gt; Quantiles of the posterior network score:
-#&gt;              0.025      0.25       0.5      0.75     0.975
-#&gt; BN score -15127.73 -13458.25 -12044.84 -11338.42 -11254.25
+#&gt;              0.025      0.25       0.5      0.75    0.975
+#&gt; BN score -15129.49 -13795.44 -12702.89 -12576.32 -11511.4
 #&gt; 
 #&gt; 
-#&gt; Global acceptance rate: 0.3366337
+#&gt; Global acceptance rate: 0.1980198
 #&gt;     Accepted Rejected
-#&gt; MBR        2        2
-#&gt; MC3       32       63
-#&gt; REV        0        2
+#&gt; MBR        1        0
+#&gt; MC3       18       79
+#&gt; REV        1        2
 #&gt; 
 #&gt; 
-#&gt; Sample size adjusted for autocorrelation: 1.429643
+#&gt; Sample size adjusted for autocorrelation: 1.873662
 #&gt; 
 #&gt; Autocorrelations by lag:
-#&gt;     0         1         2         3         4         5        6         7
-#&gt; acf 1 0.9718074 0.9436429 0.9153732 0.8849037 0.8544765 0.823888 0.7931788
+#&gt;     0         1        2         3         4         5         6         7
+#&gt; acf 1 0.9632124 0.926465 0.8894539 0.8524517 0.8154436 0.7784273 0.7414108
 #&gt;             8         9        10
-#&gt; acf 0.7625209 0.7275857 0.6933869</div><div class='input'>
+#&gt; acf 0.7044402 0.6674692 0.6278747</div><div class='input'>
 <span class='co'># Uniquelly with MC3 moves</span>
 
 <span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
@@ -304,26 +304,26 @@
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
-#&gt; Maximum score: -13046.48
-#&gt; Empirical mean: -13667.21
-#&gt; Empirical standard deviation: 777.3341
+#&gt; Maximum score: -11643.48
+#&gt; Empirical mean: -14129.55
+#&gt; Empirical standard deviation: 947.4905
 #&gt; Quantiles of the posterior network score:
-#&gt;              0.025      0.25      0.5      0.75     0.975
-#&gt; BN score -15147.68 -14640.66 -13136.8 -13136.28 -13046.48
+#&gt;              0.025   0.25       0.5      0.75     0.975
+#&gt; BN score -15147.68 -14744 -14689.33 -12829.51 -12828.45
 #&gt; 
 #&gt; 
-#&gt; Global acceptance rate: 0.3960396
+#&gt; Global acceptance rate: 0.1287129
 #&gt;     Accepted Rejected
-#&gt; MC3       40       61
+#&gt; MC3       13       88
 #&gt; 
 #&gt; 
-#&gt; Sample size adjusted for autocorrelation: 1.732075
+#&gt; Sample size adjusted for autocorrelation: 2.050773
 #&gt; 
 #&gt; Autocorrelations by lag:
-#&gt;     0        1         2         3         4         5         6         7
-#&gt; acf 1 0.965945 0.9316219 0.8967652 0.8616907 0.8313675 0.8032237 0.7761743
+#&gt;     0         1         2         3         4         5        6         7
+#&gt; acf 1 0.9428316 0.8772444 0.8444724 0.8117004 0.7789152 0.748184 0.7182643
 #&gt;             8         9        10
-#&gt; acf 0.7491203 0.7197729 0.6902472</div><div class='input'>
+#&gt; acf 0.6883445 0.6573608 0.6254991</div><div class='input'>
 <span class='co'>#let us define a starting DAG</span>
 <span class='no'>startDag</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/matrix'>matrix</a></span>(<span class='kw'>data</span> <span class='kw'>=</span> <span class='fu'><a href='https://www.rdocumentation.org/packages/base/topics/c'>c</a></span>(<span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
                             <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
@@ -354,26 +354,26 @@
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
-#&gt; Maximum score: -12351.24
-#&gt; Empirical mean: -12726.16
-#&gt; Empirical standard deviation: 574.7013
+#&gt; Maximum score: -11654.16
+#&gt; Empirical mean: -12049.47
+#&gt; Empirical standard deviation: 706.0496
 #&gt; Quantiles of the posterior network score:
-#&gt;              0.025      0.25       0.5      0.75     0.975
-#&gt; BN score -14160.15 -12492.22 -12461.74 -12449.72 -12351.25
+#&gt;              0.025   0.25       0.5      0.75     0.975
+#&gt; BN score -14114.03 -11980 -11654.16 -11654.16 -11654.16
 #&gt; 
 #&gt; 
-#&gt; Global acceptance rate: 0.3960396
+#&gt; Global acceptance rate: 0.1287129
 #&gt;     Accepted Rejected
-#&gt; MC3       40       61
+#&gt; MC3       13       88
 #&gt; 
 #&gt; 
-#&gt; Sample size adjusted for autocorrelation: 2.557271
+#&gt; Sample size adjusted for autocorrelation: 3.504044
 #&gt; 
 #&gt; Autocorrelations by lag:
-#&gt;     0        1         2         3         4         5         6         7
-#&gt; acf 1 0.950125 0.8971036 0.8441016 0.7908641 0.7417565 0.6928941 0.6438907
+#&gt;     0         1         2         3        4         5         6         7
+#&gt; acf 1 0.9322851 0.8614025 0.7904806 0.723481 0.6917106 0.6596323 0.6255136
 #&gt;             8         9        10
-#&gt; acf 0.5983815 0.5505099 0.5010223</div><div class='input'>
+#&gt; acf 0.5913899 0.5571754 0.5229511</div><div class='input'>
 <span class='co'># let us define our very own prior</span>
 <span class='co'># we know that there should be a link between Smoking and LungCancer nodes</span>
 
@@ -402,26 +402,26 @@
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
-#&gt; Maximum score: -12351.24
-#&gt; Empirical mean: -12726.16
-#&gt; Empirical standard deviation: 574.7013
+#&gt; Maximum score: -11654.16
+#&gt; Empirical mean: -12049.47
+#&gt; Empirical standard deviation: 706.0496
 #&gt; Quantiles of the posterior network score:
-#&gt;              0.025      0.25       0.5      0.75     0.975
-#&gt; BN score -14160.15 -12492.22 -12461.74 -12449.72 -12351.25
+#&gt;              0.025   0.25       0.5      0.75     0.975
+#&gt; BN score -14114.03 -11980 -11654.16 -11654.16 -11654.16
 #&gt; 
 #&gt; 
-#&gt; Global acceptance rate: 0.3960396
+#&gt; Global acceptance rate: 0.1287129
 #&gt;     Accepted Rejected
-#&gt; MC3       40       61
+#&gt; MC3       13       88
 #&gt; 
 #&gt; 
-#&gt; Sample size adjusted for autocorrelation: 2.557271
+#&gt; Sample size adjusted for autocorrelation: 3.504044
 #&gt; 
 #&gt; Autocorrelations by lag:
-#&gt;     0        1         2         3         4         5         6         7
-#&gt; acf 1 0.950125 0.8971036 0.8441016 0.7908641 0.7417565 0.6928941 0.6438907
+#&gt;     0         1         2         3        4         5         6         7
+#&gt; acf 1 0.9322851 0.8614025 0.7904806 0.723481 0.6917106 0.6596323 0.6255136
 #&gt;             8         9        10
-#&gt; acf 0.5983815 0.5505099 0.5010223</div></pre>
+#&gt; acf 0.5913899 0.5571754 0.5229511</div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">
     <h2>Contents</h2>

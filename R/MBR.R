@@ -1,4 +1,4 @@
-MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose) {
+MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose) {
 
     ## scores
     score.G <- 0
@@ -47,7 +47,7 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     new.parent.i <- new.parent.i[,-length(new.parent.i)]
 
 
-    z.i.G.0 <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
+    #z.i.G.0 <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
 
 
             dag.G.1 <- dag.G.0
@@ -81,8 +81,8 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
                         }
 
                     new.parent.j <- new.parent.j[-length(new.parent.j)]
-
-                    score.G[j] <- logSumExp(sc.tmp[, ncol(sc.tmp)])
+                    score.G[j] <- sum(sc.tmp[, ncol(sc.tmp)])
+                    #score.G[j] <- logSumExp(sc.tmp[, ncol(sc.tmp)])
 
                 }
             }
@@ -90,7 +90,7 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
             dag.MBR <- dag.G.1
 
             ############################ complementary inverse move
-
+if(FALSE){
 
             # parent set
             parent.set.G.1 <- dag.G.1[selected.node, ]
@@ -187,17 +187,24 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
                   }
                 }
 
-
+}
                 ############################## Acceptance probability
                 n.edges.tilde <- sum(dag.G.1)
-                score.A <-  ( z.i.G.0 / z.star.i.G.prime.0  *  sum(is.finite(score.G)) / sum(is.finite(score.G.prime)))
-#score.A <- n.edges/n.edges.tilde * ((z.star.x.i.M.dot) / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))
-                if(is.nan(score.A)){score.A <- 0}
-                if((score.A)<0){score.A <- 0}
-                A <- min(1, score.A)
+
+                #score.A <-  ( z.i.G.0 / z.star.i.G.prime.0  *  sum(is.finite(score.G)) / sum(is.finite(score.G.prime)))
+                #score.A <- n.edges/n.edges.tilde * ((z.star.x.i.M.dot) / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))
+
+                s.proposed <- score.dag(dag.MBR,score.cache,sc.scaled)
+                s.current <- score.dag(dag.tmp,score.cache,sc.scaled)
+
+                A <- min(exp(( s.proposed - s.current) * (n.edges/n.edges.tilde) ), 1)
+
+                # if(is.nan(score.A)){score.A <- 0}
+                # if((score.A)<0){score.A <- 0}
+                # A <- min(1, score.A)
 
 
-                if (rbinom(n = 1, size = 1, prob = A) == 1) {
+                if (runif(1)<A) {
                   rejection <- 0
                   dag.tmp <- dag.MBR
 
@@ -208,6 +215,6 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     if (is.null(A)) {
         A <- 0
     }
-    ############################## Return ##score.MBR <- score
+    ############################## Return
     return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
 }  #EOF
