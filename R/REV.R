@@ -1,4 +1,4 @@
-REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose) {
+REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating) {
 
     rejection <- 1
     A <- 0
@@ -105,8 +105,8 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.ca
                   ############################## Acceptance probability
 
                   #score.A <- min(exp((z.star.x.i.M.dot / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))*n.edges/n.edges.tilde),1)
-                  s.proposed <- score.dag(dag.M.tilde,score.cache,sc.scaled)
-                  s.current <- score.dag(dag.tmp,score.cache,sc.scaled)
+                  s.proposed <- score.dag(dag.M.tilde,score.cache,sc)
+                  s.current <- score.dag(dag.tmp,score.cache,sc)
 
                   A <- min(exp(( s.proposed - s.current) * (n.edges/n.edges.tilde) ), 1)
 
@@ -117,7 +117,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.ca
                   #A <- min(1, score.A)
 
                   #if (rbinom(n = 1, size = 1, prob = A) == 1) {
-                  if (runif(1)<A){
+                  if (runif(1)<(A**heating)) {
                     rejection <- 0
                     dag.tmp <- dag.M.tilde
                     score <- score.dag(dag.M.tilde,score.cache,sc)

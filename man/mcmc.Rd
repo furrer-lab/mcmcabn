@@ -21,7 +21,7 @@ mcmcabn(score.cache = NULL,
                  prior.lambda = NULL,
                  prob.rev = 0.05,
                  prob.mbr = 0.05,
-                 scaling = 0,
+                 heating = 1,
                  prior.choice = 2)
                  }
 
@@ -38,7 +38,7 @@ mcmcabn(score.cache = NULL,
 \item{prior.lambda}{hyper parameter representing the strength of belief in the user defined prior.}
 \item{prob.rev}{probability of selecting a new edge reversal.}
 \item{prob.mbr}{probability of selecting a Markov blanket resampling move.}
-\item{scaling}{a number between zero and one that heat up the mcmc process.}
+\item{heating}{a real positive number that heats up the convergence if between zero and one and cool down if larger than one. The default is one.}
   \item{prior.choice}{an integer, 1 or 2, where 1 is a uniform structural prior and 2 uses a weighted prior, see details.}
   }
 

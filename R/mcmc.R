@@ -5,13 +5,13 @@
 ##-------------------------------------------------------------------------
 
 mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = 1, mcmc.scheme = c(100, 1000,
-    1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, scaling = 0,
+    1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 1,
     prior.choice = 2) {
 
     #################################################### Tests
 
     .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-        prob.rev, prob.mbr, prior.choice,scaling)
+        prob.rev, prob.mbr, prior.choice,heating)
 
     ## end of tests
 
@@ -123,11 +123,11 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         sc <- cbind(tmp, score.cache[[score]])
     }
 
-    sc.scaled <- sc
-    tmp.fact <- abs(max(sc[,ncol(sc)]))
-    if(scaling>0){
-      sc.scaled[,ncol(sc)] <- sc[,ncol(sc)]/(scaling * tmp.fact)
-    }
+    # sc.scaled <- sc
+    # tmp.fact <- abs(max(sc[,ncol(sc)]))
+    # if(scaling>0){
+    #   sc.scaled[,ncol(sc)] <- sc[,ncol(sc)]/(scaling * tmp.fact)
+    # }
 
 
     ## scoring init
@@ -166,22 +166,22 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         #if(heating=="auto"){factor <- 1/(j+1)}
 
         switch(method.choice, MC3 = {
-            out <- mc3(n.var, (dag.tmp), retain, ban, max.parents, sc,sc.scaled, score.cache, score, prior.choice, prior.lambda, prior.dag,
-                verbose)
+            out <- mc3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
+                verbose, heating)
             dag.tmp <- out$dag.tmp
             score <- out$score
         }, REV = {
             if (verbose) {
                 print("REV move")
             }
-            out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose)
+            out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating)
             dag.tmp <- out$dag.tmp
             score <- out$score
         }, MBR = {
             if (verbose) {
                 print("MBR move")
             }
-            out <- MBR(n.var, dag.tmp,retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose)
+            out <- MBR(n.var, dag.tmp,retain, ban, max.parents, sc, score.cache, score, verbose, heating)
             dag.tmp <- out$dag.tmp
             score <- out$score
         })
@@ -207,8 +207,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
             method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
 
             switch(method.choice, MC3 = {
-                out <- mc3(n.var, (dag.tmp), retain, ban, max.parents, sc,sc.scaled, score.cache, score, prior.choice, prior.lambda, prior.dag,
-                  verbose)
+                out <- mc3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
+                  verbose, heating)
                 dag.tmp <- out$dag.tmp
                 score <- out$score
                 alpha <- out$alpha
@@ -217,7 +217,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                 if (verbose) {
                   print("REV move")
                 }
-                out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose)
+                out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating)
                 dag.tmp <- out$dag.tmp
                 score <- out$score
                 alpha <- out$alpha
@@ -226,7 +226,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                 if (verbose) {
                   print("MBR move")
                 }
-                out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose)
+                out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating)
                 dag.tmp <- out$dag.tmp
                 score <- out$score
                 alpha <- out$alpha

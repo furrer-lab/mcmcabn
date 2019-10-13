@@ -1,4 +1,4 @@
-mc3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.cache, score, prior.choice, prior.lambda, prior.dag, verbose, scaling.factor) {
+mc3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag, verbose, heating) {
 
     ## construction of neighbours list
     neighbours.list <- NULL
@@ -141,8 +141,8 @@ mc3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.ca
         }
 
 
-        score.Gprime.scaled <- score.dag(dag.gprime,score.cache,sc.scaled)
-        score.G.scaled <- score.dag(dag.tmp,score.cache,sc.scaled)
+        score.Gprime.scaled <- score.dag(dag.gprime,score.cache,sc)
+        score.G.scaled <- score.dag(dag.tmp,score.cache,sc)
 
         alpha <- min(exp(( score.Gprime.scaled - score.G.scaled) * (n.G/n.Gprime) * (prior.Gprime/prior.G)), 1)
 
@@ -150,7 +150,7 @@ mc3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.ca
 
         score <- score.G
 
-        if (!is.null(dag.gprime) && runif(1)<alpha) {
+        if (!is.null(dag.gprime) && runif(1)<(alpha**heating)) {
             dag.tmp <- dag.gprime
             score <- score.Gprime
             rejection <- 0

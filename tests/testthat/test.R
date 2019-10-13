@@ -45,7 +45,7 @@ test_that("mc3",{
                   start.dag = "random",
                   prob.rev = 0,
                   prob.mbr = 0,
-                  prior.choice = 1)
+                  prior.choice = 1,heating = 0.5)
 
   dag <- mostprobable(score.cache = bsc.compute.0,prior.choice = 1)
   expect_equal(max(mc3.out$scores),fitabn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik)
@@ -134,7 +134,7 @@ test_that("REV",{
   dag <- mostprobable(score.cache = bsc.compute.0,prior.choice = 1)
   expect_equal(max(mc3.out$scores),fitabn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik)
 
-  expect_silent(mcmcabn(score.cache = bsc.compute.0,
+  expect_silent(a<-mcmcabn(score.cache = bsc.compute.0,
                         score = "mlik",
                         data.dists = dist,
                         max.parents = 3,
@@ -146,7 +146,40 @@ test_that("REV",{
                         prob.mbr = 0,
                         prior.choice = 1))
 
-})
+  ##test theoretical
+
+  dist <- list(A="binomial",
+               B="binomial",
+               C="binomial")
+
+  data.param <- matrix(data = c(0,1,0,0,0,0,0,0,0),nrow = 3L,ncol = 3L,byrow = TRUE)
+
+  diag(data.param) <- 1
+  colnames(data.param) <- rownames(data.param) <- names(dist)
+
+  out.sim.0 <- invisible(simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 10,data.param = 0.4*data.param, simulate = TRUE,seed = 132))
+
+  bsc.compute.0 <- buildscorecache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
+
+  #
+  start.m <- matrix(data = c(0,0,0,1,0,0,0,0,0),nrow = 3L,ncol = 3L,byrow = TRUE)
+
+  retain.m <- matrix(data = c(0,0,0,0,0,0,0,0,0),nrow = 3L,ncol = 3L,byrow = TRUE)
+
+  ban.m <- matrix(data = c(0,0,0,0,0,0,0,0,0),nrow = 3L,ncol = 3L,byrow = TRUE)
+
+  colnames(start.m) <- rownames(start.m) <- names(dist)
+
+  tmp <- bsc.compute.0$node.defn[, 1:3]
+  colnames(tmp) <- 1:3
+  sc <- cbind(tmp, bsc.compute.0[["mlik"]])
+
+  mcmcabn:::REV(n.var = 3L,dag.tmp = start.m,retain = retain.m,ban = ban.m,max.parents = 3,sc = sc,score.cache = bsc.compute.0,score = -10,verbose = TRUE,heating = 1)
+
+  start.m <- matrix(data = c(0,1,0,1,0,1,0,0,0),nrow = 3L,ncol = 3L,byrow = TRUE)
+
+  mcmcabn:::REV(n.var = 3L,dag.tmp = start.m,retain = retain.m,ban = ban.m,max.parents = 3,sc = sc,score.cache = bsc.compute.0,score = -10,verbose = TRUE,heating = 1)
+  })
 
 test_that("MBR",{
 
@@ -319,12 +352,12 @@ test_that("mcmcabn",{
                            data.dists = dist.asia,
                            max.parents = 2,
                            mcmc.scheme = c(500,0,0),
-                           seed = 7283,
+                           seed = 45235,
                            verbose = FALSE,
                            start.dag = "random",
                            prob.rev = 0.2,
                            prob.mbr = 0.2,
-                           prior.choice = 1)
+                           prior.choice = 1,heating = 0.7)
 
 
   #maximum scoring network using exact search (not MCMC based)
@@ -336,12 +369,12 @@ test_that("mcmcabn",{
                            data.dists = dist.asia,
                            max.parents = 2,
                            mcmc.scheme = c(150,0,0),
-                           seed = 789,
+                           seed = 124019,
                            verbose = FALSE,
                            start.dag = "hc",
-                           prob.rev = 0.1,
-                           prob.mbr = 0,
-                           prior.choice = 2) #789
+                           prob.rev = 0.2,
+                           prob.mbr = 0.2,
+                           prior.choice = 1,heating = 0.7)
 
   expect_equal(max(mcmc.out.asia$scores),fitabn(object = dag,data.df = asia,data.dists = dist.asia)$mlik)
 
@@ -407,7 +440,7 @@ test_that("mcmcabn",{
                             verbose = FALSE,
                             start.dag = "random",
                             prob.rev = 0.2,
-                            prob.mbr = 0.2,scaling = 0.4,
+                            prob.mbr = 0.2,
                             prior.choice = 2)
 
 

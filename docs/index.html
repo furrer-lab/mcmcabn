@@ -7,8 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Flexible Implementation of a Structural MCMC Sampler for DAGs • mcmcabn</title>
 <!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha256-916EbMg70RQy9LHiGkXzG8hSg9EdNy97GazNG/aiY1w=" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js" integrity="sha256-U5ZEeKfGNOja007MMD3YBI0A3OSZOQbeG6z2f2Y0hu8=" crossorigin="anonymous"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" integrity="sha256-eZrrJcwDc/3uDhsdt61sL2oOBY362qM3lon1gyExkL0=" crossorigin="anonymous">
-<!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js" integrity="sha256-FiZwavyI2V6+EXO1U+xzLG3IKldpiTFf3153ea9zikQ=" crossorigin="anonymous"></script><!-- sticky kit --><script src="https://cdnjs.cloudflare.com/ajax/libs/sticky-kit/1.1.3/sticky-kit.min.js" integrity="sha256-c4Rlo1ZozqTPE2RLuvbusY3+SU1pQaJC0TjuhygMipw=" crossorigin="anonymous"></script><!-- pkgdown --><link href="pkgdown.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js" integrity="sha256-U5ZEeKfGNOja007MMD3YBI0A3OSZOQbeG6z2f2Y0hu8=" crossorigin="anonymous"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.7.1/css/all.min.css" integrity="sha256-nAmazAk6vS34Xqo0BSrTb+abbtFlgsFK7NKSi6o7Y78=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.7.1/css/v4-shims.min.css" integrity="sha256-6qHlizsOWFskGlwVOKuns+D1nB6ssZrHQrNj1wGplHc=" crossorigin="anonymous">
+<!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js" integrity="sha256-FiZwavyI2V6+EXO1U+xzLG3IKldpiTFf3153ea9zikQ=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.9.4/headroom.min.js" integrity="sha256-DJFC1kqIhelURkuza0AvYal5RxMtpzLjFhsnVIeuk+U=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.9.4/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="pkgdown.css" rel="stylesheet">
 <script src="pkgdown.js"></script><meta property="og:title" content="Flexible Implementation of a Structural MCMC Sampler for DAGs">
 <meta property="og:description" content="Flexible implementation of a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) &lt;doi:10.1007/s10994-008-5057-7&gt; and the Markov blanket resampling from Su and Borsuk (2016) &lt;http://jmlr.org/papers/v17/su16a.html&gt;. It supports three priors: a prior controlling for structure complexity from Koivisto and Sood (2004) &lt;http://dl.acm.org/citation.cfm?id=1005332.1005352&gt;, an uninformative prior and a user defined prior. The three main problems that can be addressed by this R package are selecting the most probable structure based on a cache of pre-computed scores, controlling for overfitting and sampling the landscape of high scoring structures. It allows to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it's magnitude is big enough to consider as a worthwhile intervention.">
 <meta name="twitter:card" content="summary">
@@ -18,7 +19,7 @@
 <![endif]-->
 </head>
 <body>
-    <div class="container template-article">
+    <div class="container template-home">
       <header><div class="navbar navbar-inverse navbar-fixed-top" role="navigation">
   <div class="container">
     <div class="navbar-header">
@@ -84,51 +85,28 @@
 <!--/.navbar -->
 
       
+
       </header><div class="row">
-  <div class="col-md-9 contents">
-    
-
-    
-    
-<!-- README.md is generated from README.Rmd. Please edit that file -->
-
-<hr>
-<div id="mcmcabn-a-structural-mcmc-sampler-for-dags-learned-from-observed-systemic-datasets" class="section level1">
+  <div class="contents col-md-9">
+<div id="mcmcabn-an-r-package-for-sampling-dags-using-structural-mcmc" class="section level1">
 <div class="page-header"><h1 class="hasAnchor">
-<a href="#mcmcabn-a-structural-mcmc-sampler-for-dags-learned-from-observed-systemic-datasets" class="anchor"></a>mcmcabn: a structural MCMC sampler for DAGs learned from observed systemic datasets</h1></div>
-<div id="quick-start" class="section level2">
+<a href="#mcmcabn-an-r-package-for-sampling-dags-using-structural-mcmc" class="anchor"></a>mcmcabn: An R Package for sampling DAGs using structural MCMC</h1></div>
+<p>(PUBLIC) !!! UNSTABLE VERSION !!!</p>
+<p>mcmcabn is a one-man-show (me!) and made of more than 10’000 lines of code which are not bug free! So use it with caution and awareness.</p>
+<div id="installation" class="section level2">
 <h2 class="hasAnchor">
-<a href="#quick-start" class="anchor"></a>Quick start</h2>
-<p>To install <code>mcmabn</code> you need two R packages: <a href="https://CRAN.R-project.org/package=abn">abn</a> and <a href="https://CRAN.R-project.org/package=gRbase">gRbase</a> which requires libraries not stored on <a href="https://cran.r-project.org/">CRAN</a> but on <a href="http://www.bioconductor.org/">bioconductor</a>. Hence you <strong>must</strong> install these packages <strong>before</strong> installing <code>mcmcabn</code>:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb1-1" data-line-number="1"><span class="cf">if</span> (<span class="op">!</span><span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/ns-load">requireNamespace</a></span>(<span class="st">"BiocManager"</span>, <span class="dt">quietly =</span> <span class="ot">TRUE</span>))</a>
-<a class="sourceLine" id="cb1-2" data-line-number="2">    <span class="kw"><a href="https://www.rdocumentation.org/packages/utils/topics/install.packages">install.packages</a></span>(<span class="st">"BiocManager"</span>)</a>
-<a class="sourceLine" id="cb1-3" data-line-number="3">BiocManager<span class="op">::</span><span class="kw"><a href="https://www.rdocumentation.org/packages/BiocManager/topics/install">install</a></span>(<span class="kw"><a href="https://www.rdocumentation.org/packages/base/topics/c">c</a></span>(<span class="st">"RBGL"</span>,<span class="st">"Rgraphviz"</span>,<span class="st">"graph"</span>),  <span class="dt">version =</span> <span class="st">"3.8"</span>)</a>
-<a class="sourceLine" id="cb1-4" data-line-number="4"></a>
-<a class="sourceLine" id="cb1-5" data-line-number="5"><span class="kw"><a href="https://www.rdocumentation.org/packages/utils/topics/install.packages">install.packages</a></span>(<span class="st">"mcmcabn"</span>, <span class="dt">dependencies =</span> <span class="ot">TRUE</span>)</a></code></pre></div>
-<p>The three main problems addressed by this R package are:</p>
-<ul>
-<li>selecting the most probable structure based on a cache of pre-computed scores.</li>
-<li>controlling for overfitting.</li>
-<li>sampling the landscape of high scoring structures.</li>
-</ul>
-<p>The latter could be very useful in an applied perspective to avoid reducing the richeness of Bayesian network modelling to report only <strong>one</strong> structure. Indeed, it allows user to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it’s magnitude is big enough to consider as a worthwhile intervention.</p>
+<a href="#installation" class="anchor"></a>Installation</h2>
+<p><code><a href="https://rdrr.io/r/utils/install.packages.html">install.packages("https://git.math.uzh.ch/gkratz/mcmcabn/raw/master/mcmcabn_0.3.tar.gz", repo=NULL, type="source")</a></code></p>
+<p>CRAN: <a href="https://CRAN.R-project.org/package=mcmcabn" class="uri">https://CRAN.R-project.org/package=mcmcabn</a> Website: <a href="https://www.math.uzh.ch/pages/mcmcabn/" class="uri">https://www.math.uzh.ch/pages/mcmcabn/</a></p>
 </div>
 <div id="description" class="section level2">
 <h2 class="hasAnchor">
 <a href="#description" class="anchor"></a>Description</h2>
-<p>mcmcabn is a flexible implementation of a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <a href="https://doi.org/10.1007/s10994-008-5057-7" class="uri">https://doi.org/10.1007/s10994-008-5057-7</a> and the Markov blanket resampling from Su and Borsuk (2016) <a href="http://jmlr.org/papers/v17/su16a.html" class="uri">http://jmlr.org/papers/v17/su16a.html</a>. It supports three priors: a prior controlling for structure complexity from Koivisto and Sood (2004) <a href="http://dl.acm.org/citation.cfm?id=1005332.1005352" class="uri">http://dl.acm.org/citation.cfm?id=1005332.1005352</a>, an uninformative prior and a user defined prior. The three main problems that can be addressed by this R package are selecting the most probable structure based on a cache of pre-computed scores, controlling for overfitting and sampling the landscape of high scoring structures. It allows to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it’s magnitude is big enough to consider as a worthwhile intervention.</p>
-<hr>
+<p>The package provides a flexible implementation of a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <a href="https://doi.org/10.1007/s10994-008-5057-7" class="uri">https://doi.org/10.1007/s10994-008-5057-7</a> and the Markov blanket resampling from Su and Borsuk (2016) <a href="http://jmlr.org/papers/v17/su16a.html" class="uri">http://jmlr.org/papers/v17/su16a.html</a>. It supports three priors: a prior controlling for structure complexity from Koivisto and Sood (2004) <a href="http://dl.acm.org/citation.cfm?id=1005332.1005352" class="uri">http://dl.acm.org/citation.cfm?id=1005332.1005352</a>, an uninformative prior and a user defined prior. The three main problems that can be addressed by this R package are selecting the most probable structure based on a cache of pre-computed scores, controlling for overfitting and sampling the landscape of high scoring structures. It allows to quantify the marginal impact of relationships of interest by marginalising out over structures or nuisance dependencies. Structural MCMC seems a very elegant and natural way to estimate the true marginal impact, so one can determine if it’s magnitude is big enough to consider as a worthwhile intervention.</p>
 </div>
-<div id="whats-new" class="section level2">
+<div id="future-implementations-ordered-by-urgency" class="section level2">
 <h2 class="hasAnchor">
-<a href="#whats-new" class="anchor"></a>What’s New</h2>
-<ul>
-<li><p>08/03/2019 - mcmcabn is available on CRAN (v 0.1)</p></li>
-<li><p>18/02/2019 - new pre-print <a href="https://arxiv.org/pdf/1902.06641.pdf">Is a single unique Bayesian network enough to accurately represent your data?</a> on arXiv</p></li>
-<li><p>01/07/2019 - mcmcabn 0.2 available on CRAN</p></li>
-</ul>
-<hr>
-<p><strong><code>mcmcabn</code> is developed and maintained by <a href="https://gilleskratzer.netlify.com/">Gilles Kratzer</a> and <a href="https://user.math.uzh.ch/furrer/">Prof. Dr. Reinhard Furrer</a> from <a href="https://www.math.uzh.ch/as/index.php?id=as">Applied Statistics Group</a> from the University of Zurich.</strong></p>
+<a href="#future-implementations-ordered-by-urgency" class="anchor"></a>Future implementations (ordered by urgency)</h2>
 </div>
 </div>
   </div>
@@ -159,22 +137,12 @@
 <h2>Developers</h2>
 <ul class="list-unstyled">
 <li>
-<a href="https://gilleskratzer.netlify.com/">Gilles Kratzer</a> <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0000-0002-5929-8935" target="orcid.widget"><img src="https://members.orcid.org/sites/default/files/vector_iD_icon.svg" class="orcid" alt="ORCID" height="16"></a> </li>
+<a href="https://gilleskratzer.netlify.com/">Gilles Kratzer</a> <br><small class="roles"> Author, maintainer </small> <a href="https://orcid.org/0000-0002-5929-8935" target="orcid.widget"><img src="https://members.orcid.org/sites/default/files/vector_iD_icon.svg" class="orcid" alt="ORCID"></a> </li>
 <li><a href="authors.html">All authors...</a></li>
 </ul>
 </div>
 
-      <div class="dev-status">
-<h2>Dev status</h2>
-<ul class="list-unstyled">
-<li><a href="http://cran.rstudio.com/web/packages/mcmcabn/index.html"><img src="https://www.r-pkg.org/badges/version-ago/mcmcabn"></a></li>
-<li><a href="http://cran.rstudio.com/web/packages/mcmcabn/index.html"><img src="http://cranlogs.r-pkg.org/badges/grand-total/mcmcabn" alt="Downloads"></a></li>
-<li><a href="http://cran.rstudio.com/web/packages/mcmcabn/index.html"><img src="http://cranlogs.r-pkg.org/badges/mcmcabn" alt="Downloads"></a></li>
-<li><a href="http://www.gnu.org/licenses/gpl-3.0"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License: GPL v3"></a></li>
-</ul>
-</div>
-</div>
-
+  </div>
 </div>
 
 
@@ -183,12 +151,14 @@
 </div>
 
 <div class="pkgdown">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/">pkgdown</a> 1.3.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/">pkgdown</a> 1.4.1.</p>
 </div>
+
       </footer>
 </div>
 
   
+
 
   </body>
 </html>

@@ -1,4 +1,4 @@
-MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc,sc.scaled, score.cache, score, verbose) {
+MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating) {
 
     ## scores
     score.G <- 0
@@ -195,8 +195,8 @@ if(FALSE){
                 #score.A <-  ( z.i.G.0 / z.star.i.G.prime.0  *  sum(is.finite(score.G)) / sum(is.finite(score.G.prime)))
                 #score.A <- n.edges/n.edges.tilde * ((z.star.x.i.M.dot) / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))
 
-                s.proposed <- score.dag(dag.MBR,score.cache,sc.scaled)
-                s.current <- score.dag(dag.tmp,score.cache,sc.scaled)
+                s.proposed <- score.dag(dag.MBR,score.cache,sc)
+                s.current <- score.dag(dag.tmp,score.cache,sc)
 
                 A <- min(exp(( s.proposed - s.current) * (n.edges/n.edges.tilde) ), 1)
 
@@ -205,7 +205,7 @@ if(FALSE){
                 # A <- min(1, score.A)
 
 
-                if (runif(1)<A) {
+                if (runif(1)<(A**heating)) {
                   rejection <- 0
                   dag.tmp <- dag.MBR
 

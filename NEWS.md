@@ -8,4 +8,4 @@
 
 ## mcmcabn 0.3:
 
-* update mcmcabn to make it compatible with constraints imported from the cache of scores
+* update mcmcabn to make it compatible with constraints imported from the cache of scores. Heating parameter to increase or decrease acceptance probability.
