@@ -2,6 +2,7 @@ pandoc: 2.3.1
 pkgdown: 1.4.1
 pkgdown_sha: ~
 articles:
+  convergence: Articles/convergence.html
   mcmcabn: mcmcabn.html
 urls:
   reference: https://www.math.uzh.ch/pages/mcmcabn//reference

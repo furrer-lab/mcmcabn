@@ -174,37 +174,37 @@ terms, `.` replaces all the variables in name. Additional, when one want to excl
 <span class='fu'><a href='https://rdrr.io/r/utils/data.html'>data</a></span>(<span class='st'>"mcmc_run_asia"</span>)
 
 <span class='co'>##return a named matrix with individual arc support</span>
-<span class='fu'>query</span>(<span class='kw'>mcmcabn</span> <span class='kw'>=</span> <span class='no'>mcmc.out.asia</span>)</div><div class='output co'>#&gt;                    Asia     Smoking Tuberculosis  LungCancer  Bronchitis
-#&gt; Asia         0.00000000 0.007992008   0.01698302 0.005994006 0.007992008
-#&gt; Smoking      0.01498501 0.000000000   0.03296703 0.416583417 0.434565435
-#&gt; Tuberculosis 0.02497502 0.031968032   0.00000000 0.099900100 0.006993007
-#&gt; LungCancer   0.01298701 0.397602398   0.15784216 0.000000000 0.057942058
-#&gt; Bronchitis   0.00999001 0.484515485   0.01898102 0.102897103 0.000000000
-#&gt; Either       0.02097902 0.085914086   0.75224775 0.743256743 0.018981019
-#&gt; XRay         0.00999001 0.023976024   0.34065934 0.288711289 0.005994006
-#&gt; Dyspnea      0.01098901 0.096903097   0.18781219 0.295704296 0.671328671
-#&gt;                   Either        XRay     Dyspnea
-#&gt; Asia         0.007992008 0.008991009 0.005994006
-#&gt; Smoking      0.099900100 0.032967033 0.065934066
-#&gt; Tuberculosis 0.138861139 0.048951049 0.205794206
-#&gt; LungCancer   0.196803197 0.057942058 0.132867133
-#&gt; Bronchitis   0.088911089 0.046953047 0.283716284
-#&gt; Either       0.000000000 0.108891109 0.049950050
-#&gt; XRay         0.631368631 0.000000000 0.008991009
-#&gt; Dyspnea      0.409590410 0.070929071 0.000000000</div><div class='input'>
+<span class='fu'>query</span>(<span class='kw'>mcmcabn</span> <span class='kw'>=</span> <span class='no'>mcmc.out.asia</span>)</div><div class='output co'>#&gt;                     Asia    Smoking Tuberculosis LungCancer Bronchitis
+#&gt; Asia         0.000000000 0.16983017   0.19080919  0.1578422 0.17482517
+#&gt; Smoking      0.082917083 0.00000000   0.07992008  0.4395604 0.42357642
+#&gt; Tuberculosis 0.131868132 0.13186813   0.00000000  0.2767233 0.12287712
+#&gt; LungCancer   0.064935065 0.51248751   0.21978022  0.0000000 0.14585415
+#&gt; Bronchitis   0.080919081 0.57642358   0.13886114  0.1488511 0.00000000
+#&gt; Either       0.016983017 0.05294705   0.81818182  0.8501499 0.02197802
+#&gt; XRay         0.064935065 0.04595405   0.30469530  0.2707293 0.03196803
+#&gt; Dyspnea      0.004995005 0.00000000   0.02697303  0.1718282 0.96803197
+#&gt;                  Either       XRay     Dyspnea
+#&gt; Asia         0.12287712 0.13986014 0.137862138
+#&gt; Smoking      0.03596404 0.02297702 0.000000000
+#&gt; Tuberculosis 0.18181818 0.03896104 0.186813187
+#&gt; LungCancer   0.14985015 0.04395604 0.039960040
+#&gt; Bronchitis   0.05394605 0.03596404 0.031968032
+#&gt; Either       0.00000000 0.08891109 0.008991009
+#&gt; XRay         0.79220779 0.00000000 0.035964036
+#&gt; Dyspnea      0.75524476 0.02697303 0.000000000</div><div class='input'>
 <span class='co'>## what is the probability of LungCancer node being children of the Smoking node?</span>
-<span class='fu'>query</span>(<span class='kw'>mcmcabn</span> <span class='kw'>=</span> <span class='no'>mcmc.out.asia</span>,<span class='kw'>formula</span> <span class='kw'>=</span> ~<span class='no'>LungCancer</span><span class='kw'>|</span><span class='no'>Smoking</span>)</div><div class='output co'>#&gt; [1] 0.3976024</div><div class='input'>
+<span class='fu'>query</span>(<span class='kw'>mcmcabn</span> <span class='kw'>=</span> <span class='no'>mcmc.out.asia</span>,<span class='kw'>formula</span> <span class='kw'>=</span> ~<span class='no'>LungCancer</span><span class='kw'>|</span><span class='no'>Smoking</span>)</div><div class='output co'>#&gt; [1] 0.5124875</div><div class='input'>
 <span class='co'>## what is the probability of Smoking node being parent of</span>
 <span class='co'>## both LungCancer and Bronchitis node?</span>
 <span class='fu'>query</span>(<span class='kw'>mcmcabn</span> <span class='kw'>=</span> <span class='no'>mcmc.out.asia</span>,
-<span class='kw'>formula</span> <span class='kw'>=</span> ~ <span class='no'>LungCancer</span><span class='kw'>|</span><span class='no'>Smoking</span>+<span class='no'>Bronchitis</span><span class='kw'>|</span><span class='no'>Smoking</span>)</div><div class='output co'>#&gt; [1] 0.1778222</div><div class='input'>
+<span class='kw'>formula</span> <span class='kw'>=</span> ~ <span class='no'>LungCancer</span><span class='kw'>|</span><span class='no'>Smoking</span>+<span class='no'>Bronchitis</span><span class='kw'>|</span><span class='no'>Smoking</span>)</div><div class='output co'>#&gt; [1] 0.2707293</div><div class='input'>
 <span class='co'>## what is the probability of previous statement,</span>
 <span class='co'>## when there is no arc from Smoking to Tuberculosis and from Bronchitis to XRay?</span>
 <span class='fu'>query</span>(<span class='kw'>mcmcabn</span> <span class='kw'>=</span> <span class='no'>mcmc.out.asia</span>,
 <span class='kw'>formula</span> <span class='kw'>=</span> ~<span class='no'>LungCancer</span><span class='kw'>|</span><span class='no'>Smoking</span> +
 <span class='no'>Bronchitis</span><span class='kw'>|</span><span class='no'>Smoking</span> -
 <span class='no'>Tuberculosis</span><span class='kw'>|</span><span class='no'>Smoking</span> -
-<span class='no'>XRay</span><span class='kw'>|</span><span class='no'>Bronchitis</span>)</div><div class='output co'>#&gt; [1] 0</div></pre>
+<span class='no'>XRay</span><span class='kw'>|</span><span class='no'>Bronchitis</span>)</div><div class='output co'>#&gt; [1] 0.001998002</div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">
     <h2>Contents</h2>
