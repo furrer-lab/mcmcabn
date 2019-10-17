@@ -7,7 +7,7 @@
 \description{10^5 MCMC runs with 1000 burn-in runs from the asia synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010). Named list of distributions and pre-computed scores.
 }
 
-     \usage{mcmc_run_asia}
+     \usage{data("mcmc_run_asia")}
 
 \format{
      The data contains an object of class mcmcabn and a cache of score computed using
