@@ -8,6 +8,7 @@
 ^\.gitlab-ci\.yml$
 ^NEWS.md$
 ^README.md$
-^mcmcabn_0.1.tar.gz$
 ^model.bug$
 ^tests/model.bug$
+^vignettes/mcmcabn-advanced.rmd
+^.*\.tar.gz$

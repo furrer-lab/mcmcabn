@@ -55,9 +55,9 @@
     if (is.matrix(prior.dag) && dim(prior.dag)[1] != length(data.dists))
         stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
 
-  if(heating<0 | !is.numeric(heating))
-    stop("heating parameter shoud be between a positive real number. One is neutral. Smaller than one is heating up and larger than one is cooling down the convergence rate.")
 
+  if(heating<0 | !is.numeric(heating))
+    stop("heating parameter shoud be between a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps when a linearly decreased heating scheme should be performed.")
 }
 
 ##-------------------------------------------------------------------------

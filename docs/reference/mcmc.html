@@ -84,6 +84,20 @@
 <li>
   <a href="../articles/mcmcabn.html">Vignette</a>
 </li>
+<li class="dropdown">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">
+    <span class="fa fa-gitlab list-ul"></span>
+     
+    Articles
+     
+    <span class="caret"></span>
+  </a>
+  <ul class="dropdown-menu" role="menu">
+    <li>
+      <a href="../articles/mcmcabn-advanced.html">mcmcabn advanced methods</a>
+    </li>
+  </ul>
+</li>
 <li>
   <a href="../news/index.html">
     <span class="fa fa-newspaper-o"></span>
@@ -204,7 +218,7 @@
     </tr>
     <tr>
       <th>heating</th>
-      <td><p>a real positive number that heats up the convergence if between zero and one and cool down if larger than one. The default is one.</p></td>
+      <td><p>a real positive number that heats up the convergence if between zero and one and apply an exponential decrease scheme if larger than one. The default is one. See details</p></td>
     </tr>
     <tr>
       <th>prior.choice</th>
@@ -219,10 +233,11 @@
 <p>The parameter <code>start.dag</code> can be: "random", "hc" or user defined. If user select "random" then a random valid DAG is selected. The routine used favourise low density structure. If "hc" (for Hill-climber: searchHeuristic then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
 <p>The parameter <code>prior.choice</code> determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favours parent combinations with either very low or very high cardinality which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When prior.choice=1 an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyper parameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
 <p>MCMC sampler came with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn in phase length (i.e throwing away first MCMC iterations) should be adequately chosen.</p>
-<p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either "poisson","binomial", or "gaussian"</p>
+<p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either "poisson","binomial", or "gaussian".</p>
+<p>The parameter <code>heating</code> could improve convergence. It should be a real positive number. If smaller than one it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller the more probable to accept any move. If larger than one, it indicates the number of returned steps where an exponentially decrease heating scheme is applied. After this number of steps, the <code>heating</code> parameter is set to one.</p>
     <h2 class="hasAnchor" id="value"><a class="anchor" href="#value"></a>Value</h2>
 
-    <p>A list with an entry for the list of sampled DAGs, the list of scores, the acceptance probability, the method used for each MCMC jump, the rejection status for each MCMC jump, the total number of iterations the thinning, the length of burn in phase and the named list of distribution per node. The returned object is of class mcmcabn.</p>
+    <p>A list with an entry for the list of sampled DAGs, the list of scores, the acceptance probability, the method used for each MCMC jump, the rejection status for each MCMC jump, the total number of iterations the thinning, the length of burn in phase, the named list of distribution per node and the heating parameter. The returned object is of class mcmcabn.</p>
     <h2 class="hasAnchor" id="references"><a class="anchor" href="#references"></a>References</h2>
 
     <p>For the implementation of the function:</p>
@@ -291,7 +306,7 @@
 #&gt; acf 1 0.9669387 0.9339806 0.9060785 0.8781371 0.8500724 0.822128 0.794104
 #&gt;             8         9        10
 #&gt; acf 0.7657876 0.7374709 0.7069437</div><div class='input'>
-<span class='co'># Uniquelly with MC3 moves</span>
+<span class='co'># Soly with MC3 moves</span>
 
 <span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
                   <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
@@ -427,7 +442,50 @@
 #&gt;     0         1         2         3         4         5         6         7
 #&gt; acf 1 0.9398297 0.8797819 0.8225566 0.7651149 0.7046482 0.6447171 0.5847374
 #&gt;             8         9        10
-#&gt; acf 0.5249942 0.4634796 0.4016267</div></pre>
+#&gt; acf 0.5249942 0.4634796 0.4016267</div><div class='input'>
+<span class='co'># let us improve convergence rate. The 20 first MCMC moves are performed with an</span>
+<span class='co'># heating parameter different than one, afterwards, heating is set up to one.</span>
+
+<span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
+                  <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
+                  <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
+                  <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
+                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='fl'>100</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
+                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>321</span>,
+                  <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
+                  <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='st'>"random"</span>,
+                  <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
+                  <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
+                  <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>, <span class='kw'>heating</span> <span class='kw'>=</span> <span class='fl'>20</span>)
+
+                  <span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
+#&gt; Number of Burn in steps: 0
+#&gt; Number of MCMC steps: 100
+#&gt; Thinning: 0
+#&gt; 
+#&gt; Maximum score: -12382.55
+#&gt; Empirical mean: -13038.58
+#&gt; Empirical standard deviation: 691.47
+#&gt; Quantiles of the posterior network score:
+#&gt;              0.025      0.25       0.5      0.75     0.975
+#&gt; BN score -14150.79 -13826.07 -12644.32 -12387.14 -12382.55
+#&gt; 
+#&gt; 
+#&gt; Global acceptance rate: 0.2277228
+#&gt;     Accepted Rejected
+#&gt; MBR        2        0
+#&gt; MC3       21       77
+#&gt; REV        0        1
+#&gt; 
+#&gt; 
+#&gt; Sample size adjusted for autocorrelation: 1.311912
+#&gt; 
+#&gt; Autocorrelations by lag:
+#&gt;     0        1        2         3         4        5         6         7
+#&gt; acf 1 0.974099 0.948068 0.9219238 0.8957141 0.869547 0.8422681 0.8149795
+#&gt;            8         9        10
+#&gt; acf 0.787679 0.7594535 0.7336757</div><div class='input'>
+</div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">
     <h2>Contents</h2>

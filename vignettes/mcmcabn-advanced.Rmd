@@ -1,0 +1,201 @@
+---
+title: "Advances with mcmcabn: a structural MCMC sampler for DAGs learned from observed systemic datasets"
+author: "Gilles Kratzer, Reinhard Furrer"
+date: "2019-10-14"
+---
+
+```{r setup, include = FALSE, cache = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, 
+  comment = "#>",
+  fig.width = 7, 
+  fig.height = 5,  
+  fig.dpi = 200, 
+  fig.align = "center",
+  warning = FALSE,
+  message = FALSE
+)
+options(digits = 5)
+
+```
+
+**This article purposed to present advanced methods in structural MCMC modeling using mcmcabn**
+
+* improving convergence rate by heating-up the MCMC chain
+* visualizing the DAGs diversity landscape
+
+# Heating-up MCMC chain
+
+Let us examine a first MCMC search (1000 MCMC steps). 
+
+```{r, eval=TRUE}
+
+# loading libraries
+library(bnlearn)
+library(mcmcabn)
+library(abn)
+library(ggplot2)
+
+# MCMC search
+out <- mcmcabn(score.cache = bsc.compute.asia,
+                         score = "mlik",
+                         data.dists = dist.asia,
+                         max.parents = 2,
+                         mcmc.scheme = c(1000,0,0),
+                         seed = 42,
+                         verbose = FALSE,
+                         start.dag = "random",
+                         prob.rev = 0.03,
+                         prob.mbr = 0.03, 
+                         prior.choice = 1)
+```
+
+Here the optimal learned score and the maximum possible computed with an exact method. 
+```{r}
+#maximum score get from the MCMC sampler
+max(out$scores)
+
+#maximum scoring network using exact search (not MCMC based) 
+dag <- mostprobable(score.cache = bsc.compute.asia)
+fitabn(object = dag,data.df = asia, data.dists = dist.asia)$mlik
+```
+
+Plot of the MCMC run:
+
+```{r}
+plot(out)
+```
+
+Below is the summary of the MCMC run:
+
+```{r}
+summary(out)
+```
+
+To speed-up convergence, one could use the argument `heating` from *mcmcabn()*. It should be a real positive number, where one is neutral. There are two possible uses of this tuning parameter:
+
+1. **Flate heating-up scheme** If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. It increases the acceptance rate of score-worsening moves and changes nothing to the acceptance rate of score-increasing moves. The smaller, the more probable to accept any move.
+2. **Heating-up scheme** If larger than one, it indicates the number of returned steps where an exponentially increase heating scheme is applied. After the given number of steps, the heating parameter is set-up to one.
+
+## Flate heating up
+
+Same example as before with heating parameter set up to 0.5
+
+```{r, eval=TRUE}
+# MCMC search with heating = 0.5 for all moves
+out1 <- mcmcabn(score.cache = bsc.compute.asia,
+                         score = "mlik",
+                         data.dists = dist.asia,
+                         max.parents = 2,
+                         mcmc.scheme = c(1000,0,0),
+                         seed = 42,
+                         verbose = FALSE,
+                         start.dag = "random",
+                         prob.rev = 0.03,
+                         prob.mbr = 0.03, 
+                         prior.choice = 1,heating = 0.5)
+
+summary(out1)
+```
+
+As one can see, the acceptance rate approximately doubles. As the landscape of visited DAGs growth, the chance to find a better scoring structure improve. But this introduces a bias in the computed posterior distribution. 
+
+## Heating-up scheme
+
+Another implemented heating-up scheme is by deciding the number of steps during which an exponentially increasing heating-up scheme is applied. However, being more computationally demanding, this is the recommended approach to improve convergence.
+
+```{r, eval=TRUE}
+# MCMC search with a heating scheme of 200 steps
+out2 <- mcmcabn(score.cache = bsc.compute.asia,
+                         score = "mlik",
+                         data.dists = dist.asia,
+                         max.parents = 2,
+                         mcmc.scheme = c(1500,0,0),
+                         seed = 42,
+                         verbose = FALSE,
+                         start.dag = "random",
+                         prob.rev = 0.03,
+                         prob.mbr = 0.03, 
+                         prior.choice = 1,heating = 500)
+
+summary(out2)
+```
+
+The heating parameter in function of the number of steps is:
+
+```{r, eval=TRUE}
+
+p.data <- data.frame(x = 1:1501, heating = out2$heating)
+ggplot(data=p.data, aes(x=x, y=heating)) +
+  geom_line(lwd=2)
+
+```
+Then, at least, the first 500 steps should be considered as the burn-in phase. As one can see below, the MCMC chain moves more easily within structures during this phase. 
+
+```{r}
+plot(out2)
+```
+
+
+# Visualizing DAGs diversity landscape
+
+The main incentive to perform structural MCMC is the belief that presenting a single best scoring DAG is rudimentary, taking into account the number of possible quasi-equally scoring DAGs at the top of the posterior distribution. The code below allows us to display this diversity
+
+```{r}
+#renaming columns of the dataset
+colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+
+# MCMC search
+out <- mcmcabn(score.cache = bsc.compute.asia,
+                         score = "mlik",
+                         data.dists = dist.asia,
+                         max.parents = 2,
+                         mcmc.scheme = c(2000,0,2000),
+                         seed = 231,
+                         verbose = FALSE,
+                         start.dag = "random",
+                         prob.rev = 0.03,
+                         prob.mbr = 0.03, 
+                         prior.choice = 1, heating = 200)
+
+# unique list of structure
+u.list.dag <- unique.array(x = out$dags,MARGIN = 3)
+
+# counting occurence of structures
+tab <- apply(X = u.list.dag, MARGIN = 3, FUN = function(x){
+  sum(apply(X = out$dags,MARGIN = 3,FUN = function(y){
+    if(identical(x,y)){1}else{0}
+  }))
+})
+
+# scoring the DAGs
+nb.dag <- 10
+scores.dags <- vector(length = nb.dag)
+num.arcs <- vector(length = nb.dag)
+for(i in 1:nb.dag){
+
+  dag <- u.list.dag[,,order(tab,decreasing = TRUE)[i]]
+  colnames(dag) <- rownames(dag) <- names(dist.asia)
+  fabn <- fitabn(dag.m = (dag),data.df = asia,data.dists = dist.asia,method = "bayes")
+  scores.dags[i] <- fabn$mlik
+  num.arcs[i] <- sum(dag)
+}
+
+```
+Let us plot the MCMC run
+```{r}
+plot(out)
+```
+Let us plot the diversity plot, where the x-axis is the number of arcs of each structure, the y1-axis is the occurence of the structures and the y2-axis is the scores. As one can see, half of the posterior distribution is represented by one DAG. 
+
+```{r}
+plot(1:nb.dag, sort(tab,decreasing = TRUE)[1:nb.dag], type = 'n',ylab = "",xlab = "Number of arcs",xaxt="n",yaxt="n", ylim = c(0,2000))
+axis(2,at = c(0, 1000, 2000),labels = c("0.0%","50%","100%"),col.axis = "#4393C3")
+mtext("Occurence of DAGs", side=2, line=2, col="#4393C3")
+rect(1:nb.dag - .4, 0, 1:nb.dag + .4, sort(tab,decreasing = TRUE)[1:nb.dag], col = '#4393C3')
+par(new = TRUE)
+plot(x = 1:nb.dag,y = scores.dags,col="red", type = 'b', lwd=2, axes = FALSE, xlab = "",ylab="")
+axis(4, col.axis = 'red')
+mtext("DAGs scores", side=4, line=1.5, col="red")
+axis(1, col.axis = 'black',at = 1:nb.dag,labels = num.arcs)
+```

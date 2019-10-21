@@ -38,7 +38,7 @@ mcmcabn(score.cache = NULL,
 \item{prior.lambda}{hyper parameter representing the strength of belief in the user defined prior.}
 \item{prob.rev}{probability of selecting a new edge reversal.}
 \item{prob.mbr}{probability of selecting a Markov blanket resampling move.}
-\item{heating}{a real positive number that heats up the convergence if between zero and one and cool down if larger than one. The default is one.}
+\item{heating}{a real positive number that heats up the convergence if between zero and one and apply an exponential decrease scheme if larger than one. The default is one. See details}
   \item{prior.choice}{an integer, 1 or 2, where 1 is a uniform structural prior and 2 uses a weighted prior, see details.}
   }
 
@@ -56,10 +56,12 @@ The parameter \code{prior.choice} determines the prior used within each individu
 
 MCMC sampler came with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn in phase length (i.e throwing away first MCMC iterations) should be adequately chosen.
 
-The argument \code{data.dists} must be a list with named arguments, one for each of the variables in \code{data.df}, where each entry is either "poisson","binomial", or "gaussian"
+The argument \code{data.dists} must be a list with named arguments, one for each of the variables in \code{data.df}, where each entry is either "poisson","binomial", or "gaussian".
+
+The parameter \code{heating} could improve convergence. It should be a real positive number. If smaller than one it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller the more probable to accept any move. If larger than one, it indicates the number of returned steps where an exponentially decrease heating scheme is applied. After this number of steps, the \code{heating} parameter is set to one.
 }
 
-\value{A list with an entry for the list of sampled DAGs, the list of scores, the acceptance probability, the method used for each MCMC jump, the rejection status for each MCMC jump, the total number of iterations the thinning, the length of burn in phase and the named list of distribution per node. The returned object is of class mcmcabn.}
+\value{A list with an entry for the list of sampled DAGs, the list of scores, the acceptance probability, the method used for each MCMC jump, the rejection status for each MCMC jump, the total number of iterations the thinning, the length of burn in phase, the named list of distribution per node and the heating parameter. The returned object is of class mcmcabn.}
 
 \author{Gilles Kratzer}
 
@@ -119,7 +121,7 @@ mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
 
 summary(mcmc.out.asia.small)
 
-# Uniquelly with MC3 moves
+# Soly with MC3 moves
 
 mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
                   score = "mlik",
@@ -186,4 +188,22 @@ mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
                                prior.dag = priorDag)
 
 summary(mcmc.out.asia.small)
+
+# let us improve convergence rate. The 20 first MCMC moves are performed with an
+# heating parameter different than one, afterwards, heating is set up to one.
+
+mcmc.out.asia.small <- mcmcabn(score.cache = bsc.compute.asia,
+                  score = "mlik",
+                  data.dists = dist.asia,
+                  max.parents = 2,
+                  mcmc.scheme = c(100,0,0),
+                  seed = 321,
+                  verbose = FALSE,
+                  start.dag = "random",
+                  prob.rev = 0.03,
+                  prob.mbr = 0.03,
+                  prior.choice = 2, heating = 20)
+
+                  summary(mcmc.out.asia.small)
+
 }
