@@ -19,7 +19,7 @@
 }
 
 \arguments{
-  \item{x}{ an object of class \code{mcmcabn}.}
+  \item{x}{an object of class \code{mcmcabn}.}
   \item{\dots}{additional arguments passed to \code{print}.}
   }
 
@@ -30,7 +30,8 @@ There exists a \code{\link{summary}} S3 function that displays more details.
 \author{Gilles Kratzer}
 
 \examples{
-## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)
+## Example from the asia dataset from Lauritzen and Spiegelhalter (1988)
+## provided by Scutari (2010)
 
 print(mcmc.out.asia)
 }

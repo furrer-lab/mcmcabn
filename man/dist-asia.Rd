@@ -16,9 +16,9 @@
 
 \examples{
 ## This data set was generated using the following code:
-library(bnlearn) #for the dataset
+library("bnlearn") # for the dataset
 
-#renaming columns of the dataset
+# Renaming columns of the dataset
 colnames(asia) <- c("Asia",
   "Smoking",
   "Tuberculosis",
@@ -28,7 +28,7 @@ colnames(asia) <- c("Asia",
   "XRay",
   "Dyspnea")
 
-#lets define the distribution list
+# Defining the distribution list
 dist.asia <- list(Asia = "binomial",
             Smoking = "binomial",
             Tuberculosis = "binomial",
