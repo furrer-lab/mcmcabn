@@ -1,16 +1,3 @@
----
-output: github_document
----
-<!-- README.md is generated from README.Rmd. Please edit that file -->
-
-```{r, echo = FALSE}
-knitr::opts_chunk$set(
-  collapse = TRUE,
-  comment = "#>",
-  fig.path = "README-"
-)
-```
-
 
 [![](https://www.r-pkg.org/badges/version-ago/mcmcabn)](http://cran.rstudio.com/web/packages/mcmcabn/index.html)
 [![Downloads](http://cranlogs.r-pkg.org/badges/grand-total/mcmcabn)](http://cran.rstudio.com/web/packages/mcmcabn/index.html)
