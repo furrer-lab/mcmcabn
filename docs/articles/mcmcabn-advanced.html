@@ -158,7 +158,7 @@
 <p>Below is the summary of the MCMC run:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb4-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/base/summary.html">summary</a></span>(out)</a>
 <a class="sourceLine" id="cb4-2" data-line-number="2"><span class="co">#&gt; MCMC summary:</span></a>
-<a class="sourceLine" id="cb4-3" data-line-number="3"><span class="co">#&gt; Number of Burn in steps: 0</span></a>
+<a class="sourceLine" id="cb4-3" data-line-number="3"><span class="co">#&gt; Number of burn-in steps: 0</span></a>
 <a class="sourceLine" id="cb4-4" data-line-number="4"><span class="co">#&gt; Number of MCMC steps: 1000</span></a>
 <a class="sourceLine" id="cb4-5" data-line-number="5"><span class="co">#&gt; Thinning: 0</span></a>
 <a class="sourceLine" id="cb4-6" data-line-number="6"><span class="co">#&gt; </span></a>
@@ -210,7 +210,7 @@
 <a class="sourceLine" id="cb5-13" data-line-number="13"></a>
 <a class="sourceLine" id="cb5-14" data-line-number="14"><span class="kw"><a href="https://rdrr.io/r/base/summary.html">summary</a></span>(out1)</a>
 <a class="sourceLine" id="cb5-15" data-line-number="15"><span class="co">#&gt; MCMC summary:</span></a>
-<a class="sourceLine" id="cb5-16" data-line-number="16"><span class="co">#&gt; Number of Burn in steps: 0</span></a>
+<a class="sourceLine" id="cb5-16" data-line-number="16"><span class="co">#&gt; Number of burn-in steps: 0</span></a>
 <a class="sourceLine" id="cb5-17" data-line-number="17"><span class="co">#&gt; Number of MCMC steps: 1000</span></a>
 <a class="sourceLine" id="cb5-18" data-line-number="18"><span class="co">#&gt; Thinning: 0</span></a>
 <a class="sourceLine" id="cb5-19" data-line-number="19"><span class="co">#&gt; </span></a>
@@ -257,7 +257,7 @@
 <a class="sourceLine" id="cb6-13" data-line-number="13"></a>
 <a class="sourceLine" id="cb6-14" data-line-number="14"><span class="kw"><a href="https://rdrr.io/r/base/summary.html">summary</a></span>(out2)</a>
 <a class="sourceLine" id="cb6-15" data-line-number="15"><span class="co">#&gt; MCMC summary:</span></a>
-<a class="sourceLine" id="cb6-16" data-line-number="16"><span class="co">#&gt; Number of Burn in steps: 0</span></a>
+<a class="sourceLine" id="cb6-16" data-line-number="16"><span class="co">#&gt; Number of burn-in steps: 0</span></a>
 <a class="sourceLine" id="cb6-17" data-line-number="17"><span class="co">#&gt; Number of MCMC steps: 1500</span></a>
 <a class="sourceLine" id="cb6-18" data-line-number="18"><span class="co">#&gt; Thinning: 0</span></a>
 <a class="sourceLine" id="cb6-19" data-line-number="19"><span class="co">#&gt; </span></a>
@@ -327,17 +327,21 @@
 <a class="sourceLine" id="cb9-28" data-line-number="28">nb.dag &lt;-<span class="st"> </span><span class="dv">10</span></a>
 <a class="sourceLine" id="cb9-29" data-line-number="29">scores.dags &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/vector.html">vector</a></span>(<span class="dt">length =</span> nb.dag)</a>
 <a class="sourceLine" id="cb9-30" data-line-number="30">num.arcs &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/vector.html">vector</a></span>(<span class="dt">length =</span> nb.dag)</a>
-<a class="sourceLine" id="cb9-31" data-line-number="31"><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>nb.dag){</a>
+<a class="sourceLine" id="cb9-31" data-line-number="31">shd &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/vector.html">vector</a></span>(<span class="dt">length =</span> nb.dag)</a>
 <a class="sourceLine" id="cb9-32" data-line-number="32"></a>
-<a class="sourceLine" id="cb9-33" data-line-number="33">  dag &lt;-<span class="st"> </span>u.list.dag[,,<span class="kw"><a href="https://rdrr.io/r/base/order.html">order</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[i]]</a>
-<a class="sourceLine" id="cb9-34" data-line-number="34">  <span class="kw"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span>(dag) &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span>(dag) &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/names.html">names</a></span>(dist.asia)</a>
-<a class="sourceLine" id="cb9-35" data-line-number="35">  fabn &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/pkg/abn/man/fitabn.html">fitabn</a></span>(<span class="dt">dag.m =</span> (dag),<span class="dt">data.df =</span> asia,<span class="dt">data.dists =</span> dist.asia,<span class="dt">method =</span> <span class="st">"bayes"</span>)</a>
-<a class="sourceLine" id="cb9-36" data-line-number="36">  scores.dags[i] &lt;-<span class="st"> </span>fabn<span class="op">$</span>mlik</a>
-<a class="sourceLine" id="cb9-37" data-line-number="37">  num.arcs[i] &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/sum.html">sum</a></span>(dag)</a>
-<a class="sourceLine" id="cb9-38" data-line-number="38">}</a></code></pre></div>
+<a class="sourceLine" id="cb9-33" data-line-number="33"><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>nb.dag){</a>
+<a class="sourceLine" id="cb9-34" data-line-number="34"></a>
+<a class="sourceLine" id="cb9-35" data-line-number="35">  dag &lt;-<span class="st"> </span>u.list.dag[,,<span class="kw"><a href="https://rdrr.io/r/base/order.html">order</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[i]]</a>
+<a class="sourceLine" id="cb9-36" data-line-number="36">  <span class="kw"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span>(dag) &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span>(dag) &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/names.html">names</a></span>(dist.asia)</a>
+<a class="sourceLine" id="cb9-37" data-line-number="37">  fabn &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/pkg/abn/man/fitabn.html">fitabn</a></span>(<span class="dt">dag.m =</span> (dag),<span class="dt">data.df =</span> asia,<span class="dt">data.dists =</span> dist.asia,<span class="dt">method =</span> <span class="st">"bayes"</span>)</a>
+<a class="sourceLine" id="cb9-38" data-line-number="38">  scores.dags[i] &lt;-<span class="st"> </span>fabn<span class="op">$</span>mlik</a>
+<a class="sourceLine" id="cb9-39" data-line-number="39">  num.arcs[i] &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/sum.html">sum</a></span>(dag)</a>
+<a class="sourceLine" id="cb9-40" data-line-number="40">    shd[i] &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/pkg/abn/man/compareDag.html">compareDag</a></span>(<span class="dt">ref =</span> u.list.dag[,,<span class="kw"><a href="https://rdrr.io/r/base/order.html">order</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[<span class="dv">1</span>]],u.list.dag[,,<span class="kw"><a href="https://rdrr.io/r/base/order.html">order</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[i]])<span class="op">$</span><span class="st">`</span><span class="dt">Hamming-distance</span><span class="st">`</span></a>
+<a class="sourceLine" id="cb9-41" data-line-number="41">}</a></code></pre></div>
 <p>Let us plot the MCMC run</p>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb10-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(out)</a></code></pre></div>
-<p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-10-1.png" width="672" style="display: block; margin: auto;"> Let us plot the diversity plot, where the x-axis is the number of arcs of each structure, the y1-axis is the occurence of the structures and the y2-axis is the scores. As one can see, half of the posterior distribution is represented by one DAG.</p>
+<p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-10-1.png" width="672" style="display: block; margin: auto;"></p>
+<p>Let us plot the diversity plot, where the x1-axis is the number of arcs of each structure, the x2-axis is the structural Hamming distance (a proxy for how different two DAGs are), the y1-axis is the occurence of the structures and the y2-axis is the scores. As one can see, half of the posterior distribution is represented by one DAG.</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb11-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(<span class="dv">1</span><span class="op">:</span>nb.dag, <span class="kw"><a href="https://rdrr.io/r/base/sort.html">sort</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[<span class="dv">1</span><span class="op">:</span>nb.dag], <span class="dt">type =</span> <span class="st">'n'</span>,<span class="dt">ylab =</span> <span class="st">""</span>,<span class="dt">xlab =</span> <span class="st">"Number of arcs"</span>,<span class="dt">xaxt=</span><span class="st">"n"</span>,<span class="dt">yaxt=</span><span class="st">"n"</span>, <span class="dt">ylim =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">0</span>,<span class="dv">2000</span>))</a>
 <a class="sourceLine" id="cb11-2" data-line-number="2"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">2</span>,<span class="dt">at =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">0</span>, <span class="dv">1000</span>, <span class="dv">2000</span>),<span class="dt">labels =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="st">"0.0%"</span>,<span class="st">"50%"</span>,<span class="st">"100%"</span>),<span class="dt">col.axis =</span> <span class="st">"#4393C3"</span>)</a>
 <a class="sourceLine" id="cb11-3" data-line-number="3"><span class="kw"><a href="https://rdrr.io/r/graphics/mtext.html">mtext</a></span>(<span class="st">"Occurence of DAGs"</span>, <span class="dt">side=</span><span class="dv">2</span>, <span class="dt">line=</span><span class="dv">2</span>, <span class="dt">col=</span><span class="st">"#4393C3"</span>)</a>
@@ -346,7 +350,9 @@
 <a class="sourceLine" id="cb11-6" data-line-number="6"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(<span class="dt">x =</span> <span class="dv">1</span><span class="op">:</span>nb.dag,<span class="dt">y =</span> scores.dags,<span class="dt">col=</span><span class="st">"red"</span>, <span class="dt">type =</span> <span class="st">'b'</span>, <span class="dt">lwd=</span><span class="dv">2</span>, <span class="dt">axes =</span> <span class="ot">FALSE</span>, <span class="dt">xlab =</span> <span class="st">""</span>,<span class="dt">ylab=</span><span class="st">""</span>)</a>
 <a class="sourceLine" id="cb11-7" data-line-number="7"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">4</span>, <span class="dt">col.axis =</span> <span class="st">'red'</span>)</a>
 <a class="sourceLine" id="cb11-8" data-line-number="8"><span class="kw"><a href="https://rdrr.io/r/graphics/mtext.html">mtext</a></span>(<span class="st">"DAGs scores"</span>, <span class="dt">side=</span><span class="dv">4</span>, <span class="dt">line=</span><span class="fl">1.5</span>, <span class="dt">col=</span><span class="st">"red"</span>)</a>
-<a class="sourceLine" id="cb11-9" data-line-number="9"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">1</span>, <span class="dt">col.axis =</span> <span class="st">'black'</span>,<span class="dt">at =</span> <span class="dv">1</span><span class="op">:</span>nb.dag,<span class="dt">labels =</span> num.arcs)</a></code></pre></div>
+<a class="sourceLine" id="cb11-9" data-line-number="9"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">1</span>, <span class="dt">col.axis =</span> <span class="st">'black'</span>,<span class="dt">at =</span> <span class="dv">1</span><span class="op">:</span>nb.dag,<span class="dt">labels =</span> num.arcs)</a>
+<a class="sourceLine" id="cb11-10" data-line-number="10"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">3</span>, <span class="dt">col.axis =</span> <span class="st">'orange'</span>,<span class="dt">at =</span> <span class="dv">1</span><span class="op">:</span>nb.dag,<span class="dt">labels =</span> shd)</a>
+<a class="sourceLine" id="cb11-11" data-line-number="11"><span class="kw"><a href="https://rdrr.io/r/graphics/mtext.html">mtext</a></span>(<span class="st">"Structural Hamming distances"</span>, <span class="dt">side=</span><span class="dv">3</span>, <span class="dt">line=</span><span class="dv">2</span>, <span class="dt">col=</span><span class="st">"orange"</span>)</a></code></pre></div>
 <p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-11-1.png" width="672" style="display: block; margin: auto;"></p>
 </div>
   </div>

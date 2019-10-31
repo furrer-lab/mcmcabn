@@ -228,10 +228,10 @@
 
     <p>The procedure runs a structural Monte Carlo Markov Chain Model Choice (MC)^3 to find the most probable posterior network (DAG). The default algorithm is based on three MCMC move: edge addition, edge deletion and edge reversal. This algorithm is known as the (MC)^3. It is known to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then large scale MCMC moves are implemented. Their relative frequency can be set by the user. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children and fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The REV move sample globally a new set of parent. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.</p>
 <p>The classical (MC)^3 is unbiased but inefficient in mixing, the two radical MCMC alternative move are known to massively accelerate mixing without introducing biases. But those move are computationally expensive. Then low frequencies are advised. The REV move is not necessarily ergotic , then it should not be used alone.</p>
-<p>The parameter <code>start.dag</code> can be: "random", "hc" or user defined. If user select "random" then a random valid DAG is selected. The routine used favourise low density structure. If "hc" (for Hill-climber: searchHeuristic then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
-<p>The parameter <code>prior.choice</code> determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favours parent combinations with either very low or very high cardinality which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When prior.choice=1 an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyper parameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
-<p>MCMC sampler came with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn in phase length (i.e throwing away first MCMC iterations) should be adequately chosen.</p>
-<p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either "poisson","binomial", or "gaussian".</p>
+<p>The parameter <code>start.dag</code> can be: <code>"random"</code>, <code>"hc"</code> or user defined. If user select <code>"random"</code> then a random valid DAG is selected. The routine used favourise low density structure. If <code>"hc"</code> (for Hill-climber: searchHeuristic then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
+<p>The parameter <code>prior.choice</code> determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favours parent combinations with either very low or very high cardinality which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When <code>prior.choice=1</code> an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyper parameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
+<p>MCMC sampler come with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn in phase length (i.e throwing away first MCMC iterations) should be adequately chosen.</p>
+<p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either <code>"poisson"</code>, <code>"binomial"</code>, or <code>"gaussian"</code>.</p>
 <p>The parameter <code>heating</code> could improve convergence. It should be a real positive number. If smaller than one it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller the more probable to accept any move. If larger than one, it indicates the number of returned steps where an exponentially decrease heating scheme is applied. After this number of steps, the <code>heating</code> parameter is set to one.</p>
     <h2 class="hasAnchor" id="value"><a class="anchor" href="#value"></a>Value</h2>
 
@@ -239,30 +239,31 @@
     <h2 class="hasAnchor" id="references"><a class="anchor" href="#references"></a>References</h2>
 
     <p>For the implementation of the function:</p>
-<p>Kratzer, G. Furrer, R.  "Is a single unique Bayesian network enough to accurately represent your data?". arXiv preprint arXiv:1902.06641.</p>
+<p>Kratzer, G., Furrer, R.  "Is a single unique Bayesian network enough to accurately represent your data?". arXiv preprint arXiv:1902.06641.</p>
 <p>For the new edge reversal:</p>
-<p>Grzegorczyk, M.Husmeier,  D.  "Improving the structure MCMC sampler for Bayesian networks by introducing a new edge reversal move", Machine Learning, vol. 71(2-3), pp. 265, 2008.</p>
+<p>Grzegorczyk, M., Husmeier, D. (2008). "Improving the structure MCMC sampler for Bayesian networks by introducing a new edge reversal move", Machine Learning, vol. 71(2-3), 265.</p>
 <p>For the Markov Blanket resampling move:</p>
-<p>Su, C.Borsuk, M. E.  "Improving structure MCMC for Bayesian networks through Markov blanket resampling", The Journal of Machine Learning Research, vol. 17(1), pp. 4042-4061, 2016.</p>
+<p>Su, C., Borsuk, M. E. (2016). "Improving structure MCMC for Bayesian networks through Markov blanket resampling", The Journal of Machine Learning Research, vol. 17(1), 4042-4061.</p>
 <p>For the Koivisto prior:</p>
 <p>Koivisto, M. V. (2004). Exact Structure Discovery in Bayesian Networks, Journal of Machine Learning Research, vol 5, 549-573.</p>
 <p>For the user defined prior:</p>
-<p>Werhli, A. V., &amp; Husmeier, D. (2007). "Reconstructing gene regulatory networks with Bayesian networks by combining expression data with multiple sources of prior knowledge". Statistical Applications in Genetics and Molecular Biology, 6 (Article 15).</p>
-<p>Imoto, S., Higuchi, T., Goto, T., Tashiro, K., Kuhara, S., &amp; Miyano, S. (2003). Using Bayesian networks for estimating gene networks from microarrays and biological knowledge. In Proceedings of the European Conference on Computational Biology.</p>
+<p>Werhli, A. V.,  Husmeier, D. (2007). "Reconstructing gene regulatory networks with Bayesian networks by combining expression data with multiple sources of prior knowledge". Statistical Applications in Genetics and Molecular Biology, 6 (Article 15).</p>
+<p>Imoto, S., Higuchi, T., Goto, T., Tashiro, K., Kuhara, S., Miyano, S. (2003). Using Bayesian networks for estimating gene networks from microarrays and biological knowledge. In Proceedings of the European Conference on Computational Biology.</p>
 <p>For the asia dataset:</p>
-<p>Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1 - 22. doi:http://dx.doi.org/10.18637/jss.v035.i03.</p>
+<p>Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1-22. doi:http://dx.doi.org/10.18637/jss.v035.i03.</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='co'>## Example from the asia dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010)</span>
+    <pre class="examples"><div class='input'><span class='co'>## Example from the asia dataset from Lauritzen and Spiegelhalter (1988)</span>
+<span class='co'>## provided by Scutari (2010)</span>
 
-<span class='co'># the number of MCMC run is delibaretelly chosen too small (computing time)</span>
+<span class='co'># The number of MCMC run is delibaretelly chosen too small (computing time)</span>
 <span class='co'># no thinning (usually not recommended)</span>
 <span class='co'># no burn-in (usually not recommended,</span>
 <span class='co'># even if not supported by any theoretical arguments)</span>
 
 <span class='fu'><a href='https://rdrr.io/r/utils/data.html'>data</a></span>(<span class='st'>"mcmc_run_asia"</span>)
 
-<span class='co'># let us run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps</span>
+<span class='co'># Let us run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps</span>
 <span class='co'># with a random DAG as starting point</span>
 
 <span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
@@ -278,7 +279,7 @@
                   <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>)
 
 <span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
-#&gt; Number of Burn in steps: 0
+#&gt; Number of burn-in steps: 0
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
@@ -319,7 +320,7 @@
                   <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>)
 
 <span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
-#&gt; Number of Burn in steps: 0
+#&gt; Number of burn-in steps: 0
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
@@ -343,7 +344,7 @@
 #&gt; acf 1 0.9115666 0.8232014 0.7162509 0.6092764 0.5204256 0.4313169 0.3309841
 #&gt;             8         9       10
 #&gt; acf 0.2299462 0.1679331 0.105142</div><div class='input'>
-<span class='co'>#let us define a starting DAG</span>
+<span class='co'># Defining a starting DAG</span>
 <span class='no'>startDag</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/matrix.html'>matrix</a></span>(<span class='kw'>data</span> <span class='kw'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
                             <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
                             <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
@@ -369,7 +370,7 @@
                   <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>1</span>)
 
 <span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
-#&gt; Number of Burn in steps: 0
+#&gt; Number of burn-in steps: 0
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
@@ -417,7 +418,7 @@
                                <span class='kw'>prior.dag</span> <span class='kw'>=</span> <span class='no'>priorDag</span>)
 
 <span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
-#&gt; Number of Burn in steps: 0
+#&gt; Number of burn-in steps: 0
 #&gt; Number of MCMC steps: 100
 #&gt; Thinning: 0
 #&gt; 
@@ -448,41 +449,41 @@
                   <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
                   <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
                   <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
-                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='fl'>100</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
-                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>321</span>,
+                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='fl'>150</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
+                  <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>41242</span>,
                   <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
                   <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='st'>"random"</span>,
                   <span class='kw'>prob.rev</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
                   <span class='kw'>prob.mbr</span> <span class='kw'>=</span> <span class='fl'>0.03</span>,
                   <span class='kw'>prior.choice</span> <span class='kw'>=</span> <span class='fl'>2</span>, <span class='kw'>heating</span> <span class='kw'>=</span> <span class='fl'>20</span>)
 
-                  <span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
-#&gt; Number of Burn in steps: 0
-#&gt; Number of MCMC steps: 100
+<span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
+#&gt; Number of burn-in steps: 0
+#&gt; Number of MCMC steps: 150
 #&gt; Thinning: 0
 #&gt; 
-#&gt; Maximum score: -12382.55
-#&gt; Empirical mean: -13038.58
-#&gt; Empirical standard deviation: 691.47
+#&gt; Maximum score: -11158.05
+#&gt; Empirical mean: -11743.41
+#&gt; Empirical standard deviation: 1145.562
 #&gt; Quantiles of the posterior network score:
-#&gt;              0.025      0.25       0.5      0.75     0.975
-#&gt; BN score -14150.79 -13826.07 -12644.32 -12387.14 -12382.55
+#&gt;              0.025     0.25       0.5      0.75     0.975
+#&gt; BN score -15122.56 -11795.9 -11278.11 -11165.74 -11158.05
 #&gt; 
 #&gt; 
-#&gt; Global acceptance rate: 0.2277228
+#&gt; Global acceptance rate: 0.2317881
 #&gt;     Accepted Rejected
-#&gt; MBR        2        0
-#&gt; MC3       21       77
-#&gt; REV        0        1
+#&gt; MBR        2        2
+#&gt; MC3       32      111
+#&gt; REV        1        3
 #&gt; 
 #&gt; 
-#&gt; Sample size adjusted for autocorrelation: 1.311912
+#&gt; Sample size adjusted for autocorrelation: 2.998704
 #&gt; 
 #&gt; Autocorrelations by lag:
-#&gt;     0        1        2         3         4        5         6         7
-#&gt; acf 1 0.974099 0.948068 0.9219238 0.8957141 0.869547 0.8422681 0.8149795
+#&gt;     0         1         2         3       4        5         6         7
+#&gt; acf 1 0.9607992 0.9215685 0.8768169 0.83133 0.779314 0.7273621 0.6703544
 #&gt;            8         9        10
-#&gt; acf 0.787679 0.7594535 0.7336757</div><div class='input'>
+#&gt; acf 0.612575 0.5547808 0.4964446</div><div class='input'>
 </div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">

@@ -163,30 +163,6 @@
 <span class='fu'><a href='https://rdrr.io/r/base/library.html'>library</a></span>(<span class='no'>bnlearn</span>) <span class='co'>#for the dataset</span>
 <span class='fu'><a href='https://rdrr.io/r/base/library.html'>library</a></span>(<span class='no'>abn</span>) <span class='co'>#for the cache of scores computing function</span>
 
-<span class='co'>#renaming columns of the dataset</span>
-<span class='fu'><a href='https://rdrr.io/r/base/colnames.html'>colnames</a></span>(<span class='no'>asia</span>) <span class='kw'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='st'>"Asia"</span>,
-  <span class='st'>"Smoking"</span>,
-  <span class='st'>"Tuberculosis"</span>,
-  <span class='st'>"LungCancer"</span>,
-  <span class='st'>"Bronchitis"</span>,
-  <span class='st'>"Either"</span>,
-  <span class='st'>"XRay"</span>,
-  <span class='st'>"Dyspnea"</span>)
-
-<span class='co'>#lets define the distribution list</span>
-<span class='no'>dist.asia</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/list.html'>list</a></span>(<span class='kw'>Asia</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>,
-            <span class='kw'>Smoking</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>,
-            <span class='kw'>Tuberculosis</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>,
-            <span class='kw'>LungCancer</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>,
-            <span class='kw'>Bronchitis</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>,
-            <span class='kw'>Either</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>,
-            <span class='kw'>XRay</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>,
-            <span class='kw'>Dyspnea</span> <span class='kw'>=</span> <span class='st'>"binomial"</span>)
-
-<span class='no'>bsc.compute.asia</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/pkg/abn/man/build_score_cache.html'>buildscorecache</a></span>(<span class='kw'>data.df</span> <span class='kw'>=</span> <span class='no'>asia</span>,
-                                 <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
-                                 <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>)
-
 <span class='no'>mcmc.out.asia</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='mcmc.html'>mcmcabn</a></span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
                   <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
                   <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
