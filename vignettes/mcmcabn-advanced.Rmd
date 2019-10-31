@@ -172,6 +172,8 @@ tab <- apply(X = u.list.dag, MARGIN = 3, FUN = function(x){
 nb.dag <- 10
 scores.dags <- vector(length = nb.dag)
 num.arcs <- vector(length = nb.dag)
+shd <- vector(length = nb.dag)
+
 for(i in 1:nb.dag){
 
   dag <- u.list.dag[,,order(tab,decreasing = TRUE)[i]]
@@ -179,6 +181,7 @@ for(i in 1:nb.dag){
   fabn <- fitabn(dag.m = (dag),data.df = asia,data.dists = dist.asia,method = "bayes")
   scores.dags[i] <- fabn$mlik
   num.arcs[i] <- sum(dag)
+    shd[i] <- compareDag(ref = u.list.dag[,,order(tab,decreasing = TRUE)[1]],u.list.dag[,,order(tab,decreasing = TRUE)[i]])$`Hamming-distance`
 }
 
 ```
@@ -198,4 +201,6 @@ plot(x = 1:nb.dag,y = scores.dags,col="red", type = 'b', lwd=2, axes = FALSE, xl
 axis(4, col.axis = 'red')
 mtext("DAGs scores", side=4, line=1.5, col="red")
 axis(1, col.axis = 'black',at = 1:nb.dag,labels = num.arcs)
+axis(3, col.axis = 'orange',at = 1:nb.dag,labels = shd)
+mtext("Structural Hamming distances", side=3, line=2, col="orange")
 ```

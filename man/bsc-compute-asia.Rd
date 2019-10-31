@@ -29,16 +29,6 @@ colnames(asia) <- c("Asia",
   "XRay",
   "Dyspnea")
 
-## Defining the distribution list
-dist.asia <- list(Asia = "binomial",
-            Smoking = "binomial",
-            Tuberculosis = "binomial",
-            LungCancer = "binomial",
-            Bronchitis = "binomial",
-            Either = "binomial",
-            XRay = "binomial",
-            Dyspnea = "binomial")
-
 bsc.compute.asia <- buildscorecache(data.df = asia,
                                  data.dists = dist.asia,
                                  max.parents = 2)
