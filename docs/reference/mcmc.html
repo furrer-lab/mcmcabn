@@ -311,7 +311,7 @@
                   <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
                   <span class='kw'>data.dists</span> <span class='kw'>=</span> <span class='no'>dist.asia</span>,
                   <span class='kw'>max.parents</span> <span class='kw'>=</span> <span class='fl'>2</span>,
-                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='fl'>100</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
+                  <span class='kw'>mcmc.scheme</span> <span class='kw'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='fl'>50</span>,<span class='fl'>0</span>,<span class='fl'>0</span>),
                   <span class='kw'>seed</span> <span class='kw'>=</span> <span class='fl'>42</span>,
                   <span class='kw'>verbose</span> <span class='kw'>=</span> <span class='fl'>FALSE</span>,
                   <span class='kw'>start.dag</span> <span class='kw'>=</span> <span class='st'>"random"</span>,
@@ -321,29 +321,29 @@
 
 <span class='fu'><a href='https://rdrr.io/r/base/summary.html'>summary</a></span>(<span class='no'>mcmc.out.asia.small</span>)</div><div class='output co'>#&gt; MCMC summary:
 #&gt; Number of burn-in steps: 0
-#&gt; Number of MCMC steps: 100
+#&gt; Number of MCMC steps: 50
 #&gt; Thinning: 0
 #&gt; 
-#&gt; Maximum score: -11191.14
-#&gt; Empirical mean: -11657.76
-#&gt; Empirical standard deviation: 973.5608
+#&gt; Maximum score: -11417.26
+#&gt; Empirical mean: -12059.94
+#&gt; Empirical standard deviation: 1246.151
 #&gt; Quantiles of the posterior network score:
 #&gt;              0.025      0.25       0.5      0.75     0.975
-#&gt; BN score -15238.37 -11426.29 -11422.29 -11193.67 -11191.14
+#&gt; BN score -15238.37 -11605.14 -11426.29 -11422.29 -11417.26
 #&gt; 
 #&gt; 
-#&gt; Global acceptance rate: 0.1980198
+#&gt; Global acceptance rate: 0.2745098
 #&gt;     Accepted Rejected
-#&gt; MC3       20       81
+#&gt; MC3       14       37
 #&gt; 
 #&gt; 
-#&gt; Sample size adjusted for autocorrelation: 4.625765
+#&gt; Sample size adjusted for autocorrelation: 2.392305
 #&gt; 
 #&gt; Autocorrelations by lag:
-#&gt;     0         1         2         3         4         5         6         7
-#&gt; acf 1 0.9115666 0.8232014 0.7162509 0.6092764 0.5204256 0.4313169 0.3309841
-#&gt;             8         9       10
-#&gt; acf 0.2299462 0.1679331 0.105142</div><div class='input'>
+#&gt;     0         1         2         3         4         5         6        7
+#&gt; acf 1 0.9086424 0.8173277 0.7033488 0.5893406 0.4926758 0.3957062 0.285035
+#&gt;             8         9        10
+#&gt; acf 0.1735033 0.1034769 0.0325007</div><div class='input'>
 <span class='co'># Defining a starting DAG</span>
 <span class='no'>startDag</span> <span class='kw'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/matrix.html'>matrix</a></span>(<span class='kw'>data</span> <span class='kw'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,
                             <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>1</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>, <span class='fl'>0</span>,

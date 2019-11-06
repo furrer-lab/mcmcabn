@@ -1,7 +1,7 @@
 ---
 title: "Advances with Mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets"
 author: "Gilles Kratzer, Reinhard Furrer"
-date: "2019-10-14"
+date: "2019-11-06"
 ---
 
 ```{r setup, include = FALSE, cache = FALSE}

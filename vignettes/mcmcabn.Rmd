@@ -1,5 +1,5 @@
 ---
-title: "mcmcabn: a structural MCMC sampler for DAGs learned from observed systemic datasets"
+title: "mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets"
 author: "Gilles Kratzer, Reinhard Furrer"
 date: "2019-11-06"
 output: rmarkdown::html_vignette
