@@ -184,7 +184,7 @@
     </tr>
     <tr>
       <th>mcmc.scheme</th>
-      <td><p>a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn in phase.</p></td>
+      <td><p>a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn-in phase.</p></td>
     </tr>
     <tr>
       <th>seed</th>
@@ -196,7 +196,7 @@
     </tr>
     <tr>
       <th>start.dag</th>
-      <td><p>a DAG given as a matrix, see details for format, which can be used to explicitly provide a starting point for the structural search. Alternatively character "random" will select a random DAG as starting point. Character "hc" will call a hill-climber to select a DAG as starting point.</p></td>
+      <td><p>a DAG given as a matrix, see details for format, which can be used to provide a starting point for the structural search explicitly. Alternatively, character "random" will select a random DAG as a starting point. Character "hc" will call a hill-climber to select a DAG as a starting point.</p></td>
     </tr>
     <tr>
       <th>prior.dag</th>
@@ -204,7 +204,7 @@
     </tr>
     <tr>
       <th>prior.lambda</th>
-      <td><p>hyper parameter representing the strength of belief in the user defined prior.</p></td>
+      <td><p>hyper parameter representing the strength of belief in the user-defined prior.</p></td>
     </tr>
     <tr>
       <th>prob.rev</th>
@@ -216,7 +216,7 @@
     </tr>
     <tr>
       <th>heating</th>
-      <td><p>a real positive number that heats up the convergence if between zero and one and apply an exponential decrease scheme if larger than one. The default is one. See details</p></td>
+      <td><p>a real positive number that heats up the chain if between zero and one and apply an exponential decrease scheme if larger than one. The default is one. See details</p></td>
     </tr>
     <tr>
       <th>prior.choice</th>
@@ -226,16 +226,16 @@
 
     <h2 class="hasAnchor" id="details"><a class="anchor" href="#details"></a>Details</h2>
 
-    <p>The procedure runs a structural Monte Carlo Markov Chain Model Choice (MC)^3 to find the most probable posterior network (DAG). The default algorithm is based on three MCMC move: edge addition, edge deletion and edge reversal. This algorithm is known as the (MC)^3. It is known to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then large scale MCMC moves are implemented. Their relative frequency can be set by the user. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children and fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The REV move sample globally a new set of parent. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.</p>
-<p>The classical (MC)^3 is unbiased but inefficient in mixing, the two radical MCMC alternative move are known to massively accelerate mixing without introducing biases. But those move are computationally expensive. Then low frequencies are advised. The REV move is not necessarily ergotic , then it should not be used alone.</p>
+    <p>The procedure runs a structural Monte Carlo Markov Chain Model Choice (MC)^3 to find the most probable posterior network (DAG). The default algorithm is based on three MCMC moves: edge addition, edge deletion, and edge reversal. This algorithm is known as the (MC)^3. It is known to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then large scale MCMC moves are implemented. The user can set the relative frequencies. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children and fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The REV move sample globally a new set of parents. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.</p>
+<p>The classical (MC)^3 is unbiased but inefficient in mixing. The two radical MCMC alternative moves are known to accelerate mixing without introducing biases. Those MCMC moves are computationally expensive. Then low frequencies are advised. The REV move is not necessarily ergotic, then it should not be used alone.</p>
 <p>The parameter <code>start.dag</code> can be: <code>"random"</code>, <code>"hc"</code> or user defined. If user select <code>"random"</code> then a random valid DAG is selected. The routine used favourise low density structure. If <code>"hc"</code> (for Hill-climber: searchHeuristic then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
-<p>The parameter <code>prior.choice</code> determines the prior used within each individual node for a given choice of parent combination. In Koivisto and Sood (2004) p.554 a form of prior is used which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favours parent combinations with either very low or very high cardinality which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When <code>prior.choice=1</code> an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyper parameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
-<p>MCMC sampler come with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn in phase length (i.e throwing away first MCMC iterations) should be adequately chosen.</p>
+<p>The parameter <code>prior.choice</code> determines the prior used within each node for a given choice of parent combination. In Koivisto and Sood (2004) p.554, a form of prior is used, which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favors parent combinations with either very low or very high cardinality, which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When <code>prior.choice=1</code> an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user-defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyperparameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
+<p>MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn-in phase length (i.e. throwing away first MCMC iterations) should be adequately chosen.</p>
 <p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either <code>"poisson"</code>, <code>"binomial"</code>, or <code>"gaussian"</code>.</p>
-<p>The parameter <code>heating</code> could improve convergence. It should be a real positive number. If smaller than one it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller the more probable to accept any move. If larger than one, it indicates the number of returned steps where an exponentially decrease heating scheme is applied. After this number of steps, the <code>heating</code> parameter is set to one.</p>
+<p>The parameter <code>heating</code> could improve convergence. It should be a real positive number. If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller, the more probable to accept any move. If larger than one, it indicates the number of returned steps where an exponentially decrease heating scheme is applied. After this number of steps, the <code>heating</code> parameter is set to one.</p>
     <h2 class="hasAnchor" id="value"><a class="anchor" href="#value"></a>Value</h2>
 
-    <p>A list with an entry for the list of sampled DAGs, the list of scores, the acceptance probability, the method used for each MCMC jump, the rejection status for each MCMC jump, the total number of iterations the thinning, the length of burn in phase, the named list of distribution per node and the heating parameter. The returned object is of class mcmcabn.</p>
+    <p>A list with an entry for the list of sampled DAGs, the list of scores, the acceptance probability, the method used for each MCMC jump, the rejection status for each MCMC jump, the total number of iterations the thinning, the length of burn-in phase, the named list of distribution per node and the heating parameter. The returned object is of class mcmcabn.</p>
     <h2 class="hasAnchor" id="references"><a class="anchor" href="#references"></a>References</h2>
 
     <p>For the implementation of the function:</p>
@@ -256,7 +256,7 @@
     <pre class="examples"><div class='input'><span class='co'>## Example from the asia dataset from Lauritzen and Spiegelhalter (1988)</span>
 <span class='co'>## provided by Scutari (2010)</span>
 
-<span class='co'># The number of MCMC run is delibaretelly chosen too small (computing time)</span>
+<span class='co'># The number of MCMC run is deliberately chosen too small (computing time)</span>
 <span class='co'># no thinning (usually not recommended)</span>
 <span class='co'># no burn-in (usually not recommended,</span>
 <span class='co'># even if not supported by any theoretical arguments)</span>
@@ -442,8 +442,8 @@
 #&gt; acf 1 0.9398297 0.8797819 0.8225566 0.7651149 0.7046482 0.6447171 0.5847374
 #&gt;             8         9        10
 #&gt; acf 0.5249942 0.4634796 0.4016267</div><div class='input'>
-<span class='co'># let us improve convergence rate. The 20 first MCMC moves are performed with an</span>
-<span class='co'># heating parameter different than one, afterwards, heating is set up to one.</span>
+<span class='co'># let us improve the convergence rate. The 20 first MCMC moves are performed with an</span>
+<span class='co'># heating parameter different than one, afterward, heating is set up to one.</span>
 
 <span class='no'>mcmc.out.asia.small</span> <span class='kw'>&lt;-</span> <span class='fu'>mcmcabn</span>(<span class='kw'>score.cache</span> <span class='kw'>=</span> <span class='no'>bsc.compute.asia</span>,
                   <span class='kw'>score</span> <span class='kw'>=</span> <span class='st'>"mlik"</span>,
