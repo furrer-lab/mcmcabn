@@ -489,6 +489,76 @@ expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[2,3],query(mcmcabn = mcmc.o
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6,1],query(mcmcabn = mcmc.out.gaussian.test,formula = ~G|A))
 })
 
+test_that("mcmcabnHeated",{
+data(asia)
+
+dist.asia <- list(Asia = "binomial",
+                  Smoking = "binomial",
+                  Tuberculosis = "binomial",
+                  LungCancer = "binomial",
+                  Bronchitis = "binomial",
+                  Either = "binomial",
+                  XRay = "binomial",
+                  Dyspnea = "binomial")
+
+colnames(asia) <- c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+
+
+bsc.compute.asia <- buildscorecache(data.df = asia,
+                                    data.dists = dist.asia,
+                                    max.parents = 2)
+
+
+mcmc.out.asia <- CoupledHeatedmcmcabn(score.cache = bsc.compute.asia,
+                         score = "mlik",
+                         data.dists = dist.asia,
+                         max.parents = 2,
+                         mcmc.scheme = c(2000,0,0),
+                         seed = 9,
+                         verbose = FALSE,
+                         start.dag = "random",
+                         prob.rev = 0.1,
+                         prob.mbr = 0.1,
+                         prior.choice = 1,heating = 5,n.chains = 4)
+
+#maximum scoring network using exact search (not MCMC based)
+dag <- mostprobable(score.cache = bsc.compute.asia)
+expect_equal(max(mcmc.out.asia$score.coupled),fitabn(object = dag,data.df = asia,data.dists = dist.asia)$mlik, tol=5)
+
+data(marks)
+
+dist.marks <- list(MECH = "gaussian",
+                   VECT = "gaussian",
+                   ALG = "gaussian",
+                   ANL = "gaussian",
+                   STAT = "gaussian")
+
+#colnames(asia) <- c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+
+
+bsc.compute.marks <- buildscorecache(data.df = marks,
+                                     data.dists = dist.marks,
+                                     max.parents = 2)
+
+
+mcmc.out.marks <- CoupledHeatedmcmcabn(score.cache = bsc.compute.marks,
+                          score = "mlik",
+                          data.dists = dist.marks,
+                          max.parents = 2,
+                          mcmc.scheme = c(1000,0,0),
+                          seed = 415654,
+                          verbose = FALSE,
+                          start.dag = "random",
+                          prob.rev = 0.1,
+                          prob.mbr = 0.1,n.chains = 4,heating = 5,
+                          prior.choice = 1)
+
+#maximum scoring network using exact search (not MCMC based)
+dag <- mostprobable(score.cache = bsc.compute.marks)
+expect_equal(max(mcmc.out.marks$scores),fitabn(object = dag,data.df = marks,data.dists = dist.marks)$mlik, tol = 0.5)
+
+})
+
 #delete file temporary file
 if (file.exists("model.bug")) {
   file.remove("model.bug")}

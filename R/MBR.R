@@ -198,14 +198,11 @@ if(FALSE){
                 s.proposed <- score.dag(dag.MBR,score.cache,sc)
                 s.current <- score.dag(dag.tmp,score.cache,sc)
 
-                A <- min(exp(( s.proposed - s.current) * (n.edges/n.edges.tilde) ), 1)
+                A <- min(exp( (s.proposed - s.current) * (n.edges/n.edges.tilde)), 1)
 
                 if(is.nan(A)){A <- 0}
-                # if((score.A)<0){score.A <- 0}
-                # A <- min(1, score.A)
 
-
-                if (runif(1)<(A**heating)) {
+                if (runif(1)<exponent(A, heating)) {
                   rejection <- 0
                   dag.tmp <- dag.MBR
 

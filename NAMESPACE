@@ -1,8 +1,10 @@
 export(mcmcabn,
+CoupledHeatedmcmcabn,
 query,
 plot.mcmcabn,
 summary.mcmcabn,
-print.summary.mcmcabn
+print.summary.mcmcabn,
+print.mcmcabn
 )
        
        importFrom(gRbase, topoSortMAT)
@@ -19,6 +21,7 @@ print.summary.mcmcabn
 #methods for class mcmcabn
 S3method(plot, mcmcabn)
 S3method(summary, mcmcabn)
+S3method(print, mcmcabn)
 
 #method for class summary.mcmcabn
 S3method(print, summary.mcmcabn) 

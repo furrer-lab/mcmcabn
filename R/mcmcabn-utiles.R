@@ -245,3 +245,9 @@ score.dag <- function(dag,bsc.score,sc){
   }
   return(score)
 }
+
+##-------------------------------------------------------------------------
+## Raising negative numbers to a fractional exponent
+##-------------------------------------------------------------------------
+
+exponent <- function(a, pow) (abs(a)^pow)*sign(a)

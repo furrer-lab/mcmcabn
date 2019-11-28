@@ -117,7 +117,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
                   #A <- min(1, score.A)
 
                   #if (rbinom(n = 1, size = 1, prob = A) == 1) {
-                  if (runif(1)<(A**heating)) {
+                  if (runif(1)<(exponent(A,heating))) {
                     rejection <- 0
                     dag.tmp <- dag.M.tilde
                     score <- score.dag(dag.M.tilde,score.cache,sc)
