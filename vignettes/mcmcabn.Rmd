@@ -76,7 +76,7 @@ Let us start with an example from the `bnlearn` R package from Scutari (2010). I
 One needs to pre-compute a cache of scores. We use the R package `abn` to do it. But first, let us define the list of distribution for the nodes and plot the network.
 
 ```{r, warning = FALSE, message = FALSE}
-library(bnlearn) #for the dataset
+data(asia, package='bnlearn') #for the dataset
 library(abn) #to pre-compute the scores 
 library(ggplot2) #plotting
 library(ggpubr) #plotting
@@ -213,14 +213,15 @@ query(mcmcabn = mcmc.out.asia ,formula = ~LungCancer|Smoking + Bronchitis|Smokin
 
 So essentially zero! 
 
-### Formula statement: tutorial
+### Formula statement for DAG specifications
 
-The **formula** statement has been designed to ease querying over the MCMC samples. Hence, without explicitly writing an adjacency matrix (which can be painful when the number of variables increases). The `formula` argument can be provided using a formula alike:
-~ node1|parent1:parent2 + node2:node3|parent3. The formula statement has to start with `~`. In this example, node1 has two parents (parent1 and parent2). 
+The **formula** statement has been designed to ease querying over the MCMC samples. Hence, without explicitly writing an adjacency matrix (which can be painful when the number of variables increases). The `formula` argument can be provided using a formula alike: 
+
+`~ node1|parent1:parent2 + node2:node3|parent3`. The formula statement has to start with `~`. In this example, node1 has two parents (parent1 and parent2). 
 node2 and node3 have the same parent3. The parents' names have to match 
 those given in `data.dist` exactly. `:` is the separator between either children or parents, 
 `|` separates children (left side), and parents (right side), `+` separates terms, `.` replaces all the variables in name. Then, the arrows go from the left to the right side of the formula. Additionally, when one wants to exclude an arc put `-` in front of that statement. Then a formula like:
-~ -node1|parent1 excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. The rows indicate the set of parents of the index nodes. The order of rows and columns should be the same as the ones used in the `mcmcabn()` function in the `data.dist` argument. The matrix should not be named, but it should be squared.
+`~ -node1|parent1` excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. The rows indicate the set of parents of the index nodes. The order of rows and columns should be the same as the ones used in the `mcmcabn()` function in the `data.dist` argument. The matrix should not be named, but it should be squared.
 
 ## Technical foundations
 
@@ -299,7 +300,7 @@ $$E(G) = \sum_{i,j=1}^N |B_{i,j} −G_{i,j}|$$
 
 The energy $E$ is zero for a perfect match between the prior knowledge $B$ and the actual network $G$, while increasing values of $E$ indicates an increasing divergence between $B$ and $G$. Following, Imoto et al. (2003) we define the prior belief on graph $G$ by
 
-$$p(G|\beta) = \frac{\exp({-\lambda E(G)})}{z^*}$$
+$$p(G) = \frac{\exp({-\lambda E(G)})}{z^*}$$
 where $z^*$ is a normalizing constant, and $\lambda$ is a hyperparameter defined by `prior.lambda`. In an MCMC setting the normalizing constant will canceled out in the Hasting ratio. 
 
 In statistical physics, in a Gibbs distribution, the hyperparameter $\lambda$ is the inverse of temperature. It can be interpreted as a proxy indicating the strength of the influence of the prior over the data. Thus the strength of the user belief in the given prior. For $\lambda \rightarrow 0$, the prior distribution becomes flatter then uninformative about the structure. Inversely, for $\lambda \rightarrow \infty$, the prior distribution becomes sharply peaked at the network with the lowest energy.

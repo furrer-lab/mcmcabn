@@ -16,7 +16,7 @@
 
 \examples{
 ## This data set was generated using the following code:
-library("bnlearn") # for the dataset
+data(asia, package='bnlearn') # for the dataset
 library("abn")     # for the cache of score function
 
 # Renaming columns of the dataset

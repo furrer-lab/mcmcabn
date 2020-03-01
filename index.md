@@ -42,6 +42,8 @@ ___
 
 - 01/07/2019 - mcmcabn 0.2 available on CRAN
 
+- 02/03/2020 - mcmcabn 0.3 available on CRAN. New peer reviewed article [Bayesian Network Modeling Applied to Feline Calicivirus Infection Among Cats in Switzerland](https://www.frontiersin.org/articles/10.3389/fvets.2020.00073/full) in Front. Vet. Sci.
+
 ____
 
 **`mcmcabn` is developed and maintained by [Gilles Kratzer](https://gilleskratzer.netlify.com/) and [Prof. Dr. Reinhard Furrer](https://user.math.uzh.ch/furrer/) from 

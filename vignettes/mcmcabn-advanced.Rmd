@@ -31,7 +31,7 @@ Let us examine a first MCMC search (1000 MCMC steps).
 ```{r, eval=TRUE}
 
 # loading libraries
-library(bnlearn)
+data(asia, package='bnlearn')
 library(mcmcabn)
 library(abn)
 library(ggplot2)

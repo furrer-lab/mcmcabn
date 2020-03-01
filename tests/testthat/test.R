@@ -9,7 +9,7 @@
 Sys.setenv("R_TESTS" = "")
 #library(testthat)
 #library(abn)
-library(bnlearn)
+data(asia, package='bnlearn')
 
 ##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ##General tests
