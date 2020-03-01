@@ -1,7 +1,6 @@
 
 \name{. mcmcabn .}
 \alias{overview}
-\alias{mcmcabn}
 \alias{mcmcabn-package}
 \docType{package}
 \title{mcmcabn Package}
@@ -20,7 +19,8 @@ The web pages \url{https://www.math.uzh.ch/pages/mcmcabn/} provide further case 
 }
 \references{
 
-Kratzer G, Lewis FI, Willi B, Meli ML, Boretti FS, Hofmann-Lehmann R, Torgerson P, Furrer R and Hartnack S (2020) Bayesian Network Modeling Applied to Feline Calicivirus Infection Among Cats in Switzerland. Front. Vet. Sci. 7:73. doi: 10.3389/fvets.2020.00073
+
+Kratzer G, Lewis FI, Willi B, Meli ML, Boretti FS, Hofmann-Lehmann R, Torgerson P, Furrer R and Hartnack S (2020) Bayesian Network Modeling Applied to Feline Calicivirus Infection Among Cats in Switzerland. Front. Vet. Sci. 7:73. doi: 10.3389/fvets.2020.00073 (Preferred reference)
 
 Kratzer, G. and Furrer, R. (2019). Is a single unique Bayesian network enough to accurately represent
   your data?. arXiv preprint arXiv:1902.06641

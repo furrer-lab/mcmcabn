@@ -10,6 +10,8 @@ Sys.setenv("R_TESTS" = "")
 #library(testthat)
 #library(abn)
 data(asia, package='bnlearn')
+data(marks, package='bnlearn')
+data(gaussian.test, package='bnlearn')
 
 ##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ##General tests
@@ -328,7 +330,7 @@ test_that("mcmcabn",{
                        prior.choice = 1))
 
 ##asia
-  data(asia)
+  #data(asia)
 
   dist.asia <- list(Asia = "binomial",
                     Smoking = "binomial",
@@ -380,7 +382,7 @@ test_that("mcmcabn",{
 
   ## marks datasets
 
-  data(marks)
+  #data(marks)
 
   dist.marks <- list(MECH = "gaussian",
                     VECT = "gaussian",
@@ -414,7 +416,7 @@ test_that("mcmcabn",{
   expect_equal(max(mcmc.out.marks$scores),fitabn(object = dag,data.df = marks,data.dists = dist.marks)$mlik)
 
   ##tests
-  data(gaussian.test)
+  #data(gaussian.test)
 
   dist.gaussian.test <- list(A = "gaussian",
                      B = "gaussian",
@@ -453,7 +455,7 @@ test_that("mcmcabn",{
 
 test_that("query",{
 
-  data(gaussian.test)
+  #data(gaussian.test)
 
   dist.gaussian.test <- list(A = "gaussian",
                              B = "gaussian",
@@ -490,7 +492,7 @@ expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6,1],query(mcmcabn = mcmc.o
 })
 
 test_that("mcmcabnHeated",{
-data(asia)
+#data(asia)
 
 dist.asia <- list(Asia = "binomial",
                   Smoking = "binomial",
@@ -525,7 +527,6 @@ mcmc.out.asia <- CoupledHeatedmcmcabn(score.cache = bsc.compute.asia,
 dag <- mostprobable(score.cache = bsc.compute.asia)
 expect_equal(max(mcmc.out.asia$score.coupled),fitabn(object = dag,data.df = asia,data.dists = dist.asia)$mlik, tol=5)
 
-data(marks)
 
 dist.marks <- list(MECH = "gaussian",
                    VECT = "gaussian",

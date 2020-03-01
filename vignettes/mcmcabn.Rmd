@@ -1,7 +1,7 @@
 ---
 title: "mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets"
 author: "Gilles Kratzer, Reinhard Furrer"
-date: "2019-11-06"
+date: "2020-03-01"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{mcmcabn}
@@ -307,12 +307,13 @@ In statistical physics, in a Gibbs distribution, the hyperparameter $\lambda$ is
 
 # References
 
+* Kratzer, Gilles, et al. (2020). "Bayesian Networks modeling applied to Feline Calicivirus infection among cats in Switzerland." Frontiers in Veterinary Science 7: 73.
 * Madigan, D. and York, J. (1995) "Bayesian graphical models for discrete data". International Statistical Review, 63:215–232.
-* Giudici, P. and Castelo, R. (2003). "Improving Markov chain Monte Carlo model search for data
+* Giudici, P. and Castelo, R. (2003). "Improving Markov Chain Monte Carlo model search for data
 mining". Machine Learning, 50:127–158.
-* Kratzer, G. and Furrer, R. (2016) "Is a single unique Bayesian network enough to accurately represent your data?". arXiv preprint arXiv:1902.06641.
-* Friedman, N. and Koller, D. (2003). "Being Bayesian about network structure". A Bayesian approach
-to structure discovery in Bayesian networks. Machine Learning, 50:95–125, 2003.
+* Kratzer, G. and Furrer, R. (2019) "Is a single unique Bayesian network enough to accurately represent your data?". arXiv preprint arXiv:1902.06641.
+* Friedman, N. and Koller, D. (2003). "Being Bayesian about network structure. A Bayesian approach
+to structure discovery in Bayesian networks." Machine Learning, 50:95–125, 2003.
 * Grzegorczyk, M. and Husmeier, D. "Improving the structure MCMC sampler for Bayesian networks by introducing a new edge reversal move", Machine Learning, vol. 71(2-3), pp. 265, 2008.
 * Su, C. and Borsuk, M. E. "Improving structure MCMC for Bayesian networks through Markov blanket resampling", The Journal of Machine Learning Research, vol. 17(1), pp. 4042-4061, 2016.
 * Koivisto, M. V. (2004). Exact Structure Discovery in Bayesian Networks, Journal of Machine Learning Research, vol 5, 549-573.

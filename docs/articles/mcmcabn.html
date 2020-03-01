@@ -104,7 +104,7 @@
       <h1>mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets</h1>
                         <h4 class="author">Gilles Kratzer, Reinhard Furrer</h4>
             
-            <h4 class="date">2019-11-06</h4>
+            <h4 class="date">2020-03-01</h4>
       
       
       <div class="hidden name"><code>mcmcabn.Rmd</code></div>
@@ -143,7 +143,7 @@
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb2-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(mcmcabn)</a></code></pre></div>
 <p>Let us start with an example from the <code>bnlearn</code> R package from Scutari (2010). It is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer, or bronchitis) and visits to Asia (8 nodes and 8 arcs).</p>
 <p>One needs to pre-compute a cache of scores. We use the R package <code>abn</code> to do it. But first, let us define the list of distribution for the nodes and plot the network.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb3-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(bnlearn) <span class="co">#for the dataset</span></a>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb3-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/utils/data.html">data</a></span>(asia, <span class="dt">package=</span><span class="st">'bnlearn'</span>) <span class="co">#for the dataset</span></a>
 <a class="sourceLine" id="cb3-2" data-line-number="2"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(abn) <span class="co">#to pre-compute the scores </span></a>
 <a class="sourceLine" id="cb3-3" data-line-number="3"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(ggplot2) <span class="co">#plotting</span></a>
 <a class="sourceLine" id="cb3-4" data-line-number="4"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(ggpubr) <span class="co">#plotting</span></a>
@@ -290,16 +290,11 @@
 <div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb13-1" data-line-number="1"><span class="kw"><a href="../reference/query.html">query</a></span>(<span class="dt">mcmcabn =</span> mcmc.out.asia ,<span class="dt">formula =</span> <span class="op">~</span>LungCancer<span class="op">|</span>Smoking <span class="op">+</span><span class="st"> </span>Bronchitis<span class="op">|</span>Smoking <span class="op">-</span><span class="st"> </span>Tuberculosis<span class="op">|</span>Smoking <span class="op">-</span><span class="st"> </span>XRay<span class="op">|</span>Bronchitis)</a>
 <a class="sourceLine" id="cb13-2" data-line-number="2"><span class="co">#&gt; [1] 0.002</span></a></code></pre></div>
 <p>So essentially zero!</p>
-<div id="formula-statement-tutorial" class="section level3">
+<div id="formula-statement-for-dag-specifications" class="section level3">
 <h3 class="hasAnchor">
-<a href="#formula-statement-tutorial" class="anchor"></a>Formula statement: tutorial</h3>
-<dl>
-<dt>The <strong>formula</strong> statement has been designed to ease querying over the MCMC samples. Hence, without explicitly writing an adjacency matrix (which can be painful when the number of variables increases). The <code>formula</code> argument can be provided using a formula alike:</dt>
-<dd>node1|parent1:parent2 + node2:node3|parent3. The formula statement has to start with <code>~</code>. In this example, node1 has two parents (parent1 and parent2). node2 and node3 have the same parent3. The parents’ names have to match those given in <code>data.dist</code> exactly. <code>:</code> is the separator between either children or parents, <code><a href="https://rdrr.io/r/base/Logic.html">|</a></code> separates children (left side), and parents (right side), <code><a href="https://rdrr.io/r/base/Arithmetic.html">+</a></code> separates terms, <code>.</code> replaces all the variables in name. Then, the arrows go from the left to the right side of the formula. Additionally, when one wants to exclude an arc put <code><a href="https://rdrr.io/r/base/Arithmetic.html">-</a></code> in front of that statement. Then a formula like:
-</dd>
-<dd>-node1|parent1 excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. The rows indicate the set of parents of the index nodes. The order of rows and columns should be the same as the ones used in the <code><a href="../reference/mcmc.html">mcmcabn()</a></code> function in the <code>data.dist</code> argument. The matrix should not be named, but it should be squared.
-</dd>
-</dl>
+<a href="#formula-statement-for-dag-specifications" class="anchor"></a>Formula statement for DAG specifications</h3>
+<p>The <strong>formula</strong> statement has been designed to ease querying over the MCMC samples. Hence, without explicitly writing an adjacency matrix (which can be painful when the number of variables increases). The <code>formula</code> argument can be provided using a formula alike:</p>
+<p><code>~ node1|parent1:parent2 + node2:node3|parent3</code>. The formula statement has to start with <code>~</code>. In this example, node1 has two parents (parent1 and parent2). node2 and node3 have the same parent3. The parents’ names have to match those given in <code>data.dist</code> exactly. <code>:</code> is the separator between either children or parents, <code><a href="https://rdrr.io/r/base/Logic.html">|</a></code> separates children (left side), and parents (right side), <code><a href="https://rdrr.io/r/base/Arithmetic.html">+</a></code> separates terms, <code>.</code> replaces all the variables in name. Then, the arrows go from the left to the right side of the formula. Additionally, when one wants to exclude an arc put <code><a href="https://rdrr.io/r/base/Arithmetic.html">-</a></code> in front of that statement. Then a formula like: <code>~ -node1|parent1</code> excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. The rows indicate the set of parents of the index nodes. The order of rows and columns should be the same as the ones used in the <code><a href="../reference/mcmc.html">mcmcabn()</a></code> function in the <code>data.dist</code> argument. The matrix should not be named, but it should be squared.</p>
 </div>
 <div id="technical-foundations" class="section level2">
 <h2 class="hasAnchor">
@@ -365,7 +360,7 @@
 <p>Such a matrix is still not a prior as we need to introduce a proper normalization procedure. To do so, let us define the energy of a structure as</p>
 <p><span class="math display">\[E(G) = \sum_{i,j=1}^N |B_{i,j} −G_{i,j}|\]</span></p>
 <p>The energy <span class="math inline">\(E\)</span> is zero for a perfect match between the prior knowledge <span class="math inline">\(B\)</span> and the actual network <span class="math inline">\(G\)</span>, while increasing values of <span class="math inline">\(E\)</span> indicates an increasing divergence between <span class="math inline">\(B\)</span> and <span class="math inline">\(G\)</span>. Following, Imoto et al. (2003) we define the prior belief on graph <span class="math inline">\(G\)</span> by</p>
-<p><span class="math display">\[p(G|\beta) = \frac{\exp({-\lambda E(G)})}{z^*}\]</span> where <span class="math inline">\(z^*\)</span> is a normalizing constant, and <span class="math inline">\(\lambda\)</span> is a hyperparameter defined by <code>prior.lambda</code>. In an MCMC setting the normalizing constant will canceled out in the Hasting ratio.</p>
+<p><span class="math display">\[p(G) = \frac{\exp({-\lambda E(G)})}{z^*}\]</span> where <span class="math inline">\(z^*\)</span> is a normalizing constant, and <span class="math inline">\(\lambda\)</span> is a hyperparameter defined by <code>prior.lambda</code>. In an MCMC setting the normalizing constant will canceled out in the Hasting ratio.</p>
 <p>In statistical physics, in a Gibbs distribution, the hyperparameter <span class="math inline">\(\lambda\)</span> is the inverse of temperature. It can be interpreted as a proxy indicating the strength of the influence of the prior over the data. Thus the strength of the user belief in the given prior. For <span class="math inline">\(\lambda \rightarrow 0\)</span>, the prior distribution becomes flatter then uninformative about the structure. Inversely, for <span class="math inline">\(\lambda \rightarrow \infty\)</span>, the prior distribution becomes sharply peaked at the network with the lowest energy.</p>
 </div>
 </div>
@@ -374,10 +369,11 @@
 <h1 class="hasAnchor">
 <a href="#references" class="anchor"></a>References</h1>
 <ul>
+<li>Kratzer, Gilles, et al. (2020). “Bayesian Networks modeling applied to Feline Calicivirus infection among cats in Switzerland.” Frontiers in Veterinary Science 7: 73.</li>
 <li>Madigan, D. and York, J. (1995) “Bayesian graphical models for discrete data”. International Statistical Review, 63:215–232.</li>
-<li>Giudici, P. and Castelo, R. (2003). “Improving Markov chain Monte Carlo model search for data mining”. Machine Learning, 50:127–158.</li>
-<li>Kratzer, G. and Furrer, R. (2016) “Is a single unique Bayesian network enough to accurately represent your data?”. arXiv preprint arXiv:1902.06641.</li>
-<li>Friedman, N. and Koller, D. (2003). “Being Bayesian about network structure”. A Bayesian approach to structure discovery in Bayesian networks. Machine Learning, 50:95–125, 2003.</li>
+<li>Giudici, P. and Castelo, R. (2003). “Improving Markov Chain Monte Carlo model search for data mining”. Machine Learning, 50:127–158.</li>
+<li>Kratzer, G. and Furrer, R. (2019) “Is a single unique Bayesian network enough to accurately represent your data?”. arXiv preprint arXiv:1902.06641.</li>
+<li>Friedman, N. and Koller, D. (2003). “Being Bayesian about network structure. A Bayesian approach to structure discovery in Bayesian networks.” Machine Learning, 50:95–125, 2003.</li>
 <li>Grzegorczyk, M. and Husmeier, D. “Improving the structure MCMC sampler for Bayesian networks by introducing a new edge reversal move”, Machine Learning, vol. 71(2-3), pp. 265, 2008.</li>
 <li>Su, C. and Borsuk, M. E. “Improving structure MCMC for Bayesian networks through Markov blanket resampling”, The Journal of Machine Learning Research, vol. 17(1), pp. 4042-4061, 2016.</li>
 <li>Koivisto, M. V. (2004). Exact Structure Discovery in Bayesian Networks, Journal of Machine Learning Research, vol 5, 549-573.</li>

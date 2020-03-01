@@ -4,6 +4,9 @@
     <loc>https://www.math.uzh.ch/pages/mcmcabn//index.html</loc>
   </url>
   <url>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/CoupledHeatedmcmcabn.html</loc>
+  </url>
+  <url>
     <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/bsc-compute-asia.html</loc>
   </url>
   <url>
@@ -17,6 +20,9 @@
   </url>
   <url>
     <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/mcmc_run_asia.html</loc>
+  </url>
+  <url>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/mcmcabn-package.html</loc>
   </url>
   <url>
     <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/plot.html</loc>

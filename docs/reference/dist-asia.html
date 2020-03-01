@@ -153,13 +153,13 @@
 
     <h2 class="hasAnchor" id="format"><a class="anchor" href="#format"></a>Format</h2>
 
-    <p>The data contains a cache of pre-computed scores with a maximum of two parents per node.</p><ul>
+    <p>The dataset contains a list of named distribution used to analyse the asia dataset.</p><ul>
 <li><p><code>dist.asia</code>: a named list giving the distribution for each node in the network.</p></li>
 </ul>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
     <pre class="examples"><div class='input'><span class='co'>## This data set was generated using the following code:</span>
-<span class='fu'><a href='https://rdrr.io/r/base/library.html'>library</a></span>(<span class='st'>"bnlearn"</span>) <span class='co'># for the dataset</span>
+<span class='fu'><a href='https://rdrr.io/r/utils/data.html'>data</a></span>(<span class='no'>asia</span>, <span class='kw'>package</span><span class='kw'>=</span><span class='st'>'bnlearn'</span>) <span class='co'># for the dataset</span>
 
 <span class='co'># Renaming columns of the dataset</span>
 <span class='fu'><a href='https://rdrr.io/r/base/colnames.html'>colnames</a></span>(<span class='no'>asia</span>) <span class='kw'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span>(<span class='st'>"Asia"</span>,
