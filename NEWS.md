@@ -15,3 +15,7 @@
 ## mcmcmabn 0.4:
 
 * update mcmcabn for interaction with abn 2.4
+
+## mcmcabn 0.5:
+
+* change of maintainer 

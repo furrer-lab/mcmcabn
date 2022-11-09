@@ -1,48 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//index.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/404.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/CoupledHeatedmcmcabn.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/articles/index.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/bsc-compute-asia.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/articles/mcmcabn-advanced.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/dist-asia.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/articles/mcmcabn.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/mcmc-out-asia.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/authors.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/mcmc.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/index.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/mcmc_run_asia.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/news/index.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/mcmcabn-package.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/CoupledHeatedmcmcabn.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/plot.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/bsc-compute-asia.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/print-summary.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/dist-asia.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/print.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/index.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/query.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/mcmc-out-asia.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//reference/summary.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/mcmc.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//articles/mcmcabn-advanced.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/mcmc_run_asia.html</loc>
   </url>
   <url>
-    <loc>https://www.math.uzh.ch/pages/mcmcabn//articles/mcmcabn.html</loc>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/mcmcabn-package.html</loc>
+  </url>
+  <url>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/plot.html</loc>
+  </url>
+  <url>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/print-summary.html</loc>
+  </url>
+  <url>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/print.html</loc>
+  </url>
+  <url>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/query.html</loc>
+  </url>
+  <url>
+    <loc>https://www.math.uzh.ch/pages/mcmcabn/reference/summary.html</loc>
   </url>
 </urlset>

@@ -148,7 +148,7 @@ The function `mcmcabn()` returns a list with multiple entries:
 - *burnin* is the length of the burn-in phase.
 - *data.dist* is the list giving the distribution for each node in the network.
 
-The object `mcmc.out` is of class `mcmcabn`. We can check that we reach the maximum possible posterior DAG score even with a small number of MCMC steps. To do so we use an exact search from Koivisto 2004 implemented in `mostprobable()` from `abn`.
+The object `mcmc.out` is of class `mcmcabn`. We can check that we reach the maximum possible posterior DAG score even with a small number of MCMC steps. To do so we use an exact search from Koivisto 2004 implemented in `mostProbable()` from `abn`.
 
 ```{r, echo=FALSE}
 ##to speed up building of the vignette, we store the output
@@ -160,8 +160,8 @@ data("mcmc_run_asia")
 max(mcmc.out.asia$scores)
 
 #maximum scoring network using exact search (not MCMC based) 
-dag <- mostprobable(score.cache = bsc.compute.asia)
-fitabn(object = dag,data.df = asia, data.dists = dist.asia)$mlik
+dag <- mostProbable(score.cache = bsc.compute.asia)
+fitAbn(object = dag,data.df = asia, data.dists = dist.asia)$mlik
 ```
 
 One can plot the output using the *plot()*. On the graph below, one can see the trace plot of the posterior structure score. The dashed red line is the maximum reached score (as expected = -11151). The colored dots on the trace plot indicate when different methods have been used. The densities on the left represent the relative occurring frequencies of the methods. 
@@ -233,7 +233,7 @@ The three main problems addressed by this methodology are:
 
 ### Selecting the most probable structure based on a cache of pre-computed scores
 
-MCMC over DAGs produces estimates of high scoring structures. The actual alternatives are the `mostproable()` (for exact search) or `search.heuristic()` (for approximate search) R functions in the `abn` R package, for example. The former function performs an exact search, but it is limited to 25 nodes DAGs. The latter performs approximate inference.
+MCMC over DAGs produces estimates of high scoring structures. The actual alternatives are the `mostProable()` (for exact search) or `search.heuristic()` (for approximate search) R functions in the `abn` R package, for example. The former function performs an exact search, but it is limited to 25 nodes DAGs. The latter performs approximate inference.
 
 ### Controlling for overfitting
 

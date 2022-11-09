@@ -6,19 +6,21 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Advances with Mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets • mcmcabn</title>
-<!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.3.1/jquery.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha256-916EbMg70RQy9LHiGkXzG8hSg9EdNy97GazNG/aiY1w=" crossorigin="anonymous">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.min.js" integrity="sha256-U5ZEeKfGNOja007MMD3YBI0A3OSZOQbeG6z2f2Y0hu8=" crossorigin="anonymous"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.7.1/css/all.min.css" integrity="sha256-nAmazAk6vS34Xqo0BSrTb+abbtFlgsFK7NKSi6o7Y78=" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.7.1/css/v4-shims.min.css" integrity="sha256-6qHlizsOWFskGlwVOKuns+D1nB6ssZrHQrNj1wGplHc=" crossorigin="anonymous">
-<!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.4/clipboard.min.js" integrity="sha256-FiZwavyI2V6+EXO1U+xzLG3IKldpiTFf3153ea9zikQ=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.9.4/headroom.min.js" integrity="sha256-DJFC1kqIhelURkuza0AvYal5RxMtpzLjFhsnVIeuk+U=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.9.4/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="../pkgdown.css" rel="stylesheet">
+<!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="../bootstrap-toc.css">
+<script src="../bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
+<!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="../pkgdown.css" rel="stylesheet">
 <script src="../pkgdown.js"></script><meta property="og:title" content="Advances with Mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets">
-<meta property="og:description" content="">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="mcmcabn">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
 <![endif]-->
 </head>
-<body>
+<body data-spy="scroll" data-target="#toc">
+    
+
     <div class="container template-article">
       <header><div class="navbar navbar-inverse navbar-fixed-top" role="navigation">
   <div class="container">
@@ -31,7 +33,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">mcmcabn</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">0.3</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5</span>
       </span>
     </div>
 
@@ -47,7 +49,7 @@
   <a href="../articles/mcmcabn.html">Vignette</a>
 </li>
 <li class="dropdown">
-  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">
+  <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
     Articles
      
     <span class="caret"></span>
@@ -75,14 +77,14 @@
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
-  <a href="https://git.math.uzh.ch/gkratz/mcmcabn">
+  <a href="https://git.math.uzh.ch/gkratz/mcmcabn" class="external-link">
     <span class="fa fa-gitlab fa-lg"></span>
      
     gitlab
   </a>
 </li>
 <li>
-  <a href="http://twitter.com/GillesKratzer">
+  <a href="http://twitter.com/GillesKratzer" class="external-link">
     <span class="fa fa-lg fa-twitter"></span>
      
     twitter
@@ -101,10 +103,12 @@
       </header><div class="row">
   <div class="col-md-9 contents">
     <div class="page-header toc-ignore">
-      <h1>Advances with Mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets</h1>
-                        <h4 class="author">Gilles Kratzer, Reinhard Furrer</h4>
+      <h1 data-toc-skip>Advances with Mcmcabn: A Structural Mcmc Sampler
+for Dags Learned from Observed Systemic Datasets</h1>
+                        <h4 data-toc-skip class="author">Gilles Kratzer,
+Reinhard Furrer</h4>
             
-            <h4 class="date">2019-11-06</h4>
+            <h4 data-toc-skip class="date">2019-11-06</h4>
       
       
       <div class="hidden name"><code>mcmcabn-advanced.Rmd</code></div>
@@ -113,277 +117,308 @@
 
     
     
-<p><strong>This article purposed to present advanced methods in structural MCMC modeling using mcmcabn</strong></p>
+<p><strong>This article purposed to present advanced methods in
+structural MCMC modeling using mcmcabn</strong></p>
 <ul>
 <li>improving convergence rate by heating-up the MCMC chain</li>
 <li>visualizing the DAGs diversity landscape</li>
 </ul>
-<div id="heating-up-mcmc-chain" class="section level1">
-<h1 class="hasAnchor">
-<a href="#heating-up-mcmc-chain" class="anchor"></a>Heating-up MCMC chain</h1>
+<div class="section level2">
+<h2 id="heating-up-mcmc-chain">Heating-up MCMC chain<a class="anchor" aria-label="anchor" href="#heating-up-mcmc-chain"></a>
+</h2>
 <p>Let us examine a first MCMC search (1000 MCMC steps).</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb1-1" data-line-number="1"></a>
-<a class="sourceLine" id="cb1-2" data-line-number="2"><span class="co"># loading libraries</span></a>
-<a class="sourceLine" id="cb1-3" data-line-number="3"><span class="kw"><a href="https://rdrr.io/r/utils/data.html">data</a></span>(asia, <span class="dt">package=</span><span class="st">'bnlearn'</span>)</a>
-<a class="sourceLine" id="cb1-4" data-line-number="4"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(mcmcabn)</a>
-<a class="sourceLine" id="cb1-5" data-line-number="5"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(abn)</a>
-<a class="sourceLine" id="cb1-6" data-line-number="6"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span>(ggplot2)</a>
-<a class="sourceLine" id="cb1-7" data-line-number="7"></a>
-<a class="sourceLine" id="cb1-8" data-line-number="8"><span class="co"># MCMC search</span></a>
-<a class="sourceLine" id="cb1-9" data-line-number="9">out &lt;-<span class="st"> </span><span class="kw"><a href="../reference/mcmc.html">mcmcabn</a></span>(<span class="dt">score.cache =</span> bsc.compute.asia,</a>
-<a class="sourceLine" id="cb1-10" data-line-number="10">                         <span class="dt">score =</span> <span class="st">"mlik"</span>,</a>
-<a class="sourceLine" id="cb1-11" data-line-number="11">                         <span class="dt">data.dists =</span> dist.asia,</a>
-<a class="sourceLine" id="cb1-12" data-line-number="12">                         <span class="dt">max.parents =</span> <span class="dv">2</span>,</a>
-<a class="sourceLine" id="cb1-13" data-line-number="13">                         <span class="dt">mcmc.scheme =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">1000</span>,<span class="dv">0</span>,<span class="dv">0</span>),</a>
-<a class="sourceLine" id="cb1-14" data-line-number="14">                         <span class="dt">seed =</span> <span class="dv">42</span>,</a>
-<a class="sourceLine" id="cb1-15" data-line-number="15">                         <span class="dt">verbose =</span> <span class="ot">FALSE</span>,</a>
-<a class="sourceLine" id="cb1-16" data-line-number="16">                         <span class="dt">start.dag =</span> <span class="st">"random"</span>,</a>
-<a class="sourceLine" id="cb1-17" data-line-number="17">                         <span class="dt">prob.rev =</span> <span class="fl">0.03</span>,</a>
-<a class="sourceLine" id="cb1-18" data-line-number="18">                         <span class="dt">prob.mbr =</span> <span class="fl">0.03</span>, </a>
-<a class="sourceLine" id="cb1-19" data-line-number="19">                         <span class="dt">prior.choice =</span> <span class="dv">1</span>)</a></code></pre></div>
-<p>Here the optimal learned score and the maximum possible computed with an exact method.</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb2-1" data-line-number="1"><span class="co">#maximum score get from the MCMC sampler</span></a>
-<a class="sourceLine" id="cb2-2" data-line-number="2"><span class="kw"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span>(out<span class="op">$</span>scores)</a>
-<a class="sourceLine" id="cb2-3" data-line-number="3"><span class="co">#&gt; [1] -11156</span></a>
-<a class="sourceLine" id="cb2-4" data-line-number="4"></a>
-<a class="sourceLine" id="cb2-5" data-line-number="5"><span class="co">#maximum scoring network using exact search (not MCMC based) </span></a>
-<a class="sourceLine" id="cb2-6" data-line-number="6">dag &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/pkg/abn/man/mostprobable.html">mostprobable</a></span>(<span class="dt">score.cache =</span> bsc.compute.asia)</a>
-<a class="sourceLine" id="cb2-7" data-line-number="7"><span class="co">#&gt; Step1. completed max alpha_i(S) for all i and S</span></a>
-<a class="sourceLine" id="cb2-8" data-line-number="8"><span class="co">#&gt; Total sets g(S) to be evaluated over: 256</span></a>
-<a class="sourceLine" id="cb2-9" data-line-number="9"><span class="kw"><a href="https://rdrr.io/pkg/abn/man/fitabn.html">fitabn</a></span>(<span class="dt">object =</span> dag,<span class="dt">data.df =</span> asia, <span class="dt">data.dists =</span> dist.asia)<span class="op">$</span>mlik</a>
-<a class="sourceLine" id="cb2-10" data-line-number="10"><span class="co">#&gt; [1] -11151</span></a></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="co"># loading libraries</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">asia</span>, package<span class="op">=</span><span class="st">'bnlearn'</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.math.uzh.ch/pages/mcmcabn/">mcmcabn</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://r-bayesian-networks.org" class="external-link">abn</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># MCMC search</span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mcmc.html">mcmcabn</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span>
+<span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span>
+<span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span>
+<span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>,</span>
+<span>                         seed <span class="op">=</span> <span class="fl">42</span>,</span>
+<span>                         verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                         start.dag <span class="op">=</span> <span class="st">"random"</span>,</span>
+<span>                         prob.rev <span class="op">=</span> <span class="fl">0.03</span>,</span>
+<span>                         prob.mbr <span class="op">=</span> <span class="fl">0.03</span>, </span>
+<span>                         prior.choice <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>Here the optimal learned score and the maximum possible computed with
+an exact method.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#maximum score get from the MCMC sampler</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">scores</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] -11156</span></span>
+<span></span>
+<span><span class="co">#maximum scoring network using exact search (not MCMC based) </span></span>
+<span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/abn/man/mostprobable.html" class="external-link">mostProbable</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Step1. completed max alpha_i(S) for all i and S</span></span>
+<span><span class="co">#&gt; Total sets g(S) to be evaluated over: 256</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/abn/man/fitabn.html" class="external-link">fitAbn</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">dag</span>,data.df <span class="op">=</span> <span class="va">asia</span>, data.dists <span class="op">=</span> <span class="va">dist.asia</span><span class="op">)</span><span class="op">$</span><span class="va">mlik</span></span>
+<span><span class="co">#&gt; [1] -11151</span></span></code></pre></div>
 <p>Plot of the MCMC run:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb3-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(out)</a></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-3-1.png" width="672" style="display: block; margin: auto;"></p>
 <p>Below is the summary of the MCMC run:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb4-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/base/summary.html">summary</a></span>(out)</a>
-<a class="sourceLine" id="cb4-2" data-line-number="2"><span class="co">#&gt; MCMC summary:</span></a>
-<a class="sourceLine" id="cb4-3" data-line-number="3"><span class="co">#&gt; Number of burn-in steps: 0</span></a>
-<a class="sourceLine" id="cb4-4" data-line-number="4"><span class="co">#&gt; Number of MCMC steps: 1000</span></a>
-<a class="sourceLine" id="cb4-5" data-line-number="5"><span class="co">#&gt; Thinning: 0</span></a>
-<a class="sourceLine" id="cb4-6" data-line-number="6"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb4-7" data-line-number="7"><span class="co">#&gt; Maximum score: -11156</span></a>
-<a class="sourceLine" id="cb4-8" data-line-number="8"><span class="co">#&gt; Empirical mean: -11201</span></a>
-<a class="sourceLine" id="cb4-9" data-line-number="9"><span class="co">#&gt; Empirical standard deviation: 340.81</span></a>
-<a class="sourceLine" id="cb4-10" data-line-number="10"><span class="co">#&gt; Quantiles of the posterior network score:</span></a>
-<a class="sourceLine" id="cb4-11" data-line-number="11"><span class="co">#&gt;           0.025   0.25    0.5   0.75  0.975</span></a>
-<a class="sourceLine" id="cb4-12" data-line-number="12"><span class="co">#&gt; BN score -11285 -11157 -11156 -11156 -11156</span></a>
-<a class="sourceLine" id="cb4-13" data-line-number="13"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb4-14" data-line-number="14"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb4-15" data-line-number="15"><span class="co">#&gt; Global acceptance rate: 0.060939</span></a>
-<a class="sourceLine" id="cb4-16" data-line-number="16"><span class="co">#&gt;     Accepted Rejected</span></a>
-<a class="sourceLine" id="cb4-17" data-line-number="17"><span class="co">#&gt; MBR        5       26</span></a>
-<a class="sourceLine" id="cb4-18" data-line-number="18"><span class="co">#&gt; MC3       50      896</span></a>
-<a class="sourceLine" id="cb4-19" data-line-number="19"><span class="co">#&gt; REV        6       18</span></a>
-<a class="sourceLine" id="cb4-20" data-line-number="20"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb4-21" data-line-number="21"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb4-22" data-line-number="22"><span class="co">#&gt; Sample size adjusted for autocorrelation: 59.71</span></a>
-<a class="sourceLine" id="cb4-23" data-line-number="23"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb4-24" data-line-number="24"><span class="co">#&gt; Autocorrelations by lag:</span></a>
-<a class="sourceLine" id="cb4-25" data-line-number="25"><span class="co">#&gt;     0       1       2       3       4       5       6       7       8</span></a>
-<a class="sourceLine" id="cb4-26" data-line-number="26"><span class="co">#&gt; acf 1 0.91376 0.82764 0.72634 0.62502 0.54213 0.45876 0.36669 0.27379</span></a>
-<a class="sourceLine" id="cb4-27" data-line-number="27"><span class="co">#&gt;           9      10</span></a>
-<a class="sourceLine" id="cb4-28" data-line-number="28"><span class="co">#&gt; acf 0.21848 0.16229</span></a></code></pre></div>
-<p>To speed-up convergence, one could use the argument <code>heating</code> from <em>mcmcabn()</em>. It should be a real positive number, where one is neutral. There are two possible uses of this tuning parameter:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span>
+<span><span class="co">#&gt; MCMC summary:</span></span>
+<span><span class="co">#&gt; Number of burn-in steps: 0</span></span>
+<span><span class="co">#&gt; Number of MCMC steps: 1000</span></span>
+<span><span class="co">#&gt; Thinning: 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Maximum score: -11156</span></span>
+<span><span class="co">#&gt; Empirical mean: -11201</span></span>
+<span><span class="co">#&gt; Empirical standard deviation: 340.81</span></span>
+<span><span class="co">#&gt; Quantiles of the posterior network score:</span></span>
+<span><span class="co">#&gt;           0.025   0.25    0.5   0.75  0.975</span></span>
+<span><span class="co">#&gt; BN score -11285 -11157 -11156 -11156 -11156</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Global acceptance rate: 0.060939</span></span>
+<span><span class="co">#&gt;     Accepted Rejected</span></span>
+<span><span class="co">#&gt; MBR        5       26</span></span>
+<span><span class="co">#&gt; MC3       50      896</span></span>
+<span><span class="co">#&gt; REV        6       18</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Sample size adjusted for autocorrelation: 59.71</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Autocorrelations by lag:</span></span>
+<span><span class="co">#&gt;     0       1       2       3       4       5       6       7       8       9</span></span>
+<span><span class="co">#&gt; acf 1 0.91376 0.82764 0.72634 0.62502 0.54213 0.45876 0.36669 0.27379 0.21848</span></span>
+<span><span class="co">#&gt;          10</span></span>
+<span><span class="co">#&gt; acf 0.16229</span></span></code></pre></div>
+<p>To speed-up convergence, one could use the argument
+<code>heating</code> from <em>mcmcabn()</em>. It should be a real
+positive number, where one is neutral. There are two possible uses of
+this tuning parameter:</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Flate heating-up scheme</strong> If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. It increases the acceptance rate of score-worsening moves and changes nothing to the acceptance rate of score-increasing moves. The smaller, the more probable to accept any move.</li>
+<strong>Flate heating-up scheme</strong> If smaller than one, it is
+a tuning parameter which transforms the score by raising it to this
+power. It increases the acceptance rate of score-worsening moves and
+changes nothing to the acceptance rate of score-increasing moves. The
+smaller, the more probable to accept any move.</li>
 <li>
-<strong>Heating-up scheme</strong> If larger than one, it indicates the number of returned steps where an exponentially increase heating scheme is applied. After the given number of steps, the heating parameter is set-up to one.</li>
+<strong>Heating-up scheme</strong> If larger than one, it indicates
+the number of returned steps where an exponentially increase heating
+scheme is applied. After the given number of steps, the heating
+parameter is set-up to one.</li>
 </ol>
-<div id="flate-heating-up" class="section level2">
-<h2 class="hasAnchor">
-<a href="#flate-heating-up" class="anchor"></a>Flate heating up</h2>
+<div class="section level3">
+<h3 id="flate-heating-up">Flate heating up<a class="anchor" aria-label="anchor" href="#flate-heating-up"></a>
+</h3>
 <p>Same example as before with heating parameter set up to 0.5</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb5-1" data-line-number="1"><span class="co"># MCMC search with heating = 0.5 for all moves</span></a>
-<a class="sourceLine" id="cb5-2" data-line-number="2">out1 &lt;-<span class="st"> </span><span class="kw"><a href="../reference/mcmc.html">mcmcabn</a></span>(<span class="dt">score.cache =</span> bsc.compute.asia,</a>
-<a class="sourceLine" id="cb5-3" data-line-number="3">                         <span class="dt">score =</span> <span class="st">"mlik"</span>,</a>
-<a class="sourceLine" id="cb5-4" data-line-number="4">                         <span class="dt">data.dists =</span> dist.asia,</a>
-<a class="sourceLine" id="cb5-5" data-line-number="5">                         <span class="dt">max.parents =</span> <span class="dv">2</span>,</a>
-<a class="sourceLine" id="cb5-6" data-line-number="6">                         <span class="dt">mcmc.scheme =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">1000</span>,<span class="dv">0</span>,<span class="dv">0</span>),</a>
-<a class="sourceLine" id="cb5-7" data-line-number="7">                         <span class="dt">seed =</span> <span class="dv">42</span>,</a>
-<a class="sourceLine" id="cb5-8" data-line-number="8">                         <span class="dt">verbose =</span> <span class="ot">FALSE</span>,</a>
-<a class="sourceLine" id="cb5-9" data-line-number="9">                         <span class="dt">start.dag =</span> <span class="st">"random"</span>,</a>
-<a class="sourceLine" id="cb5-10" data-line-number="10">                         <span class="dt">prob.rev =</span> <span class="fl">0.03</span>,</a>
-<a class="sourceLine" id="cb5-11" data-line-number="11">                         <span class="dt">prob.mbr =</span> <span class="fl">0.03</span>, </a>
-<a class="sourceLine" id="cb5-12" data-line-number="12">                         <span class="dt">prior.choice =</span> <span class="dv">1</span>,<span class="dt">heating =</span> <span class="fl">0.5</span>)</a>
-<a class="sourceLine" id="cb5-13" data-line-number="13"></a>
-<a class="sourceLine" id="cb5-14" data-line-number="14"><span class="kw"><a href="https://rdrr.io/r/base/summary.html">summary</a></span>(out1)</a>
-<a class="sourceLine" id="cb5-15" data-line-number="15"><span class="co">#&gt; MCMC summary:</span></a>
-<a class="sourceLine" id="cb5-16" data-line-number="16"><span class="co">#&gt; Number of burn-in steps: 0</span></a>
-<a class="sourceLine" id="cb5-17" data-line-number="17"><span class="co">#&gt; Number of MCMC steps: 1000</span></a>
-<a class="sourceLine" id="cb5-18" data-line-number="18"><span class="co">#&gt; Thinning: 0</span></a>
-<a class="sourceLine" id="cb5-19" data-line-number="19"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb5-20" data-line-number="20"><span class="co">#&gt; Maximum score: -11151</span></a>
-<a class="sourceLine" id="cb5-21" data-line-number="21"><span class="co">#&gt; Empirical mean: -11225</span></a>
-<a class="sourceLine" id="cb5-22" data-line-number="22"><span class="co">#&gt; Empirical standard deviation: 337.98</span></a>
-<a class="sourceLine" id="cb5-23" data-line-number="23"><span class="co">#&gt; Quantiles of the posterior network score:</span></a>
-<a class="sourceLine" id="cb5-24" data-line-number="24"><span class="co">#&gt;           0.025   0.25    0.5   0.75  0.975</span></a>
-<a class="sourceLine" id="cb5-25" data-line-number="25"><span class="co">#&gt; BN score -11426 -11192 -11189 -11186 -11151</span></a>
-<a class="sourceLine" id="cb5-26" data-line-number="26"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb5-27" data-line-number="27"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb5-28" data-line-number="28"><span class="co">#&gt; Global acceptance rate: 0.11289</span></a>
-<a class="sourceLine" id="cb5-29" data-line-number="29"><span class="co">#&gt;     Accepted Rejected</span></a>
-<a class="sourceLine" id="cb5-30" data-line-number="30"><span class="co">#&gt; MBR        4       28</span></a>
-<a class="sourceLine" id="cb5-31" data-line-number="31"><span class="co">#&gt; MC3      108      837</span></a>
-<a class="sourceLine" id="cb5-32" data-line-number="32"><span class="co">#&gt; REV        1       23</span></a>
-<a class="sourceLine" id="cb5-33" data-line-number="33"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb5-34" data-line-number="34"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb5-35" data-line-number="35"><span class="co">#&gt; Sample size adjusted for autocorrelation: 60.687</span></a>
-<a class="sourceLine" id="cb5-36" data-line-number="36"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb5-37" data-line-number="37"><span class="co">#&gt; Autocorrelations by lag:</span></a>
-<a class="sourceLine" id="cb5-38" data-line-number="38"><span class="co">#&gt;     0       1       2       3       4       5       6       7       8</span></a>
-<a class="sourceLine" id="cb5-39" data-line-number="39"><span class="co">#&gt; acf 1 0.91313 0.82631 0.72408 0.62184 0.53815 0.45426 0.36105 0.26726</span></a>
-<a class="sourceLine" id="cb5-40" data-line-number="40"><span class="co">#&gt;           9      10</span></a>
-<a class="sourceLine" id="cb5-41" data-line-number="41"><span class="co">#&gt; acf 0.21031 0.15272</span></a></code></pre></div>
-<p>As one can see, the acceptance rate approximately doubles. As the landscape of visited DAGs growth, the chance to find a better scoring structure improve. But this introduces a bias in the computed posterior distribution.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># MCMC search with heating = 0.5 for all moves</span></span>
+<span><span class="va">out1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mcmc.html">mcmcabn</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span>
+<span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span>
+<span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span>
+<span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1000</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>,</span>
+<span>                         seed <span class="op">=</span> <span class="fl">42</span>,</span>
+<span>                         verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                         start.dag <span class="op">=</span> <span class="st">"random"</span>,</span>
+<span>                         prob.rev <span class="op">=</span> <span class="fl">0.03</span>,</span>
+<span>                         prob.mbr <span class="op">=</span> <span class="fl">0.03</span>, </span>
+<span>                         prior.choice <span class="op">=</span> <span class="fl">1</span>,heating <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">out1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; MCMC summary:</span></span>
+<span><span class="co">#&gt; Number of burn-in steps: 0</span></span>
+<span><span class="co">#&gt; Number of MCMC steps: 1000</span></span>
+<span><span class="co">#&gt; Thinning: 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Maximum score: -11151</span></span>
+<span><span class="co">#&gt; Empirical mean: -11225</span></span>
+<span><span class="co">#&gt; Empirical standard deviation: 337.98</span></span>
+<span><span class="co">#&gt; Quantiles of the posterior network score:</span></span>
+<span><span class="co">#&gt;           0.025   0.25    0.5   0.75  0.975</span></span>
+<span><span class="co">#&gt; BN score -11426 -11192 -11189 -11186 -11151</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Global acceptance rate: 0.11289</span></span>
+<span><span class="co">#&gt;     Accepted Rejected</span></span>
+<span><span class="co">#&gt; MBR        4       28</span></span>
+<span><span class="co">#&gt; MC3      108      837</span></span>
+<span><span class="co">#&gt; REV        1       23</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Sample size adjusted for autocorrelation: 60.687</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Autocorrelations by lag:</span></span>
+<span><span class="co">#&gt;     0       1       2       3       4       5       6       7       8       9</span></span>
+<span><span class="co">#&gt; acf 1 0.91313 0.82631 0.72408 0.62184 0.53815 0.45426 0.36105 0.26726 0.21031</span></span>
+<span><span class="co">#&gt;          10</span></span>
+<span><span class="co">#&gt; acf 0.15272</span></span></code></pre></div>
+<p>As one can see, the acceptance rate approximately doubles. As the
+landscape of visited DAGs growth, the chance to find a better scoring
+structure improve. But this introduces a bias in the computed posterior
+distribution.</p>
 </div>
-<div id="heating-up-scheme" class="section level2">
-<h2 class="hasAnchor">
-<a href="#heating-up-scheme" class="anchor"></a>Heating-up scheme</h2>
-<p>Another implemented heating-up scheme is by deciding the number of steps during which an exponentially increasing heating-up scheme is applied. However, being more computationally demanding, this is the recommended approach to improve convergence.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb6-1" data-line-number="1"><span class="co"># MCMC search with a heating scheme of 200 steps</span></a>
-<a class="sourceLine" id="cb6-2" data-line-number="2">out2 &lt;-<span class="st"> </span><span class="kw"><a href="../reference/mcmc.html">mcmcabn</a></span>(<span class="dt">score.cache =</span> bsc.compute.asia,</a>
-<a class="sourceLine" id="cb6-3" data-line-number="3">                         <span class="dt">score =</span> <span class="st">"mlik"</span>,</a>
-<a class="sourceLine" id="cb6-4" data-line-number="4">                         <span class="dt">data.dists =</span> dist.asia,</a>
-<a class="sourceLine" id="cb6-5" data-line-number="5">                         <span class="dt">max.parents =</span> <span class="dv">2</span>,</a>
-<a class="sourceLine" id="cb6-6" data-line-number="6">                         <span class="dt">mcmc.scheme =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">1500</span>,<span class="dv">0</span>,<span class="dv">0</span>),</a>
-<a class="sourceLine" id="cb6-7" data-line-number="7">                         <span class="dt">seed =</span> <span class="dv">42</span>,</a>
-<a class="sourceLine" id="cb6-8" data-line-number="8">                         <span class="dt">verbose =</span> <span class="ot">FALSE</span>,</a>
-<a class="sourceLine" id="cb6-9" data-line-number="9">                         <span class="dt">start.dag =</span> <span class="st">"random"</span>,</a>
-<a class="sourceLine" id="cb6-10" data-line-number="10">                         <span class="dt">prob.rev =</span> <span class="fl">0.03</span>,</a>
-<a class="sourceLine" id="cb6-11" data-line-number="11">                         <span class="dt">prob.mbr =</span> <span class="fl">0.03</span>, </a>
-<a class="sourceLine" id="cb6-12" data-line-number="12">                         <span class="dt">prior.choice =</span> <span class="dv">1</span>,<span class="dt">heating =</span> <span class="dv">500</span>)</a>
-<a class="sourceLine" id="cb6-13" data-line-number="13"></a>
-<a class="sourceLine" id="cb6-14" data-line-number="14"><span class="kw"><a href="https://rdrr.io/r/base/summary.html">summary</a></span>(out2)</a>
-<a class="sourceLine" id="cb6-15" data-line-number="15"><span class="co">#&gt; MCMC summary:</span></a>
-<a class="sourceLine" id="cb6-16" data-line-number="16"><span class="co">#&gt; Number of burn-in steps: 0</span></a>
-<a class="sourceLine" id="cb6-17" data-line-number="17"><span class="co">#&gt; Number of MCMC steps: 1500</span></a>
-<a class="sourceLine" id="cb6-18" data-line-number="18"><span class="co">#&gt; Thinning: 0</span></a>
-<a class="sourceLine" id="cb6-19" data-line-number="19"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-20" data-line-number="20"><span class="co">#&gt; Maximum score: -11151</span></a>
-<a class="sourceLine" id="cb6-21" data-line-number="21"><span class="co">#&gt; Empirical mean: -11370</span></a>
-<a class="sourceLine" id="cb6-22" data-line-number="22"><span class="co">#&gt; Empirical standard deviation: 438.4</span></a>
-<a class="sourceLine" id="cb6-23" data-line-number="23"><span class="co">#&gt; Quantiles of the posterior network score:</span></a>
-<a class="sourceLine" id="cb6-24" data-line-number="24"><span class="co">#&gt;           0.025   0.25    0.5   0.75  0.975</span></a>
-<a class="sourceLine" id="cb6-25" data-line-number="25"><span class="co">#&gt; BN score -12083 -11422 -11264 -11151 -11151</span></a>
-<a class="sourceLine" id="cb6-26" data-line-number="26"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-27" data-line-number="27"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-28" data-line-number="28"><span class="co">#&gt; Global acceptance rate: 0.18454</span></a>
-<a class="sourceLine" id="cb6-29" data-line-number="29"><span class="co">#&gt;     Accepted Rejected</span></a>
-<a class="sourceLine" id="cb6-30" data-line-number="30"><span class="co">#&gt; MBR       11       35</span></a>
-<a class="sourceLine" id="cb6-31" data-line-number="31"><span class="co">#&gt; MC3      253     1161</span></a>
-<a class="sourceLine" id="cb6-32" data-line-number="32"><span class="co">#&gt; REV       13       28</span></a>
-<a class="sourceLine" id="cb6-33" data-line-number="33"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-34" data-line-number="34"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-35" data-line-number="35"><span class="co">#&gt; Sample size adjusted for autocorrelation: 25.65</span></a>
-<a class="sourceLine" id="cb6-36" data-line-number="36"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-37" data-line-number="37"><span class="co">#&gt; Autocorrelations by lag:</span></a>
-<a class="sourceLine" id="cb6-38" data-line-number="38"><span class="co">#&gt;     0       1      2       3      4       5       6       7       8</span></a>
-<a class="sourceLine" id="cb6-39" data-line-number="39"><span class="co">#&gt; acf 1 0.96618 0.9267 0.88431 0.8416 0.79917 0.75591 0.71205 0.66791</span></a>
-<a class="sourceLine" id="cb6-40" data-line-number="40"><span class="co">#&gt;           9      10</span></a>
-<a class="sourceLine" id="cb6-41" data-line-number="41"><span class="co">#&gt; acf 0.62424 0.57987</span></a></code></pre></div>
+<div class="section level3">
+<h3 id="heating-up-scheme">Heating-up scheme<a class="anchor" aria-label="anchor" href="#heating-up-scheme"></a>
+</h3>
+<p>Another implemented heating-up scheme is by deciding the number of
+steps during which an exponentially increasing heating-up scheme is
+applied. However, being more computationally demanding, this is the
+recommended approach to improve convergence.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># MCMC search with a heating scheme of 200 steps</span></span>
+<span><span class="va">out2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mcmc.html">mcmcabn</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span>
+<span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span>
+<span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span>
+<span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1500</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>,</span>
+<span>                         seed <span class="op">=</span> <span class="fl">42</span>,</span>
+<span>                         verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                         start.dag <span class="op">=</span> <span class="st">"random"</span>,</span>
+<span>                         prob.rev <span class="op">=</span> <span class="fl">0.03</span>,</span>
+<span>                         prob.mbr <span class="op">=</span> <span class="fl">0.03</span>, </span>
+<span>                         prior.choice <span class="op">=</span> <span class="fl">1</span>,heating <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">out2</span><span class="op">)</span></span>
+<span><span class="co">#&gt; MCMC summary:</span></span>
+<span><span class="co">#&gt; Number of burn-in steps: 0</span></span>
+<span><span class="co">#&gt; Number of MCMC steps: 1500</span></span>
+<span><span class="co">#&gt; Thinning: 0</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Maximum score: -11151</span></span>
+<span><span class="co">#&gt; Empirical mean: -11370</span></span>
+<span><span class="co">#&gt; Empirical standard deviation: 438.4</span></span>
+<span><span class="co">#&gt; Quantiles of the posterior network score:</span></span>
+<span><span class="co">#&gt;           0.025   0.25    0.5   0.75  0.975</span></span>
+<span><span class="co">#&gt; BN score -12083 -11422 -11264 -11151 -11151</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Global acceptance rate: 0.18454</span></span>
+<span><span class="co">#&gt;     Accepted Rejected</span></span>
+<span><span class="co">#&gt; MBR       11       35</span></span>
+<span><span class="co">#&gt; MC3      253     1161</span></span>
+<span><span class="co">#&gt; REV       13       28</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Sample size adjusted for autocorrelation: 25.65</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Autocorrelations by lag:</span></span>
+<span><span class="co">#&gt;     0       1      2       3      4       5       6       7       8       9</span></span>
+<span><span class="co">#&gt; acf 1 0.96618 0.9267 0.88431 0.8416 0.79917 0.75591 0.71205 0.66791 0.62424</span></span>
+<span><span class="co">#&gt;          10</span></span>
+<span><span class="co">#&gt; acf 0.57987</span></span></code></pre></div>
 <p>The heating parameter in function of the number of steps is:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb7-1" data-line-number="1"></a>
-<a class="sourceLine" id="cb7-2" data-line-number="2">p.data &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span>(<span class="dt">x =</span> <span class="dv">1</span><span class="op">:</span><span class="dv">1501</span>, <span class="dt">heating =</span> out2<span class="op">$</span>heating)</a>
-<a class="sourceLine" id="cb7-3" data-line-number="3"><span class="kw"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span>(<span class="dt">data=</span>p.data, <span class="kw"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span>(<span class="dt">x=</span>x, <span class="dt">y=</span>heating)) <span class="op">+</span></a>
-<a class="sourceLine" id="cb7-4" data-line-number="4"><span class="st">  </span><span class="kw"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span>(<span class="dt">lwd=</span><span class="dv">2</span>)</a></code></pre></div>
-<p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-7-1.png" width="672" style="display: block; margin: auto;"> Then, at least, the first 500 steps should be considered as the burn-in phase. As one can see below, the MCMC chain moves more easily within structures during this phase.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb8-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(out2)</a></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span></span>
+<span><span class="va">p.data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1501</span>, heating <span class="op">=</span> <span class="va">out2</span><span class="op">$</span><span class="va">heating</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span>data<span class="op">=</span><span class="va">p.data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x<span class="op">=</span><span class="va">x</span>, y<span class="op">=</span><span class="va">heating</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>lwd<span class="op">=</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-7-1.png" width="672" style="display: block; margin: auto;">
+Then, at least, the first 500 steps should be considered as the burn-in
+phase. As one can see below, the MCMC chain moves more easily within
+structures during this phase.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">out2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-8-1.png" width="672" style="display: block; margin: auto;"></p>
 </div>
 </div>
-<div id="visualizing-dags-diversity-landscape" class="section level1">
-<h1 class="hasAnchor">
-<a href="#visualizing-dags-diversity-landscape" class="anchor"></a>Visualizing DAGs diversity landscape</h1>
-<p>The main incentive to perform structural MCMC is the belief that presenting a single best scoring DAG is rudimentary, taking into account the number of possible quasi-equally scoring DAGs at the top of the posterior distribution. The code below allows us to display this diversity.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb9-1" data-line-number="1"><span class="co">#renaming columns of the dataset</span></a>
-<a class="sourceLine" id="cb9-2" data-line-number="2"><span class="kw"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span>(asia) &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="st">"Asia"</span>, <span class="st">"Smoking"</span>, <span class="st">"Tuberculosis"</span>, <span class="st">"LungCancer"</span>, <span class="st">"Bronchitis"</span>, <span class="st">"Either"</span>, <span class="st">"XRay"</span>, <span class="st">"Dyspnea"</span>)</a>
-<a class="sourceLine" id="cb9-3" data-line-number="3"></a>
-<a class="sourceLine" id="cb9-4" data-line-number="4"><span class="co"># MCMC search</span></a>
-<a class="sourceLine" id="cb9-5" data-line-number="5">out &lt;-<span class="st"> </span><span class="kw"><a href="../reference/mcmc.html">mcmcabn</a></span>(<span class="dt">score.cache =</span> bsc.compute.asia,</a>
-<a class="sourceLine" id="cb9-6" data-line-number="6">                         <span class="dt">score =</span> <span class="st">"mlik"</span>,</a>
-<a class="sourceLine" id="cb9-7" data-line-number="7">                         <span class="dt">data.dists =</span> dist.asia,</a>
-<a class="sourceLine" id="cb9-8" data-line-number="8">                         <span class="dt">max.parents =</span> <span class="dv">2</span>,</a>
-<a class="sourceLine" id="cb9-9" data-line-number="9">                         <span class="dt">mcmc.scheme =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">2000</span>,<span class="dv">0</span>,<span class="dv">2000</span>),</a>
-<a class="sourceLine" id="cb9-10" data-line-number="10">                         <span class="dt">seed =</span> <span class="dv">231</span>,</a>
-<a class="sourceLine" id="cb9-11" data-line-number="11">                         <span class="dt">verbose =</span> <span class="ot">FALSE</span>,</a>
-<a class="sourceLine" id="cb9-12" data-line-number="12">                         <span class="dt">start.dag =</span> <span class="st">"random"</span>,</a>
-<a class="sourceLine" id="cb9-13" data-line-number="13">                         <span class="dt">prob.rev =</span> <span class="fl">0.03</span>,</a>
-<a class="sourceLine" id="cb9-14" data-line-number="14">                         <span class="dt">prob.mbr =</span> <span class="fl">0.03</span>, </a>
-<a class="sourceLine" id="cb9-15" data-line-number="15">                         <span class="dt">prior.choice =</span> <span class="dv">1</span>, <span class="dt">heating =</span> <span class="dv">200</span>)</a>
-<a class="sourceLine" id="cb9-16" data-line-number="16"></a>
-<a class="sourceLine" id="cb9-17" data-line-number="17"><span class="co"># unique list of structure</span></a>
-<a class="sourceLine" id="cb9-18" data-line-number="18">u.list.dag &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/unique.html">unique.array</a></span>(<span class="dt">x =</span> out<span class="op">$</span>dags,<span class="dt">MARGIN =</span> <span class="dv">3</span>)</a>
-<a class="sourceLine" id="cb9-19" data-line-number="19"></a>
-<a class="sourceLine" id="cb9-20" data-line-number="20"><span class="co"># counting occurence of structures</span></a>
-<a class="sourceLine" id="cb9-21" data-line-number="21">tab &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/apply.html">apply</a></span>(<span class="dt">X =</span> u.list.dag, <span class="dt">MARGIN =</span> <span class="dv">3</span>, <span class="dt">FUN =</span> <span class="cf">function</span>(x){</a>
-<a class="sourceLine" id="cb9-22" data-line-number="22">  <span class="kw"><a href="https://rdrr.io/r/base/sum.html">sum</a></span>(<span class="kw"><a href="https://rdrr.io/r/base/apply.html">apply</a></span>(<span class="dt">X =</span> out<span class="op">$</span>dags,<span class="dt">MARGIN =</span> <span class="dv">3</span>,<span class="dt">FUN =</span> <span class="cf">function</span>(y){</a>
-<a class="sourceLine" id="cb9-23" data-line-number="23">    <span class="cf">if</span>(<span class="kw"><a href="https://rdrr.io/r/base/identical.html">identical</a></span>(x,y)){<span class="dv">1</span>}<span class="cf">else</span>{<span class="dv">0</span>}</a>
-<a class="sourceLine" id="cb9-24" data-line-number="24">  }))</a>
-<a class="sourceLine" id="cb9-25" data-line-number="25">})</a>
-<a class="sourceLine" id="cb9-26" data-line-number="26"></a>
-<a class="sourceLine" id="cb9-27" data-line-number="27"><span class="co"># scoring the DAGs</span></a>
-<a class="sourceLine" id="cb9-28" data-line-number="28">nb.dag &lt;-<span class="st"> </span><span class="dv">10</span></a>
-<a class="sourceLine" id="cb9-29" data-line-number="29">scores.dags &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/vector.html">vector</a></span>(<span class="dt">length =</span> nb.dag)</a>
-<a class="sourceLine" id="cb9-30" data-line-number="30">num.arcs &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/vector.html">vector</a></span>(<span class="dt">length =</span> nb.dag)</a>
-<a class="sourceLine" id="cb9-31" data-line-number="31">shd &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/vector.html">vector</a></span>(<span class="dt">length =</span> nb.dag)</a>
-<a class="sourceLine" id="cb9-32" data-line-number="32"></a>
-<a class="sourceLine" id="cb9-33" data-line-number="33"><span class="cf">for</span>(i <span class="cf">in</span> <span class="dv">1</span><span class="op">:</span>nb.dag){</a>
-<a class="sourceLine" id="cb9-34" data-line-number="34"></a>
-<a class="sourceLine" id="cb9-35" data-line-number="35">  dag &lt;-<span class="st"> </span>u.list.dag[,,<span class="kw"><a href="https://rdrr.io/r/base/order.html">order</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[i]]</a>
-<a class="sourceLine" id="cb9-36" data-line-number="36">  <span class="kw"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span>(dag) &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span>(dag) &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/names.html">names</a></span>(dist.asia)</a>
-<a class="sourceLine" id="cb9-37" data-line-number="37">  fabn &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/pkg/abn/man/fitabn.html">fitabn</a></span>(<span class="dt">dag.m =</span> (dag),<span class="dt">data.df =</span> asia,<span class="dt">data.dists =</span> dist.asia,<span class="dt">method =</span> <span class="st">"bayes"</span>)</a>
-<a class="sourceLine" id="cb9-38" data-line-number="38">  scores.dags[i] &lt;-<span class="st"> </span>fabn<span class="op">$</span>mlik</a>
-<a class="sourceLine" id="cb9-39" data-line-number="39">  num.arcs[i] &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/r/base/sum.html">sum</a></span>(dag)</a>
-<a class="sourceLine" id="cb9-40" data-line-number="40">    shd[i] &lt;-<span class="st"> </span><span class="kw"><a href="https://rdrr.io/pkg/abn/man/compareDag.html">compareDag</a></span>(<span class="dt">ref =</span> u.list.dag[,,<span class="kw"><a href="https://rdrr.io/r/base/order.html">order</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[<span class="dv">1</span>]],u.list.dag[,,<span class="kw"><a href="https://rdrr.io/r/base/order.html">order</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[i]])<span class="op">$</span><span class="st">`</span><span class="dt">Hamming-distance</span><span class="st">`</span></a>
-<a class="sourceLine" id="cb9-41" data-line-number="41">}</a></code></pre></div>
+<div class="section level2">
+<h2 id="visualizing-dags-diversity-landscape">Visualizing DAGs diversity landscape<a class="anchor" aria-label="anchor" href="#visualizing-dags-diversity-landscape"></a>
+</h2>
+<p>The main incentive to perform structural MCMC is the belief that
+presenting a single best scoring DAG is rudimentary, taking into account
+the number of possible quasi-equally scoring DAGs at the top of the
+posterior distribution. The code below allows us to display this
+diversity.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co">#renaming columns of the dataset</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">asia</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Asia"</span>, <span class="st">"Smoking"</span>, <span class="st">"Tuberculosis"</span>, <span class="st">"LungCancer"</span>, <span class="st">"Bronchitis"</span>, <span class="st">"Either"</span>, <span class="st">"XRay"</span>, <span class="st">"Dyspnea"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># MCMC search</span></span>
+<span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mcmc.html">mcmcabn</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span>
+<span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span>
+<span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span>
+<span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2000</span>,<span class="fl">0</span>,<span class="fl">2000</span><span class="op">)</span>,</span>
+<span>                         seed <span class="op">=</span> <span class="fl">231</span>,</span>
+<span>                         verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                         start.dag <span class="op">=</span> <span class="st">"random"</span>,</span>
+<span>                         prob.rev <span class="op">=</span> <span class="fl">0.03</span>,</span>
+<span>                         prob.mbr <span class="op">=</span> <span class="fl">0.03</span>, </span>
+<span>                         prior.choice <span class="op">=</span> <span class="fl">1</span>, heating <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># unique list of structure</span></span>
+<span><span class="va">u.list.dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique.array</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">out</span><span class="op">$</span><span class="va">dags</span>,MARGIN <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># counting occurence of structures</span></span>
+<span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span>X <span class="op">=</span> <span class="va">u.list.dag</span>, MARGIN <span class="op">=</span> <span class="fl">3</span>, FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span>X <span class="op">=</span> <span class="va">out</span><span class="op">$</span><span class="va">dags</span>,MARGIN <span class="op">=</span> <span class="fl">3</span>,FUN <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">{</span></span>
+<span>    <span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">x</span>,<span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">{</span><span class="fl">1</span><span class="op">}</span><span class="kw">else</span><span class="op">{</span><span class="fl">0</span><span class="op">}</span></span>
+<span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># scoring the DAGs</span></span>
+<span><span class="va">nb.dag</span> <span class="op">&lt;-</span> <span class="fl">10</span></span>
+<span><span class="va">scores.dags</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span>length <span class="op">=</span> <span class="va">nb.dag</span><span class="op">)</span></span>
+<span><span class="va">num.arcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span>length <span class="op">=</span> <span class="va">nb.dag</span><span class="op">)</span></span>
+<span><span class="va">shd</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span>length <span class="op">=</span> <span class="va">nb.dag</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">for</span><span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span><span class="op">)</span><span class="op">{</span></span>
+<span></span>
+<span>  <span class="va">dag</span> <span class="op">&lt;-</span> <span class="va">u.list.dag</span><span class="op">[</span>,,<span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">tab</span>,decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dist.asia</span><span class="op">)</span></span>
+<span>  <span class="va">fabn</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/abn/man/fitabn.html" class="external-link">fitAbn</a></span><span class="op">(</span>dag<span class="op">=</span> <span class="va">dag</span>,data.df <span class="op">=</span> <span class="va">asia</span>,data.dists <span class="op">=</span> <span class="va">dist.asia</span>,method <span class="op">=</span> <span class="st">"bayes"</span><span class="op">)</span></span>
+<span>  <span class="va">scores.dags</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">fabn</span><span class="op">$</span><span class="va">mlik</span></span>
+<span>  <span class="va">num.arcs</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">dag</span><span class="op">)</span></span>
+<span>    <span class="va">shd</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/abn/man/compareDag.html" class="external-link">compareDag</a></span><span class="op">(</span>ref <span class="op">=</span> <span class="va">u.list.dag</span><span class="op">[</span>,,<span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">tab</span>,decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>,<span class="va">u.list.dag</span><span class="op">[</span>,,<span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">tab</span>,decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">`Hamming-distance`</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p>Let us plot the MCMC run</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb10-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(out)</a></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">out</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-10-1.png" width="672" style="display: block; margin: auto;"></p>
-<p>Let us plot the diversity plot, where the x1-axis is the number of arcs of each structure, the x2-axis is the structural Hamming distance (a proxy for how different two DAGs are), the y1-axis is the occurrence of the structures, and the y2-axis is the scores. As one can see, half of the posterior distribution is represented by one DAG.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb11-1" data-line-number="1"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(<span class="dv">1</span><span class="op">:</span>nb.dag, <span class="kw"><a href="https://rdrr.io/r/base/sort.html">sort</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[<span class="dv">1</span><span class="op">:</span>nb.dag], <span class="dt">type =</span> <span class="st">'n'</span>,<span class="dt">ylab =</span> <span class="st">""</span>,<span class="dt">xlab =</span> <span class="st">"Number of arcs"</span>,<span class="dt">xaxt=</span><span class="st">"n"</span>,<span class="dt">yaxt=</span><span class="st">"n"</span>, <span class="dt">ylim =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">0</span>,<span class="dv">2000</span>))</a>
-<a class="sourceLine" id="cb11-2" data-line-number="2"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">2</span>,<span class="dt">at =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="dv">0</span>, <span class="dv">1000</span>, <span class="dv">2000</span>),<span class="dt">labels =</span> <span class="kw"><a href="https://rdrr.io/r/base/c.html">c</a></span>(<span class="st">"0.0%"</span>,<span class="st">"50%"</span>,<span class="st">"100%"</span>),<span class="dt">col.axis =</span> <span class="st">"#4393C3"</span>)</a>
-<a class="sourceLine" id="cb11-3" data-line-number="3"><span class="kw"><a href="https://rdrr.io/r/graphics/mtext.html">mtext</a></span>(<span class="st">"Occurence of DAGs"</span>, <span class="dt">side=</span><span class="dv">2</span>, <span class="dt">line=</span><span class="dv">2</span>, <span class="dt">col=</span><span class="st">"#4393C3"</span>)</a>
-<a class="sourceLine" id="cb11-4" data-line-number="4"><span class="kw"><a href="https://rdrr.io/r/graphics/rect.html">rect</a></span>(<span class="dv">1</span><span class="op">:</span>nb.dag <span class="op">-</span><span class="st"> </span><span class="fl">.4</span>, <span class="dv">0</span>, <span class="dv">1</span><span class="op">:</span>nb.dag <span class="op">+</span><span class="st"> </span><span class="fl">.4</span>, <span class="kw"><a href="https://rdrr.io/r/base/sort.html">sort</a></span>(tab,<span class="dt">decreasing =</span> <span class="ot">TRUE</span>)[<span class="dv">1</span><span class="op">:</span>nb.dag], <span class="dt">col =</span> <span class="st">'#4393C3'</span>)</a>
-<a class="sourceLine" id="cb11-5" data-line-number="5"><span class="kw"><a href="https://rdrr.io/r/graphics/par.html">par</a></span>(<span class="dt">new =</span> <span class="ot">TRUE</span>)</a>
-<a class="sourceLine" id="cb11-6" data-line-number="6"><span class="kw"><a href="https://rdrr.io/r/graphics/plot.html">plot</a></span>(<span class="dt">x =</span> <span class="dv">1</span><span class="op">:</span>nb.dag,<span class="dt">y =</span> scores.dags,<span class="dt">col=</span><span class="st">"red"</span>, <span class="dt">type =</span> <span class="st">'b'</span>, <span class="dt">lwd=</span><span class="dv">2</span>, <span class="dt">axes =</span> <span class="ot">FALSE</span>, <span class="dt">xlab =</span> <span class="st">""</span>,<span class="dt">ylab=</span><span class="st">""</span>)</a>
-<a class="sourceLine" id="cb11-7" data-line-number="7"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">4</span>, <span class="dt">col.axis =</span> <span class="st">'red'</span>)</a>
-<a class="sourceLine" id="cb11-8" data-line-number="8"><span class="kw"><a href="https://rdrr.io/r/graphics/mtext.html">mtext</a></span>(<span class="st">"DAGs scores"</span>, <span class="dt">side=</span><span class="dv">4</span>, <span class="dt">line=</span><span class="fl">1.5</span>, <span class="dt">col=</span><span class="st">"red"</span>)</a>
-<a class="sourceLine" id="cb11-9" data-line-number="9"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">1</span>, <span class="dt">col.axis =</span> <span class="st">'black'</span>,<span class="dt">at =</span> <span class="dv">1</span><span class="op">:</span>nb.dag,<span class="dt">labels =</span> num.arcs)</a>
-<a class="sourceLine" id="cb11-10" data-line-number="10"><span class="kw"><a href="https://rdrr.io/r/graphics/axis.html">axis</a></span>(<span class="dv">3</span>, <span class="dt">col.axis =</span> <span class="st">'orange'</span>,<span class="dt">at =</span> <span class="dv">1</span><span class="op">:</span>nb.dag,<span class="dt">labels =</span> shd)</a>
-<a class="sourceLine" id="cb11-11" data-line-number="11"><span class="kw"><a href="https://rdrr.io/r/graphics/mtext.html">mtext</a></span>(<span class="st">"Structural Hamming distances"</span>, <span class="dt">side=</span><span class="dv">3</span>, <span class="dt">line=</span><span class="dv">2</span>, <span class="dt">col=</span><span class="st">"orange"</span>)</a></code></pre></div>
+<p>Let us plot the diversity plot, where the x1-axis is the number of
+arcs of each structure, the x2-axis is the structural Hamming distance
+(a proxy for how different two DAGs are), the y1-axis is the occurrence
+of the structures, and the y2-axis is the scores. As one can see, half
+of the posterior distribution is represented by one DAG.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span>, <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">tab</span>,decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">'n'</span>,ylab <span class="op">=</span> <span class="st">""</span>,xlab <span class="op">=</span> <span class="st">"Number of arcs"</span>,xaxt<span class="op">=</span><span class="st">"n"</span>,yaxt<span class="op">=</span><span class="st">"n"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">2000</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">2</span>,at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1000</span>, <span class="fl">2000</span><span class="op">)</span>,labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0.0%"</span>,<span class="st">"50%"</span>,<span class="st">"100%"</span><span class="op">)</span>,col.axis <span class="op">=</span> <span class="st">"#4393C3"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="st">"Occurence of DAGs"</span>, side<span class="op">=</span><span class="fl">2</span>, line<span class="op">=</span><span class="fl">2</span>, col<span class="op">=</span><span class="st">"#4393C3"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/rect.html" class="external-link">rect</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span> <span class="op">-</span> <span class="fl">.4</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span> <span class="op">+</span> <span class="fl">.4</span>, <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">tab</span>,decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span><span class="op">]</span>, col <span class="op">=</span> <span class="st">'#4393C3'</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span>,y <span class="op">=</span> <span class="va">scores.dags</span>,col<span class="op">=</span><span class="st">"red"</span>, type <span class="op">=</span> <span class="st">'b'</span>, lwd<span class="op">=</span><span class="fl">2</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>, xlab <span class="op">=</span> <span class="st">""</span>,ylab<span class="op">=</span><span class="st">""</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">4</span>, col.axis <span class="op">=</span> <span class="st">'red'</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="st">"DAGs scores"</span>, side<span class="op">=</span><span class="fl">4</span>, line<span class="op">=</span><span class="fl">1.5</span>, col<span class="op">=</span><span class="st">"red"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">1</span>, col.axis <span class="op">=</span> <span class="st">'black'</span>,at <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span>,labels <span class="op">=</span> <span class="va">num.arcs</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">3</span>, col.axis <span class="op">=</span> <span class="st">'orange'</span>,at <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">nb.dag</span>,labels <span class="op">=</span> <span class="va">shd</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="st">"Structural Hamming distances"</span>, side<span class="op">=</span><span class="fl">3</span>, line<span class="op">=</span><span class="fl">2</span>, col<span class="op">=</span><span class="st">"orange"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="mcmcabn-advanced_files/figure-html/unnamed-chunk-11-1.png" width="672" style="display: block; margin: auto;"></p>
 </div>
   </div>
 
-  <div class="col-md-3 hidden-xs hidden-sm" id="sidebar">
+  <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
 
-        <div id="tocnav">
-      <h2 class="hasAnchor">
-<a href="#tocnav" class="anchor"></a>Contents</h2>
-      <ul class="nav nav-pills nav-stacked">
-<li>
-<a href="#heating-up-mcmc-chain">Heating-up MCMC chain</a><ul class="nav nav-pills nav-stacked">
-<li><a href="#flate-heating-up">Flate heating up</a></li>
-      <li><a href="#heating-up-scheme">Heating-up scheme</a></li>
-      </ul>
-</li>
-      <li><a href="#visualizing-dags-diversity-landscape">Visualizing DAGs diversity landscape</a></li>
-      </ul>
+        <nav id="toc" data-toggle="toc"><h2 data-toc-skip>Contents</h2>
+    </nav>
 </div>
-      </div>
 
 </div>
 
 
 
       <footer><div class="copyright">
-  <p>Developed by <a href="https://gilleskratzer.netlify.com/">Gilles Kratzer</a>.</p>
+  <p></p>
+<p>Developed by <a href="https://gilleskratzer.netlify.com/" class="external-link">Gilles Kratzer</a>, Annina Cincera.</p>
 </div>
 
 <div class="pkgdown">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/">pkgdown</a> 1.4.1.</p>
+  <p></p>
+<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.0.6.</p>
 </div>
 
       </footer>
@@ -391,6 +426,8 @@
 
   
 
+
+  
 
   </body>
 </html>

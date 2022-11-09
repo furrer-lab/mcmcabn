@@ -36,13 +36,15 @@ ___
 
 ## What's New 
 
-- 08/03/2019 - mcmcabn is available on CRAN (v 0.1)
+- 08/03/2019 - mcmcabn is available on CRAN (v 0.1).
 
 - 18/02/2019 - new pre-print [Is a single unique Bayesian network enough to accurately represent your data?](https://arxiv.org/pdf/1902.06641.pdf) on arXiv
 
-- 01/07/2019 - mcmcabn 0.2 available on CRAN
+- 01/07/2019 - mcmcabn 0.2 available on CRAN.
 
 - 02/03/2020 - mcmcabn 0.3 available on CRAN. New peer reviewed article [Bayesian Network Modeling Applied to Feline Calicivirus Infection Among Cats in Switzerland](https://www.frontiersin.org/articles/10.3389/fvets.2020.00073/full) in Front. Vet. Sci.
+
+- 31/05/2021 - mcmcabn 0.4 available on CRAN. Update mcmcabn for interaction with abn 2.4
 
 ____
 

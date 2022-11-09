@@ -56,8 +56,8 @@ Here the optimal learned score and the maximum possible computed with an exact m
 max(out$scores)
 
 #maximum scoring network using exact search (not MCMC based) 
-dag <- mostprobable(score.cache = bsc.compute.asia)
-fitabn(object = dag,data.df = asia, data.dists = dist.asia)$mlik
+dag <- mostProbable(score.cache = bsc.compute.asia)
+fitAbn(object = dag,data.df = asia, data.dists = dist.asia)$mlik
 ```
 
 Plot of the MCMC run:
@@ -178,7 +178,7 @@ for(i in 1:nb.dag){
 
   dag <- u.list.dag[,,order(tab,decreasing = TRUE)[i]]
   colnames(dag) <- rownames(dag) <- names(dist.asia)
-  fabn <- fitabn(dag.m = (dag),data.df = asia,data.dists = dist.asia,method = "bayes")
+  fabn <- fitAbn(dag= dag,data.df = asia,data.dists = dist.asia,method = "bayes")
   scores.dags[i] <- fabn$mlik
   num.arcs[i] <- sum(dag)
     shd[i] <- compareDag(ref = u.list.dag[,,order(tab,decreasing = TRUE)[1]],u.list.dag[,,order(tab,decreasing = TRUE)[i]])$`Hamming-distance`
