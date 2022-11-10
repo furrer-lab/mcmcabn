@@ -21,7 +21,7 @@ citEntry(entry = "Article",
 )
 
 citEntry(entry = "Manual",
-    title = "mcmcabn: Flexible Implementation of a Structural MCMC Sampler for DAGs}",
+    title = "mcmcabn: Flexible Implementation of a Structural MCMC Sampler for DAGs",
     author = personList(as.person("Gilles Kratzer"), as.person("Reinhard Furrer")),
     year = "2022",
     note = "R package version 0.5",

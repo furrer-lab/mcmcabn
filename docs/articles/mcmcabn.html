@@ -301,7 +301,7 @@ in the network.</li>
 <p>The object <code>mcmc.out</code> is of class <code>mcmcabn</code>. We
 can check that we reach the maximum possible posterior DAG score even
 with a small number of MCMC steps. To do so we use an exact search from
-Koivisto 2004 implemented in <code><a href="https://rdrr.io/pkg/abn/man/abn-deprecated.html" class="external-link">mostprobable()</a></code> from
+Koivisto 2004 implemented in <code><a href="https://rdrr.io/pkg/abn/man/mostprobable.html" class="external-link">mostProbable()</a></code> from
 <code>abn</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#maximum score get from the MCMC sampler</span></span>
@@ -309,10 +309,10 @@ Koivisto 2004 implemented in <code><a href="https://rdrr.io/pkg/abn/man/abn-depr
 <span><span class="co">#&gt; [1] -11151</span></span>
 <span></span>
 <span><span class="co">#maximum scoring network using exact search (not MCMC based) </span></span>
-<span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/abn/man/abn-deprecated.html" class="external-link">mostprobable</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span><span class="op">)</span></span>
+<span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/abn/man/mostprobable.html" class="external-link">mostProbable</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Step1. completed max alpha_i(S) for all i and S</span></span>
 <span><span class="co">#&gt; Total sets g(S) to be evaluated over: 256</span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/abn/man/abn-deprecated.html" class="external-link">fitabn</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">dag</span>,data.df <span class="op">=</span> <span class="va">asia</span>, data.dists <span class="op">=</span> <span class="va">dist.asia</span><span class="op">)</span><span class="op">$</span><span class="va">mlik</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/abn/man/fitabn.html" class="external-link">fitAbn</a></span><span class="op">(</span>object <span class="op">=</span> <span class="va">dag</span>,data.df <span class="op">=</span> <span class="va">asia</span>, data.dists <span class="op">=</span> <span class="va">dist.asia</span><span class="op">)</span><span class="op">$</span><span class="va">mlik</span></span>
 <span><span class="co">#&gt; [1] -11151</span></span></code></pre></div>
 <p>One can plot the output using the <em>plot()</em>. On the graph
 below, one can see the trace plot of the posterior structure score. The
@@ -465,7 +465,7 @@ perspective.</p>
 pre-computed scores<a class="anchor" aria-label="anchor" href="#selecting-the-most-probable-structure-based-on-a-cache-of-pre-computed-scores"></a>
 </h4>
 <p>MCMC over DAGs produces estimates of high scoring structures. The
-actual alternatives are the <code>mostproable()</code> (for exact
+actual alternatives are the <code>mostProable()</code> (for exact
 search) or <code>search.heuristic()</code> (for approximate search) R
 functions in the <code>abn</code> R package, for example. The former
 function performs an exact search, but it is limited to 25 nodes DAGs.

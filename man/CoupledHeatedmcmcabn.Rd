@@ -115,20 +115,20 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 
 data("mcmc_run_asia")
 
-# run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps and 4 chains
+# run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps and 3 chains
 # with a random DAG as starting point
 
 mcmc.out.asia.small1 <- CoupledHeatedmcmcabn(score.cache = bsc.compute.asia,
                          score = "mlik",
                          data.dists = dist.asia,
                          max.parents = 2,
-                         mcmc.scheme = c(150,0,0),
+                         mcmc.scheme = c(100,0,0),
                          seed = 5416,
                          verbose = FALSE,
                          start.dag = "random",
                          prob.rev = 0.03,
                          prob.mbr = 0.03,
-                         prior.choice = 2,heating = 0.,n.chains = 4)
+                         prior.choice = 2,heating = 0.,n.chains = 3)
 
 summary(mcmc.out.asia.small1)
 
@@ -138,7 +138,7 @@ mcmc.out.asia.small2 <- mcmcabn(score.cache = bsc.compute.asia,
                          score = "mlik",
                          data.dists = dist.asia,
                          max.parents = 2,
-                         mcmc.scheme = c(150,0,0),
+                         mcmc.scheme = c(100,0,0),
                          seed = 5416,
                          verbose = FALSE,
                          start.dag = "random",

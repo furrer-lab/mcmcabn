@@ -205,49 +205,49 @@
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"mcmc_run_asia"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps and 4 chains</span></span></span>
+<span class="r-in"><span><span class="co"># run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps and 3 chains</span></span></span>
 <span class="r-in"><span><span class="co"># with a random DAG as starting point</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">mcmc.out.asia.small1</span> <span class="op">&lt;-</span> <span class="fu">CoupledHeatedmcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
 <span class="r-in"><span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">150</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                         seed <span class="op">=</span> <span class="fl">5416</span>,</span></span>
 <span class="r-in"><span>                         verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>                         start.dag <span class="op">=</span> <span class="st">"random"</span>,</span></span>
 <span class="r-in"><span>                         prob.rev <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
 <span class="r-in"><span>                         prob.mbr <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
-<span class="r-in"><span>                         prior.choice <span class="op">=</span> <span class="fl">2</span>,heating <span class="op">=</span> <span class="fl">0.</span>,n.chains <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                         prior.choice <span class="op">=</span> <span class="fl">2</span>,heating <span class="op">=</span> <span class="fl">0.</span>,n.chains <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mcmc.out.asia.small1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MCMC summary:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of burn-in steps: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Number of MCMC steps: 150</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Number of MCMC steps: 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Thinning: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Maximum score: -11165.58</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical mean: -12150.24</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical standard deviation: 1249.642</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Maximum score: -11453.15</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical mean: -12962.68</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical standard deviation: 976.2704</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Quantiles of the posterior network score:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              0.025      0.25       0.5      0.75     0.975</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BN score -15133.32 -12381.79 -11427.72 -11349.67 -11193.12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BN score -15138.65 -13037.96 -12758.51 -12342.61 -11453.15</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Global acceptance rate: 0.2384106</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Global acceptance rate: 0.2277228</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Accepted Rejected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MBR        3        3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MC3       29      107</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> REV        4        5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MBR        2        3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MC3       17       71</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> REV        4        4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Sample size adjusted for autocorrelation: 2.384915</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sample size adjusted for autocorrelation: 2.745735</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Autocorrelations by lag:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     0         1         2         3         4         5         6         7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> acf 1 0.9686974 0.9398645 0.9127743 0.8874106 0.8604369 0.8333551 0.8049958</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> acf 1 0.9011525 0.8378613 0.8062982 0.7586642 0.7281193 0.6796767 0.6111067</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             8         9        10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> acf 0.7767446 0.7479212 0.7124684</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> acf 0.5647702 0.5285593 0.4654614</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># compared to the mcmcabn() function</span></span></span>
 <span class="r-in"><span></span></span>
@@ -255,7 +255,7 @@
 <span class="r-in"><span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">150</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                         mcmc.scheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>,<span class="fl">0</span>,<span class="fl">0</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                         seed <span class="op">=</span> <span class="fl">5416</span>,</span></span>
 <span class="r-in"><span>                         verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span></span>
 <span class="r-in"><span>                         start.dag <span class="op">=</span> <span class="st">"random"</span>,</span></span>
@@ -266,31 +266,31 @@
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mcmc.out.asia.small2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MCMC summary:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of burn-in steps: 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Number of MCMC steps: 150</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Number of MCMC steps: 100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Thinning: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Maximum score: -11429.48</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical mean: -11911.38</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical standard deviation: 1061.452</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical mean: -12139.33</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Empirical standard deviation: 1237.541</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Quantiles of the posterior network score:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              0.025     0.25       0.5      0.75     0.975</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> BN score -15138.65 -11824.2 -11453.04 -11438.08 -11431.33</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              0.025      0.25      0.5      0.75     0.975</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> BN score -15138.65 -11831.39 -11450.5 -11435.24 -11431.33</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Global acceptance rate: 0.3112583</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Global acceptance rate: 0.3366337</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Accepted Rejected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MBR        2        3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> MC3       42      100</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> REV        3        1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MBR        2        2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> MC3       30       64</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> REV        2        1</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Sample size adjusted for autocorrelation: 3.164516</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Sample size adjusted for autocorrelation: 2.139772</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Autocorrelations by lag:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     0         1         2         3         4         5         6         7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> acf 1 0.9586764 0.9173254 0.8744511 0.8315089 0.7829575 0.7266546 0.6703556</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             8         9        10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> acf 0.6123554 0.5543051 0.4910977</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     0        1         2         3         4         5         6         7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> acf 1 0.958097 0.9161638 0.8725497 0.8288543 0.7789693 0.7205306 0.6621019</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             8       9        10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> acf 0.6017963 0.54143 0.4753567</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
