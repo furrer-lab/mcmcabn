@@ -1,32 +1,31 @@
-\name{dist.asia}
+\name{asia}
 \docType{data}
 \alias{dist.asia}
+\alias{asia}
 
-\title{Named list of distributions to analyze asia dataset}
-\description{Named list of distribution to analyze asia dataset.
+\title{The \code{asia} dataset}
+\description{The \code{asia} dataset and named list of distribution to analyze asia dataset.
 }
 
-     \usage{dist.asia}
+\usage{
+asia
+dist.asia}
 
 \format{
-     The dataset contains a list of named distribution used to analyse the asia dataset.
      \itemize{
-     \item \code{dist.asia}: a named list giving the distribution for each node in the network.
-     }}
+     \item \code{asia}: a dataframe with 500 observations and 8 variables.
+     Each variable is encoded as a factor with levels \code{"no"} and \code{"yes"}.
+     \item \code{dist.asia}: a named list giving the distribution for each node in the network (here \code{"binomial"} for all).
+}}
 
 \examples{
+\dontrun{
 ## This data set was generated using the following code:
-data(asia, package='bnlearn') # for the dataset
+data(asia, package = 'bnlearn') # for the dataset
 
 # Renaming columns of the dataset
-colnames(asia) <- c("Asia",
-  "Smoking",
-  "Tuberculosis",
-  "LungCancer",
-  "Bronchitis",
-  "Either",
-  "XRay",
-  "Dyspnea")
+colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer",
+  "Bronchitis", "Either", "XRay", "Dyspnea")
 
 # Defining the distribution list
 dist.asia <- list(Asia = "binomial",
@@ -38,5 +37,5 @@ dist.asia <- list(Asia = "binomial",
             XRay = "binomial",
             Dyspnea = "binomial")
 }
-
+}
 \keyword{datasets}

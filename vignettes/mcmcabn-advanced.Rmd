@@ -1,5 +1,5 @@
 ---
-title: "Advances with Mcmcabn: A Structural Mcmc Sampler for Dags Learned from Observed Systemic Datasets"
+title: "Advances with mcmcabn: A Structural MCMC Sampler for Dags Learned from Observed Systemic Datasets"
 author: "Gilles Kratzer, Reinhard Furrer"
 date: "2019-11-06"
 ---
@@ -31,13 +31,12 @@ Let us examine a first MCMC search (1000 MCMC steps).
 ```{r, eval=TRUE}
 
 # loading libraries
-data(asia, package='bnlearn')
 library(mcmcabn)
 library(abn)
 library(ggplot2)
 
 # MCMC search
-out <- mcmcabn(score.cache = bsc.compute.asia,
+out <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
                          data.dists = dist.asia,
                          max.parents = 2,
@@ -56,7 +55,7 @@ Here the optimal learned score and the maximum possible computed with an exact m
 max(out$scores)
 
 #maximum scoring network using exact search (not MCMC based) 
-dag <- mostProbable(score.cache = bsc.compute.asia)
+dag <- mostProbable(score.cache = abnCache.2par.asia)
 fitAbn(object = dag,data.df = asia, data.dists = dist.asia)$mlik
 ```
 
@@ -83,7 +82,7 @@ Same example as before with heating parameter set up to 0.5
 
 ```{r, eval=TRUE}
 # MCMC search with heating = 0.5 for all moves
-out1 <- mcmcabn(score.cache = bsc.compute.asia,
+out1 <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
                          data.dists = dist.asia,
                          max.parents = 2,
@@ -93,7 +92,7 @@ out1 <- mcmcabn(score.cache = bsc.compute.asia,
                          start.dag = "random",
                          prob.rev = 0.03,
                          prob.mbr = 0.03, 
-                         prior.choice = 1,heating = 0.5)
+                         prior.choice = 1, heating = 0.5)
 
 summary(out1)
 ```
@@ -106,7 +105,7 @@ Another implemented heating-up scheme is by deciding the number of steps during 
 
 ```{r, eval=TRUE}
 # MCMC search with a heating scheme of 200 steps
-out2 <- mcmcabn(score.cache = bsc.compute.asia,
+out2 <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
                          data.dists = dist.asia,
                          max.parents = 2,
@@ -116,7 +115,7 @@ out2 <- mcmcabn(score.cache = bsc.compute.asia,
                          start.dag = "random",
                          prob.rev = 0.03,
                          prob.mbr = 0.03, 
-                         prior.choice = 1,heating = 500)
+                         prior.choice = 1, heating = 500)
 
 summary(out2)
 ```
@@ -126,8 +125,8 @@ The heating parameter in function of the number of steps is:
 ```{r, eval=TRUE}
 
 p.data <- data.frame(x = 1:1501, heating = out2$heating)
-ggplot(data=p.data, aes(x=x, y=heating)) +
-  geom_line(lwd=2)
+ggplot(data = p.data, aes(x = x, y = heating)) +
+  geom_line(lwd = 2)
 
 ```
 Then, at least, the first 500 steps should be considered as the burn-in phase. As one can see below, the MCMC chain moves more easily within structures during this phase. 
@@ -142,11 +141,8 @@ plot(out2)
 The main incentive to perform structural MCMC is the belief that presenting a single best scoring DAG is rudimentary, taking into account the number of possible quasi-equally scoring DAGs at the top of the posterior distribution. The code below allows us to display this diversity.
 
 ```{r}
-#renaming columns of the dataset
-colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
-
 # MCMC search
-out <- mcmcabn(score.cache = bsc.compute.asia,
+out <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
                          data.dists = dist.asia,
                          max.parents = 2,
@@ -159,11 +155,11 @@ out <- mcmcabn(score.cache = bsc.compute.asia,
                          prior.choice = 1, heating = 200)
 
 # unique list of structure
-u.list.dag <- unique.array(x = out$dags,MARGIN = 3)
+u.list.dag <- unique.array(x = out$dags, MARGIN = 3)
 
 # counting occurence of structures
 tab <- apply(X = u.list.dag, MARGIN = 3, FUN = function(x){
-  sum(apply(X = out$dags,MARGIN = 3,FUN = function(y){
+  sum(apply(X = out$dags,MARGIN = 3, FUN = function(y){
     if(identical(x,y)){1}else{0}
   }))
 })
@@ -175,13 +171,13 @@ num.arcs <- vector(length = nb.dag)
 shd <- vector(length = nb.dag)
 
 for(i in 1:nb.dag){
-
   dag <- u.list.dag[,,order(tab,decreasing = TRUE)[i]]
   colnames(dag) <- rownames(dag) <- names(dist.asia)
-  fabn <- fitAbn(dag= dag,data.df = asia,data.dists = dist.asia,method = "bayes")
+  fabn <- fitAbn(dag= dag, data.df = asia, data.dists = dist.asia, method = "bayes")
   scores.dags[i] <- fabn$mlik
   num.arcs[i] <- sum(dag)
-    shd[i] <- compareDag(ref = u.list.dag[,,order(tab,decreasing = TRUE)[1]],u.list.dag[,,order(tab,decreasing = TRUE)[i]])$`Hamming-distance`
+  shd[i] <- compareDag(ref = u.list.dag[,,order(tab, decreasing = TRUE)[1]], 
+            u.list.dag[,,order(tab,decreasing = TRUE)[i]])$`Hamming-distance`
 }
 
 ```
@@ -193,8 +189,9 @@ plot(out)
 Let us plot the diversity plot, where the x1-axis is the number of arcs of each structure, the x2-axis is the structural Hamming distance (a proxy for how different two DAGs are), the y1-axis is the occurrence of the structures, and the y2-axis is the scores. As one can see, half of the posterior distribution is represented by one DAG. 
 
 ```{r}
-plot(1:nb.dag, sort(tab,decreasing = TRUE)[1:nb.dag], type = 'n',ylab = "",xlab = "Number of arcs",xaxt="n",yaxt="n", ylim = c(0,2000))
-axis(2,at = c(0, 1000, 2000),labels = c("0.0%","50%","100%"),col.axis = "#4393C3")
+plot(1:nb.dag, sort(tab,decreasing = TRUE)[1:nb.dag], type = 'n', ylab = "",
+     xlab = "Number of arcs",xaxt="n",yaxt="n", ylim = c(0,2000))
+axis(2,at = c(0, 1000, 2000), labels = c("0.0%","50%","100%"), col.axis = "#4393C3")
 mtext("Occurence of DAGs", side=2, line=2, col="#4393C3")
 rect(1:nb.dag - .4, 0, 1:nb.dag + .4, sort(tab,decreasing = TRUE)[1:nb.dag], col = '#4393C3')
 par(new = TRUE)

@@ -13,3 +13,5 @@
 ^vignettes/mcmcabn-advanced.rmd
 ^.*\.tar.gz$
 ^index.md
+makedata
+paper
