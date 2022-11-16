@@ -68,8 +68,22 @@ save("abnCache.4par.asia","abnCache.2par.asia",
 # for testing only:
 
 plot(density(mcmc.4par.asia$scores))
-lines(density(mcmc.out.asia$scores,bw = 1),col=2)
+lines(density(mcmc.2par.asia$scores), col = 2)
+
+
 
 
 plot(mcmc.4par.asia$scores, type='l', col='gray')
-rug((1:1001)[maxpar==4],side=3)
+#
+{
+  mcmc.4par.asia$dags[,,1] -> tt
+  dimnames(tt) <- list(colnames(asia),colnames(asia))
+tt
+plotAbn(tt, dist.asia)
+rowSums(tt)  # number of parents
+colSums(tt)  # number of desendants
+  }
+
+plot(mcmc.4par.asia$scores, type='l', col='gray')
+maxpar <- apply(mcmc.4par.asia$dags, 3, function(x) max(rowSums(x)))
+rug((1:1001)[maxpar==4], side = 3, col = 2)
