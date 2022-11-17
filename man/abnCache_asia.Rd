@@ -20,16 +20,17 @@ abnCache.4par.asia
      \item \code{abnCache.2par.asia}: list of 14 containing a cache of score with a maximum of two parents per node.
      \item \code{abnCache.4par.asia}: list of 14 containing a cache of score with a maximum of four parents per node.
  }}
- 
+
 \seealso{\code{\link{mcmc.2par.asia}},\code{\link{asia}}}
 \examples{
 ## The object was generated using the following code:
-require("abn") 
+\dontrun{
+require("abn")
 abnCache.2par.asia <- buildScoreCache(data.df = asia,
     data.dists = dist.asia, max.parents = 2)
 
 abnCache.4par.asia <- buildScoreCache(data.df = asia,
     data.dists = dist.asia, max.parents = 4)
-}
+}}
 
 \keyword{datasets}
