@@ -50,7 +50,7 @@ test_that("mc3",{
                   prior.choice = 1,heating = 0.5)
 
   dag <- mostProbable(score.cache = bsc.compute.0,prior.choice = 1)
-  expect_equal(max(mc3.out$scores),fitAbn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik)
+  expect_equal(max(mc3.out$scores),fitAbn(object = dag)$mlik)
 
   mc3.out <- mcmcabn(score.cache = bsc.compute.0,
                      score = "mlik",
@@ -65,7 +65,7 @@ test_that("mc3",{
                      prior.choice = 2)
 
   dag <- mostProbable(score.cache = bsc.compute.0,prior.choice = 2)
-  expect_equal(max(mc3.out$scores),fitAbn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik, tol=0.0001)
+  expect_equal(max(mc3.out$scores),fitAbn(object = dag)$mlik, tol=0.0001)
 
   #test influence of user define prior
   data.param.eq <- matrix(data = 0,nrow = 5,ncol = 5)
@@ -134,7 +134,7 @@ test_that("REV",{
                      prior.choice = 1)
 
   dag <- mostProbable(score.cache = bsc.compute.0,prior.choice = 1)
-  expect_equal(max(mc3.out$scores),fitAbn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik)
+  expect_equal(max(mc3.out$scores),fitAbn(object = dag)$mlik)
 
   expect_silent(a<-mcmcabn(score.cache = bsc.compute.0,
                         score = "mlik",
@@ -213,7 +213,7 @@ test_that("MBR",{
                      prior.choice = 2)
 
   dag <- mostProbable(score.cache = bsc.compute.0,prior.choice = 1)
-  expect_equal(max(mc3.out$scores),fitAbn(object = dag,data.df = out.sim.0,data.dists = dist)$mlik)
+  expect_equal(max(mc3.out$scores),fitAbn(object = dag)$mlik)
 
   expect_silent(mcmcabn(score.cache = bsc.compute.0,
                         score = "mlik",
@@ -364,7 +364,7 @@ test_that("mcmcabn",{
 
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.asia)
-  expect_equal(max(mcmc.out.asia$scores),fitAbn(object = dag,data.df = asia,data.dists = dist.asia)$mlik)
+  expect_equal(max(mcmc.out.asia$scores),fitAbn(object = dag)$mlik)
 
   mcmc.out.asia <- mcmcabn(score.cache = bsc.compute.asia,
                            score = "mlik",
@@ -378,7 +378,7 @@ test_that("mcmcabn",{
                            prob.mbr = 0.2,
                            prior.choice = 1,heating = 0.7)
 
-  expect_equal(max(mcmc.out.asia$scores),fitAbn(object = dag,data.df = asia,data.dists = dist.asia)$mlik)
+  expect_equal(max(mcmc.out.asia$scores),fitAbn(object = dag)$mlik)
 
   ## marks datasets
 
@@ -413,7 +413,7 @@ test_that("mcmcabn",{
 
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.marks)
-  expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag,data.df = marks,data.dists = dist.marks)$mlik)
+  expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag)$mlik)
 
   ##tests
   #data(gaussian.test)
@@ -449,7 +449,7 @@ test_that("mcmcabn",{
 
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.gaussian.test)
-  expect_equal(max(mcmc.out.gaussian.test$scores),fitAbn(object = dag,data.df = gaussian.test,data.dists = dist.gaussian.test)$mlik, tol=10)
+  expect_equal(max(mcmc.out.gaussian.test$scores),fitAbn(object = dag)$mlik, tol=10)
 
   })
 
@@ -525,7 +525,7 @@ mcmc.out.asia <- CoupledHeatedmcmcabn(score.cache = bsc.compute.asia,
 
 #maximum scoring network using exact search (not MCMC based)
 dag <- mostProbable(score.cache = bsc.compute.asia)
-expect_equal(max(mcmc.out.asia$score.coupled),fitAbn(object = dag,data.df = asia,data.dists = dist.asia)$mlik, tol=5)
+expect_equal(max(mcmc.out.asia$score.coupled),fitAbn(object = dag)$mlik, tol=5)
 
 
 dist.marks <- list(MECH = "gaussian",
@@ -556,7 +556,7 @@ mcmc.out.marks <- CoupledHeatedmcmcabn(score.cache = bsc.compute.marks,
 
 #maximum scoring network using exact search (not MCMC based)
 dag <- mostProbable(score.cache = bsc.compute.marks)
-expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag,data.df = marks,data.dists = dist.marks)$mlik, tol = 0.5)
+expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag)$mlik, tol = 0.5)
 
 })
 

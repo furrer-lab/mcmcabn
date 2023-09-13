@@ -15,7 +15,7 @@ Depends: R (>= 3.5.0)
 License: GPL-3
 Encoding: UTF-8
 LazyData: true
-Imports: abn, coda, gRbase, ggplot2, cowplot, ggpubr
+Imports: abn (>= 3.0.0), coda, gRbase, ggplot2, cowplot, ggpubr
 Suggests: bnlearn, knitr, rmarkdown, ggdag, testthat
 VignetteBuilder: knitr
 URL: https://www.math.uzh.ch/pages/mcmcabn/
