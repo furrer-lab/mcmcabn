@@ -13,6 +13,47 @@ data(asia, package='bnlearn')
 data(marks, package='bnlearn')
 data(gaussian.test, package='bnlearn')
 
+
+patchSimulateAbn <- function(data.dists, data.param, data.param.var=NULL) {
+  eps <- 1e-12
+
+  adj <- abs(data.param) > 1e-12
+  diag(adj) <- 0
+
+  nnames <- names(data.dists)
+  lnames <- length(data.dists)
+  out <- list()
+  out$abnDag <- createAbnDag(adj, data.dists=data.dists)
+
+  if (is.null(data.param.var)) {
+    out$mse <- rep(1, lnames)
+  } else {
+     out$mse <- diag(data.param)
+  }
+  names(out$mse) <- nnames
+
+  out$coef <- list()
+  for (i in 1:lnames) {
+    tmpn <- paste0(nnames[i],"|intercept")
+    tmpv <- data.param[i,i]
+    for (j in 1:lnames) {
+      if ((i != j) && (abs(data.param[i,j]) > eps)) {
+        tmpn <- c(tmpn, nnames[j])
+        tmpv <- c(tmpv, data.param[i,j])
+      }
+    }
+    dim(tmpv) <- c(1,length(tmpv))
+    colnames(tmpv) <- tmpn
+    out$coef[[i]] <- tmpv
+  }
+  names(out$coef) <- names(data.dists)
+
+  out$group.var <- NULL
+
+  class(out) <- "abnFit"
+  out
+}
+
 ##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ##General tests
 ##~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -33,7 +74,10 @@ test_that("mc3",{
   diag(data.param)<-0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
-  out.sim.0 <- simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132,verbose = FALSE)
+#  out.sim.0 <- simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132,verbose = FALSE)
+
+  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4*data.param)
+  out.sim.0 <- simulateAbn(object = object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L)
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
 
@@ -117,7 +161,8 @@ test_that("REV",{
   diag(data.param)<-0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
-  out.sim.0 <- invisible(simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132))
+  object <- patchSimulateAbn(data.dists = dist,data.param = 0.4*data.param)
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
 
@@ -159,9 +204,10 @@ test_that("REV",{
   diag(data.param) <- 1
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
-  out.sim.0 <- invisible(simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 10,data.param = 0.4*data.param, simulate = TRUE,seed = 132))
+  object <- patchSimulateAbn(data.dists = dist,data.param = 0.4*data.param)
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 10L, seed = 132L))
 
-  bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
+  bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 2)
 
   #
   start.m <- matrix(data = c(0,0,0,1,0,0,0,0,0),nrow = 3L,ncol = 3L,byrow = TRUE)
@@ -196,7 +242,8 @@ test_that("MBR",{
   diag(data.param)<-0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
-  out.sim.0 <- invisible(simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132))
+  object <- patchSimulateAbn(data.dists = dist,data.param = 0.4*data.param)
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 3)
 
@@ -240,7 +287,8 @@ test_that("mcmcabn",{
   data.param.0 <- matrix(data = c(0,0,1,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1),nrow = 5L,ncol = 5L,byrow = T)
   colnames(data.param.0) <- rownames(data.param.0) <- names(dist)
 
-  out.sim.0 <- invisible(simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 20,n.thin = 1,n.iter = 100,data.param = data.param.0, simulate = TRUE,seed = 132))
+  object <- patchSimulateAbn(data.dists = dist,data.param = data.param.0)
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 20L, n.thin = 1L, n.iter = 100L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 2)
 
