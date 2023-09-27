@@ -4,7 +4,6 @@ mcmcabn is made of more than 15'000 lines of code which are not bug free! So use
 
 ## Installation
 
-
 CRAN: https://CRAN.R-project.org/package=mcmcabn
 Website: https://www.math.uzh.ch/pages/mcmcabn/
 

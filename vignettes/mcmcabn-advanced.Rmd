@@ -56,7 +56,7 @@ max(out$scores)
 
 #maximum scoring network using exact search (not MCMC based) 
 dag <- mostProbable(score.cache = abnCache.2par.asia)
-fitAbn(object = dag,data.df = asia, data.dists = dist.asia)$mlik
+fitAbn(object = dag)$mlik
 ```
 
 Plot of the MCMC run:
@@ -173,6 +173,7 @@ shd <- vector(length = nb.dag)
 for(i in 1:nb.dag){
   dag <- u.list.dag[,,order(tab,decreasing = TRUE)[i]]
   colnames(dag) <- rownames(dag) <- names(dist.asia)
+  colnames(asia) <- colnames(dag)
   fabn <- fitAbn(dag= dag, data.df = asia, data.dists = dist.asia, method = "bayes")
   scores.dags[i] <- fabn$mlik
   num.arcs[i] <- sum(dag)

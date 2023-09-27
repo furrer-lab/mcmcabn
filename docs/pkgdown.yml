@@ -1,10 +1,10 @@
-pandoc: 2.17.1.1
-pkgdown: 2.0.6
+pandoc: '2.18'
+pkgdown: 2.0.7
 pkgdown_sha: ~
 articles:
   mcmcabn-advanced: mcmcabn-advanced.html
   mcmcabn: mcmcabn.html
-last_built: 2022-11-10T11:10Z
+last_built: 2023-09-27T08:32Z
 urls:
   reference: https://www.math.uzh.ch/pages/mcmcabn/reference
   article: https://www.math.uzh.ch/pages/mcmcabn/articles

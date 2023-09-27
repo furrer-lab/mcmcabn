@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">mcmcabn</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6</span>
       </span>
     </div>
 
@@ -107,7 +107,7 @@
     <div id="arguments">
     <h2>Arguments</h2>
     <dl><dt>score.cache</dt>
-<dd><p>output from buildScoreCache from the <code>abn</code> R package.</p></dd>
+<dd><p>output from <a href="https://rdrr.io/pkg/abn/man/buildScoreCache.html" class="external-link">buildScoreCache</a> from the <code>abn</code> R package.</p></dd>
 
   <dt>score</dt>
 <dd><p>character giving which network score should be used to sample the DAGs landscape.</p></dd>
@@ -153,7 +153,7 @@
     <h2>Details</h2>
     <p>The procedure runs a structural Monte Carlo Markov Chain Model Choice (MC)^3 to find the most probable posterior network (DAG). The default algorithm is based on three MCMC moves: edge addition, edge deletion, and edge reversal. This algorithm is known as the (MC)^3. It is known to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then large scale MCMC moves are implemented. The user can set the relative frequencies. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children and fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The REV move sample globally a new set of parents. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.</p>
 <p>The classical (MC)^3 is unbiased but inefficient in mixing. The two radical MCMC alternative moves are known to accelerate mixing without introducing biases. Those MCMC moves are computationally expensive. Then low frequencies are advised. The REV move is not necessarily ergotic, then it should not be used alone.</p>
-<p>The parameter <code>start.dag</code> can be: <code>"random"</code>, <code>"hc"</code> or user defined. If user select <code>"random"</code> then a random valid DAG is selected. The routine used favourise low density structure. If <code>"hc"</code> (for Hill-climber: searchHeuristic then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
+<p>The parameter <code>start.dag</code> can be: <code>"random"</code>, <code>"hc"</code> or user defined. If user select <code>"random"</code> then a random valid DAG is selected. The routine used favourise low density structure. If <code>"hc"</code> (for Hill-climber: <a href="https://rdrr.io/pkg/abn/man/searchHeuristic.html" class="external-link">searchHeuristic</a> then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
 <p>The parameter <code>prior.choice</code> determines the prior used within each node for a given choice of parent combination. In Koivisto and Sood (2004) p.554, a form of prior is used, which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favors parent combinations with either very low or very high cardinality, which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When <code>prior.choice=1</code> an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user-defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyperparameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
 <p>MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn-in phase length (i.e. throwing away first MCMC iterations) should be adequately chosen.</p>
 <p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either <code>"poisson"</code>, <code>"binomial"</code>, or <code>"gaussian"</code>.</p>
@@ -196,12 +196,11 @@
 <span class="r-in"><span><span class="co"># no burn-in (usually not recommended,</span></span></span>
 <span class="r-in"><span><span class="co"># even if not supported by any theoretical arguments)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"mcmc_run_asia"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Let us run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps</span></span></span>
 <span class="r-in"><span><span class="co"># with a random DAG as starting point</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
+<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">abnCache.2par.asia</span>,</span></span>
 <span class="r-in"><span>                  score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                  data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                  max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
@@ -240,9 +239,8 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span>             8         9        10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> acf 0.2743514 0.2036494 0.1340075</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Soly with MC3 moves</span></span></span>
-<span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
+<span class="r-in"><span><span class="co"># Soly with MC3 moves:</span></span></span>
+<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">abnCache.2par.asia</span>,</span></span>
 <span class="r-in"><span>                  score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                  data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                  max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
@@ -293,8 +291,8 @@
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">startDag</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">startDag</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dist.asia</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Additionally, let us use the non informative prior</span></span></span>
-<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
+<span class="r-in"><span><span class="co"># Additionally, let us use the non informative prior:</span></span></span>
+<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">abnCache.2par.asia</span>,</span></span>
 <span class="r-in"><span>                  score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                  data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                  max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
@@ -333,7 +331,7 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span>             8         9        10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> acf 0.3798302 0.2986402 0.2168193</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># let us define our very own prior</span></span></span>
+<span class="r-in"><span><span class="co"># Let us define our very own prior</span></span></span>
 <span class="r-in"><span><span class="co"># we know that there should be a link between Smoking and LungCancer nodes</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># uninformative prior matrix</span></span></span>
@@ -343,7 +341,7 @@
 <span class="r-in"><span><span class="co"># parent = smoking; child = LungCancer</span></span></span>
 <span class="r-in"><span><span class="va">priorDag</span><span class="op">[</span><span class="st">"LungCancer"</span>,<span class="st">"Smoking"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
+<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">abnCache.2par.asia</span>,</span></span>
 <span class="r-in"><span>                               score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                               data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                               max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
@@ -383,10 +381,10 @@
 <span class="r-out co"><span class="r-pr">#&gt;</span>             8         9        10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> acf 0.3798302 0.2986402 0.2168193</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># let us improve the convergence rate. The 20 first MCMC moves are performed with an</span></span></span>
+<span class="r-in"><span><span class="co"># Let us improve the convergence rate. The 20 first MCMC moves are performed with an</span></span></span>
 <span class="r-in"><span><span class="co"># heating parameter different than one, afterward, heating is set up to one.</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
+<span class="r-in"><span><span class="va">mcmc.out.asia.small</span> <span class="op">&lt;-</span> <span class="fu">mcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">abnCache.2par.asia</span>,</span></span>
 <span class="r-in"><span>                  score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                  data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                  max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
@@ -441,7 +439,7 @@
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.0.6.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.0.7.</p>
 </div>
 
       </footer></div>

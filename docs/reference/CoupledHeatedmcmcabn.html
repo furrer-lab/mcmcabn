@@ -17,7 +17,7 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">mcmcabn</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.5</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">0.6</span>
       </span>
     </div>
 
@@ -108,12 +108,12 @@
     <div id="arguments">
     <h2>Arguments</h2>
     <dl><dt>score.cache</dt>
-<dd><p>output from buildScoreCache from the <code>abn</code> R package.</p></dd>
+<dd><p>output from <a href="https://rdrr.io/pkg/abn/man/buildScoreCache.html" class="external-link">buildScoreCache</a> from the <code>abn</code> R package.</p></dd>
 
   <dt>score</dt>
 <dd><p>character giving which network score should be used to sample the DAGs landscape.</p></dd>
 
-<dt>data.dists</dt>
+  <dt>data.dists</dt>
 <dd><p>a named list giving the distribution for each node in the network, see details.</p></dd>
 
   <dt>max.parents</dt>
@@ -122,10 +122,10 @@
   <dt>mcmc.scheme</dt>
 <dd><p>a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn-in phase.</p></dd>
 
-<dt>seed</dt>
+  <dt>seed</dt>
 <dd><p>a non-negative integer which sets the seed.</p></dd>
 
-<dt>verbose</dt>
+  <dt>verbose</dt>
 <dd><p>extra output, see output for details.</p></dd>
 
   <dt>start.dag</dt>
@@ -160,7 +160,7 @@
 <p>The parallel tempering scheme has been proposed by (Geyer, 1991). The idea is to run multiple MCMC chains at different temperatures. This will flatten the posterior probability distribution and then making jumps across low probability regions more probable. At each iteration, a swap between two randomly chosen chains is evaluated through a Metropolis like probability. The temperature is sequentially increased in the chains following</p>
 
 
-<p>The parameter <code>start.dag</code> can be: <code>"random"</code>, <code>"hc"</code> or user defined. If user select <code>"random"</code> then a random valid DAG is selected. The routine used favourise low density structure. If <code>"hc"</code> (for Hill-climber: searchHeuristic then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
+<p>The parameter <code>start.dag</code> can be: <code>"random"</code>, <code>"hc"</code> or user defined. If user select <code>"random"</code> then a random valid DAG is selected. The routine used favourise low density structure. If <code>"hc"</code> (for Hill-climber: <a href="https://rdrr.io/pkg/abn/man/searchHeuristic.html" class="external-link">searchHeuristic</a> then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones. The DAG should be valid (i.e. acyclic).</p>
 <p>The parameter <code>prior.choice</code> determines the prior used within each node for a given choice of parent combination. In Koivisto and Sood (2004) p.554, a form of prior is used, which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favors parent combinations with either very low or very high cardinality, which may not be appropriate. This prior is used when <code>prior.choice=2</code>. When <code>prior.choice=1</code> an uninformative prior is used where parent combinations of all cardinalities are equally likely. When <code>prior.choice=3</code> a user-defined prior is used, defined by <code>prior.dag</code>. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyperparameter defining the global user belief in the prior is given by <code>prior.lambda</code>.</p>
 <p>MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn-in phase length (i.e., throwing away first MCMC iterations) should be adequately chosen.</p>
 <p>The argument <code>data.dists</code> must be a list with named arguments, one for each of the variables in <code>data.df</code>, where each entry is either <code>"poisson"</code>, <code>"binomial"</code>, or <code>"gaussian"</code>.</p>
@@ -203,12 +203,11 @@
 <span class="r-in"><span><span class="co"># no burn-in (usually not recommended,</span></span></span>
 <span class="r-in"><span><span class="co"># even if not supported by any theoretical arguments)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"mcmc_run_asia"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps and 3 chains</span></span></span>
 <span class="r-in"><span><span class="co"># with a random DAG as starting point</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mcmc.out.asia.small1</span> <span class="op">&lt;-</span> <span class="fu">CoupledHeatedmcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
+<span class="r-in"><span><span class="va">mcmc.2par.asia.small1</span> <span class="op">&lt;-</span> <span class="fu">CoupledHeatedmcmcabn</span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">abnCache.2par.asia</span>,</span></span>
 <span class="r-in"><span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
@@ -220,7 +219,7 @@
 <span class="r-in"><span>                         prob.mbr <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
 <span class="r-in"><span>                         prior.choice <span class="op">=</span> <span class="fl">2</span>,heating <span class="op">=</span> <span class="fl">0.</span>,n.chains <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mcmc.out.asia.small1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mcmc.2par.asia.small1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MCMC summary:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of burn-in steps: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of MCMC steps: 100</span>
@@ -251,7 +250,7 @@
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># compared to the mcmcabn() function</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mcmc.out.asia.small2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mcmc.html">mcmcabn</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">bsc.compute.asia</span>,</span></span>
+<span class="r-in"><span><span class="va">mcmc.2par.asia.small2</span> <span class="op">&lt;-</span> <span class="fu"><a href="mcmc.html">mcmcabn</a></span><span class="op">(</span>score.cache <span class="op">=</span> <span class="va">abnCache.2par.asia</span>,</span></span>
 <span class="r-in"><span>                         score <span class="op">=</span> <span class="st">"mlik"</span>,</span></span>
 <span class="r-in"><span>                         data.dists <span class="op">=</span> <span class="va">dist.asia</span>,</span></span>
 <span class="r-in"><span>                         max.parents <span class="op">=</span> <span class="fl">2</span>,</span></span>
@@ -263,7 +262,7 @@
 <span class="r-in"><span>                         prob.mbr <span class="op">=</span> <span class="fl">0.03</span>,</span></span>
 <span class="r-in"><span>                         prior.choice <span class="op">=</span> <span class="fl">2</span>,heating <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mcmc.out.asia.small2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mcmc.2par.asia.small2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MCMC summary:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of burn-in steps: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Number of MCMC steps: 100</span>
@@ -306,7 +305,7 @@
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.0.6.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.0.7.</p>
 </div>
 
       </footer></div>
