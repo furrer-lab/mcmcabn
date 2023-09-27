@@ -19,3 +19,7 @@
 ## mcmcabn 0.5:
 
 * change of maintainer 
+
+## mcmcabn 0.6:
+
+* update to be in line with abn 3.0.0
