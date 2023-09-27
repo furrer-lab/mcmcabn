@@ -54,7 +54,7 @@ We first illustrate the package with a simple example. Then some more technical 
 
 # Simple *mcmcabn* example
 
-The package is available on [CRAN](https://CRAN.R-project.org/package=mcmcabn) and can be installed directly in R. However it needs two R packages: [abn](https://CRAN.R-project.org/package=abn) and [gRbase](https://CRAN.R-project.org/package=gRbase) that requires libraries not stored on [CRAN](https://cran.r-project.org/) but on [bioconductor](http://www.bioconductor.org/). Hence those two packages **must** be installed **before** installing `mcmcabn`:
+The package is available on [CRAN](https://CRAN.R-project.org/package=mcmcabn) and can be installed directly in R. However it needs two R packages: [abn](https://CRAN.R-project.org/package=abn) and [gRbase](https://CRAN.R-project.org/package=gRbase) that requires libraries not stored on [CRAN](https://cran.r-project.org/) but on [bioconductor](https://www.bioconductor.org/). Hence those two packages **must** be installed **before** installing `mcmcabn`:
 
 
 ```{r,eval=FALSE}
