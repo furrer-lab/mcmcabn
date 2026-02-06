@@ -1,0 +1,34 @@
+title: mcmcabn
+url: https://www.math.uzh.ch/pages/mcmcabn/
+
+authors:
+  Gilles Kratzer:
+    href: "https://gilleskratzer.netlify.com/"
+  Reinhard Furrer:
+    href: "https://user.math.uzh.ch/furrer/"
+
+navbar:
+  type: inverse
+  left:
+    - icon: fa-home
+      href: index.html
+    - text: "Vignette"
+      href: articles/mcmcabn.html
+    - text: "Articles"
+      menu:
+      - text: 'mcmcabn advanced methods'
+        href: articles/mcmcabn-advanced.html
+    - icon: fa-newspaper-o
+      text: "news"
+      href: news/index.html
+    - icon: fa-file-code-o
+      text: "functions"
+      href: reference/index.html
+  right:
+    - icon: fa-gitlab fa-lg
+      text: "gitlab"
+      href: https://git.math.uzh.ch/gkratz/mcmcabn
+    - icon: fa-lg fa-twitter
+      text: "twitter"
+      href: http://twitter.com/GillesKratzer
+

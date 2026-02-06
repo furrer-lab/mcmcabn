@@ -1,0 +1,26 @@
+export(mcmcabn,
+CoupledHeatedmcmcabn,
+query,
+plot.mcmcabn,
+summary.mcmcabn,
+print.summary.mcmcabn,
+print.mcmcabn
+)
+
+       importFrom(gRbase, topoSortMAT)
+       import(ggplot2)
+       importFrom(coda,effectiveSize)
+       import(abn)
+       importFrom(ggpubr, theme_pubr)
+       importFrom(cowplot, ggdraw, axis_canvas, insert_yaxis_grob)
+       importFrom(graphics, plot)
+importFrom("stats", "runif", "as.formula", "dist", "quantile", "sd",
+           "rbinom", "acf")
+
+#methods for class mcmcabn
+S3method(plot, mcmcabn)
+S3method(summary, mcmcabn)
+S3method(print, mcmcabn)
+
+#method for class summary.mcmcabn
+S3method(print, summary.mcmcabn)

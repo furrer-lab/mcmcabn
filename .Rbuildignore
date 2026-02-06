@@ -1,0 +1,17 @@
+^Meta$
+^doc$
+^docs$
+^_pkgdown\.yml$
+^.*\.Rproj$
+^\.Rproj\.user$
+^README.Rmd$
+^\.gitlab-ci\.yml$
+^NEWS.md$
+^README.md$
+^model.bug$
+^tests/model.bug$
+^vignettes/mcmcabn-advanced.rmd
+^.*\.tar.gz$
+^index.md
+makedata
+paper
