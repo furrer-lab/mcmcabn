@@ -165,7 +165,7 @@ formula.mcmcabn <- function(f, name) {
             for (j in 1:length(tmp.p.p.1[[1]])) {
                 for (k in 1:length(tmp.p.p.2[[1]])) {
                   ## update of matrix
-                  out[grep(tmp.p.p.1[[1]][j], name), grep(tmp.p.p.2[[1]][k], name)] <- 1
+                  out[match(tmp.p.p.1[[1]][j], name), match(tmp.p.p.2[[1]][k], name)] <- 1
 
                 }
             }

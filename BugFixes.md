@@ -6,6 +6,7 @@ Each entry: the bug, why it is a bug, and the fix.
 |---|------|-----|-----|
 | 1 | `.tests.mcmcabn()` (`R/mcmcabn-utiles.R`) | Checks `prob.rev > 1 && prob.rev < 0` (same for `prob.mbr`) can never be TRUE; `heating = 0` is accepted. | Use `||`; require scalar numerics; add `prob.rev + prob.mbr <= 1`; require `heating > 0`. |
 | 2 | `range01()` (`R/mcmcabn-utiles.R`) | Tied candidate scores give weights `0,0` or `NaN`, so `sample()` errors in REV/MBR. | Return uniform weights when all values are tied. |
+| 3 | `formula.mcmcabn()` (`R/mcmcabn-utiles.R`) | Variables located with `grep()`: partial/regex match, so `~X\|Z` also sets `XRay <- Z`. | Exact lookup with `match()`. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -36,3 +37,17 @@ occur e.g. with equivalent parent sets or rounded/user-supplied scores, and abor
 `(x - min(x)) / (max(x) - min(x))` for every length (the 2-candidate case is just a rescaling
 of the old weights, so the sampled distribution is unchanged). Whether these linear weights
 are the right proposal at all is addressed later together with the REV/MBR acceptance ratios.
+
+## 3. Partial name matching in the query formula parser
+
+**Bug.** `formula.mcmcabn()` (used by `query()`) fills the query matrix with
+`out[grep(child, name), grep(parent, name)] <- 1`.
+
+**Why it is a bug.** `grep()` does regular-expression *substring* matching, so a variable
+name that is contained in another one selects both. With variables `X`, `XRay`, `Z`, the query
+`~ X|Z` marks both `X <- Z` and `XRay <- Z`, and `query()` then returns the probability of a
+different (larger) set of arcs than requested. Names containing regex metacharacters can
+match arbitrary other names as well.
+
+**Fix.** Use exact lookup `match(child, name)` / `match(parent, name)`. The tokens have already
+been validated against `name` earlier in the function, so `match()` always finds them.
