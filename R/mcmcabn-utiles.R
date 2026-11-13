@@ -256,3 +256,17 @@ score.dag <- function(dag,bsc.score,sc){
 ##-------------------------------------------------------------------------
 
 exponent <- function(a, pow) (abs(a)^pow)*sign(a)
+
+##-------------------------------------------------------------------------
+## log structural prior of a DAG (up to a constant)
+##   prior.choice 1: uniform
+##   prior.choice 2: Koivisto & Sood (2004), prod_i 1 / choose(n.var - 1, |pa_i|)
+##   prior.choice 3: user prior, exp(-prior.lambda * sum |G - prior.dag|)
+##-------------------------------------------------------------------------
+
+log.prior.dag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
+    switch(as.character(prior.choice),
+           "1" = 0,
+           "2" = -sum(lchoose(nrow(dag) - 1, rowSums(dag))),
+           "3" = -prior.lambda * sum(abs(dag - prior.dag)))
+}

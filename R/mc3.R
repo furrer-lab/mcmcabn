@@ -116,41 +116,22 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
         n.Gprime <- length(neighbours.list.gprime)
 
-        ## prior computation
-        prior.G <- prior.Gprime <- 1
-        score.G <- score.Gprime <- 0
+        ## log scores and log structural priors
+        score.G <- score.dag(dag.tmp, score.cache, sc)
+        score.Gprime <- score.dag(dag.gprime, score.cache, sc)
 
-        # user prior
-        if (prior.choice == 3) {
-            prior.G <- exp(-prior.lambda * sum(abs(dag.tmp - prior.dag)))
-            prior.Gprime <- exp(-prior.lambda * sum(abs(dag.gprime - prior.dag)))
-        }
+        log.prior.G <- log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)
+        log.prior.Gprime <- log.prior.dag(dag.gprime, prior.choice, prior.lambda, prior.dag)
 
-        for (a in 1:n.var) {
-            # Koivisto priors
-            if (prior.choice == 2) {
-                prior.G <- prod(1/choose(n = (n.var - 1), k = sum(dag.tmp[a, ])), prior.G)
-                prior.Gprime <- prod(1/choose(n = (n.var - 1), k = sum(dag.gprime[a, ])), prior.Gprime)
-            }
+        ## Metropolis-Hastings: target (p(D|G) p(G))^heating, proposal ratio n.G / n.Gprime
+        log.alpha <- heating * ((score.Gprime - score.G) + (log.prior.Gprime - log.prior.G)) +
+            log(n.G) - log(n.Gprime)
 
-            sc.tmp <- sc[score.cache$children == a,,drop = FALSE]
-            score.G <- sum(min(sc.tmp[(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag.tmp[a,
-                ])))), n.var + 1]), score.G)
-            score.Gprime <- sum(min(sc.tmp[(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag.gprime[a,
-                ])))), n.var + 1]), score.Gprime)
-        }
-
-
-        score.Gprime.scaled <- score.dag(dag.gprime,score.cache,sc)
-        score.G.scaled <- score.dag(dag.tmp,score.cache,sc)
-
-        alpha <- min(exp( (score.Gprime.scaled - score.G.scaled) * (n.G/n.Gprime) * (prior.Gprime/prior.G)), 1)
-
-        if(!is.numeric(alpha) | is.nan(alpha)) alpha <- 0
+        alpha <- if (is.na(log.alpha)) 0 else exp(min(0, log.alpha))
 
         score <- score.G
 
-        if (!is.null(dag.gprime) && runif(1)<exponent(alpha,heating)) {
+        if (!is.null(dag.gprime) && runif(1) < alpha) {
             dag.tmp <- dag.gprime
             score <- score.Gprime
             rejection <- 0

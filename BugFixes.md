@@ -13,6 +13,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 7 | `plot.mcmcabn()` (`R/plot-mcmcabn.R`) | Uses deprecated `aes_string()`; max-score label is a `geom_text()` with constant aesthetics, drawn once per sample (1001x) and clipped. | Use `aes()` with `.data`, `annotate()` for the label (left-aligned), `cummax()`. |
 | 8 | `MC3()` reversal (`R/mc3.R`) | Arc reversal requires `retain[a,b]` to be TRUE, i.e. only *retained* arcs may be reversed; without constraints MC3 never proposes a reversal. | `retain[a,b] != 1`. |
 | 9 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance has the sign of the score difference inverted (and overflows to NaN); in burn-in the 'swap' copies one chain over the other. | `min(1, exp((beta1 - beta2)(s2 - s1)))` on log scale in `.swap.alpha()`; real exchange in burn-in. |
+| 10 | `MC3()` acceptance (`R/mc3.R`) | `alpha = min(1, exp((s' - s) * n.G/n.G' * prior'/prior))`: proposal and prior ratios multiply the log-score difference inside `exp()`; prior computed as an underflowing product; heating applied to the proposal ratio too. | `log alpha = heating * (dlogscore + dlogprior) + log(n.G/n.G')`; new `log.prior.dag()`. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -171,3 +172,30 @@ scale; burn-in performs a true exchange; conversion to `data.frame` once after t
 Check on `abnCache.2par.asia` (4 chains, heating 5, 3 seeds): before, the cold chain had the
 *lowest* mean score of all chains (e.g. -11344 vs -11176 for the hottest); after, chain means
 decrease from cold to hot as expected and the cold chain reaches the exact optimum -11151.13.
+
+## 10. MC3 Metropolis-Hastings acceptance probability
+
+**Bug.** `alpha <- min(exp((score.Gprime - score.G) * (n.G/n.Gprime) * (prior.Gprime/prior.G)), 1)`,
+then accept if `runif(1) < alpha^heating`. The Koivisto prior is computed as a product of
+`1/choose(n.var - 1, |pa|)` terms; the score loop duplicates `score.dag()`.
+
+**Why it is a bug.** The Metropolis-Hastings acceptance probability for target
+`pi(G) = p(D | G) p(G)` is
+`min(1, exp(s' - s) * p(G')/p(G) * q(G' -> G)/q(G -> G'))`, i.e. the proposal and prior
+ratios *multiply* the likelihood ratio. The code puts them into the exponent, multiplying the
+*log*-score difference. With log-score differences of tens or hundreds this changes the
+acceptance probability by many orders of magnitude, e.g. a prior ratio of 2 doubles the
+log-likelihood difference instead of doubling the probability; a prior/proposal ratio smaller
+than one makes a worse DAG *more* likely to be accepted. The chain therefore does not sample
+from the posterior. Tempering (`heating`) should flatten the target, `pi(G)^heating`, but
+raising the whole acceptance probability to `heating` also tempers the proposal ratio.
+Products of many `1/choose()` terms can underflow for large networks.
+
+**Fix.** Work on the log scale:
+`log alpha = heating * [(s' - s) + (log p(G') - log p(G))] + log(n.G) - log(n.Gprime)`,
+`alpha = exp(min(0, log alpha))`. New helper `log.prior.dag()` (uniform / Koivisto via
+`lchoose()` / user prior), reused later by REV and MBR. Scores via `score.dag()`.
+
+The proposal ratio `n.G / n.Gprime` itself is still computed incorrectly; this is the next
+change (#11). Validation of both together against an exactly enumerated posterior is
+reported there.
