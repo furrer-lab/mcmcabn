@@ -7,6 +7,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 1 | `.tests.mcmcabn()` (`R/mcmcabn-utiles.R`) | Checks `prob.rev > 1 && prob.rev < 0` (same for `prob.mbr`) can never be TRUE; `heating = 0` is accepted. | Use `||`; require scalar numerics; add `prob.rev + prob.mbr <= 1`; require `heating > 0`. |
 | 2 | `range01()` (`R/mcmcabn-utiles.R`) | Tied candidate scores give weights `0,0` or `NaN`, so `sample()` errors in REV/MBR. | Return uniform weights when all values are tied. |
 | 3 | `formula.mcmcabn()` (`R/mcmcabn-utiles.R`) | Variables located with `grep()`: partial/regex match, so `~X\|Z` also sets `XRay <- Z`. | Exact lookup with `match()`. |
+| 4 | `query()` matrix interface (`R/query.R`) | Matrix queries always fail (`object 'm.1' not found`); the argument-type check can never fire. | Compute support directly from the 1/-1 mask via new `.query.support()`; fix the check; validate matrix. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -51,3 +52,23 @@ match arbitrary other names as well.
 
 **Fix.** Use exact lookup `match(child, name)` / `match(parent, name)`. The tokens have already
 been validated against `name` earlier in the function, so `match()` always finds them.
+
+## 4. `query()` with an adjacency matrix, and its argument check
+
+**Bug.** (a) The matrix branch of `query()` builds
+`matrix(mcmcabn$dags[prob.1], ncol = sum(m.1), byrow = TRUE)`, but `m.1` and `m.2` only exist
+in the formula branch. (b) The argument check is
+`if (!(!is.matrix(formula) || !is.null(formula) || !inherits(formula, "formula"))) stop(...)`.
+
+**Why it is a bug.** (a) Every documented matrix query stops with `object 'm.1' not found`;
+the interface has never worked. Even with the right counts, a matrix without `-1` entries
+would give an empty `res.2` and hence a support of 0. (b) The condition is TRUE only if the
+argument is simultaneously a matrix, `NULL` and a formula, which is impossible: e.g.
+`query(x, "LungCancer|Smoking")` silently returns `NULL` instead of an error.
+
+**Fix.** (a) New internal helper `.query.support(mcmcabn, present, absent)` returning the
+proportion of sampled DAGs that contain all `present` arcs and none of the `absent` arcs; the
+matrix branch calls it with `formula == 1` / `formula == -1` (as documented: 1 = requested
+arc, -1 = excluded arc). The matrix dimension and entries are validated. (b) Stop unless the
+argument is `NULL`, a matrix or a formula. Verified on `mcmc.2par.asia` against a brute-force
+count over `x$dags`.

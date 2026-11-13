@@ -6,34 +6,19 @@
 
 query <- function(mcmcabn = NULL, formula = NULL) {
 
-    if (!(!is.matrix(formula) || !is.null(formula) || !inherits(formula,"formula"))) {
+    if (!is.null(formula) && !is.matrix(formula) && !inherits(formula, "formula")) {
         stop("Formula statment should be given using either a matrix or a formula. Alternativelly, the argument could be null to return all individual arc support")
     }
 
     if (is.matrix(formula)) {
 
-        n <- length(mcmcabn$scores)
         n.var <- length(mcmcabn$data.dist)
-        m.array <- array(data = 0, dim = c(n.var, n.var, n))
-        for (i in 1:n.var) {
-            for (j in 1:n.var) {
-                if (formula[i, j] == 1) {
-                  m.array[i, j, ] <- 1
-                }
-                if (formula[i, j] == -1) {
-                  m.array[i, j, ] <- -1
-                }
-            }
-        }
+        if (!all(dim(formula) == c(n.var, n.var)))
+            stop("The query matrix should be a square matrix with dimension equal to the number of variables.")
+        if (!all(formula %in% c(-1, 0, 1)))
+            stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")
 
-        prob.1 <- which(x = m.array == 1, arr.ind = TRUE)
-        prob.2 <- which(x = m.array == -1, arr.ind = TRUE)
-
-        res.1 <- apply(matrix(data = mcmcabn$dags[prob.1], ncol = sum(m.1), byrow = TRUE), 1, prod)
-        res.2 <- apply(matrix(data = mcmcabn$dags[prob.2], ncol = sum(m.2), byrow = TRUE), 1, prod)
-
-        out <- sum(res.1 * res.2)/n
-        return(out)
+        return(.query.support(mcmcabn, present = formula == 1, absent = formula == -1))
     }
 
     if (is.null(formula)) {
@@ -112,3 +97,20 @@ query <- function(mcmcabn = NULL, formula = NULL) {
         }
     }
 }  #eof
+
+##-------------------------------------------------------------------------
+## Internal: proportion of sampled DAGs that contain all 'present' arcs and
+## none of the 'absent' arcs (logical n.var x n.var masks)
+##-------------------------------------------------------------------------
+
+.query.support <- function(mcmcabn, present, absent = NULL) {
+    dags <- mcmcabn$dags
+    n <- dim(dags)[3]
+    ok <- rep(TRUE, n)
+    for (k in seq_len(n)) {
+        d <- dags[, , k]
+        if (any(present)) ok[k] <- all(d[present] == 1)
+        if (!is.null(absent) && any(absent)) ok[k] <- ok[k] && all(d[absent] == 0)
+    }
+    return(sum(ok)/n)
+}
