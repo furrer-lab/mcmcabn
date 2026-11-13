@@ -1,131 +1,86 @@
-REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating) {
+##-------------------------------------------------------------------------
+## New edge reversal move (REV), Grzegorczyk and Husmeier (2008)
+##
+## Adjacency convention: dag[child, parent] == 1. An arc i -> j is reversed by
+##  1. choosing it uniformly among the N reversible arcs of G,
+##  2. removing all parents of i and j (graph M.dot),
+##  3. sampling a new parent set of i that contains j and no descendant of i in M.dot,
+##  4. sampling a new parent set of j that contains no descendant of j in the new graph.
+## Parent sets are drawn proportionally to their (tempered) local posterior from the
+## score cache. The acceptance probability is the exact Metropolis-Hastings ratio,
+## where the reverse move reverses j -> i in the proposed graph and re-draws the
+## original parent sets of j and then i from the same M.dot.
+##-------------------------------------------------------------------------
+
+REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+                prior.choice = 1, prior.lambda = NULL, prior.dag = NULL) {
 
     rejection <- 1
     A <- 0
 
-    # stor number of edges
+    rev.G <- rev.arcs(dag.tmp, retain, ban)
+    n.edges <- nrow(rev.G)
 
-    n.edges <- sum(dag.tmp)
+    if (n.edges > 0) {
 
-    # randomly select one
+        edge <- rev.G[sample.int(n.edges, 1), ]
+        j <- edge[[1]]  # child
+        i <- edge[[2]]  # parent
 
-    if (sum(dag.tmp*(1-retain)*(1-t(ban))) != 0){
+        ## M.dot: remove the parents of i and j
+        dag.M.dot <- dag.tmp
+        dag.M.dot[c(i, j), ] <- 0
 
-            #i->j
-            selected.edge <- which(x = ((dag.tmp*(1-retain)*(1-t(ban))) == 1), arr.ind = TRUE)[sample(x = 1:sum(dag.tmp*(1-retain)*(1-t(ban))), size = 1), ,drop=FALSE]
+        ## new parent set of i: must contain j, no descendant of i in M.dot
+        cand.i <- local.candidates(i, sc, score.cache, n.var, include = j,
+                                   exclude = dag.descendants(dag.M.dot, i))
+        if (nrow(cand.i$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
+        w.i <- local.log.weights(cand.i, i, heating, prior.choice, prior.lambda, prior.dag)
+        k.i <- sample.int(length(w.i), 1, prob = exp(w.i - max(w.i)))
 
-            # store current parent set (j)
-            parent.set <- dag.tmp[selected.edge[1], ,drop=FALSE]
+        dag.M.cross <- dag.M.dot
+        dag.M.cross[i, ] <- cand.i$parents[k.i, ]
 
-            # remove parent set (i and j)
-            dag.M.dot <- dag.tmp
-            dag.M.dot[selected.edge[1],] <- 0
-            dag.M.dot[selected.edge[2],] <- 0
+        ## new parent set of j: no descendant of j in M.cross
+        cand.j <- local.candidates(j, sc, score.cache, n.var, exclude = dag.descendants(dag.M.cross, j))
+        if (nrow(cand.j$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
+        w.j <- local.log.weights(cand.j, j, heating, prior.choice, prior.lambda, prior.dag)
+        k.j <- sample.int(length(w.j), 1, prob = exp(w.j - max(w.j)))
 
-            # store descendents j row i col
+        dag.M.tilde <- dag.M.cross
+        dag.M.tilde[j, ] <- cand.j$parents[k.j, ]
 
-            descendents.M.dot.i <- descendents(nodes = unname(selected.edge[2]), dag = dag.M.dot)
-            descendents.M.dot.j <- descendents(nodes = unname(selected.edge[1]), dag = dag.M.dot)
+        ## log q(G -> G~)
+        log.q.fwd <- -log(n.edges) + (w.i[k.i] - log.sum.exp(w.i)) + (w.j[k.j] - log.sum.exp(w.j))
 
-            # mark all parent sets of i score that do not include j
+        ## log q(G~ -> G): reverse j -> i, re-draw old parents of j (must contain i), then of i
+        n.edges.tilde <- nrow(rev.arcs(dag.M.tilde, retain, ban))
+        rcand.j <- local.candidates(j, sc, score.cache, n.var, include = i,
+                                    exclude = dag.descendants(dag.M.dot, j))
+        rw.j <- local.log.weights(rcand.j, j, heating, prior.choice, prior.lambda, prior.dag)
+        dag.back <- dag.M.dot
+        dag.back[j, ] <- dag.tmp[j, ]
+        rcand.i <- local.candidates(i, sc, score.cache, n.var, exclude = dag.descendants(dag.back, i))
+        rw.i <- local.log.weights(rcand.i, i, heating, prior.choice, prior.lambda, prior.dag)
+        log.q.rev <- -log(n.edges.tilde) +
+            (rw.j[row.match(rcand.j$parents, dag.tmp[j, ])] - log.sum.exp(rw.j)) +
+            (rw.i[row.match(rcand.i$parents, dag.tmp[i, ])] - log.sum.exp(rw.i))
 
-            sc.tmp <- sc[score.cache$children == selected.edge[2], ,drop=FALSE]
-            sc.tmp <- sc.tmp[sc.tmp[, selected.edge[1]] == 1, ,drop=FALSE]
+        ## Metropolis-Hastings acceptance for the target (p(D|G) p(G))^heating
+        s.current <- score.dag(dag.tmp, score.cache, sc)
+        s.proposed <- score.dag(dag.M.tilde, score.cache, sc)
+        log.A <- heating * ((s.proposed - s.current) +
+                            log.prior.dag(dag.M.tilde, prior.choice, prior.lambda, prior.dag) -
+                            log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
+            log.q.rev - log.q.fwd
+        A <- if (is.na(log.A)) 0 else exp(min(0, log.A))
 
-
-                #if (!is.null(descendents.M.dot.i)) {
-
-                     sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.M.dot.i,drop=FALSE] == 0) == length(descendents.M.dot.i), ,drop=FALSE]
-                #}
-
-                  new.parent.i <- sc.tmp[sample(x = 1:nrow(sc.tmp), size = 1, prob = range01(sc.tmp[, ncol(sc.tmp)] -
-                    sum(sc.tmp[, ncol(sc.tmp)]))), ,drop=FALSE]
-                  new.parent.i <- new.parent.i[-length(new.parent.i)]
-                  # store partition function
-                  #z.star.x.i.M.dot <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
-                  #z.star.x.i.M.dot <- (sum(sc.tmp[, ncol(sc.tmp)]))
-
-                # M direct sum
-                dag.M.cross <- dag.M.dot
-                dag.M.cross[selected.edge[2], ] <- new.parent.i
-
-                # descendant of i
-                descendents.M.cross.i <- descendents(nodes = unname(selected.edge[2]), dag = dag.M.cross)
-                descendents.M.cross.j <- descendents(nodes = unname(selected.edge[1]), dag = dag.M.cross)
-                #descendents.M.j <- descendents(nodes = unname(selected.edge[1]), dag = dag.tmp)
-
-                # score node j not descendant of M
-                sc.tmp <- sc[score.cache$children == selected.edge[1], ,drop=FALSE]
-
-                # remove descendents of i
-                #if (!is.null(descendents.M.cross.j)) {
-                    #sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.M.j,drop=FALSE] == 0) == length(descendents.M.j),, drop=FALSE]
-                    sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.M.cross.j,drop=FALSE] == 0) == length(descendents.M.cross.j),, drop=FALSE]
-                 #}
-
-                    new.parent.j <- sc.tmp[sample(x = 1:nrow(sc.tmp), size = 1, prob = range01(sc.tmp[, ncol(sc.tmp)] -
-                      sum(sc.tmp[, ncol(sc.tmp)]))), ,drop=FALSE]
-                    new.parent.j <- new.parent.j[-length(new.parent.j)]
-
-                    # store partition function
-                    #z.x.j.M.cross <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
-                    #z.x.j.M.cross <- (sum(sc.tmp[, ncol(sc.tmp)]))
-
-                  # M tilde
-
-                  dag.M.tilde <- dag.M.cross
-                  dag.M.tilde[selected.edge[1],] <- new.parent.j
-
-                  n.edges.tilde <- sum(dag.M.tilde)
-
-                  ############################## computing acceptance probability ##############################################
-
-                  if(FALSE){
-                  # score node j that do not include i
-                  sc.tmp <- sc[score.cache$children == selected.edge[1], ,drop=FALSE]
-                  sc.tmp <- sc.tmp[sc.tmp[, selected.edge[2]] == 1, ,drop=FALSE]
-                  sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.M.dot.j,drop=FALSE] == 0) == length(descendents.M.dot.j), ,drop=FALSE]
-
-                  #z.star.x.j.M.dot <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
-
-                  dag.M.tilde.cross <- dag.M.dot
-                  dag.M.tilde.cross[selected.edge[1],] <- parent.set
-
-                  # descendant
-                  descendents.M.tilde.cross.i <- descendents(nodes = unname(selected.edge[2]), dag = dag.M.tilde.cross)
-
-                  sc.tmp <- sc[score.cache$children == selected.edge[2], ,drop=FALSE]
-                  if (!is.null(descendents.M.tilde.cross.i)) {
-                       sc.tmp <- sc.tmp[rowSums(sc.tmp[, descendents.M.tilde.cross.i,drop=FALSE] == 0) == length(descendents.M.tilde.cross.i),
-                        ,drop=FALSE]
-                    }
-                    z.x.i.M.tilde.cross <- (logSumExp(sc.tmp[, ncol(sc.tmp)]))
-                  }
-
-                  ############################## Acceptance probability
-
-                  #score.A <- min(exp((z.star.x.i.M.dot / (z.star.x.j.M.dot) * (z.x.j.M.cross) / (z.x.i.M.tilde.cross))*n.edges/n.edges.tilde),1)
-                  s.proposed <- score.dag(dag.M.tilde,score.cache,sc)
-                  s.current <- score.dag(dag.tmp,score.cache,sc)
-
-                  A <- min(exp(( s.proposed - s.current) * (n.edges/n.edges.tilde) ), 1)
-
-                  #if(is.nan(score.A)){score.A <- 0}
-
-                  #if((score.A)<0){score.A <- 0}
-
-                  #A <- min(1, score.A)
-
-                  #if (rbinom(n = 1, size = 1, prob = A) == 1) {
-                  if (runif(1)<(exponent(A,heating))) {
-                    rejection <- 0
-                    dag.tmp <- dag.M.tilde
-                    score <- score.dag(dag.M.tilde,score.cache,sc)
-                  }
-    }#eoif
-
-
-    ############################## Return
+        if (runif(1) < A) {
+            rejection <- 0
+            dag.tmp <- dag.M.tilde
+            score <- s.proposed
+        }
+    }
 
     return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
 }  #EOF

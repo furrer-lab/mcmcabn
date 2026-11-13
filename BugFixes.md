@@ -15,6 +15,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 9 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance has the sign of the score difference inverted (and overflows to NaN); in burn-in the 'swap' copies one chain over the other. | `min(1, exp((beta1 - beta2)(s2 - s1)))` on log scale in `.swap.alpha()`; real exchange in burn-in. |
 | 10 | `MC3()` acceptance (`R/mc3.R`) | `alpha = min(1, exp((s' - s) * n.G/n.G' * prior'/prior))`: proposal and prior ratios multiply the log-score difference inside `exp()`; prior computed as an underflowing product; heating applied to the proposal ratio too. | `log alpha = heating * (dlogscore + dlogprior) + log(n.G/n.G')`; new `log.prior.dag()`. |
 | 11 | `MC3()` proposal ratio (`R/mc3.R`) | `n.Gprime` counts neighbours of G' of the *same* move type (removal after removal, addition after addition, built partly from G and ignoring constraints) instead of the reverse move; the move-type probabilities are ignored. | Shared helpers `mc3.move.types()` / `mc3.neighbours()`; Hastings ratio from the reverse move type. |
+| 12 | `REV()` (`R/REV.R`) | Acceptance `exp((s' - s) * N/N~)` is not the Metropolis-Hastings ratio of the move (proposal probabilities of the sampled parent sets ignored, ratio in the exponent); structural prior ignored; new parent sets sampled with ad-hoc linear weights. | Rewritten after Grzegorczyk & Husmeier (2008): parent sets drawn proportional to the tempered local posterior, exact forward/reverse proposal probabilities, prior included. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -239,3 +240,38 @@ exact posterior:
 The old sampler's error does not decrease with N (bias); the corrected one decreases like
 `1/sqrt(N)` and is within the autocorrelation-inflated Monte Carlo error. Same picture with
 the Koivisto prior (TV 0.379 before vs 0.085 after at N = 20 000).
+
+## 12. New edge reversal move (REV)
+
+**Bug.** `REV()` chooses a reversible arc `i -> j`, removes the parents of `i` and `j`, draws a
+new parent set for `i` (containing `j`) and then for `j`, with weights `range01(score - sum(score))`
+(linear in the log score, the worst candidate gets weight 0), and accepts with
+`A = min(1, exp((s.proposed - s.current) * n.edges / n.edges.tilde))`. `n.edges` is the total
+number of arcs, not the number of reversible arcs. The structural prior is not used.
+
+**Why it is a bug.** For a Metropolis-Hastings move the acceptance probability must be
+`min(1, pi(G~)/pi(G) * q(G~ -> G)/q(G -> G~))`, where `q` includes the probabilities with which
+the new parent sets were drawn. In Grzegorczyk & Husmeier (2008) the parent sets are drawn
+proportional to their local posterior, so the ratio reduces to `N/N~` times ratios of local
+partition functions. Here (a) the parent sets are drawn with other weights, but their
+probabilities are not in the ratio at all, (b) the edge-count ratio again multiplies the
+log-score difference inside `exp()` (cf. #10), (c) `n.edges` counts all arcs instead of the
+arcs that can actually be chosen (retained / banned ones excluded), and (d) the prior is
+missing, so with `prior.choice = 2/3` REV targets a different distribution than MC3. Also,
+the weight 0 for the worst candidate makes some proposals impossible while their reverse is
+possible, which breaks reversibility. On the 4-node exact test, adding REV moves to the
+corrected MC3 raises the TV distance from 0.083 to 0.331.
+
+**Fix.** REV rewritten following the paper. Parent sets are drawn proportional to
+`exp(heating * (local score + local log prior))` (exactly the tempered local posterior). Both
+the forward probability `q(G -> G~)` and the reverse probability `q(G~ -> G)` (reverse `j -> i`
+in `G~`, re-draw the old parent sets of `j` and then `i` from the same `M.dot`) are computed
+explicitly; `log A = heating * (dlogscore + dlogprior) + log q(G~ -> G) - log q(G -> G~)`.
+`N` and `N~` are the numbers of reversible arcs. New helpers in `R/mcmcabn-utiles.R`:
+`rev.arcs()`, `dag.descendants()` (iterative), `local.candidates()`, `local.log.weights()`,
+`log.sum.exp()`, `row.match()`. `REV()` gets the prior arguments; the calls in `mcmcabn()`
+and `CoupledHeatedmcmcabn()` pass them.
+
+**Validation.** 4-node exact test, N = 20 000, TV distance (i.i.d. reference 0.058):
+MC3 + REV (`prob.rev = 0.3`): 0.081 (uniform prior), 0.072 (Koivisto); REV only: 0.081;
+tempered target with `heating = 0.5`: 0.085. Old REV: 0.331.

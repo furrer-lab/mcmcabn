@@ -270,3 +270,58 @@ log.prior.dag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NU
            "2" = -sum(lchoose(nrow(dag) - 1, rowSums(dag))),
            "3" = -prior.lambda * sum(abs(dag - prior.dag)))
 }
+
+##-------------------------------------------------------------------------
+## Helpers for the parent-set resampling moves (REV, MBR)
+##-------------------------------------------------------------------------
+
+## all descendants of node v (adjacency convention dag[child, parent] == 1)
+dag.descendants <- function(dag, v) {
+    desc <- integer(0)
+    front <- v
+    while (length(front) > 0) {
+        ch <- which(rowSums(dag[, front, drop = FALSE]) > 0)
+        ch <- setdiff(ch, desc)
+        desc <- c(desc, ch)
+        front <- ch
+    }
+    return(sort(desc))
+}
+
+## parent sets of node v in the score cache that contain all nodes in 'include'
+## and none of the nodes in 'exclude'; returns the parent matrix and the scores
+local.candidates <- function(v, sc, score.cache, n.var, include = NULL, exclude = NULL) {
+    rows <- sc[score.cache$children == v, , drop = FALSE]
+    pa <- rows[, 1:n.var, drop = FALSE]
+    keep <- rep(TRUE, nrow(pa))
+    if (length(include) > 0) keep <- keep & rowSums(pa[, include, drop = FALSE] == 1) == length(include)
+    if (length(exclude) > 0) keep <- keep & rowSums(pa[, exclude, drop = FALSE] == 0) == length(exclude)
+    return(list(parents = unname(pa[keep, , drop = FALSE]), score = unname(rows[keep, n.var + 1])))
+}
+
+## log weights (tempered local score + local log prior) of candidate parent sets of node v
+local.log.weights <- function(cand, v, heating, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
+    pa <- cand$parents
+    lp <- switch(as.character(prior.choice),
+                 "1" = 0,
+                 "2" = -lchoose(ncol(pa) - 1, rowSums(pa)),
+                 "3" = -prior.lambda * rowSums(abs(sweep(pa, 2, prior.dag[v, ]))))
+    return(heating * (cand$score + lp))
+}
+
+## arcs that may be reversed: rows (child, parent) of arcs that are not retained and
+## whose reversal is not banned
+rev.arcs <- function(dag, retain, ban) {
+    which(dag == 1 & retain != 1 & t(ban) != 1, arr.ind = TRUE)
+}
+
+log.sum.exp <- function(x) {
+    m <- max(x)
+    m + log(sum(exp(x - m)))
+}
+
+## index of the row of 'mat' equal to 'vec' (NA if none)
+row.match <- function(mat, vec) {
+    k <- which(rowSums(mat != matrix(vec, nrow(mat), ncol(mat), byrow = TRUE)) == 0)
+    if (length(k) == 0) NA_integer_ else k[1]
+}

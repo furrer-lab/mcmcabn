@@ -189,7 +189,8 @@ for (c in 1:n.chains) {
             if (verbose) {
                 print("REV move")
             }
-            out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating)
+            out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+                prior.choice, prior.lambda, prior.dag)
             tmp.dag[,,c] <- out$dag.tmp
             tmp.scores[c] <- out$score
         }, MBR = {
@@ -257,7 +258,8 @@ for (c in 1:n.chains) {
                 if (verbose) {
                   print("REV move")
                 }
-                out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating)
+                out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+                prior.choice, prior.lambda, prior.dag)
                 tmp.dag[,,c] <- out$dag.tmp
                 tmp.scores[c] <- out$score
                 #tmp.alpha[c] <- out$alpha

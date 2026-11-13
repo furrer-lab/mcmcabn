@@ -174,7 +174,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
             if (verbose) {
                 print("REV move")
             }
-            out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating)
+            out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+                prior.choice, prior.lambda, prior.dag)
             dag.tmp <- out$dag.tmp
             score <- out$score
         }, MBR = {
@@ -224,7 +225,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                 if (verbose) {
                   print("REV move")
                 }
-                out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating)
+                out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+                prior.choice, prior.lambda, prior.dag)
                 dag.tmp <- out$dag.tmp
                 score <- out$score
                 alpha <- out$alpha
