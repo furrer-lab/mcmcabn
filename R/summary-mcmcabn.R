@@ -5,11 +5,14 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
     out1 <- matrix(data = quantile(x = object$scores, probs = quantiles), nrow = 1,
                    ncol = length(quantiles), dimnames = list("BN score", quantiles))
 
-    out2 <- matrix(data = table(object$method, object$rejection), ncol = 2,
-                   dimnames = list(levels(factor(object$method)), c("Accepted", "Rejected")))
+    ## rejection = 0 (accepted) / 1 (rejected); keep both columns even if one level is absent
+    tab <- table(factor(object$method), factor(object$rejection, levels = c(0, 1)))
+    out2 <- matrix(data = tab, ncol = 2,
+                   dimnames = list(rownames(tab), c("Accepted", "Rejected")))
 
-    out3 <- matrix(data = acf(object$scores, lag.max = 10, plot = FALSE)$acf, nrow = 1,
-                   ncol = (lag.max + 1), dimnames = list("acf", acf(object$scores, lag.max = 10, plot = FALSE)$lag))
+    ac <- acf(object$scores, lag.max = lag.max, plot = FALSE)
+    out3 <- matrix(data = ac$acf, nrow = 1, ncol = length(ac$acf),
+                   dimnames = list("acf", ac$lag))
 
     ans <- list( object = object, quant = out1, AR = out2, acf = out3)
     class(ans) <- "summary.mcmcabn"

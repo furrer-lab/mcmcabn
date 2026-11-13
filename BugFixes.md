@@ -9,6 +9,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 3 | `formula.mcmcabn()` (`R/mcmcabn-utiles.R`) | Variables located with `grep()`: partial/regex match, so `~X\|Z` also sets `XRay <- Z`. | Exact lookup with `match()`. |
 | 4 | `query()` matrix interface (`R/query.R`) | Matrix queries always fail (`object 'm.1' not found`); the argument-type check can never fire. | Compute support directly from the 1/-1 mask via new `.query.support()`; fix the check; validate matrix. |
 | 5 | `query()` formula with `-` terms (`R/query.R`) | Excluded arcs (`- child\|parent`) are counted as *required*; `+` terms after a `-` become excluded; `~ -a\|b` errors. | Parse signed terms individually and use `.query.support()` with present/absent masks. |
+| 6 | `summary.mcmcabn()` (`R/summary-mcmcabn.R`) | `lag.max` ignored in `acf()` (error for any value other than 10); acceptance table breaks if all moves were accepted (or all rejected). | Pass `lag.max` to `acf()`; tabulate rejection as a factor with both levels. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -92,3 +93,18 @@ that arc. (a) Instead, the excluded arcs are required to be present: the documen
 one for the excluded terms (an empty set gives a zero matrix), and compute the support with
 `.query.support(present = requested, absent = excluded)`. Verified against brute-force counts
 for the documented example, a negative-only query, mixed `+`/`-` order and a positive query.
+
+## 6. `summary.mcmcabn()`: `lag.max` and acceptance table
+
+**Bug.** (a) `acf(object$scores, lag.max = 10, ...)` is hard-coded while the result matrix has
+`ncol = lag.max + 1`. (b) The acceptance table is
+`matrix(table(object$method, object$rejection), ncol = 2, dimnames = list(methods, c("Accepted", "Rejected")))`.
+
+**Why it is a bug.** (a) The documented `lag.max` argument has no effect on the computation,
+and any value other than 10 errors ("length of 'dimnames' [2] not equal to array extent").
+(b) If `rejection` takes only one value (all moves accepted, e.g. with strong heating, or all
+rejected), the table has a single column; `matrix(..., ncol = 2)` then recycles/reshapes the
+counts and errors or mislabels them.
+
+**Fix.** (a) Call `acf()` once with the user's `lag.max` and size the matrix from its result.
+(b) Tabulate `factor(rejection, levels = c(0, 1))` so both columns always exist.
