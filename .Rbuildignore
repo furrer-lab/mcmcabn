@@ -15,3 +15,5 @@
 ^index.md
 makedata
 paper
+^CLAUDE\.md$
+^BugFixes\.md$

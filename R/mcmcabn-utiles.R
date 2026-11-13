@@ -24,11 +24,14 @@
     if (max.parents < 1 || max.parents > length(data.dists))
         stop("max.parents makes no sense.")
 
-    if (is.numeric(prob.rev) && prob.rev > 1 && prob.rev < 0)
+    if (!is.numeric(prob.rev) || length(prob.rev) != 1 || prob.rev > 1 || prob.rev < 0)
         stop("prob.rev should be a probability.")
 
-    if (is.numeric(prob.mbr) && prob.mbr > 1 && prob.mbr < 0)
+    if (!is.numeric(prob.mbr) || length(prob.mbr) != 1 || prob.mbr > 1 || prob.mbr < 0)
         stop("prob.mbr should be a probability.")
+
+    if (prob.rev + prob.mbr > 1)
+        stop("prob.rev + prob.mbr should not exceed one (the remainder is the MC3 probability).")
 
     if (is.matrix(start.dag) && (dim(start.dag)[1] != length(data.dists)))
         stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
@@ -56,7 +59,7 @@
         stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
 
 
-  if(heating<0 | !is.numeric(heating))
+  if(!is.numeric(heating) || length(heating) != 1 || heating <= 0)
     stop("heating parameter shoud be between a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps when a linearly decreased heating scheme should be performed.")
 }
 
