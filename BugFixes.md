@@ -14,6 +14,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 8 | `MC3()` reversal (`R/mc3.R`) | Arc reversal requires `retain[a,b]` to be TRUE, i.e. only *retained* arcs may be reversed; without constraints MC3 never proposes a reversal. | `retain[a,b] != 1`. |
 | 9 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance has the sign of the score difference inverted (and overflows to NaN); in burn-in the 'swap' copies one chain over the other. | `min(1, exp((beta1 - beta2)(s2 - s1)))` on log scale in `.swap.alpha()`; real exchange in burn-in. |
 | 10 | `MC3()` acceptance (`R/mc3.R`) | `alpha = min(1, exp((s' - s) * n.G/n.G' * prior'/prior))`: proposal and prior ratios multiply the log-score difference inside `exp()`; prior computed as an underflowing product; heating applied to the proposal ratio too. | `log alpha = heating * (dlogscore + dlogprior) + log(n.G/n.G')`; new `log.prior.dag()`. |
+| 11 | `MC3()` proposal ratio (`R/mc3.R`) | `n.Gprime` counts neighbours of G' of the *same* move type (removal after removal, addition after addition, built partly from G and ignoring constraints) instead of the reverse move; the move-type probabilities are ignored. | Shared helpers `mc3.move.types()` / `mc3.neighbours()`; Hastings ratio from the reverse move type. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -199,3 +200,42 @@ Products of many `1/choose()` terms can underflow for large networks.
 The proposal ratio `n.G / n.Gprime` itself is still computed incorrectly; this is the next
 change (#11). Validation of both together against an exactly enumerated posterior is
 reported there.
+
+## 11. MC3 proposal (Hastings) ratio
+
+**Bug.** MC3 first picks a move type (removal / addition / reversal; only addition from the
+empty DAG, only removal from a DAG with `n.var * max.parents` arcs), then a neighbour of that
+type uniformly; `n.G` is the number of such neighbours. `n.Gprime` is computed by repeating the
+*same* move type on G': after a removal it counts the removals of G', after an addition the
+additions - and the addition/reversal conditions test `dag.tmp` (G) instead of `dag.gprime`,
+while retained/banned arcs are ignored. The probability of the move-type choice is not part
+of the ratio.
+
+**Why it is a bug.** The Hastings ratio is `q(G' -> G) / q(G -> G')`, and the move from G' back
+to G is of the *reverse* type: an addition is undone by a removal and vice versa (a reversal by
+a reversal). With
+`q(G -> G') = 1/|T(G)| * 1/n_t(G)` (T = available move types), the correct ratio is
+`|T(G)| n_t(G) / (|T(G')| n_t'(G'))` with `t'` the reverse type. Counting the wrong
+neighbourhood biases the chain, e.g. towards sparse or dense DAGs depending on the
+number of possible additions vs. existing arcs; the mixed G/G' conditions also count
+neighbours that do not exist (and, with `tmp[a, b] <- 1` on an already present arc, G' itself).
+
+**Fix.** Two helpers used for both directions: `mc3.move.types(dag)` (available move types) and
+`mc3.neighbours(dag, move, retain, ban, max.parents)` (all DAGs one move away, with the
+constraint and acyclicity checks); the Hastings ratio uses the reverse move type on G'. The
+MC3 code shrinks from ~160 to ~100 lines.
+
+**Validation (#10 + #11).** 4-node problem extracted from `abnCache.2par.asia` (scores scaled
+by 1/150 so the posterior is spread over many DAGs; all 443 DAGs with at most 2 parents
+enumerated), MC3 only, uniform prior. Total variation distance between the MCMC sample and the
+exact posterior:
+
+| | N = 20 000 | N = 80 000 |
+|---|---|---|
+| before (#7 state) | 0.299 | 0.282 |
+| after #10 + #11 | 0.083 | 0.045 |
+| i.i.d. sample from exact posterior | 0.058 | 0.029 |
+
+The old sampler's error does not decrease with N (bias); the corrected one decreases like
+`1/sqrt(N)` and is within the autocorrelation-inflated Monte Carlo error. Same picture with
+the Koivisto prior (TV 0.379 before vs 0.085 after at N = 20 000).
