@@ -18,6 +18,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 12 | `REV()` (`R/REV.R`) | Acceptance `exp((s' - s) * N/N~)` is not the Metropolis-Hastings ratio of the move (proposal probabilities of the sampled parent sets ignored, ratio in the exponent); structural prior ignored; new parent sets sampled with ad-hoc linear weights. | Rewritten after Grzegorczyk & Husmeier (2008): parent sets drawn proportional to the tempered local posterior, exact forward/reverse proposal probabilities, prior included. |
 | 13 | `MBR()` (`R/MBR.R`) | Co-parents are deleted but never resampled (loop result discarded, loop over wrong indices); parents of *all descendants* deleted; new parent set of i must be a superset of the old one; acceptance not the MH ratio; prior ignored; latent crashes. | Rewritten after Su & Borsuk (2016) with exact forward/reverse proposal probabilities and prior. |
 | 14 | Dead code (`R/mcmcabn-utiles.R`) | `range01()`, `exponent()`, `descendents()`, `is.integer0()` no longer used after #10-#13. | Removed. |
+| 15 | `.tests.mcmcabn()` for `CoupledHeatedmcmcabn()` | Regression from #1: `heating = 0` rejected, but for the coupled sampler 0 is valid (no tempering) and used in `?CoupledHeatedmcmcabn`; negative values were never caught there. | Check depends on the caller: `> 0` for `mcmcabn()`, `>= 0` for `CoupledHeatedmcmcabn()`. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -330,3 +331,21 @@ invites re-use (e.g. `exponent()` encodes the wrong way to temper an acceptance 
 
 **Fix.** Removed. Replaced by `dag.descendants()`, `local.log.weights()` and the log-scale
 acceptance computations. Same output as before (identical seeded asia run).
+
+## 15. `heating` check for `CoupledHeatedmcmcabn()` (regression from #1)
+
+**Bug.** Change #1 made `.tests.mcmcabn()` reject `heating <= 0`. The same check is used by
+`CoupledHeatedmcmcabn()`, where `heating` has a different meaning.
+
+**Why it is a bug.** In `CoupledHeatedmcmcabn()` chain `c` has inverse temperature
+`1/(1 + heating * (c - 1))`, so `heating = 0` is a valid choice (all chains untempered) - and
+the first example of `?CoupledHeatedmcmcabn` uses `heating = 0.`, which would now make
+`R CMD check` fail. Conversely, negative values (division by zero / negative inverse
+temperatures for `heating <= -1/(n.chains - 1)`) were never rejected for the coupled sampler.
+For `mcmcabn()`, `heating` is the inverse temperature itself and must be `> 0` (#1).
+
+**Fix.** `.tests.mcmcabn()` gets an argument `coupled` (default `FALSE`);
+`CoupledHeatedmcmcabn()` passes `coupled = TRUE` and requires `heating >= 0`, `mcmcabn()`
+keeps `heating > 0`. Verified: the documented example runs (inverse temperatures 1 1 1),
+`heating = -1` is rejected for the coupled sampler, `heating = 0` still rejected for
+`mcmcabn()`.

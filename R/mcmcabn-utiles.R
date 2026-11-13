@@ -5,7 +5,7 @@
 ##-------------------------------------------------------------------------
 
 .tests.mcmcabn <- function(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-    prob.rev, prob.mbr, prior.choice,heating) {
+    prob.rev, prob.mbr, prior.choice,heating, coupled = FALSE) {
     # start tests
     if (is.null(score.cache))
         stop("A cache of score should be provided. You can produce it using the R package abn.")
@@ -59,8 +59,15 @@
         stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
 
 
-  if(!is.numeric(heating) || length(heating) != 1 || heating <= 0)
-    stop("heating parameter shoud be between a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps when a linearly decreased heating scheme should be performed.")
+  if (!is.numeric(heating) || length(heating) != 1)
+    stop("heating parameter should be a single number.")
+
+  ## CoupledHeatedmcmcabn(): chain c has inverse temperature 1/(1 + heating * (c - 1)), so
+  ## heating = 0 (no tempering) is valid; mcmcabn(): heating is the inverse temperature itself
+  if (coupled && heating < 0)
+    stop("heating parameter should be a non-negative real number. Zero means no tempering; the larger, the hotter the auxiliary chains.")
+  if (!coupled && heating <= 0)
+    stop("heating parameter should be a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps when a linearly decreased heating scheme should be performed.")
 }
 
 ##-------------------------------------------------------------------------
