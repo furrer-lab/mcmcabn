@@ -10,6 +10,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 4 | `query()` matrix interface (`R/query.R`) | Matrix queries always fail (`object 'm.1' not found`); the argument-type check can never fire. | Compute support directly from the 1/-1 mask via new `.query.support()`; fix the check; validate matrix. |
 | 5 | `query()` formula with `-` terms (`R/query.R`) | Excluded arcs (`- child\|parent`) are counted as *required*; `+` terms after a `-` become excluded; `~ -a\|b` errors. | Parse signed terms individually and use `.query.support()` with present/absent masks. |
 | 6 | `summary.mcmcabn()` (`R/summary-mcmcabn.R`) | `lag.max` ignored in `acf()` (error for any value other than 10); acceptance table breaks if all moves were accepted (or all rejected). | Pass `lag.max` to `acf()`; tabulate rejection as a factor with both levels. |
+| 7 | `plot.mcmcabn()` (`R/plot-mcmcabn.R`) | Uses deprecated `aes_string()`; max-score label is a `geom_text()` with constant aesthetics, drawn once per sample (1001x) and clipped. | Use `aes()` with `.data`, `annotate()` for the label (left-aligned), `cummax()`. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -108,3 +109,18 @@ counts and errors or mislabels them.
 
 **Fix.** (a) Call `acf()` once with the user's `lag.max` and size the matrix from its result.
 (b) Tabulate `factor(rejection, levels = c(0, 1))` so both columns always exist.
+
+## 7. `plot.mcmcabn()` with current ggplot2
+
+**Bug.** The trace plot uses `aes_string()` and draws the maximum-score label with
+`geom_text(aes(0, max.score., label = ...))` on the full data set.
+
+**Why it is a bug.** `aes_string()` is deprecated since ggplot2 3.0.0 and emits a deprecation
+warning on every call (ggplot2 4.0.3 here), on the path to removal. The label layer has
+constant aesthetics but inherits the 1001-row data, so the same text is drawn 1001 times on
+top of itself (ggplot2 warns "All aesthetics have length 1, but the data has 1001 rows"); it
+is also centred on x = 0, so its left part is cut off.
+
+**Fix.** Use `aes()` with the `.data` pronoun, `annotate("text", ..., hjust = 0)` for the
+label (one row, left-aligned) and `cummax()` instead of the explicit running-maximum loop.
+Checked that both plot variants render without warnings.
