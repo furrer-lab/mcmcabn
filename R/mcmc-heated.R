@@ -197,7 +197,8 @@ for (c in 1:n.chains) {
             if (verbose) {
                 print("MBR move")
             }
-            out <- MBR(n.var, dag.tmp,retain, ban, max.parents, sc, score.cache, score, verbose, heating)
+            out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+                prior.choice, prior.lambda, prior.dag)
             tmp.dag[,,c] <- out$dag.tmp
             tmp.scores[c] <- out$score
         })
@@ -268,7 +269,8 @@ for (c in 1:n.chains) {
                 if (verbose) {
                   print("MBR move")
                 }
-                out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating)
+                out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+                prior.choice, prior.lambda, prior.dag)
                 tmp.dag[,,c] <- out$dag.tmp
                 tmp.scores[c] <- out$score
                 #tmp.alpha[c] <- out$alpha

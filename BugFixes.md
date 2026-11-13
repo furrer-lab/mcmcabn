@@ -16,6 +16,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 10 | `MC3()` acceptance (`R/mc3.R`) | `alpha = min(1, exp((s' - s) * n.G/n.G' * prior'/prior))`: proposal and prior ratios multiply the log-score difference inside `exp()`; prior computed as an underflowing product; heating applied to the proposal ratio too. | `log alpha = heating * (dlogscore + dlogprior) + log(n.G/n.G')`; new `log.prior.dag()`. |
 | 11 | `MC3()` proposal ratio (`R/mc3.R`) | `n.Gprime` counts neighbours of G' of the *same* move type (removal after removal, addition after addition, built partly from G and ignoring constraints) instead of the reverse move; the move-type probabilities are ignored. | Shared helpers `mc3.move.types()` / `mc3.neighbours()`; Hastings ratio from the reverse move type. |
 | 12 | `REV()` (`R/REV.R`) | Acceptance `exp((s' - s) * N/N~)` is not the Metropolis-Hastings ratio of the move (proposal probabilities of the sampled parent sets ignored, ratio in the exponent); structural prior ignored; new parent sets sampled with ad-hoc linear weights. | Rewritten after Grzegorczyk & Husmeier (2008): parent sets drawn proportional to the tempered local posterior, exact forward/reverse proposal probabilities, prior included. |
+| 13 | `MBR()` (`R/MBR.R`) | Co-parents are deleted but never resampled (loop result discarded, loop over wrong indices); parents of *all descendants* deleted; new parent set of i must be a superset of the old one; acceptance not the MH ratio; prior ignored; latent crashes. | Rewritten after Su & Borsuk (2016) with exact forward/reverse proposal probabilities and prior. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -275,3 +276,44 @@ and `CoupledHeatedmcmcabn()` pass them.
 **Validation.** 4-node exact test, N = 20 000, TV distance (i.i.d. reference 0.058):
 MC3 + REV (`prob.rev = 0.3`): 0.081 (uniform prior), 0.072 (Koivisto); REV only: 0.081;
 tempered target with `heating = 0.5`: 0.085. Old REV: 0.331.
+
+## 13. Markov blanket resampling move (MBR)
+
+**Bug.** `MBR()` chooses a node `i`, then
+(a) deletes the parents of *all descendants* of `i` (except `i`), not only of its children;
+(b) restricts the new parent set of `i` to cache rows containing *all current parents*
+(`rowSums(sc.tmp[, parent.set]) == sum(parent.set)`), i.e. parents can only be added;
+(c) loops `for (j in order.child)` over `1:(number of children)` instead of the children's
+indices, and the parent sets drawn there (`new.parent.j`) are never written into the
+proposed DAG - so co-parents are deleted but not resampled; inside the loop
+`new.parent.i <- sc.tmp` is a typo for `new.parent.j`, and if `nrow(sc.tmp) == 0` the code
+still falls through to `sample()`;
+(d) accepts with `min(1, exp((s.proposed - s.current) * n.edges / n.edges.tilde))` and
+ignores the structural prior.
+
+**Why it is a bug.** In Su & Borsuk (2016) the move removes the parents of `i` and the
+co-parents of its children, resamples the parent set of `i` and then of each child (each
+must contain `i`), and accepts with the Metropolis-Hastings ratio of this proposal. (a)+(c)
+make the proposal a mostly *destructive* move: arcs into all descendants of `i` vanish and
+are never re-proposed, and the reverse move does not exist, so detailed balance cannot hold.
+(b) means MBR can never remove a parent of `i`. (d) as for REV (#12): the proposal
+probabilities are missing and the edge ratio sits in the exponent. On the 4-node exact test
+the old MBR gives TV 0.275 when mixed with MC3 (`prob.mbr = 0.3`) and 0.675 alone.
+The crash paths in (c) are latent (the current parent set always survives the filter) but
+would surface once the superset restriction is removed.
+
+**Fix.** MBR rewritten following the paper: remove parents of `i` and co-parents of the
+children of `i` (`G.0`); draw the parent set of `i` without descendants of `i` in `G.0`, then
+for the children in random order a parent set containing `i` without descendants of the
+child in the current graph; all draws proportional to `exp(heating * (local score + local
+log prior))`. The reverse move starts from the same `G.0` (the children of `i` are unchanged by
+the move), uses the same child order and re-draws the old parent sets, so its probability is
+computed by the same routine. `log A = heating * (dlogscore + dlogprior) + log q_rev - log q_fwd`.
+The prior arguments are passed from `mcmcabn()` and `CoupledHeatedmcmcabn()`.
+
+**Validation.** 4-node exact test, TV distance (i.i.d. reference in brackets):
+MC3 + MBR 0.077 (uniform) / 0.084 (Koivisto) at N = 20 000 (0.058); MBR only 0.087 at
+N = 20 000 and 0.037 at N = 80 000 (0.029); all three moves with user prior (`prior.choice = 3`)
+0.059 (0.034), with Koivisto prior 0.080, with `heating = 0.5` 0.077. On asia (2 parents) MBR
+is accepted in 34 of 35 proposals, and both `mcmcabn()` and `CoupledHeatedmcmcabn()` reach the
+exact optimum -11151.13.
