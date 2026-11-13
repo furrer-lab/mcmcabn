@@ -17,6 +17,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 11 | `MC3()` proposal ratio (`R/mc3.R`) | `n.Gprime` counts neighbours of G' of the *same* move type (removal after removal, addition after addition, built partly from G and ignoring constraints) instead of the reverse move; the move-type probabilities are ignored. | Shared helpers `mc3.move.types()` / `mc3.neighbours()`; Hastings ratio from the reverse move type. |
 | 12 | `REV()` (`R/REV.R`) | Acceptance `exp((s' - s) * N/N~)` is not the Metropolis-Hastings ratio of the move (proposal probabilities of the sampled parent sets ignored, ratio in the exponent); structural prior ignored; new parent sets sampled with ad-hoc linear weights. | Rewritten after Grzegorczyk & Husmeier (2008): parent sets drawn proportional to the tempered local posterior, exact forward/reverse proposal probabilities, prior included. |
 | 13 | `MBR()` (`R/MBR.R`) | Co-parents are deleted but never resampled (loop result discarded, loop over wrong indices); parents of *all descendants* deleted; new parent set of i must be a superset of the old one; acceptance not the MH ratio; prior ignored; latent crashes. | Rewritten after Su & Borsuk (2016) with exact forward/reverse proposal probabilities and prior. |
+| 14 | Dead code (`R/mcmcabn-utiles.R`) | `range01()`, `exponent()`, `descendents()`, `is.integer0()` no longer used after #10-#13. | Removed. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -317,3 +318,15 @@ N = 20 000 and 0.037 at N = 80 000 (0.029); all three moves with user prior (`pr
 0.059 (0.034), with Koivisto prior 0.080, with `heating = 0.5` 0.077. On asia (2 parents) MBR
 is accepted in 34 of 35 proposals, and both `mcmcabn()` and `CoupledHeatedmcmcabn()` reach the
 exact optimum -11151.13.
+
+## 14. Remove helpers made obsolete by the sampler rewrite
+
+**Bug.** After #10-#13, `range01()` (ad-hoc linear weights), `exponent()` (sign-preserving
+power used for `alpha^heating`), the recursive `descendents()` (which also returned the
+string `"Not a DAG"` as a node set) and `is.integer0()` are no longer called anywhere.
+
+**Why it is a bug.** Not a functional bug, but keeping incorrect building blocks around
+invites re-use (e.g. `exponent()` encodes the wrong way to temper an acceptance probability).
+
+**Fix.** Removed. Replaced by `dag.descendants()`, `local.log.weights()` and the log-scale
+acceptance computations. Same output as before (identical seeded asia run).

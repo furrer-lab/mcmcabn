@@ -188,54 +188,10 @@ formula.mcmcabn <- function(f, name) {
 
 
 ##-------------------------------------------------------------------------
-## Ancestor function
-##-------------------------------------------------------------------------
-
-##-------------------------------------------------------------------------
-## descendent function
-##-------------------------------------------------------------------------
-
-descendents <- function(nodes, dag) {
-    if (!identical(topoSortMAT(amat = dag, index = FALSE), character(0))) {
-        if (!is.integer0(which(x = dag[, nodes] == 1, arr.ind = TRUE)) && sum(diag(dag)) == 0) {
-            if (length(nodes) == 1) {
-                tmp <- unname(which(x = dag[, nodes] == 1, arr.ind = TRUE))
-            } else {
-                tmp <- t(unname(which(x = dag[, nodes] == 1, arr.ind = TRUE)))[1, ]
-            }
-            return(unique(unname(c(tmp, descendents(nodes = (tmp), dag = dag)))))
-        } else {
-            return(NULL)
-        }
-    }
-    return("Not a DAG")
-}
-
-##-------------------------------------------------------------------------
-## range function
-##-------------------------------------------------------------------------
-
-range01 <- function(x) {
-  if (length(x) == 1) return(1)
-  rg <- max(x) - min(x)
-  ## all values tied: uniform weights (otherwise 0/0 = NaN or all-zero weights break sample())
-  if (!is.finite(rg) || rg == 0) return(rep(1, length(x)))
-  return((x - min(x))/rg)
-}
-
-##-------------------------------------------------------------------------
 ## not in function
 ##-------------------------------------------------------------------------
 
 "%!in%" <- function(x, y) !(x %in% y)
-
-##-------------------------------------------------------------------------
-## is.integer0
-##-------------------------------------------------------------------------
-
-is.integer0 <- function(x) {
-    is.integer(x) && length(x) == 0L
-}
 
 ##-------------------------------------------------------------------------
 ## scoring DAGs
@@ -250,12 +206,6 @@ score.dag <- function(dag,bsc.score,sc){
   }
   return(score)
 }
-
-##-------------------------------------------------------------------------
-## Raising negative numbers to a fractional exponent
-##-------------------------------------------------------------------------
-
-exponent <- function(a, pow) (abs(a)^pow)*sign(a)
 
 ##-------------------------------------------------------------------------
 ## log structural prior of a DAG (up to a constant)
