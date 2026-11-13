@@ -216,10 +216,12 @@ descendents <- function(nodes, dag) {
 ##-------------------------------------------------------------------------
 
 range01 <- function(x) {
-  if(length(x)==1){return(1)}
-  if(length(x)==2){return(x-min(x))}else{
-    return((x - min(x))/(max(x) - min(x)))
-}}
+  if (length(x) == 1) return(1)
+  rg <- max(x) - min(x)
+  ## all values tied: uniform weights (otherwise 0/0 = NaN or all-zero weights break sample())
+  if (!is.finite(rg) || rg == 0) return(rep(1, length(x)))
+  return((x - min(x))/rg)
+}
 
 ##-------------------------------------------------------------------------
 ## not in function
