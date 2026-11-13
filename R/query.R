@@ -38,38 +38,22 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 
         if (grepl("-", f[2], fixed = TRUE)) {
 
-            formula <- sapply(strsplit(f[2], "[-]"), function(x) if (length(x) > 1)
-                paste(x[1], paste(x[-1], collapse = "+"), sep = "-") else x)
+            ## split into signed terms: '+term' requested, '-term' excluded
+            rhs <- gsub(" ", "", f[2], fixed = TRUE)
+            terms <- regmatches(rhs, gregexpr("[+-]?[^+-]+", rhs))[[1]]
+            excluded <- startsWith(terms, "-")
+            terms <- sub("^[+-]", "", terms)
 
-            f <- strsplit(x = formula, split = "-", fixed = TRUE)
-            f.1 <- paste0("~", f[[1]][1])
-            f.2 <- paste0("~", f[[1]][2])
-
-            m.1 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.1), fixed = TRUE)), name = names(mcmcabn$data.dist))
-            m.2 <- formula.mcmcabn(f = as.formula(gsub(" ", "", unlist(f.2), fixed = TRUE)), name = names(mcmcabn$data.dist))
-
-            n <- length(mcmcabn$scores)
             n.var <- length(mcmcabn$data.dist)
-            m.array <- array(data = 0, dim = c(n.var, n.var, n))
-            for (i in 1:n.var) {
-                for (j in 1:n.var) {
-                  if (m.1[i, j] == 1) {
-                    m.array[i, j, ] <- 1
-                  }
-                  if (m.2[i, j] == 1) {
-                    m.array[i, j, ] <- -1
-                  }
-                }
+            to.matrix <- function(tt) {
+                if (length(tt) == 0) return(matrix(0, n.var, n.var))
+                formula.mcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
+                                name = names(mcmcabn$data.dist))
             }
+            m.1 <- to.matrix(terms[!excluded])
+            m.2 <- to.matrix(terms[excluded])
 
-            prob.1 <- which(x = m.array == 1, arr.ind = TRUE)
-            prob.2 <- which(x = m.array == -1, arr.ind = TRUE)
-
-            res.1 <- apply(matrix(data = mcmcabn$dags[prob.1], ncol = sum(m.1), byrow = TRUE), 1, prod)
-            res.2 <- apply(matrix(data = mcmcabn$dags[prob.2], ncol = sum(m.2), byrow = TRUE), 1, prod)
-
-            out <- sum(res.1 * res.2)/n
-            return(out)
+            return(.query.support(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
 
         } else {
 

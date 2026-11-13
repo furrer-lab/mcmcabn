@@ -8,6 +8,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 2 | `range01()` (`R/mcmcabn-utiles.R`) | Tied candidate scores give weights `0,0` or `NaN`, so `sample()` errors in REV/MBR. | Return uniform weights when all values are tied. |
 | 3 | `formula.mcmcabn()` (`R/mcmcabn-utiles.R`) | Variables located with `grep()`: partial/regex match, so `~X\|Z` also sets `XRay <- Z`. | Exact lookup with `match()`. |
 | 4 | `query()` matrix interface (`R/query.R`) | Matrix queries always fail (`object 'm.1' not found`); the argument-type check can never fire. | Compute support directly from the 1/-1 mask via new `.query.support()`; fix the check; validate matrix. |
+| 5 | `query()` formula with `-` terms (`R/query.R`) | Excluded arcs (`- child\|parent`) are counted as *required*; `+` terms after a `-` become excluded; `~ -a\|b` errors. | Parse signed terms individually and use `.query.support()` with present/absent masks. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -72,3 +73,22 @@ matrix branch calls it with `formula == 1` / `formula == -1` (as documented: 1 =
 arc, -1 = excluded arc). The matrix dimension and entries are validated. (b) Stop unless the
 argument is `NULL`, a matrix or a formula. Verified on `mcmc.2par.asia` against a brute-force
 count over `x$dags`.
+
+## 5. Excluded arcs in `query()` formulas
+
+**Bug.** For formulas containing `-`, `query()` (a) builds `res.2` as the product of the
+indicators of the *excluded* arcs, i.e. their presence, (b) rewrites the right-hand side as
+`first - rest` and turns everything after the first `-` into one excluded group, and (c)
+builds `~` + the part before the first `-` as a formula.
+
+**Why it is a bug.** The documentation states that `- child|parent` *excludes* DAGs containing
+that arc. (a) Instead, the excluded arcs are required to be present: the documented example
+`~LungCancer|Smoking + Bronchitis|Smoking - Tuberculosis|Smoking - XRay|Bronchitis` on
+`mcmc.2par.asia` returns 0.0020 (= probability that all four arcs are present) instead of
+0.2168. (b) In `~a|b - c|d + e|f` the requested arc `e|f` is silently treated as excluded.
+(c) The documented form `~ -node1|parent1` fails with a parse error since the left part is empty.
+
+**Fix.** Split the right-hand side into signed terms, build one matrix for the requested and
+one for the excluded terms (an empty set gives a zero matrix), and compute the support with
+`.query.support(present = requested, absent = excluded)`. Verified against brute-force counts
+for the documented example, a negative-only query, mixed `+`/`-` order and a positive query.
