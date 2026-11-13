@@ -12,6 +12,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 6 | `summary.mcmcabn()` (`R/summary-mcmcabn.R`) | `lag.max` ignored in `acf()` (error for any value other than 10); acceptance table breaks if all moves were accepted (or all rejected). | Pass `lag.max` to `acf()`; tabulate rejection as a factor with both levels. |
 | 7 | `plot.mcmcabn()` (`R/plot-mcmcabn.R`) | Uses deprecated `aes_string()`; max-score label is a `geom_text()` with constant aesthetics, drawn once per sample (1001x) and clipped. | Use `aes()` with `.data`, `annotate()` for the label (left-aligned), `cummax()`. |
 | 8 | `MC3()` reversal (`R/mc3.R`) | Arc reversal requires `retain[a,b]` to be TRUE, i.e. only *retained* arcs may be reversed; without constraints MC3 never proposes a reversal. | `retain[a,b] != 1`. |
+| 9 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance has the sign of the score difference inverted (and overflows to NaN); in burn-in the 'swap' copies one chain over the other. | `min(1, exp((beta1 - beta2)(s2 - s1)))` on log scale in `.swap.alpha()`; real exchange in burn-in. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -145,3 +146,28 @@ depends on these neighbourhoods, is fixed in a later change.)
 Note: the suspected crash paths in `MBR()` (`nrow == 0` fall-through, `new.parent.i` typo in
 the child loop) turned out to be latent / in dead code (the child loop result is never used);
 they are handled with the MBR rewrite rather than patched separately.
+
+## 9. Parallel-tempering swap in `CoupledHeatedmcmcabn()`
+
+**Bug.** (a) The swap acceptance between chains 1 and 2 (inverse temperatures `beta1`, `beta2`,
+log scores `s1`, `s2`) is
+`min(exponent(exp(s1 - s2), beta1) * exponent(exp(s2 - s1), beta2), 1)`
+= `min(1, exp((beta1 - beta2) * (s1 - s2)))`. (b) During burn-in an accepted swap only does
+`tmp.dag[,,c1] <- tmp.dag[,,c2]` (copy), not an exchange. (c) The score matrix is converted
+to a `data.frame` inside the sampling loop.
+
+**Why it is a bug.** (a) Chain c targets `p(G | D)^beta_c`. Exchanging states is accepted with
+`min(1, [p(G2)^beta1 p(G1)^beta2] / [p(G1)^beta1 p(G2)^beta2]) = min(1, exp((beta1 - beta2)(s2 - s1)))`.
+The code has the sign of the score difference inverted: with `beta = (1, 0.5)` and the hot
+chain better by 10 log units the swap probability is 0.0067 instead of 1, and a worse hot state
+is moved into the cold chain with probability 1. The cold chain - the one returned in
+`scores`/`dags` - is pushed towards *worse* DAGs. Moreover `exp()` of score differences of a
+few hundred overflows (`Inf * 0 = NaN`), which the code silently turns into 0. (b) A copy
+discards the state of one chain and duplicates the other; it is not a valid replica exchange
+move. (c) Repeated conversion is wasteful (harmless otherwise).
+
+**Fix.** New helper `.swap.alpha()` computing `exp(min(0, (beta1 - beta2)(s2 - s1)))` on the log
+scale; burn-in performs a true exchange; conversion to `data.frame` once after the loop.
+Check on `abnCache.2par.asia` (4 chains, heating 5, 3 seeds): before, the cold chain had the
+*lowest* mean score of all chains (e.g. -11344 vs -11176 for the hottest); after, chain means
+decrease from cold to hot as expected and the cold chain reaches the exact optimum -11151.13.

@@ -205,13 +205,13 @@ for (c in 1:n.chains) {
         ## swap between two randomly chosen chains
         rand.chains <- sample(x = 1:n.chains,2)
 
-        alpha <- min(exponent(exp(tmp.scores[rand.chains[1]] - tmp.scores[rand.chains[2]]),heating.para[rand.chains[1]]) * exponent(exp(tmp.scores[rand.chains[2]] - tmp.scores[rand.chains[1]]),heating.para[rand.chains[2]]),1)
-        if(is.nan(alpha)){alpha <- 0}
+        alpha <- .swap.alpha(tmp.scores, heating.para, rand.chains)
 
-if (runif(1)<(alpha)) {
-  tmp.dag[,,rand.chains[1]] <- tmp.dag[,,rand.chains[2]]
-  tmp.scores[rand.chains[1]] <- tmp.scores[rand.chains[2]]
-}
+        if (runif(1) < alpha) {
+          rc <- rand.chains
+          tmp.dag[, , rc] <- tmp.dag[, , rev(rc)]
+          tmp.scores[rc] <- tmp.scores[rev(rc)]
+        }
         j <- j + 1
     }  #EOF Burn in
 
@@ -277,8 +277,7 @@ if (runif(1)<(alpha)) {
             ## swap between two randomly chosen chains
             rand.chains <- sample(x = 1:n.chains,2)
 
-            alpha <- min(exponent(exp(tmp.scores[rand.chains[1]] - tmp.scores[rand.chains[2]]),heating.para[rand.chains[1]]) * exponent(exp(tmp.scores[rand.chains[2]] - tmp.scores[rand.chains[1]]),heating.para[rand.chains[2]]),1)
-            if(is.nan(alpha)){alpha <- 0}
+            alpha <- .swap.alpha(tmp.scores, heating.para, rand.chains)
 
 
                         if (runif(1)<(alpha)) {
@@ -313,11 +312,10 @@ if (runif(1)<(alpha)) {
 
         out.scores.coupled[mcmc.search + 1,] <- tmp.scores
 
-        out.scores.coupled <- data.frame(out.scores.coupled)
-
-        names(out.scores.coupled) <- 1:n.chains
-
     }  #EOF mcmc search
+
+    out.scores.coupled <- data.frame(out.scores.coupled)
+    names(out.scores.coupled) <- 1:n.chains
     out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method, rejection = out.rejection,
         iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dist = data.dists, heating = heating.para, score.coupled = out.scores.coupled)
 
@@ -326,3 +324,16 @@ if (runif(1)<(alpha)) {
     return(out)
 
 }  #eof
+
+##-------------------------------------------------------------------------
+## Swap acceptance probability between two tempered chains.
+## Chain c targets p(G|D)^beta_c, so exchanging the states (scores s1, s2) of
+## chains 1 and 2 is accepted with min(1, exp((beta1 - beta2) * (s2 - s1))).
+## Computed on the log scale to avoid overflow of exp(score difference).
+##-------------------------------------------------------------------------
+
+.swap.alpha <- function(scores, beta, chains) {
+    log.alpha <- (beta[chains[1]] - beta[chains[2]]) * (scores[chains[2]] - scores[chains[1]])
+    if (is.na(log.alpha)) return(0)
+    return(exp(min(0, log.alpha)))
+}
