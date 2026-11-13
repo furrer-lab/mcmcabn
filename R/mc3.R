@@ -49,7 +49,7 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
         ## Reversal of an arc
         for (a in 1:n.var) {
             for (b in 1:n.var) {
-                if ((dag.tmp[a, b] == 1 & sum(dag.tmp[b, ]) <= (max.parents - 1)) && retain[a,b] && ban[b,a]!=1) {
+                if ((dag.tmp[a, b] == 1 & sum(dag.tmp[b, ]) <= (max.parents - 1)) && retain[a,b]!=1 && ban[b,a]!=1) {
                   tmp <- dag.tmp
                   tmp[a, b] <- 0
                   tmp[b, a] <- 1

@@ -11,6 +11,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 5 | `query()` formula with `-` terms (`R/query.R`) | Excluded arcs (`- child\|parent`) are counted as *required*; `+` terms after a `-` become excluded; `~ -a\|b` errors. | Parse signed terms individually and use `.query.support()` with present/absent masks. |
 | 6 | `summary.mcmcabn()` (`R/summary-mcmcabn.R`) | `lag.max` ignored in `acf()` (error for any value other than 10); acceptance table breaks if all moves were accepted (or all rejected). | Pass `lag.max` to `acf()`; tabulate rejection as a factor with both levels. |
 | 7 | `plot.mcmcabn()` (`R/plot-mcmcabn.R`) | Uses deprecated `aes_string()`; max-score label is a `geom_text()` with constant aesthetics, drawn once per sample (1001x) and clipped. | Use `aes()` with `.data`, `annotate()` for the label (left-aligned), `cummax()`. |
+| 8 | `MC3()` reversal (`R/mc3.R`) | Arc reversal requires `retain[a,b]` to be TRUE, i.e. only *retained* arcs may be reversed; without constraints MC3 never proposes a reversal. | `retain[a,b] != 1`. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -124,3 +125,23 @@ is also centred on x = 0, so its left part is cut off.
 **Fix.** Use `aes()` with the `.data` pronoun, `annotate("text", ..., hjust = 0)` for the
 label (one row, left-aligned) and `cummax()` instead of the explicit running-maximum loop.
 Checked that both plot variants render without warnings.
+
+## 8. MC3 arc reversal test inverted
+
+**Bug.** The reversal neighbourhood in `MC3()` is built with
+`if ((dag.tmp[a, b] == 1 & sum(dag.tmp[b, ]) <= (max.parents - 1)) && retain[a,b] && ban[b,a] != 1)`.
+
+**Why it is a bug.** `retain[a, b]` is TRUE exactly for arcs that must be *kept*; the removal
+move correctly uses `retain[a, b] != 1`. As written, only retained arcs may be reversed (which
+violates the constraint) and, in the default unconstrained case (`retain` all zero), no arc can
+ever be reversed. On the 1001 DAGs of `mcmc.2par.asia` the reversal neighbourhood is empty for
+every DAG (mean 0) versus 4.08 reversible arcs on average with the fix. Since MC3 picks
+removal/addition/reversal uniformly, about a third of all MC3 steps propose nothing and are
+recorded as rejections, slowing mixing and deflating the reported acceptance rate.
+
+**Fix.** Use `retain[a, b] != 1`, as in the removal move. (The MC3 Hastings ratio, which also
+depends on these neighbourhoods, is fixed in a later change.)
+
+Note: the suspected crash paths in `MBR()` (`nrow == 0` fall-through, `new.parent.i` typo in
+the child loop) turned out to be latent / in dead code (the child loop result is never used);
+they are handled with the MBR rewrite rather than patched separately.
