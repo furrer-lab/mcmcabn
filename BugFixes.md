@@ -21,6 +21,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 15 | `.tests.mcmcabn()` for `CoupledHeatedmcmcabn()` | Regression from #1: `heating = 0` rejected, but for the coupled sampler 0 is valid (no tempering) and used in `?CoupledHeatedmcmcabn`; negative values were never caught there. | Check depends on the caller: `> 0` for `mcmcabn()`, `>= 0` for `CoupledHeatedmcmcabn()`. |
 | 16 | Heating schedule in `mcmcabn()` (`R/mcmc.R`) | For non-integer `heating > 1` with burn-in, the inverse temperature overshoots and stays at 2 or 2.5 for the whole run (sampling posterior^2); docs describe the schedule as 'exponential' and 'linear' inconsistently. | Single schedule `1/max(1, heating - t + 1)` over burn-in + returned steps; docs aligned. |
 | 17 | `data/mcmc_asia.rda` | `mcmc.2par.asia` / `mcmc.4par.asia` were produced by the biased sampler and are used in all examples and vignettes. | Regenerated with the corrected sampler (same settings and seed as `makedata/makedata.R`); score caches unchanged. |
+| 18 | Release metadata | Version/NEWS not updated; `inst/CITATION` still cites version 0.5. | Version 0.7, NEWS entry, CITATION updated. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -388,3 +389,11 @@ within ~1.5 log units of the optimum).
 `identical()`). New summaries: 2 parents max -11151.13, mean -11151.91, sd 1.45 (old -11151.13 /
 -11164.74 / 7.41); 4 parents max -11151.13, mean -11152.67, sd 1.80 (old -11151.13 / -11161.44 /
 5.29). Run time on this machine: 280 s (2 parents) and 800 s (4 parents).
+
+## 18. Release metadata and final checks
+
+`DESCRIPTION` version 0.6 -> 0.7 (sampler results change), NEWS entry, `inst/CITATION`
+(cited "R package version 0.5") updated. Final state: test suite with INLA 25/25 pass (the
+existing tests only check that the best sampled score equals the exact optimum, so they
+also pass on the old code); `R CMD build` + `R CMD check --no-manual` (vignettes, examples,
+tests, `testthat.Rout.save` comparison) give `Status: OK`.

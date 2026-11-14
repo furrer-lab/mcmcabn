@@ -23,3 +23,25 @@
 ## mcmcabn 0.6:
 
 * update to be in line with abn 3.0.0
+
+## mcmcabn 0.7:
+
+Bug-fix release; sampler results change. See `BugFixes.md` for details.
+
+* MC3, REV and MBR now use correct Metropolis-Hastings acceptance probabilities
+  (proposal and prior ratios multiply the likelihood ratio; exact reverse-move
+  proposal probabilities), so the sampler targets the posterior. Validated against
+  an exactly enumerated posterior.
+* REV and MBR rewritten following Grzegorczyk & Husmeier (2008) and Su & Borsuk (2016):
+  parent sets drawn proportional to the local posterior, structural prior included,
+  MBR resamples co-parents.
+* MC3 proposed no arc reversals unless arcs were retained.
+* `CoupledHeatedmcmcabn()`: swap acceptance had the wrong sign; burn-in swaps copied
+  instead of exchanging chains.
+* `heating > 1` schedule could get stuck above one for non-integer values.
+* `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
+  partial name matching.
+* `summary()`: `lag.max` ignored; acceptance table broke when all moves were accepted.
+* `plot()`: deprecated `aes_string()` removed.
+* Input checks for `prob.rev`, `prob.mbr` and `heating` now work.
+* `mcmc.2par.asia` and `mcmc.4par.asia` regenerated.
