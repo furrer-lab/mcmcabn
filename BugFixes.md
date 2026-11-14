@@ -20,6 +20,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 14 | Dead code (`R/mcmcabn-utiles.R`) | `range01()`, `exponent()`, `descendents()`, `is.integer0()` no longer used after #10-#13. | Removed. |
 | 15 | `.tests.mcmcabn()` for `CoupledHeatedmcmcabn()` | Regression from #1: `heating = 0` rejected, but for the coupled sampler 0 is valid (no tempering) and used in `?CoupledHeatedmcmcabn`; negative values were never caught there. | Check depends on the caller: `> 0` for `mcmcabn()`, `>= 0` for `CoupledHeatedmcmcabn()`. |
 | 16 | Heating schedule in `mcmcabn()` (`R/mcmc.R`) | For non-integer `heating > 1` with burn-in, the inverse temperature overshoots and stays at 2 or 2.5 for the whole run (sampling posterior^2); docs describe the schedule as 'exponential' and 'linear' inconsistently. | Single schedule `1/max(1, heating - t + 1)` over burn-in + returned steps; docs aligned. |
+| 17 | `data/mcmc_asia.rda` | `mcmc.2par.asia` / `mcmc.4par.asia` were produced by the biased sampler and are used in all examples and vignettes. | Regenerated with the corrected sampler (same settings and seed as `makedata/makedata.R`); score caches unchanged. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -371,3 +372,19 @@ iterations and then the returned samples: the temperature `1/heating` decreases 
 `H` to 1 and the inverse temperature never exceeds 1. Integer `H` gives the same values as
 before when there is no burn-in. Documentation (`?mcmcabn`, advanced vignette, error message)
 now describes this scheme; the vignette comment "200 steps" for `heating = 500` is corrected.
+
+## 17. Regenerate the shipped MCMC samples
+
+**Bug.** `data/mcmc_asia.rda` contains `mcmc.2par.asia` and `mcmc.4par.asia`, produced by the
+sampler before #8-#16.
+
+**Why it is a bug.** These objects are what users see first in the examples (`?query`,
+`?summary.mcmcabn`, `?plot.mcmcabn`, ...) and vignettes; they illustrate the biased sampler
+(e.g. mean score -11164.7 with sd 7.4 for 2 parents, where the corrected sampler stays
+within ~1.5 log units of the optimum).
+
+**Fix.** Re-ran the code in `makedata/makedata.R` / `?mcmc_asia` (`mcmc.scheme = c(1000, 99, 1000)`,
+`seed = 42`, `prior.choice = 2`, `prob.rev = prob.mbr = 0.03`) on the unchanged caches (verified
+`identical()`). New summaries: 2 parents max -11151.13, mean -11151.91, sd 1.45 (old -11151.13 /
+-11164.74 / 7.41); 4 parents max -11151.13, mean -11152.67, sd 1.80 (old -11151.13 / -11161.44 /
+5.29). Run time on this machine: 280 s (2 parents) and 800 s (4 parents).
