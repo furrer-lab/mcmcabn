@@ -19,6 +19,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 13 | `MBR()` (`R/MBR.R`) | Co-parents are deleted but never resampled (loop result discarded, loop over wrong indices); parents of *all descendants* deleted; new parent set of i must be a superset of the old one; acceptance not the MH ratio; prior ignored; latent crashes. | Rewritten after Su & Borsuk (2016) with exact forward/reverse proposal probabilities and prior. |
 | 14 | Dead code (`R/mcmcabn-utiles.R`) | `range01()`, `exponent()`, `descendents()`, `is.integer0()` no longer used after #10-#13. | Removed. |
 | 15 | `.tests.mcmcabn()` for `CoupledHeatedmcmcabn()` | Regression from #1: `heating = 0` rejected, but for the coupled sampler 0 is valid (no tempering) and used in `?CoupledHeatedmcmcabn`; negative values were never caught there. | Check depends on the caller: `> 0` for `mcmcabn()`, `>= 0` for `CoupledHeatedmcmcabn()`. |
+| 16 | Heating schedule in `mcmcabn()` (`R/mcmc.R`) | For non-integer `heating > 1` with burn-in, the inverse temperature overshoots and stays at 2 or 2.5 for the whole run (sampling posterior^2); docs describe the schedule as 'exponential' and 'linear' inconsistently. | Single schedule `1/max(1, heating - t + 1)` over burn-in + returned steps; docs aligned. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -349,3 +350,24 @@ For `mcmcabn()`, `heating` is the inverse temperature itself and must be `> 0` (
 keeps `heating > 0`. Verified: the documented example runs (inverse temperatures 1 1 1),
 `heating = -1` is rejected for the coupled sampler, `heating = 0` still rejected for
 `mcmcabn()`.
+
+## 16. Heating schedule in `mcmcabn()`
+
+**Bug.** For `heating = H > 1` the inverse temperature is updated during burn-in as
+`heating <- 1/(H - j + 1)` only while `heating < 1`; after burn-in `H` is reset to
+`round(1/heating)` and the same rule is applied with the sample counter.
+
+**Why it is a bug.** For non-integer `H` the sequence jumps over 1: with `H = 2.5`,
+`1/(2.5 - 3 + 1) = 2`. As updates only happen while `heating < 1`, the value then stays at 2
+for the rest of the run, i.e. the chain silently samples from posterior^2 (much too
+concentrated). Observed: `heating = 2.5` with 5 burn-in steps gives 2 for all returned
+samples, `heating = 3.4` with 10 burn-in steps gives 2.5. The reset with `round()` also
+repeats or skips values. The documentation calls the scheme "exponential decrease"
+(`?mcmcabn`), "exponentially increase" (vignette) and "linearly decreased" (error message),
+and states that the steps are returned steps, whereas burn-in iterations are counted first.
+
+**Fix.** One function `heating.at(t) = 1/max(1, H - t + 1)`, with `t` counting the burn-in
+iterations and then the returned samples: the temperature `1/heating` decreases linearly from
+`H` to 1 and the inverse temperature never exceeds 1. Integer `H` gives the same values as
+before when there is no burn-in. Documentation (`?mcmcabn`, advanced vignette, error message)
+now describes this scheme; the vignette comment "200 steps" for `heating = 500` is corrected.

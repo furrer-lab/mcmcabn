@@ -129,11 +129,17 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     ## scoring init
     score.init <- score.dag(dag.tmp,score.cache,sc)
 
-    ## heating scheme
-    if(is.numeric(heating) & heating>1){
+    ## heating scheme: heating > 1 gives the number of steps over which the temperature
+    ## 1/beta decreases linearly from 'heating' to one; beta is then kept at one.
+    ## Steps are counted over the burn-in iterations and then the returned samples.
+    if (heating > 1) {
       heating.orig <- heating
-      heating <- 1/heating.orig
     }
+    heating.at <- function(step) {
+      if (is.null(heating.orig)) return(heating)
+      1/max(1, heating.orig - step + 1)
+    }
+    heating <- heating.at(1)
 
 
     ## out
@@ -162,7 +168,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
         method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
 
-        if(heating<1 & !is.null(heating.orig)){heating <-1/(heating.orig-j+1)}
+        heating <- heating.at(j)
 
 
         switch(method.choice, MC3 = {
@@ -196,9 +202,6 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
     ### EOF: Burn-in phase!
 
-    if(!is.null(heating.orig) & heating<1){
-      heating.orig <- round(1/heating)
-    }
 
     if (verbose)
         cat("Start MCMC search \n")
@@ -209,7 +212,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         ## start blind search
         j <- 0
 
-        if(heating<1 & !is.null(heating.orig)){heating <- 1/(heating.orig-mcmc.search+1)}
+        heating <- heating.at(mcmc.scheme[3] + mcmc.search)
 
         while (j <= mcmc.scheme[2]) {
 

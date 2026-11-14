@@ -38,7 +38,7 @@ mcmcabn(score.cache = NULL,
 \item{prior.lambda}{hyper parameter representing the strength of belief in the user-defined prior.}
 \item{prob.rev}{probability of selecting a new edge reversal.}
 \item{prob.mbr}{probability of selecting a Markov blanket resampling move.}
-\item{heating}{a real positive number that heats up the chain if between zero and one and apply an exponential decrease scheme if larger than one. The default is one. See details}
+\item{heating}{a real positive number that heats up the chain if between zero and one and applies a linearly decreasing temperature scheme if larger than one. The default is one. See details}
   \item{prior.choice}{an integer, 1 or 2, where 1 is a uniform structural prior and 2 uses a weighted prior, see details.}
   }
 
@@ -58,7 +58,7 @@ MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highl
 
 The argument \code{data.dists} must be a list with named arguments, one for each of the variables in \code{data.df}, where each entry is either \code{"poisson"}, \code{"binomial"}, or \code{"gaussian"}.
 
-The parameter \code{heating} could improve convergence. It should be a real positive number. If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller, the more probable to accept any move. If larger than one, it indicates the number of returned steps where an exponentially decrease heating scheme is applied. After this number of steps, the \code{heating} parameter is set to one.
+The parameter \code{heating} could improve convergence. It should be a real positive number. If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller, the more probable to accept any move. If larger than one, it indicates the number of steps (burn-in iterations first, then returned samples) over which the temperature decreases linearly from \code{heating} to one, i.e. at step \eqn{t} the score is raised to the power \eqn{1/\max(1, heating - t + 1)}. After this number of steps, the \code{heating} parameter is set to one. The applied values are returned in the element \code{heating}.
 }
 
 \value{A list with an entry for the list of sampled DAGs, the list of scores, the acceptance probability, the method used for each MCMC jump, the rejection status for each MCMC jump, the total number of iterations the thinning, the length of burn-in phase, the named list of distribution per node and the heating parameter. The returned object is of class mcmcabn.}

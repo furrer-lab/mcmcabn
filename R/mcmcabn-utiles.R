@@ -67,7 +67,7 @@
   if (coupled && heating < 0)
     stop("heating parameter should be a non-negative real number. Zero means no tempering; the larger, the hotter the auxiliary chains.")
   if (!coupled && heating <= 0)
-    stop("heating parameter should be a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps when a linearly decreased heating scheme should be performed.")
+    stop("heating parameter should be a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps over which the temperature is decreased linearly to one.")
 }
 
 ##-------------------------------------------------------------------------

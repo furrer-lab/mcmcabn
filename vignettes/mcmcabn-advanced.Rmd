@@ -74,7 +74,7 @@ summary(out)
 To speed-up convergence, one could use the argument `heating` from *mcmcabn()*. It should be a real positive number, where one is neutral. There are two possible uses of this tuning parameter:
 
 1. **Flate heating-up scheme** If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. It increases the acceptance rate of score-worsening moves and changes nothing to the acceptance rate of score-increasing moves. The smaller, the more probable to accept any move.
-2. **Heating-up scheme** If larger than one, it indicates the number of returned steps where an exponentially increase heating scheme is applied. After the given number of steps, the heating parameter is set-up to one.
+2. **Heating-up scheme** If larger than one, it indicates the number of steps (burn-in iterations first, then returned samples) over which the temperature decreases linearly from `heating` to one: at step $t$ the score is raised to the power $1/\max(1, \text{heating} - t + 1)$. After the given number of steps, the heating parameter is set to one.
 
 ## Flate heating up
 
@@ -101,10 +101,10 @@ As one can see, the acceptance rate approximately doubles. As the landscape of v
 
 ## Heating-up scheme
 
-Another implemented heating-up scheme is by deciding the number of steps during which an exponentially increasing heating-up scheme is applied. However, being more computationally demanding, this is the recommended approach to improve convergence.
+Another implemented heating-up scheme is by deciding the number of steps during which the temperature is decreased linearly to one. However, being more computationally demanding, this is the recommended approach to improve convergence.
 
 ```{r, eval=TRUE}
-# MCMC search with a heating scheme of 200 steps
+# MCMC search with a heating scheme of 500 steps
 out2 <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
                          data.dists = dist.asia,
