@@ -22,6 +22,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 16 | Heating schedule in `mcmcabn()` (`R/mcmc.R`) | For non-integer `heating > 1` with burn-in, the inverse temperature overshoots and stays at 2 or 2.5 for the whole run (sampling posterior^2); docs describe the schedule as 'exponential' and 'linear' inconsistently. | Single schedule `1/max(1, heating - t + 1)` over burn-in + returned steps; docs aligned. |
 | 17 | `data/mcmc_asia.rda` | `mcmc.2par.asia` / `mcmc.4par.asia` were produced by the biased sampler and are used in all examples and vignettes. | Regenerated with the corrected sampler (same settings and seed as `makedata/makedata.R`); score caches unchanged. |
 | 18 | Release metadata | Version/NEWS not updated; `inst/CITATION` still cites version 0.5. | Version 0.7, NEWS entry, CITATION updated. |
+| 19 | `score = "bic"/"aic"/"mdl"` (`R/mcmc.R`, `R/mcmc-heated.R`) | abn stores these on the deviance scale (-2 log L + penalty), but the sampler used `-score` as log target, i.e. sampled the *squared* approximate posterior. | Log target `-score/2`; reported scores unchanged (`-score`); documented. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -397,3 +398,23 @@ within ~1.5 log units of the optimum).
 existing tests only check that the best sampled score equals the exact optimum, so they
 also pass on the old code); `R CMD build` + `R CMD check --no-manual` (vignettes, examples,
 tests, `testthat.Rout.save` comparison) give `Status: OK`.
+
+## 19. Scale of `bic`, `aic` and `mdl` scores
+
+**Bug.** For `score = "bic"`, `"aic"` or `"mdl"` both samplers build the score table as
+`sc <- cbind(tmp, -score.cache[[score]])` and use it as the log target.
+
+**Why it is a bug.** `abn::buildScoreCache(method = "mle")` stores these criteria on the
+deviance scale: `bic = -2 log L + k log n`, `aic = -2 log L + 2k`, `mdl = bic + k log 3`
+(verified on a small mixed data set). The corresponding approximation of the posterior is
+`exp(-bic/2)` (BIC; Akaike weights `exp(-aic/2)`). Using `exp(-bic)` samples from the *square*
+of this distribution, as if `heating = 2`: the best DAG is the same, but posterior and arc
+probabilities are far too concentrated. Test with the 5-node mixed problem of the validation
+vignette, cache with `mlik = s` and `bic = -2 s` (same posterior): `score = "mlik"` gives TV
+0.171 to the exact posterior (max arc error 0.042), `score = "bic"` gives TV 0.578 to the
+posterior but 0.125 to the squared posterior (max arc error 0.274).
+
+**Fix.** Log target `-score/2` for the three criteria. To keep the meaning of the output, the
+returned `scores` (and `score.coupled`) are reported on the original scale, `-score`, as
+before. After the fix the `bic` run is identical to the `mlik` run (TV 0.171, max arc error
+0.042). Help pages of `mcmcabn()` and `CoupledHeatedmcmcabn()` document the convention.
