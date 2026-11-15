@@ -16,7 +16,7 @@ License: GPL-3
 Encoding: UTF-8
 LazyData: true
 Imports: abn (>= 3.0.0), coda, gRbase, ggplot2, cowplot, ggpubr
-Suggests: bnlearn, knitr, rmarkdown, ggdag, testthat
-VignetteBuilder: knitr
+Suggests: bnlearn, knitr, rmarkdown, ggdag, testthat, R.rsp
+VignetteBuilder: knitr, R.rsp
 URL: https://www.math.uzh.ch/pages/mcmcabn/
 BugReports: https://git.math.uzh.ch/gkratz/mcmcabn/-/issues

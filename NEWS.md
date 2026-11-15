@@ -45,3 +45,7 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
 * `plot()`: deprecated `aes_string()` removed.
 * Input checks for `prob.rev`, `prob.mbr` and `heating` now work.
 * `mcmc.2par.asia` and `mcmc.4par.asia` regenerated.
+* New (precompiled PDF) vignette "Validating the mcmcabn sampler against an exact posterior": the
+  sampling procedure, and how the sampler is tested on synthetic data (enumerated
+  posterior, total variation distance, exact transition kernels) and the role of each move.
+  Source in `vignettes/src/`.
