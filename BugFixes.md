@@ -23,6 +23,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 17 | `data/mcmc_asia.rda` | `mcmc.2par.asia` / `mcmc.4par.asia` were produced by the biased sampler and are used in all examples and vignettes. | Regenerated with the corrected sampler (same settings and seed as `makedata/makedata.R`); score caches unchanged. |
 | 18 | Release metadata | Version/NEWS not updated; `inst/CITATION` still cites version 0.5. | Version 0.7, NEWS entry, CITATION updated. |
 | 19 | `score = "bic"/"aic"/"mdl"` (`R/mcmc.R`, `R/mcmc-heated.R`) | abn stores these on the deviance scale (-2 log L + penalty), but the sampler used `-score` as log target, i.e. sampled the *squared* approximate posterior. | Log target `-score/2`; reported scores unchanged (`-score`); documented. |
+| 20 | Examples / vignette (`man/query.Rd`, `vignettes/mcmcabn.Rmd`) | `data("mcmc_run_asia")` refers to a non-existent data set (file is `mcmc_asia.rda`) and warns; objects only appear because of LazyData. | `data("mcmc_asia")`; old help aliases kept. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -418,3 +419,16 @@ posterior but 0.125 to the squared posterior (max arc error 0.274).
 returned `scores` (and `score.coupled`) are reported on the original scale, `-score`, as
 before. After the fix the `bic` run is identical to the `mlik` run (TV 0.171, max arc error
 0.042). Help pages of `mcmcabn()` and `CoupledHeatedmcmcabn()` document the convention.
+
+## 20. Wrong data set name in examples and vignette
+
+**Bug.** `?query` and the main vignette call `data("mcmc_run_asia")`.
+
+**Why it is a bug.** The data file is `data/mcmc_asia.rda`, so `data()` finds nothing and warns
+"data set 'mcmc_run_asia' not found". The examples only work because `LazyData: true` makes the
+objects available anyway; with lazy loading off, or for a reader copying the code into another
+context, the call is misleading. `mcmc_run_asia` exists only as a help alias.
+
+**Fix.** Use `data("mcmc_asia")` (loads `mcmc.2par.asia`, `mcmc.4par.asia` and both caches).
+The aliases `mcmc_run_asia` / `mcmc.run.asia` of the help page are kept so that existing
+`?mcmc_run_asia` calls keep working.

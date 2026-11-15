@@ -136,7 +136,7 @@ The object `mcmc.out` is of class `mcmcabn`. We can check that we reach the maxi
 
 ```{r, echo=FALSE}
 ##to speed up building of the vignette, we store the output
-data("mcmc_run_asia")
+data("mcmc_asia")
 ```
 
 ```{r}
