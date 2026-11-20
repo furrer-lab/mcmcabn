@@ -323,26 +323,47 @@ formula.mcmcabn <- function(f, name) {
 ## sum of the local scores of the parent sets of 'dag'; a parent set that is not in the
 ## cache is an error (min() over no match used to give +Inf, an absorbing state)
 score.dag <- function(dag,bsc.score,sc){
-  n.var <- dim(dag)[1]
-  score <- 0
+  return(sum.local(local.scores(dag, bsc.score, sc)))
+}
+
+## local score of node a with parent indicator vector 'parents'
+local.score.of <- function(a, parents, bsc.score, sc) {
+  n.var <- length(parents)
   idx <- bsc.score$index.mcmcabn
-  for (a in 1:n.var) {
-    if (!is.null(idx)) {
-      ## indexed cache (built by the samplers): row of the parent set via its key
-      k <- match(sum(idx$pow[dag[a, ] != 0]), idx$keys[[a]])
-      row <- idx$rows[[a]][k]
-    } else {
-      rows <- which(bsc.score$children == a)
-      k <- if (length(rows) == 0) NA_integer_ else
-        row.match(unname(sc[rows, 1:n.var, drop = FALSE]), unname(dag[a, ]))
-      row <- rows[k]
-    }
-    if (is.na(k))
-      stop("The parent set of node ", a, " (", paste(which(dag[a, ] != 0), collapse = ", "),
-           ") is not in the score cache: the cache is incomplete.")
-    score <- sum(sc[row, n.var + 1], score)
+  if (!is.null(idx)) {
+    ## indexed cache (built by the samplers): row of the parent set via its key
+    k <- match(sum(idx$pow[parents != 0]), idx$keys[[a]])
+    row <- idx$rows[[a]][k]
+  } else {
+    rows <- which(bsc.score$children == a)
+    k <- if (length(rows) == 0) NA_integer_ else
+      row.match(unname(sc[rows, 1:n.var, drop = FALSE]), unname(parents))
+    row <- rows[k]
   }
+  if (is.na(k))
+    stop("The parent set of node ", a, " (", paste(which(parents != 0), collapse = ", "),
+         ") is not in the score cache: the cache is incomplete.")
+  return(sc[row, n.var + 1])
+}
+
+## local scores of all nodes of 'dag'
+local.scores <- function(dag, bsc.score, sc) {
+  vapply(seq_len(nrow(dag)), function(a) local.score.of(a, dag[a, ], bsc.score, sc), numeric(1))
+}
+
+## DAG score from the local scores; summed node by node exactly as score.dag() always did,
+## so that the result is bit-identical to a full rescoring
+sum.local <- function(local) {
+  score <- 0
+  for (a in seq_along(local)) score <- sum(local[a], score)
   return(score)
+}
+
+## local scores of 'dag.new' from those of 'dag.old': only nodes whose parent set changed
+## are looked up (Improvements 5.b)
+update.local <- function(local, dag.old, dag.new, bsc.score, sc) {
+  for (a in which(rowSums(dag.old != dag.new) > 0)) local[a] <- local.score.of(a, dag.new[a, ], bsc.score, sc)
+  return(local)
 }
 
 ## index of the score cache, built once by the samplers and stored as

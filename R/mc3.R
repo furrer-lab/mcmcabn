@@ -1,4 +1,7 @@
-MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag, verbose, heating) {
+MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag, verbose, heating, local = NULL) {
+
+    ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
+    if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
 
     alpha <- 0
     rejection <- 1
@@ -25,8 +28,9 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
         log.hastings <- log(length(moves.G)) + log(n.G) - log(length(moves.Gprime)) - log(n.Gprime)
 
         ## log scores and log structural priors
-        score.G <- score.dag(dag.tmp, score.cache, sc)
-        score.Gprime <- score.dag(dag.gprime, score.cache, sc)
+        score.G <- sum.local(local)
+        local.Gprime <- update.local(local, dag.tmp, dag.gprime, score.cache, sc)
+        score.Gprime <- sum.local(local.Gprime)
 
         log.prior.G <- log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)
         log.prior.Gprime <- log.prior.dag(dag.gprime, prior.choice, prior.lambda, prior.dag)
@@ -42,11 +46,12 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
         if (!is.null(dag.gprime) && runif(1) < alpha) {
             dag.tmp <- dag.gprime
             score <- score.Gprime
+            local <- local.Gprime
             rejection <- 0
         }
     }
 
-    return(list(dag.tmp = dag.tmp, score = score, alpha = alpha, rejection = rejection))
+    return(list(dag.tmp = dag.tmp, score = score, alpha = alpha, rejection = rejection, local = local))
 }  #EOF
 
 ##-------------------------------------------------------------------------

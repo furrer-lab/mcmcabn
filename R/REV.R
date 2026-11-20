@@ -13,7 +13,10 @@
 ##-------------------------------------------------------------------------
 
 REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice = 1, prior.lambda = NULL, prior.dag = NULL) {
+                prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
+
+    ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
+    if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
 
     rejection <- 1
     A <- 0
@@ -34,7 +37,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
         ## new parent set of i: must contain j, no descendant of i in M.dot
         cand.i <- local.candidates(i, sc, score.cache, n.var, include = j,
                                    exclude = dag.descendants(dag.M.dot, i))
-        if (nrow(cand.i$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
+        if (nrow(cand.i$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
         w.i <- local.log.weights(cand.i, i, heating, prior.choice, prior.lambda, prior.dag)
         k.i <- sample.int(length(w.i), 1, prob = exp(w.i - max(w.i)))
 
@@ -43,7 +46,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
         ## new parent set of j: no descendant of j in M.cross
         cand.j <- local.candidates(j, sc, score.cache, n.var, exclude = dag.descendants(dag.M.cross, j))
-        if (nrow(cand.j$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
+        if (nrow(cand.j$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
         w.j <- local.log.weights(cand.j, j, heating, prior.choice, prior.lambda, prior.dag)
         k.j <- sample.int(length(w.j), 1, prob = exp(w.j - max(w.j)))
 
@@ -67,8 +70,9 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
             (rw.i[row.match(rcand.i$parents, dag.tmp[i, ])] - log.sum.exp(rw.i))
 
         ## Metropolis-Hastings acceptance for the target (p(D|G) p(G))^heating
-        s.current <- score.dag(dag.tmp, score.cache, sc)
-        s.proposed <- score.dag(dag.M.tilde, score.cache, sc)
+        s.current <- sum.local(local)
+        local.proposed <- update.local(local, dag.tmp, dag.M.tilde, score.cache, sc)
+        s.proposed <- sum.local(local.proposed)
         log.A <- heating * ((s.proposed - s.current) +
                             log.prior.dag(dag.M.tilde, prior.choice, prior.lambda, prior.dag) -
                             log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
@@ -79,8 +83,9 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
             rejection <- 0
             dag.tmp <- dag.M.tilde
             score <- s.proposed
+            local <- local.proposed
         }
     }
 
-    return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
+    return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
 }  #EOF

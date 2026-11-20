@@ -15,11 +15,14 @@
 ##-------------------------------------------------------------------------
 
 MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice = 1, prior.lambda = NULL, prior.dag = NULL) {
+                prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
+
+    ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
+    if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
 
     rejection <- 1
     A <- 0
-    no.move <- list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection)
+    no.move <- list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local)
 
     i <- sample.int(n.var, 1)
     children <- which(dag.tmp[, i] == 1)
@@ -63,8 +66,9 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     if (is.null(rev)) return(no.move)
 
     ############################## Acceptance probability
-    s.current <- score.dag(dag.tmp, score.cache, sc)
-    s.proposed <- score.dag(dag.MBR, score.cache, sc)
+    s.current <- sum.local(local)
+    local.proposed <- update.local(local, dag.tmp, dag.MBR, score.cache, sc)
+    s.proposed <- sum.local(local.proposed)
     log.A <- heating * ((s.proposed - s.current) +
                         log.prior.dag(dag.MBR, prior.choice, prior.lambda, prior.dag) -
                         log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
@@ -75,8 +79,9 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
         rejection <- 0
         dag.tmp <- dag.MBR
         score <- s.proposed
+        local <- local.proposed
     }
 
     ############################## Return
-    return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection))
+    return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
 }  #EOF

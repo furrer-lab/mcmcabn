@@ -138,6 +138,21 @@ sum in the last bits. The returned scores are therefore kept as full sums (exact
 the acceptance decision identical runs are checked empirically (an acceptance test on such a
 boundary is practically impossible but not guaranteed).
 
+*Done (5.b).* New helpers `local.score.of()` (lookup of one node, indexed or not),
+`local.scores()` (all nodes), `sum.local()` (DAG score: sum node by node with
+`sum(value, score)`, exactly as `score.dag()` always did) and `update.local()` (looks up only
+the nodes whose parent set changed). `score.dag()` is now `sum.local(local.scores())`. MC3, REV
+and MBR take and return the local scores of the current DAG (`local`, optional argument, computed
+if missing); both samplers keep them as part of the state (per chain in the coupled sampler,
+exchanged with the DAGs on accepted swaps). Since the DAG scores are still summed over all nodes
+in the same order, scores and acceptance probabilities are bit-identical by construction (no
+empirical caveat). Checks: same 9 configurations as in 5.a, bit-identical to the code before 5.a;
+new test that the kept local scores and scores equal a full rescoring after every move.
+Time on asia: 4 parents 2.47 s (before 5.a) -> 1.47 s (5.a) -> 1.27 s; `makedata` call 78.5 s ->
+42.1 s -> 37.0 s. Synthetic cache with 15 nodes, up to 3 parents (7 050 rows, random scores),
+500 steps: 2.5 s -> 0.6 s, identical samples; profile there: scoring 70 % -> about 3 %, the MC3
+neighbourhood construction is now 70 % (`topoSortMAT()` 21 %).
+
 **5.c MC3 neighbour counting.** One transitive closure (reachability between nodes, O(n^3) or
 cheaper) gives the valid moves as logical matrices: removals = non-retained arcs (no cycle check
 needed); additions b -> a = admissible (not banned, room for a parent) and a does not reach b;

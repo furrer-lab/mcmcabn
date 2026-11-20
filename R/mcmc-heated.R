@@ -150,6 +150,8 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
     ## index of the cache for the moves (Improvements 5.a)
     score.cache$index.mcmcabn <- .cache.index(sc, score.cache$children, n.var)
+    ## local scores of the current DAG (Improvements 5.b)
+    local <- local.scores(dag.tmp, score.cache, sc)
 
     ## out
     out.dags[, , 1] <- dag.tmp
@@ -184,6 +186,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 #init
     tmp.dag[,,] <- dag.tmp
     tmp.scores[] <- score.init
+    tmp.local <- matrix(local, n.var, n.chains)
 
     while (j <= mcmc.scheme[3]) {
 
@@ -193,6 +196,7 @@ for (c in 1:n.chains) {
 
   heating <- heating.para[c]
   dag.tmp <- tmp.dag[,,c]
+  local <- tmp.local[, c]
   score <- tmp.scores[c]
 
 
@@ -201,24 +205,27 @@ for (c in 1:n.chains) {
 
         switch(method.choice, MC3 = {
             out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
-                verbose, heating)
+                verbose, heating, local = local)
             tmp.dag[,,c] <- out$dag.tmp
+            tmp.local[, c] <- out$local
             tmp.scores[c] <- out$score
         }, REV = {
             if (verbose) {
                 print("REV move")
             }
             out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
             tmp.dag[,,c] <- out$dag.tmp
+            tmp.local[, c] <- out$local
             tmp.scores[c] <- out$score
         }, MBR = {
             if (verbose) {
                 print("MBR move")
             }
             out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
             tmp.dag[,,c] <- out$dag.tmp
+            tmp.local[, c] <- out$local
             tmp.scores[c] <- out$score
         })
 }#eof: multiple heated chains
@@ -233,6 +240,7 @@ for (c in 1:n.chains) {
           rc <- rand.chains
           tmp.dag[, , rc] <- tmp.dag[, , rev(rc)]
           tmp.scores[rc] <- tmp.scores[rev(rc)]
+          tmp.local[, rc] <- tmp.local[, rev(rc)]
         }
         j <- j + 1
     }  #EOF Burn in
@@ -264,14 +272,16 @@ for (c in 1:n.chains) {
 
             heating <- heating.para[c]
             dag.tmp <- tmp.dag[,,c]
+            local <- tmp.local[, c]
             score <- tmp.scores[c]
 
 
 
             switch(method.choice, MC3 = {
                 out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
-                  verbose, heating)
+                  verbose, heating, local = local)
                 tmp.dag[,,c] <- out$dag.tmp
+                tmp.local[, c] <- out$local
                 tmp.scores[c] <- out$score
                 tmp.alpha[c] <- out$alpha
                 tmp.rejection[c] <- out$rejection
@@ -280,8 +290,9 @@ for (c in 1:n.chains) {
                   print("REV move")
                 }
                 out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
                 tmp.dag[,,c] <- out$dag.tmp
+                tmp.local[, c] <- out$local
                 tmp.scores[c] <- out$score
                 tmp.alpha[c] <- out$alpha
                 tmp.rejection[c] <- out$rejection
@@ -290,8 +301,9 @@ for (c in 1:n.chains) {
                   print("MBR move")
                 }
                 out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
                 tmp.dag[,,c] <- out$dag.tmp
+                tmp.local[, c] <- out$local
                 tmp.scores[c] <- out$score
                 tmp.alpha[c] <- out$alpha
                 tmp.rejection[c] <- out$rejection
@@ -311,14 +323,17 @@ for (c in 1:n.chains) {
               storage.tmp1 <- tmp.dag[,,rand.chains[1]]
               storage.tmp2 <-tmp.scores[rand.chains[1]]
               storage.tmp3 <- tmp.method[rand.chains[1]]
+              storage.tmp4 <- tmp.local[, rand.chains[1]]
 
               tmp.dag[,,rand.chains[1]] <- tmp.dag[,,rand.chains[2]]
               tmp.scores[rand.chains[1]] <- tmp.scores[rand.chains[2]]
               tmp.method[rand.chains[1]] <- tmp.method[rand.chains[2]]
+              tmp.local[, rand.chains[1]] <- tmp.local[, rand.chains[2]]
 
                tmp.dag[,,rand.chains[2]] <- storage.tmp1
                tmp.scores[rand.chains[2]] <- storage.tmp2
                tmp.method[rand.chains[2]] <- storage.tmp3
+               tmp.local[, rand.chains[2]] <- storage.tmp4
 
               #rejection <- 0
             }

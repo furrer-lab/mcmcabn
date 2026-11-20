@@ -143,6 +143,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
     ## index of the cache for the moves (Improvements 5.a)
     score.cache$index.mcmcabn <- .cache.index(sc, score.cache$children, n.var)
+    ## local scores of the current DAG (Improvements 5.b)
+    local <- local.scores(dag.tmp, score.cache, sc)
 
     ## heating scheme: heating > 1 gives the number of steps over which the temperature
     ## 1/beta decreases linearly from 'heating' to one; beta is then kept at one.
@@ -188,24 +190,27 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
         switch(method.choice, MC3 = {
             out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
-                verbose, heating)
+                verbose, heating, local = local)
             dag.tmp <- out$dag.tmp
+            local <- out$local
             score <- out$score
         }, REV = {
             if (verbose) {
                 print("REV move")
             }
             out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
             dag.tmp <- out$dag.tmp
+            local <- out$local
             score <- out$score
         }, MBR = {
             if (verbose) {
                 print("MBR move")
             }
             out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
             dag.tmp <- out$dag.tmp
+            local <- out$local
             score <- out$score
         })
 
@@ -236,8 +241,9 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
             switch(method.choice, MC3 = {
                 out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
-                  verbose, heating)
+                  verbose, heating, local = local)
                 dag.tmp <- out$dag.tmp
+                local <- out$local
                 score <- out$score
                 alpha <- out$alpha
                 rejection <- out$rejection
@@ -246,8 +252,9 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                   print("REV move")
                 }
                 out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
                 dag.tmp <- out$dag.tmp
+                local <- out$local
                 score <- out$score
                 alpha <- out$alpha
                 rejection <- out$rejection
@@ -256,8 +263,9 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                   print("MBR move")
                 }
                 out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-                prior.choice, prior.lambda, prior.dag)
+                prior.choice, prior.lambda, prior.dag, local = local)
                 dag.tmp <- out$dag.tmp
+                local <- out$local
                 score <- out$score
                 alpha <- out$alpha
                 rejection <- out$rejection

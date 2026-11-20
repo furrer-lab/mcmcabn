@@ -785,6 +785,27 @@ test_that("indexed score cache gives the same lookups", {
   }
 })
 
+test_that("local scores kept by the moves equal a full rescoring", {
+  C <- mcmcabn::abnCache.4par.asia
+  sc <- cbind(C$node.defn, C$mlik)
+  C$index.mcmcabn <- mcmcabn:::.cache.index(sc, C$children, 8)
+  Z <- matrix(0, 8, 8)
+  set.seed(2)
+  dag <- mcmcabn:::random.start.dag(8, 4, Z, Z)
+  local <- mcmcabn:::local.scores(dag, C, sc)
+  score <- mcmcabn:::score.dag(dag, C, sc)
+  for (s in 1:60) {
+    mv <- c("MC3", "REV", "MBR")[s %% 3 + 1]
+    out <- switch(mv,
+      MC3 = mcmcabn:::MC3(8, dag, Z, Z, rep(4, 8), sc, C, score, 2, NULL, NULL, FALSE, 0.5, local = local),
+      REV = mcmcabn:::REV(8, dag, Z, Z, rep(4, 8), sc, C, score, FALSE, 0.5, 2, local = local),
+      MBR = mcmcabn:::MBR(8, dag, Z, Z, rep(4, 8), sc, C, score, FALSE, 0.5, 2, local = local))
+    dag <- out$dag.tmp; local <- out$local; score <- out$score
+    expect_identical(local, mcmcabn:::local.scores(dag, C, sc))
+    expect_identical(score, mcmcabn:::score.dag(dag, C, sc))
+  }
+})
+
 test_that("n.chains", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
