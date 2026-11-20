@@ -45,6 +45,8 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     out.method <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
     out.rejection <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
     heating.para <- array(data = NA, dim = c(n.chains))
+    ## proposed and accepted swaps per pair of chains (after burn-in)
+    swap.proposed <- swap.accepted <- matrix(0, n.chains, n.chains)
 
     ## seeding
     set.seed(seed = seed)
@@ -281,7 +283,9 @@ for (c in 1:n.chains) {
                              heating.para, rand.chains)
 
 
+            swap.proposed[rand.chains[1], rand.chains[2]] <- swap.proposed[rand.chains[1], rand.chains[2]] + 1
                         if (runif(1)<(alpha)) {
+              swap.accepted[rand.chains[1], rand.chains[2]] <- swap.accepted[rand.chains[1], rand.chains[2]] + 1
               storage.tmp1 <- tmp.dag[,,rand.chains[1]]
               storage.tmp2 <-tmp.scores[rand.chains[1]]
               storage.tmp3 <- tmp.method[rand.chains[1]]
@@ -318,13 +322,19 @@ for (c in 1:n.chains) {
     }  #EOF mcmc search
 
     out.scores.coupled <- data.frame(out.scores.coupled)
+    ## share of accepted swaps per (unordered) pair of chains; NA if never proposed
+    swap.proposed <- swap.proposed + t(swap.proposed)
+    swap.accepted <- swap.accepted + t(swap.accepted)
+    swap.acceptance <- ifelse(swap.proposed > 0, swap.accepted / swap.proposed, NA)
+    dimnames(swap.acceptance) <- list(1:n.chains, 1:n.chains)
     names(out.scores.coupled) <- 1:n.chains
     ## report bic/aic/mdl on the scale of the cache (-score), as in earlier versions
     score.scale <- if (score.name %in% c("bic", "aic", "mdl")) 2 else 1
     out.scores <- score.scale * out.scores
     out.scores.coupled <- score.scale * out.scores.coupled
     out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method, rejection = out.rejection,
-        iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dist = data.dists, heating = heating.para, score.coupled = out.scores.coupled)
+        iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dist = data.dists, heating = heating.para, score.coupled = out.scores.coupled,
+        swap.acceptance = swap.acceptance)
 
     class(out) <- "mcmcabn"
 

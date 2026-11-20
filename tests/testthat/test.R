@@ -694,6 +694,12 @@ test_that("reported alpha, rejection and heating", {
                             heating = 5, prob.rev = 0.1, prob.mbr = 0.1)
   expect_true(all(h$alpha[-1][h$rejection[-1] == 0] > 0))
   expect_true(all(h$alpha[-1][h$rejection[-1] == 1] < 1))
+  ## swap acceptance per pair of chains
+  expect_equal(dim(h$swap.acceptance), c(4, 4))
+  expect_equal(h$swap.acceptance, t(h$swap.acceptance))
+  expect_true(all(h$swap.acceptance >= 0 & h$swap.acceptance <= 1, na.rm = TRUE))
+  h0 <- CoupledHeatedmcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(20, 0, 0), seed = 3, heating = 0)
+  expect_true(all(h0$swap.acceptance == 1, na.rm = TRUE))   # equal temperatures: always accepted
   ## heating schedule: the first returned DAG is the state after the burn-in
   m <- mcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(5, 0, 10), seed = 3, heating = 25)
   expect_equal(m$heating[1:2], 1 / c(25 - 10 + 1, 25 - 11 + 1))

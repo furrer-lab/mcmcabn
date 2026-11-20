@@ -55,6 +55,8 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
   `mcmcabn()` reports the correct `heating` for the first returned DAG.
 * `query()`: formula terms that are not of the form `child|parent` were silently ignored, and
   formulas without any arc returned 0 or 1; both are now errors.
+* `CoupledHeatedmcmcabn()` returns `swap.acceptance`, the proportion of accepted swaps per pair of
+  chains.
 * `heating > 1` schedule could get stuck above one for non-integer values.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
   partial name matching.

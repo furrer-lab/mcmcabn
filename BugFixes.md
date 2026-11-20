@@ -32,6 +32,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 26 | User prior checks (`R/mcmcabn-utiles.R`) | `prior.choice = 3` without `prior.dag` fails with "invalid argument to unary operator"; a non-square `prior.dag` with "non-conformable arrays"; a `data.frame` `prior.dag` is silently ignored (Koivisto prior used); entries outside [0, 1] and negative `prior.lambda` accepted. | Explicit checks with clear messages in `.tests.mcmcabn()`. |
 | 27 | Reported `alpha` / `heating` (`R/mcmc-heated.R`, `R/mcmc.R`) | `CoupledHeatedmcmcabn()` returns the *swap* acceptance probability as `alpha` while `rejection`/`method` refer to the cold chain's move ("rejected" with `alpha = 1`); `mcmcabn()` reports for the first returned DAG the temperature of step 1 instead of the last burn-in step. | `alpha` of the cold chain's move; `heating[1]` after burn-in. Samples unchanged. |
 | 28 | `query()` formula (`R/mcmcabn-utiles.R`, `R/query.R`) | Terms without `\|` are silently ignored (`~LungCancer\|Smoking + Asia` = `~LungCancer\|Smoking`); a formula without any arc returns 0 (`~LungCancer`, `~A\|A`) or 1 (`~ -Asia`). | Error for terms that are not `child\|parent` and for formulas without arcs. |
+| 29 | Swap diagnostic (`R/mcmc-heated.R`) | Follow-up of #27: the swap acceptance is no longer reported, so there is no diagnostic of the exchange between the tempered chains. | New output `swap.acceptance`: proportion of accepted swaps per pair of chains after burn-in. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -624,3 +625,17 @@ the offending terms; `query()` stops if the formula specifies no arc. Valid quer
 same results as before (checked on all formulas used in the help pages, vignettes and tests,
 and e.g. `~LungCancer|.` and `~ .|Smoking - Asia|.`). The help page states the rule. New
 tests. Test suite: 77/77 pass.
+
+## 29. Swap acceptance of `CoupledHeatedmcmcabn()` (improvement, follow-up of #27)
+
+**Issue.** Since #27 `alpha` refers to the cold chain's move; the swap acceptance probability,
+previously (inconsistently) returned as `alpha`, is not reported at all. Swap acceptance is the
+main diagnostic of parallel tempering: too few accepted swaps between chains of neighbouring
+temperatures means the hot chains do not help the cold one (temperatures too far apart).
+
+**Change.** The sampler counts proposed and accepted swaps per pair of chains after the burn-in
+and returns `swap.acceptance`, an `n.chains x n.chains` symmetric matrix of acceptance
+proportions (`NA` on the diagonal and for pairs never proposed). No additional random draws:
+the samples are unchanged. Example (asia, 2 parents, `heating = 0.05`, 4 chains): rates
+decrease with the temperature gap, 0.97 (chains 1-2) to 0.79 (chains 1-4); with `heating = 0`
+all swaps are accepted. Help page updated; new tests. Test suite: 81/81 pass.

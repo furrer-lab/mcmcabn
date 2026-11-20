@@ -68,7 +68,7 @@ The argument \code{data.dists} must be a list with named arguments, one for each
 The parameter \code{heating} could improve convergence. It should be a real positive number. One is neutral. The larger, the more probable to accept any move.
 }
 
-\value{A list with an entry for the list of sampled DAGs (cold chain), the list of scores, the acceptance probability, the method used and the rejection status of the last MCMC move of the cold chain before each returned DAG (the swap acceptance is not reported), the total number of iterations the thinning, the length of burn-in phase, the named list of distribution per node, the heating parameter for each chain and a data.frame with the score of all chains. The returned object is of class mcmcabn.}
+\value{A list with an entry for the list of sampled DAGs (cold chain), the list of scores, the acceptance probability, the method used and the rejection status of the last MCMC move of the cold chain before each returned DAG (the swap acceptance is not reported), the total number of iterations the thinning, the length of burn-in phase, the named list of distribution per node, the heating parameter for each chain, a data.frame with the score of all chains and a matrix \code{swap.acceptance} with the proportion of accepted swaps for each pair of chains after the burn-in phase (\code{NA} if a pair was never proposed). The returned object is of class mcmcabn.}
 
 \author{Gilles Kratzer}
 
