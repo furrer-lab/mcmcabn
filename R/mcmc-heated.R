@@ -102,7 +102,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
   if (is.character(start.dag) && start.dag == "hc"){
     start.dag <- searchHeuristic(score.cache = score.cache,
-      score =  score,
+      score = score,
       num.searches = 100,
       max.steps = 500,
       seed = seed,
@@ -136,7 +136,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
     ## abn stores bic, aic and mdl on the deviance scale (-2 log L + penalty): the
     ## log target is -score/2. Scores are reported on the original (-score) scale.
-    sc <- cbind(tmp, -score.cache[[score]]/2)
+    sc <- cbind(tmp, -score.cache[[score]] / 2)
   }
   if (score == "mlik") {
     tmp <- score.cache$node.defn[, as.numeric(colnames(dag.tmp))]
@@ -170,7 +170,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
   out.rejection[1] <- 0
 
   for (j in 1:n.chains) {
-    heating.para[j] <- 1/(1+heating*(j-1))
+    heating.para[j] <- 1 / (1 + heating * (j - 1))
   }
 
 
@@ -320,10 +320,10 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
 
       swap.proposed[rand.chains[1], rand.chains[2]] <- swap.proposed[rand.chains[1], rand.chains[2]] + 1
-      if (runif(1)<(alpha)) {
+      if (runif(1) < (alpha)) {
         swap.accepted[rand.chains[1], rand.chains[2]] <- swap.accepted[rand.chains[1], rand.chains[2]] + 1
         storage.tmp1 <- tmp.dag[, , rand.chains[1]]
-        storage.tmp2 <-tmp.scores[rand.chains[1]]
+        storage.tmp2 <- tmp.scores[rand.chains[1]]
         storage.tmp3 <- tmp.method[rand.chains[1]]
         storage.tmp4 <- tmp.local[, rand.chains[1]]
 

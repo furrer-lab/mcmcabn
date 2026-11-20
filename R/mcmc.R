@@ -95,7 +95,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
   if (is.character(start.dag) && start.dag == "hc"){
     start.dag <- searchHeuristic(score.cache = score.cache,
-      score =  score,
+      score = score,
       num.searches = 100,
       max.steps = 500,
       seed = seed,
@@ -129,7 +129,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
     ## abn stores bic, aic and mdl on the deviance scale (-2 log L + penalty): the
     ## log target is -score/2. Scores are reported on the original (-score) scale.
-    sc <- cbind(tmp, -score.cache[[score]]/2)
+    sc <- cbind(tmp, -score.cache[[score]] / 2)
   }
   if (score == "mlik") {
     tmp <- score.cache$node.defn[, as.numeric(colnames(dag.tmp))]
@@ -159,7 +159,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     if (is.null(heating.orig)) {
       return(heating)
     }
-    1/max(1, heating.orig - step + 1)
+    1 / max(1, heating.orig - step + 1)
   }
   heating <- heating.at(1)
 

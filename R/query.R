@@ -74,7 +74,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 
       prob <- which(x = m.array == 1, arr.ind = TRUE)
 
-      out <- sum(apply(matrix(data = mcmcabn$dags[prob], ncol = sum(m), byrow = TRUE), 1, prod))/n
+      out <- sum(apply(matrix(data = mcmcabn$dags[prob], ncol = sum(m), byrow = TRUE), 1, prod)) / n
 
       return(out)
     }
@@ -95,5 +95,5 @@ query <- function(mcmcabn = NULL, formula = NULL) {
     if (any(present)) ok[k] <- all(d[present] == 1)
     if (!is.null(absent) && any(absent)) ok[k] <- ok[k] && all(d[absent] == 0)
   }
-  return(sum(ok)/n)
+  return(sum(ok) / n)
 }

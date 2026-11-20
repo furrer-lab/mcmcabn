@@ -9,12 +9,12 @@
 Sys.setenv("R_TESTS" = "")
 # library(testthat)
 # library(abn)
-data(asia, package='bnlearn')
-data(marks, package='bnlearn')
-data(gaussian.test, package='bnlearn')
+data(asia, package = 'bnlearn')
+data(marks, package = 'bnlearn')
+data(gaussian.test, package = 'bnlearn')
 
 
-patchSimulateAbn <- function(data.dists, data.param, data.param.var=NULL) {
+patchSimulateAbn <- function(data.dists, data.param, data.param.var = NULL) {
   eps <- 1e-12
 
   adj <- abs(data.param) > 1e-12
@@ -23,7 +23,7 @@ patchSimulateAbn <- function(data.dists, data.param, data.param.var=NULL) {
   nnames <- names(data.dists)
   lnames <- length(data.dists)
   out <- list()
-  out$abnDag <- createAbnDag(adj, data.dists=data.dists)
+  out$abnDag <- createAbnDag(adj, data.dists = data.dists)
 
   if (is.null(data.param.var)) {
     out$mse <- rep(1, lnames)
@@ -62,20 +62,20 @@ context("General tests")
 
 test_that("mc3", {
   # add arrow
-  dist <- list(A="binomial",
-    B="binomial",
-    C="binomial",
-    D="binomial",
-    E="binomial")
+  dist <- list(A = "binomial",
+    B = "binomial",
+    C = "binomial",
+    D = "binomial",
+    E = "binomial")
 
   data.param <- matrix(data = c(0, 0, 0.9, 0, 0, 0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0.9, 0, 0.9), nrow = 5L, ncol = 5L, byrow = T)
 
-  diag(data.param)<-0.5
+  diag(data.param) <- 0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
   #  out.sim.0 <- simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132,verbose = FALSE)
 
-  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4*data.param)
+  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
   out.sim.0 <- simulateAbn(object = object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L)
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 3)
@@ -108,7 +108,7 @@ test_that("mc3", {
     prior.choice = 2)
 
   dag <- mostProbable(score.cache = bsc.compute.0, prior.choice = 2)
-  expect_equal(max(mc3.out$scores), fitAbn(object = dag)$mlik, tol=0.0001)
+  expect_equal(max(mc3.out$scores), fitAbn(object = dag)$mlik, tol = 0.0001)
 
   # test influence of user define prior
   data.param.eq <- matrix(data = 0, nrow = 5, ncol = 5)
@@ -126,7 +126,7 @@ test_that("mc3", {
     prior.lambda = 10000,
     prior.choice = 3)
 
-  expect_false(table(apply(mc3.out$dags, 3, sum))[1]<50)
+  expect_false(table(apply(mc3.out$dags, 3, sum))[1] < 50)
 
   data.param.eq <- matrix(data = 1, nrow = 5, ncol = 5)
   mc3.out <- mcmcabn(score.cache = bsc.compute.0,
@@ -143,22 +143,22 @@ test_that("mc3", {
     prior.lambda = 5,
     prior.choice = 3)
 
-  expect_false(table(apply(mc3.out$dags, 3, sum))[1]>500)
+  expect_false(table(apply(mc3.out$dags, 3, sum))[1] > 500)
 })
 
 test_that("REV", {
-  dist <- list(A="binomial",
-    B="binomial",
-    C="binomial",
-    D="binomial",
-    E="binomial")
+  dist <- list(A = "binomial",
+    B = "binomial",
+    C = "binomial",
+    D = "binomial",
+    E = "binomial")
 
   data.param <- matrix(data = c(0, 0.9, 0, 0.9, 0, 0, 0, 0, 0, 0, 0.9, 0.9, 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0.9, 0), nrow = 5L, ncol = 5L, byrow = T)
 
-  diag(data.param)<-0.5
+  diag(data.param) <- 0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
-  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4*data.param)
+  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
   out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 3)
@@ -178,7 +178,7 @@ test_that("REV", {
   dag <- mostProbable(score.cache = bsc.compute.0, prior.choice = 1)
   expect_equal(max(mc3.out$scores), fitAbn(object = dag)$mlik)
 
-  expect_silent(a<-mcmcabn(score.cache = bsc.compute.0,
+  expect_silent(a <- mcmcabn(score.cache = bsc.compute.0,
     score = "mlik",
     data.dists = dist,
     max.parents = 3,
@@ -192,16 +192,16 @@ test_that("REV", {
 
   ## test theoretical
 
-  dist <- list(A="binomial",
-    B="binomial",
-    C="binomial")
+  dist <- list(A = "binomial",
+    B = "binomial",
+    C = "binomial")
 
   data.param <- matrix(data = c(0, 1, 0, 0, 0, 0, 0, 0, 0), nrow = 3L, ncol = 3L, byrow = TRUE)
 
   diag(data.param) <- 1
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
-  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4*data.param)
+  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
   out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 10L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2)
@@ -227,18 +227,18 @@ test_that("REV", {
 })
 
 test_that("MBR", {
-  dist <- list(A="binomial",
-    B="binomial",
-    C="binomial",
-    D="binomial",
-    E="binomial")
+  dist <- list(A = "binomial",
+    B = "binomial",
+    C = "binomial",
+    D = "binomial",
+    E = "binomial")
 
   data.param <- matrix(data = c(0, 0, 0.9, 0.9, 0, 0, 0.9, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0), nrow = 5L, ncol = 5L, byrow = T)
 
-  diag(data.param)<-0.5
+  diag(data.param) <- 0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
-  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4*data.param)
+  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
   out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 3)
@@ -272,11 +272,11 @@ test_that("MBR", {
 })
 
 test_that("mcmcabn", {
-  dist<-list(A="binomial",
-    B="binomial",
-    C="binomial",
-    D="binomial",
-    E="binomial")
+  dist <- list(A = "binomial",
+    B = "binomial",
+    C = "binomial",
+    D = "binomial",
+    E = "binomial")
 
   data.param.0 <- matrix(data = c(0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1), nrow = 5L, ncol = 5L, byrow = T)
   colnames(data.param.0) <- rownames(data.param.0) <- names(dist)
@@ -588,7 +588,7 @@ test_that("mcmcabn", {
     D = "gaussian",
     E = "gaussian",
     G = "gaussian",
-    H ="gaussian")
+    H = "gaussian")
 
   colnames(gaussian.test) <- c("A", "B", "C", "D", "E", "G", "H")
 
@@ -613,7 +613,7 @@ test_that("mcmcabn", {
 
   # maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.gaussian.test)
-  expect_equal(max(mcmc.out.gaussian.test$scores), fitAbn(object = dag)$mlik, tol=10)
+  expect_equal(max(mcmc.out.gaussian.test$scores), fitAbn(object = dag)$mlik, tol = 10)
 })
 
 test_that("query", {
@@ -625,7 +625,7 @@ test_that("query", {
     D = "gaussian",
     E = "gaussian",
     G = "gaussian",
-    H ="gaussian")
+    H = "gaussian")
 
   colnames(gaussian.test) <- c("A", "B", "C", "D", "E", "G", "H")
 
@@ -648,20 +648,20 @@ test_that("query", {
 
   expect_true(is.matrix(query(mcmcabn = mcmc.out.gaussian.test)))
 
-  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[1, 2], query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|B))
-  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[2, 3], query(mcmcabn = mcmc.out.gaussian.test, formula = ~B|C))
-  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6, 1], query(mcmcabn = mcmc.out.gaussian.test, formula = ~G|A))
+  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[1, 2], query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B))
+  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[2, 3], query(mcmcabn = mcmc.out.gaussian.test, formula = ~ B | C))
+  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6, 1], query(mcmcabn = mcmc.out.gaussian.test, formula = ~ G | A))
 
   ## named query matrix is matched by names
   vv <- names(dist.gaussian.test); qm <- matrix(0, 7, 7, dimnames = list(vv, vv)); qm["A", "B"] <- 1
   expect_equal(query(mcmcabn = mcmc.out.gaussian.test, formula = qm[7:1, 7:1]),
-    query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|B))
+    query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B))
 
   ## malformed formulas are errors, not silently ignored terms
   expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A), "child|parent", fixed = TRUE)
-  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|B + C), "child|parent", fixed = TRUE)
-  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|B - C), "child|parent", fixed = TRUE)
-  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|A), "does not specify any arc")
+  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B + C), "child|parent", fixed = TRUE)
+  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B - C), "child|parent", fixed = TRUE)
+  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | A), "does not specify any arc")
 })
 
 test_that("mcmcabnHeated", {
@@ -698,7 +698,7 @@ test_that("mcmcabnHeated", {
 
   # maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.asia)
-  expect_equal(max(mcmc.out.asia$score.coupled), fitAbn(object = dag)$mlik, tol=5)
+  expect_equal(max(mcmc.out.asia$score.coupled), fitAbn(object = dag)$mlik, tol = 5)
 
 
   dist.marks <- list(MECH = "gaussian",

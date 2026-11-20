@@ -10,7 +10,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
-| 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas and `#`. | Layout-only commits, parsed code unchanged: 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`. |
+| 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests. | Layout-only commits, parsed code unchanged: 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -240,3 +240,14 @@ wrong file names. **Change.** Removed in 8 files of `R/`; authorship is recorded
 and comments start with `# ` / `## ` (`#EOF` -> `# EOF`, `##-----` -> `## -----`). Done with a
 small custom styler rule for the commas plus styler's `start_comments_with_space`; spacing
 around operators is not changed. lintr's `commas_linter` reports nothing afterwards.
+
+### 6.e Spacing around operators
+
+**Change.** Binary operators get one space on each side (`1/(1+heating*(j-1))` ->
+`1 / (1 + heating * (j - 1))`, `x<-y` -> `x <- y`, `tol=0.0001` -> `tol = 0.0001`); unary
+minus, `^` and `:` stay tight (`-log(n)`, `c(-1, 0)`, `y[-i]`). Formulas with a compound
+right-hand side in the tests are written `~ A | B` (same formula object). Done with the styler
+rules `spacing_around_op`, `style_space_around_math_token`, `style_space_around_tilde` and
+`remove_space_after_unary_plus_minus_nested` only (without the last one the unary minus gets a
+space). `git diff -w` is empty; lintr's `infix_spaces_linter` reports nothing in `R/` and
+`tests/` afterwards.
