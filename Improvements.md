@@ -160,6 +160,33 @@ reversals of a -> b = admissible and b not reachable from a except via the direc
 count is the sum, the drawn move an index into them; only the chosen G' is built, and the same
 computation on G' gives the count of the reverse move.
 
+*Done (5.c).* New helpers `dag.reach()` (transitive closure, n Warshall steps of vectorised
+n x n operations), `mc3.moves()` (valid moves of one type as a logical matrix: removals = arcs
+not retained; additions b -> a without a path a -> ... -> b; reversals of b -> a without another
+child of b reaching a, i.e. `(A %*% D)[b, a] == 0`; plus the existing parent-limit, ban and
+retain conditions) and `mc3.apply()` (builds the chosen neighbour). `MC3()` draws an index into
+the valid pairs, listed in the order of the double loop of `mc3.neighbours()` (a outer, b inner),
+with the same `sample()` call, and counts the reverse moves of G' as `sum(mc3.moves(...))`;
+only the chosen G' is built. `mc3.neighbours()` is kept as reference (exact-kernel code of the
+vignette and of `makedata/validation-constraints.R`). Checks: exhaustive comparison on all 543
+DAGs on 4 nodes, all move types, `max.parents` 3, 2 and per node (1, 3, 2, 1), without and with
+retained/banned arcs: identical neighbour lists including their order in all 6 939 cases (part
+of it as new test); the 9 configurations of 5.a bit-identical to the code before 5.a; synthetic
+caches bit-identical. Test suite: 2 090/2 090 pass (30 s).
+
+**Result (code before 5.a -> after 5.c, identical samples).**
+
+| Run | before | 5.a | 5.b | 5.c |
+|---|---|---|---|---|
+| asia, 2 parents, 3 000 steps (`m2.p2`) | 1.92 s | 1.28 s | 1.10 s | 0.77 s |
+| asia, 4 parents, 3 000 steps (`m4.p2`) | 2.47 s | 1.47 s | 1.27 s | 0.81 s |
+| `makedata/makedata.R` call (`mcmc.2par.asia`, 101 000 steps) | 78.5 s | 42.1 s | 37.0 s | 21.7 s |
+| synthetic, 15 nodes, <= 3 parents (7 050 rows), 500 steps | 2.5 s | | 0.6 s | 0.2 s |
+| synthetic, 20 nodes, <= 3 parents (23 200 rows), 500 steps | 8.0 s | | | 0.3 s |
+
+Profile after 5.c (15 nodes): no dominant part left (`MC3()` 39 % in total, REV 9 %,
+`local.candidates()` 9 %, local score lookups about 12 %).
+
 **Guarantees and checks (each commit).**
 - Same random draws: the same RNG calls in the same order; valid moves enumerated in the order
   of the current double loop (a outer, b inner), so `sample()` picks the same neighbour.

@@ -10,19 +10,21 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     moves.G <- mc3.move.types(dag.tmp, n.var, max.parents)
     mc.move <- if (length(moves.G) == 1) moves.G else sample(x = moves.G, size = 1)
 
-    neighbours.list <- mc3.neighbours(dag.tmp, mc.move, retain, ban, max.parents)
+    ## valid moves of this type as (b, a) pairs, in the order of mc3.neighbours()
+    ## (a outer, b inner); only the chosen neighbour is built (Improvements 5.c)
+    valid.G <- which(t(mc3.moves(dag.tmp, mc.move, retain, ban, max.parents)), arr.ind = TRUE)
 
-    n.G <- length(neighbours.list)
+    n.G <- nrow(valid.G)
     if (0 != n.G) {
         mcmc.move <- sample(x = 1:n.G, size = 1, replace = FALSE)
-        dag.gprime <- neighbours.list[[mcmc.move]]
+        dag.gprime <- mc3.apply(dag.tmp, mc.move, a = valid.G[mcmc.move, 2], b = valid.G[mcmc.move, 1])
 
         ## proposal probability of the reverse move G' -> G:
         ## the reverse type (addition <-> removal, reversal <-> reversal) chosen among the
         ## move types available in G', then G among the neighbours of that type of G'
         reverse.move <- c(removal = "addition", addition = "removal", reversal = "reversal")[[mc.move]]
         moves.Gprime <- mc3.move.types(dag.gprime, n.var, max.parents)
-        n.Gprime <- length(mc3.neighbours(dag.gprime, reverse.move, retain, ban, max.parents))
+        n.Gprime <- sum(mc3.moves(dag.gprime, reverse.move, retain, ban, max.parents))
 
         ## log q(G' -> G) - log q(G -> G')
         log.hastings <- log(length(moves.G)) + log(n.G) - log(length(moves.Gprime)) - log(n.Gprime)
@@ -67,6 +69,54 @@ mc3.move.types <- function(dag, n.var, max.parents) {
     if (n.arcs == 0) return("addition")
     if (n.arcs >= sum(max.parents)) return("removal")
     return(c("removal", "addition", "reversal"))
+}
+
+## valid moves of the given type as a logical matrix V[a, b] (a, b as in mc3.neighbours():
+## addition b -> a, removal of b -> a, reversal of b -> a), from the reachability of the
+## DAG instead of building and sorting every neighbour; V has exactly the neighbours of
+## mc3.neighbours(), which is kept as the reference implementation (Improvements 5.c)
+mc3.moves <- function(dag, move, retain, ban, max.parents) {
+    n.var <- nrow(dag)
+    max.parents <- node.vector(max.parents, n.var)
+    G <- unname(dag == 1)
+    if (move == "removal") {
+        V <- G & retain != 1
+    } else {
+        A <- t(G)                       # A[x, y]: arc x -> y
+        D <- dag.reach(A)               # D[x, y]: directed path x -> ... -> y
+        room <- rowSums(dag) <= max.parents - 1
+        if (move == "addition") {
+            ## b -> a creates a cycle iff a reaches b
+            V <- !G & !t(G) & matrix(room, n.var, n.var) & ban != 1 & !D
+        } else {
+            ## reversing b -> a creates a cycle iff another child of b reaches a
+            other <- (A %*% D) > 0      # other[b, a]: some child c of b reaches a (c != a as D[a, a] = 0)
+            V <- G & matrix(room, n.var, n.var, byrow = TRUE) & retain != 1 & t(ban) != 1 & !t(other)
+        }
+    }
+    V <- unname(V)
+    diag(V) <- FALSE
+    return(V)
+}
+
+## transitive closure of the adjacency matrix A[x, y] (arc x -> y): D[x, y] = path x -> ... -> y
+dag.reach <- function(A) {
+    D <- A
+    for (k in seq_len(nrow(A))) D <- D | outer(D[, k], D[k, ], "&")
+    return(D)
+}
+
+## the neighbour of 'dag' for the move of the given type at (a, b), as in mc3.neighbours()
+mc3.apply <- function(dag, move, a, b) {
+    if (move == "removal") {
+        dag[a, b] <- 0
+    } else if (move == "addition") {
+        dag[a, b] <- 1
+    } else {
+        dag[a, b] <- 0
+        dag[b, a] <- 1
+    }
+    return(dag)
 }
 
 ## all DAGs reachable from 'dag' with one move of the given type

@@ -806,6 +806,25 @@ test_that("local scores kept by the moves equal a full rescoring", {
   }
 })
 
+test_that("MC3 move counting equals the reference neighbourhoods", {
+  ## all DAGs on 4 nodes; mc3.moves() + mc3.apply() must give exactly the neighbours of
+  ## mc3.neighbours(), in the same order
+  p <- 4; off <- which(diag(p) == 0)
+  dags <- Filter(mcmcabn:::is.acyclic, lapply(0:(2^length(off) - 1), function(code) {
+    d <- matrix(0, p, p); d[off] <- (code %/% 2^(seq_along(off) - 1)) %% 2; d }))
+  expect_equal(length(dags), 543)
+  Z <- matrix(0, p, p)
+  R1 <- Z; R1[2, 1] <- 1
+  B1 <- Z; B1[1, 3] <- 1; B1[4, 2] <- 1; B1[3, 4] <- 1
+  for (d in dags) for (mv in c("addition", "removal", "reversal"))
+    for (cn in list(list(Z, Z, 3), list(R1, B1, c(1, 3, 2, 1)))) {
+      if (any(d[cn[[1]] == 1] != 1) || any(d[cn[[2]] == 1] == 1)) next
+      V <- which(t(mcmcabn:::mc3.moves(d, mv, cn[[1]], cn[[2]], cn[[3]])), arr.ind = TRUE)
+      new <- lapply(seq_len(nrow(V)), function(k) mcmcabn:::mc3.apply(d, mv, a = V[k, 2], b = V[k, 1]))
+      expect_identical(new, mcmcabn:::mc3.neighbours(d, mv, cn[[1]], cn[[2]], cn[[3]]))
+    }
+})
+
 test_that("n.chains", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
