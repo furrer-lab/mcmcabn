@@ -59,6 +59,8 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
   by position, so a matrix in another order than `data.dists` was misread).
 * `data.dists` must list the variables in the order of the score cache (otherwise all output was
   labelled with the wrong names).
+* Clear errors for a `score` not contained in the cache, an invalid `mcmc.scheme` (e.g. no
+  returned DAG, non-integer values) and an invalid `start.dag`.
 * `CoupledHeatedmcmcabn()` returns `swap.acceptance`, the proportion of accepted swaps per pair of
   chains.
 * Warnings when a given `prior.dag` overrides an explicit `prior.choice`, and when `prior.lambda` is

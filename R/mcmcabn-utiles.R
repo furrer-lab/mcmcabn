@@ -10,13 +10,15 @@
     if (is.null(score.cache))
         stop("A cache of score should be provided. You can produce it using the R package abn.")
 
-    if (length(mcmc.scheme) != 3)
-        stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")
-
-    if (!is.numeric(mcmc.scheme[1]) | !is.numeric(mcmc.scheme[2]) | !is.numeric(mcmc.scheme[3]) | mcmc.scheme[1] < 0 |
-        mcmc.scheme[2] < 0 | mcmc.scheme[3] < 0) {
-        stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")
+    ## c(returned, thinned, burned): whole numbers, at least one returned DAG
+    if (!is.numeric(mcmc.scheme) || length(mcmc.scheme) != 3 || any(!is.finite(mcmc.scheme)) ||
+        any(mcmc.scheme != round(mcmc.scheme)) || any(mcmc.scheme < 0) || mcmc.scheme[1] < 1) {
+        stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers, with at least one returned DAG.")
     }
+
+    if (!is.null(start.dag) && !(is.matrix(start.dag) && (is.numeric(start.dag) || is.logical(start.dag))) &&
+        !(is.character(start.dag) && length(start.dag) == 1 && start.dag %in% c("random", "hc")))
+        stop("start.dag should be \"random\", \"hc\" or a named adjacency matrix.")
 
     if (!is.numeric(prob.rev) || length(prob.rev) != 1 || prob.rev > 1 || prob.rev < 0)
         stop("prob.rev should be a probability.")

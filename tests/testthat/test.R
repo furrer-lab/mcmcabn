@@ -292,6 +292,16 @@ test_that("mcmcabn",{
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 2)
 
+  ## score must be in the cache; mcmc.scheme whole numbers with >= 1 returned DAG; start.dag type
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "bic", data.dists = dist,
+                       max.parents = 2, mcmc.scheme = c(5,0,0), prior.choice = 1), "does not contain 'bic'")
+  for (ms in list(c(0,0,0), c(2.5,0,0), c(2,0,NA), c(2,0)))
+    expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                         max.parents = 2, mcmc.scheme = ms, prior.choice = 1), "MCMC scheme")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                       max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = "Random", prior.choice = 1),
+               "start.dag should be")
+
   ## data.dists must name the variables of the cache in the cache's order
   expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = rev(dist),
                        max.parents = 2, mcmc.scheme = c(5,0,0), prior.choice = 1), "same order")

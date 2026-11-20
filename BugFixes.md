@@ -34,6 +34,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 28 | `query()` formula (`R/mcmcabn-utiles.R`, `R/query.R`) | Terms without `\|` are silently ignored (`~LungCancer\|Smoking + Asia` = `~LungCancer\|Smoking`); a formula without any arc returns 0 (`~LungCancer`, `~A\|A`) or 1 (`~ -Asia`). | Error for terms that are not `child\|parent` and for formulas without arcs. |
 | 29 | Names of user matrices (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | The names of a (required to be named) `start.dag`, of `prior.dag` and of a query matrix are ignored: the matrices are read by position, so a permuted named matrix puts arcs/beliefs on the wrong variables. | Named matrices are matched to `names(data.dists)` and reordered (new `.match.names()`); wrong names are an error; unnamed matrices positional as before. |
 | 30 | `data.dists` vs. cache (`R/mcmcabn-utiles.R`) | The order of `data.dists` is not checked against the cache; nodes are identified by position, so `data.dists` in another order mislabels all output (e.g. `query()`). | Names and order of `data.dists` must equal those stored in the cache. |
+| 31 | Input checks: `score`, `mcmc.scheme`, `start.dag` (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | A score not in the cache, `mcmc.scheme` with 0 returned DAGs, and an unknown `start.dag` string or a data.frame fail with internal errors; non-integer `mcmc.scheme` is silently truncated. | Explicit checks with clear messages. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -669,3 +670,21 @@ or else the column names of `node.defn`), `names(data.dists)` must be identical 
 same order); the error lists the cache order. Caches without names are not checked. All
 examples, vignettes and tests pass `data.dists` in the cache order. Help pages state the
 requirement; new test. Test suite: 89/89 pass.
+
+## 31. Input checks for `score`, `mcmc.scheme` and `start.dag`
+
+**Bug.** (a) `score = "bic"` (or `"aic"`, `"mdl"`) with a cache that has no such scores (e.g. the
+`mlik` caches of the package) fails with "invalid argument to unary operator" (`-NULL/2`).
+(b) `mcmc.scheme = c(0, t, b)` passes the check but fails with "subscript out of bounds" (`for
+(i in 1:0)` runs twice); non-integer values are accepted (`c(2.5, 0, 0)` returns 3 DAGs); `NA`
+is not caught. (c) `start.dag = "Random"` (any string other than `"random"`/`"hc"`) or a
+`data.frame` leaves an unnamed zero matrix and fails with "subscript out of bounds".
+
+**Why it is a bug.** User errors are reported with internal messages that do not point to the
+argument, or (b, non-integer) silently produce a different run length than requested.
+
+**Fix.** (a) Both samplers stop if the cache does not contain the requested score ("The score
+cache does not contain 'bic' scores (see 'method' in abn::buildScoreCache())"). (b)
+`mcmc.scheme` must be three finite whole numbers >= 0 with at least one returned DAG.
+(c) `start.dag` must be `NULL`, `"random"`, `"hc"` or a numeric/logical matrix. All examples,
+vignettes and tests use valid values. New tests. Test suite: 95/95 pass.

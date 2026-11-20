@@ -24,6 +24,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     score <- c("bic", "aic", "mdl", "mlik")[pmatch(score, c("bic", "aic", "mdl", "mlik"))]
     if (score %!in% c("bic", "aic", "mdl", "mlik"))
         stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
+    if (length(score.cache[[score]]) != nrow(score.cache$node.defn))
+        stop("The score cache does not contain '", score, "' scores (see 'method' in abn::buildScoreCache()).")
     score.name <- score
     if (is.matrix(prior.dag)) {
         if (!missing(prior.choice) && prior.choice != 3)
