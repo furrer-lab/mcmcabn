@@ -6,86 +6,86 @@
 
 query <- function(mcmcabn = NULL, formula = NULL) {
 
-    if (!is.null(formula) && !is.matrix(formula) && !inherits(formula, "formula")) {
-        stop("Formula statment should be given using either a matrix or a formula. Alternativelly, the argument could be null to return all individual arc support")
+  if (!is.null(formula) && !is.matrix(formula) && !inherits(formula, "formula")) {
+    stop("Formula statment should be given using either a matrix or a formula. Alternativelly, the argument could be null to return all individual arc support")
+  }
+
+  if (is.matrix(formula)) {
+
+    n.var <- length(mcmcabn$data.dist)
+    if (!all(dim(formula) == c(n.var, n.var)))
+      stop("The query matrix should be a square matrix with dimension equal to the number of variables.")
+    if (!all(formula %in% c(-1, 0, 1)))
+      stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")
+    ## named matrix: rows and columns in the order of the variables
+    formula <- .match.names(formula, names(mcmcabn$data.dist), "the query matrix")
+
+    return(.query.support(mcmcabn, present = formula == 1, absent = formula == -1))
+  }
+
+  if (is.null(formula)) {
+    out <- apply(mcmcabn$dags, 1:2, mean)
+    colnames(out) <- rownames(out) <- names(mcmcabn$data.dist)
+    return(out)
+
+  }
+
+  if (inherits(formula,"formula")) {
+
+    no.arc <- "The formula does not specify any arc (child|parent with child and parent different)."
+
+    f <- as.character(formula)
+
+    if (!grepl("~", f[1], fixed = TRUE)) {
+      stop("Formula specifications should start with a ~")
     }
 
-    if (is.matrix(formula)) {
+    if (grepl("-", f[2], fixed = TRUE)) {
 
-        n.var <- length(mcmcabn$data.dist)
-        if (!all(dim(formula) == c(n.var, n.var)))
-            stop("The query matrix should be a square matrix with dimension equal to the number of variables.")
-        if (!all(formula %in% c(-1, 0, 1)))
-            stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")
-        ## named matrix: rows and columns in the order of the variables
-        formula <- .match.names(formula, names(mcmcabn$data.dist), "the query matrix")
+      ## split into signed terms: '+term' requested, '-term' excluded
+      rhs <- gsub(" ", "", f[2], fixed = TRUE)
+      terms <- regmatches(rhs, gregexpr("[+-]?[^+-]+", rhs))[[1]]
+      excluded <- startsWith(terms, "-")
+      terms <- sub("^[+-]", "", terms)
 
-        return(.query.support(mcmcabn, present = formula == 1, absent = formula == -1))
-    }
+      n.var <- length(mcmcabn$data.dist)
+      to.matrix <- function(tt) {
+        if (length(tt) == 0) return(matrix(0, n.var, n.var))
+        formula.mcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
+          name = names(mcmcabn$data.dist))
+      }
+      m.1 <- to.matrix(terms[!excluded])
+      m.2 <- to.matrix(terms[excluded])
+      if (!any(m.1 == 1) && !any(m.2 == 1)) stop(no.arc)
 
-    if (is.null(formula)) {
-        out <- apply(mcmcabn$dags, 1:2, mean)
-        colnames(out) <- rownames(out) <- names(mcmcabn$data.dist)
-        return(out)
+      return(.query.support(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
 
-    }
+    } else {
 
-    if (inherits(formula,"formula")) {
 
-        no.arc <- "The formula does not specify any arc (child|parent with child and parent different)."
+      m <- formula.mcmcabn(f = formula, name = names(mcmcabn$data.dist))
+      if (!any(m == 1)) stop(no.arc)
 
-        f <- as.character(formula)
-
-        if (!grepl("~", f[1], fixed = TRUE)) {
-            stop("Formula specifications should start with a ~")
+      # creat array
+      n <- length(mcmcabn$scores)
+      n.var <- length(mcmcabn$data.dist)
+      m.array <- array(data = 0, dim = c(n.var, n.var, n))
+      for (i in 1:n.var) {
+        for (j in 1:n.var) {
+          if (m[i, j] == 1) {
+            m.array[i, j, ] <- 1
+          }
         }
+      }
 
-        if (grepl("-", f[2], fixed = TRUE)) {
+      prob <- which(x = m.array == 1, arr.ind = TRUE)
 
-            ## split into signed terms: '+term' requested, '-term' excluded
-            rhs <- gsub(" ", "", f[2], fixed = TRUE)
-            terms <- regmatches(rhs, gregexpr("[+-]?[^+-]+", rhs))[[1]]
-            excluded <- startsWith(terms, "-")
-            terms <- sub("^[+-]", "", terms)
+      out <- sum(apply(matrix(data = mcmcabn$dags[prob], ncol = sum(m), byrow = TRUE), 1, prod))/n
 
-            n.var <- length(mcmcabn$data.dist)
-            to.matrix <- function(tt) {
-                if (length(tt) == 0) return(matrix(0, n.var, n.var))
-                formula.mcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
-                                name = names(mcmcabn$data.dist))
-            }
-            m.1 <- to.matrix(terms[!excluded])
-            m.2 <- to.matrix(terms[excluded])
-            if (!any(m.1 == 1) && !any(m.2 == 1)) stop(no.arc)
+      return(out)
 
-            return(.query.support(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
-
-        } else {
-
-
-            m <- formula.mcmcabn(f = formula, name = names(mcmcabn$data.dist))
-            if (!any(m == 1)) stop(no.arc)
-
-            # creat array
-            n <- length(mcmcabn$scores)
-            n.var <- length(mcmcabn$data.dist)
-            m.array <- array(data = 0, dim = c(n.var, n.var, n))
-            for (i in 1:n.var) {
-                for (j in 1:n.var) {
-                  if (m[i, j] == 1) {
-                    m.array[i, j, ] <- 1
-                  }
-                }
-            }
-
-            prob <- which(x = m.array == 1, arr.ind = TRUE)
-
-            out <- sum(apply(matrix(data = mcmcabn$dags[prob], ncol = sum(m), byrow = TRUE), 1, prod))/n
-
-            return(out)
-
-        }
     }
+  }
 }  #eof
 
 ##-------------------------------------------------------------------------
@@ -94,13 +94,13 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 ##-------------------------------------------------------------------------
 
 .query.support <- function(mcmcabn, present, absent = NULL) {
-    dags <- mcmcabn$dags
-    n <- dim(dags)[3]
-    ok <- rep(TRUE, n)
-    for (k in seq_len(n)) {
-        d <- dags[, , k]
-        if (any(present)) ok[k] <- all(d[present] == 1)
-        if (!is.null(absent) && any(absent)) ok[k] <- ok[k] && all(d[absent] == 0)
-    }
-    return(sum(ok)/n)
+  dags <- mcmcabn$dags
+  n <- dim(dags)[3]
+  ok <- rep(TRUE, n)
+  for (k in seq_len(n)) {
+    d <- dags[, , k]
+    if (any(present)) ok[k] <- all(d[present] == 1)
+    if (!is.null(absent) && any(absent)) ok[k] <- ok[k] && all(d[absent] == 0)
+  }
+  return(sum(ok)/n)
 }

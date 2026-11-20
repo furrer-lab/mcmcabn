@@ -17,71 +17,71 @@
 MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
                 prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
 
-    ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
-    if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
+  ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
+  if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
 
-    rejection <- 1
-    A <- 0
-    no.move <- list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local)
+  rejection <- 1
+  A <- 0
+  no.move <- list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local)
 
-    i <- sample.int(n.var, 1)
-    children <- which(dag.tmp[, i] == 1)
-    if (length(children) > 1) children <- children[sample.int(length(children))]
+  i <- sample.int(n.var, 1)
+  children <- which(dag.tmp[, i] == 1)
+  if (length(children) > 1) children <- children[sample.int(length(children))]
 
-    ## G.0: remove parents of i and co-parents (parents of the children of i other than i)
-    dag.G.0 <- dag.tmp
-    dag.G.0[i, ] <- 0
-    dag.G.0[children, -i] <- 0
+  ## G.0: remove parents of i and co-parents (parents of the children of i other than i)
+  dag.G.0 <- dag.tmp
+  dag.G.0[i, ] <- 0
+  dag.G.0[children, -i] <- 0
 
-    ## draw parent sets of i and then of its children; returns the new DAG and
-    ## log q(target parent sets) when 'target' is given (reverse move)
-    resample <- function(target = NULL) {
-        dag <- dag.G.0
-        log.q <- 0
-        cand <- local.candidates(i, sc, score.cache, n.var, exclude = dag.descendants(dag.G.0, i))
-        if (nrow(cand$parents) == 0) return(NULL)
-        w <- local.log.weights(cand, i, heating, prior.choice, prior.lambda, prior.dag)
-        k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[i, ])
-        if (is.na(k)) return(NULL)
-        log.q <- log.q + w[k] - log.sum.exp(w)
-        dag[i, ] <- cand$parents[k, ]
-        for (c in children) {
-            cand <- local.candidates(c, sc, score.cache, n.var, include = i, exclude = dag.descendants(dag, c))
-            if (nrow(cand$parents) == 0) return(NULL)
-            w <- local.log.weights(cand, c, heating, prior.choice, prior.lambda, prior.dag)
-            k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[c, ])
-            if (is.na(k)) return(NULL)
-            log.q <- log.q + w[k] - log.sum.exp(w)
-            dag[c, ] <- cand$parents[k, ]
-        }
-        list(dag = dag, log.q = log.q)
+  ## draw parent sets of i and then of its children; returns the new DAG and
+  ## log q(target parent sets) when 'target' is given (reverse move)
+  resample <- function(target = NULL) {
+    dag <- dag.G.0
+    log.q <- 0
+    cand <- local.candidates(i, sc, score.cache, n.var, exclude = dag.descendants(dag.G.0, i))
+    if (nrow(cand$parents) == 0) return(NULL)
+    w <- local.log.weights(cand, i, heating, prior.choice, prior.lambda, prior.dag)
+    k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[i, ])
+    if (is.na(k)) return(NULL)
+    log.q <- log.q + w[k] - log.sum.exp(w)
+    dag[i, ] <- cand$parents[k, ]
+    for (c in children) {
+      cand <- local.candidates(c, sc, score.cache, n.var, include = i, exclude = dag.descendants(dag, c))
+      if (nrow(cand$parents) == 0) return(NULL)
+      w <- local.log.weights(cand, c, heating, prior.choice, prior.lambda, prior.dag)
+      k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[c, ])
+      if (is.na(k)) return(NULL)
+      log.q <- log.q + w[k] - log.sum.exp(w)
+      dag[c, ] <- cand$parents[k, ]
     }
+    list(dag = dag, log.q = log.q)
+  }
 
-    fwd <- resample()
-    if (is.null(fwd)) return(no.move)
-    dag.MBR <- fwd$dag
+  fwd <- resample()
+  if (is.null(fwd)) return(no.move)
+  dag.MBR <- fwd$dag
 
-    ## reverse move: from the proposed DAG back to the current one (same G.0, same order)
-    rev <- resample(target = dag.tmp)
-    if (is.null(rev)) return(no.move)
+  ## reverse move: from the proposed DAG back to the current one (same G.0, same order)
+  rev <- resample(target = dag.tmp)
+  if (is.null(rev)) return(no.move)
 
-    ############################## Acceptance probability
-    s.current <- sum.local(local)
-    local.proposed <- update.local(local, dag.tmp, dag.MBR, score.cache, sc)
-    s.proposed <- sum.local(local.proposed)
-    log.A <- heating * ((s.proposed - s.current) +
-                        log.prior.dag(dag.MBR, prior.choice, prior.lambda, prior.dag) -
-                        log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
-        rev$log.q - fwd$log.q
-    A <- if (is.na(log.A)) 0 else exp(min(0, log.A))
+  ############################## Acceptance probability
+  s.current <- sum.local(local)
+  local.proposed <- update.local(local, dag.tmp, dag.MBR, score.cache, sc)
+  s.proposed <- sum.local(local.proposed)
+  log.A <- heating * ((s.proposed - s.current) +
+    log.prior.dag(dag.MBR, prior.choice, prior.lambda, prior.dag) -
+    log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
+    rev$log.q - fwd$log.q
+  A <- if (is.na(log.A)) 0 else exp(min(0, log.A))
 
-    if (runif(1) < A) {
-        rejection <- 0
-        dag.tmp <- dag.MBR
-        score <- s.proposed
-        local <- local.proposed
-    }
+  if (runif(1) < A) {
+    rejection <- 0
+    dag.tmp <- dag.MBR
+    score <- s.proposed
+    local <- local.proposed
+  }
 
-    ############################## Return
-    return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+  ############################## Return
+  return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
 }  #EOF

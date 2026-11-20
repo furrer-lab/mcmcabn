@@ -201,3 +201,12 @@ Profile after 5.c (15 nodes): no dominant part left (`MC3()` 39 % in total, REV 
 
 **Expected gain.** On asia probably a factor 3-10; on larger networks orders of magnitude, since
 the terms growing like n^4 and with the cache size disappear.
+
+## 6. Code style: indentation (stage 2, after tag `stage1-bugfixes`)
+
+**Change.** Indentation of `R/` and `tests/` changed from 4 to 2 spaces (tidyverse style),
+done with `styler::style_dir(d, scope = I("indention"), recursive = TRUE)`, i.e. indentation
+only: no braces, line breaks, spacing or quotes changed (further style steps follow separately).
+
+**Checks.** `git diff -w` is empty (whitespace-only change, 1560 lines re-indented in 12
+files); test suite passes (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2090 ]`).
