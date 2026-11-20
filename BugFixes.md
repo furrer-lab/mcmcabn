@@ -25,6 +25,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 19 | `score = "bic"/"aic"/"mdl"` (`R/mcmc.R`, `R/mcmc-heated.R`) | abn stores these on the deviance scale (-2 log L + penalty), but the sampler used `-score` as log target, i.e. sampled the *squared* approximate posterior. | Log target `-score/2`; reported scores unchanged (`-score`); documented. |
 | 20 | Examples / vignette (`man/query.Rd`, `vignettes/mcmcabn.Rmd`) | `data("mcmc_run_asia")` refers to a non-existent data set (file is `mcmc_asia.rda`) and warns; objects only appear because of LazyData. | `data("mcmc_asia")`; old help aliases kept. |
 | 21 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance uses only the log scores, although each chain targets the tempered *posterior* (score + structural prior); wrong for `prior.choice = 2` (default) and `3`. | Swap on the log posterior via new `.chain.log.post()`. |
+| 22 | `max.parents` (`R/mcmcabn-utiles.R`, `R/mc3.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | Check against the cache is off by one and one-sided: a larger `max.parents` makes MC3 propose parent sets missing from the cache (score `+Inf`, chain stuck); a smaller one breaks the MC3 Hastings ratio (REV/MBR draw larger sets from the cache). Per-node values (abn) not supported. | `max.parents` as scalar, per-node vector or list (default `NULL` = from cache), must equal the cache's values; per-node limits in MC3 and the random start. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -457,3 +458,39 @@ against the data, TV 0.63 between this posterior and the uniform-prior one), 4 c
 fix: TV 0.123. `prior.choice = 1` runs are unchanged. Test suite (with INLA): 25/25 pass.
 The swap formula in the validation vignette source is corrected; the vignette is re-rendered
 after the remaining fixes.
+
+## 22. `max.parents`: consistency with the cache and per-node values
+
+**Bug.** `.tests.mcmcabn()` stops only if `max(rowSums(node.defn)) > max.parents + 1`, i.e. the
+cache may have up to one parent more than `max.parents`, and a `max.parents` larger than the
+cache's is never caught. Moreover abn (>= 3) stores `max.parents` per node (`score.cache$max.parents`
+is an integer vector, `buildScoreCache()` accepts a vector or a list), whereas `mcmcabn()` and
+`CoupledHeatedmcmcabn()` only handle a single number.
+
+**Why it is a bug.** MC3 adds arcs up to `max.parents`, while REV and MBR draw parent sets from
+the cache; the sampler is only correct if both define the same set of DAGs. (a) `max.parents`
+larger than in the cache: MC3 proposes parent sets that are not in the cache, `score.dag()`
+returns `min(numeric(0)) = +Inf` (with a warning), the move is always accepted and the chain
+never leaves: `abnCache.2par.asia` with `max.parents = 3` returns only `Inf` scores (1 082
+warnings). (b) `max.parents` smaller (e.g. `abnCache.4par.asia` with `max.parents = 3`, which
+passes the check): REV/MBR propose nodes with 4 parents, MC3 may remove one of them but can never
+add it back, while its Hastings ratio assumes the reverse move exists: no detailed balance.
+(c) A per-node `max.parents` cannot be used at all.
+
+**Fix.** New helper `.max.parents.check()` (called from `.tests.mcmcabn()`, which now returns the
+result): `max.parents` may be a single number, a vector with one value per node or a list (as in
+`abn::buildScoreCache()`); names are matched to `names(data.dists)`; values `>= n.var` are reduced
+to `n.var - 1` as in abn. The values must equal those of the cache (`score.cache$max.parents`, or
+the largest parent set per node in `node.defn` if absent), otherwise an error states both.
+The new default `max.parents = NULL` takes them from the cache. MC3 (`mc3.neighbours()`,
+`mc3.move.types()`), the random start DAG and the `start.dag` check use the per-node limits.
+For a scalar `max.parents` the random start draws exactly as before: re-running the
+`makedata/makedata.R` call for `mcmc.2par.asia` gives identical DAGs and scores.
+Tests: the input-check tests in `test.R` used `max.parents = 1` with a 2-parent cache (they
+now failed on the mismatch instead of the tested error) and use 2; new tests for mismatches,
+wrong length, and `NULL` / vector / named list giving identical runs. Test suite: 31/31 pass.
+Exactness test with per-node limits `max.parents = c(A = 1, B = 2, C = 1, D = 2, E = 3)` on the
+5-node problem of the validation vignette (cache restricted accordingly, 7 416 DAGs, Koivisto
+prior): all moves TV 0.163 / 0.067 / 0.032 at N = 5 000 / 20 000 / 80 000 (shrinks like
+1/sqrt(N); i.i.d. reference at 20 000: 0.025); MC3 only 0.071, MC3 + REV with the limits given
+as a shuffled named list 0.066 (N = 20 000).

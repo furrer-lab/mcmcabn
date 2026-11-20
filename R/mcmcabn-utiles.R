@@ -10,9 +10,6 @@
     if (is.null(score.cache))
         stop("A cache of score should be provided. You can produce it using the R package abn.")
 
-    if (max(rowSums(score.cache$node.defn)) > (max.parents+1))
-        stop("Check max.parents. It should be the same as the one used in abn::buildScoreCache() R function")
-
     if (length(mcmc.scheme) != 3)
         stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")
 
@@ -20,9 +17,6 @@
         mcmc.scheme[2] < 0 | mcmc.scheme[3] < 0) {
         stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers.")
     }
-
-    if (max.parents < 1 || max.parents > length(data.dists))
-        stop("max.parents makes no sense.")
 
     if (!is.numeric(prob.rev) || length(prob.rev) != 1 || prob.rev > 1 || prob.rev < 0)
         stop("prob.rev should be a probability.")
@@ -40,15 +34,17 @@
         stop("start.dag should be a named DAG.")
     }
 
-    if (is.matrix(start.dag) && max(rowSums(start.dag))>max.parents) {
-      stop("start.dag should not have more parent than max.parent argument.")
-    }
-
     if (length(data.dists) != max(score.cache$children))
         stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
 
     if (length(data.dists) == 0 || is.null(names(data.dists))) {
         stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
+    }
+
+    max.parents <- .max.parents.check(max.parents, score.cache, data.dists)
+
+    if (is.matrix(start.dag) && any(rowSums(start.dag != 0) > max.parents)) {
+      stop("start.dag should not have more parents than max.parents allows.")
     }
 
     if (prior.choice %!in% 1:3) {
@@ -68,6 +64,64 @@
     stop("heating parameter should be a non-negative real number. Zero means no tempering; the larger, the hotter the auxiliary chains.")
   if (!coupled && heating <= 0)
     stop("heating parameter should be a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps over which the temperature is decreased linearly to one.")
+
+  ## per-node maximal number of parents, used by the samplers
+  return(invisible(max.parents))
+}
+
+##-------------------------------------------------------------------------
+## Internal: maximal number of parents per node.
+## 'max.parents' may be NULL (take it from the cache), a single number, a vector with
+## one value per node or a list (as in abn::buildScoreCache()); a named vector/list is
+## matched to names(data.dists). Returns an integer vector of length n.var that must
+## agree with the cache: MC3 adds arcs up to these limits, whereas REV and MBR draw
+## parent sets from the cache, so any mismatch either breaks the MC3 Hastings ratio or
+## proposes parent sets that are not in the cache.
+##-------------------------------------------------------------------------
+
+.max.parents.check <- function(max.parents, score.cache, data.dists) {
+    n.var <- length(data.dists)
+    vars <- names(data.dists)
+
+    as.node.vector <- function(mp, what) {
+        if (is.list(mp)) {
+            nm <- names(mp)
+            if (any(vapply(mp, function(x) length(x) != 1, logical(1))))
+                stop(what, " given as a list should contain one number per node.")
+            mp <- unlist(mp, use.names = FALSE)
+            names(mp) <- nm
+        }
+        if (!is.numeric(mp) || anyNA(mp) || any(mp < 0) || any(mp != round(mp)))
+            stop(what, " should contain non-negative integers.")
+        if (length(mp) == 1) mp <- rep(mp, n.var)
+        if (length(mp) != n.var)
+            stop(what, " should be a single number or have one value per node (", n.var, ").")
+        if (!is.null(names(mp)) && all(names(mp) != "")) {
+            if (!setequal(names(mp), vars))
+                stop("The names of ", what, " should be the names of data.dists.")
+            mp <- mp[vars]
+        }
+        ## abn::buildScoreCache() reduces values >= n.var to n.var - 1
+        as.integer(pmin(unname(mp), n.var - 1))
+    }
+
+    ## maximal number of parents in the cache, per node
+    if (!is.null(score.cache$max.parents)) {
+        mp.cache <- as.node.vector(score.cache$max.parents, "score.cache$max.parents")
+    } else {
+        mp.cache <- vapply(seq_len(n.var), function(v)
+            as.integer(max(0, rowSums(score.cache$node.defn[score.cache$children == v, , drop = FALSE]))),
+            integer(1))
+    }
+
+    if (is.null(max.parents)) return(mp.cache)
+
+    mp <- as.node.vector(max.parents, "max.parents")
+    if (any(mp != mp.cache))
+        stop("max.parents (", paste(mp, collapse = ", "), ") does not match the score cache (",
+             paste(mp.cache, collapse = ", "),
+             "). It should be the one used in abn::buildScoreCache(), or NULL to take it from the cache.")
+    return(mp)
 }
 
 ##-------------------------------------------------------------------------

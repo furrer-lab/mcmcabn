@@ -5,13 +5,13 @@
 ## Coupled heated MCMC procedure
 ##-------------------------------------------------------------------------
 
-CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = 1, mcmc.scheme = c(100, 1000,
+CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = NULL, mcmc.scheme = c(100, 1000,
     1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 1, n.chains = 4,
     prior.choice = 2) {
 
     #################################################### Tests
 
-    .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+    max.parents <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
         prob.rev, prob.mbr, prior.choice,heating, coupled = TRUE)
   if(n.chains<2){stop("Coupled heated MCMC runs should have two chains at minimum.")}
 
@@ -69,12 +69,19 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
         start.dag <- "random"
     }
     if (is.character(start.dag) && start.dag == "random") {
-        vec.tmp <- c(rep(1, max.parents), rep(0, 2 * n.var - max.parents))
+        mp <- max(max.parents)
+        vec.tmp <- c(rep(1, mp), rep(0, 2 * n.var - mp))
         for (lines in 1:(n.var - 1)) {
             dag.tmp[1 + lines, 1:lines] <- sample(vec.tmp)[1:lines]
         }
         colnames(dag.tmp) <- rownames(dag.tmp) <- name.dag <- sample(1:n.var)
         dag.tmp <- dag.tmp[order(name.dag), order(name.dag)]
+        ## per-node limits: drop surplus parents at random
+        for (v in which(rowSums(dag.tmp) > max.parents)) {
+            pa <- which(dag.tmp[v, ] == 1)
+            keep <- pa[sample.int(length(pa), max.parents[v])]
+            dag.tmp[v, setdiff(pa, keep)] <- 0
+        }
         #check constraints
         dag.tmp <- dag.tmp + retain
         dag.tmp <- dag.tmp*(1-ban)

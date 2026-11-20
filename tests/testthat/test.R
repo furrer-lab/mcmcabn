@@ -292,10 +292,32 @@ test_that("mcmcabn",{
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 2)
 
+  ## max.parents must agree with the cache (scalar, per-node vector, list or NULL)
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                       max.parents = 1, mcmc.scheme = c(5,0,0), prior.choice = 1),
+               "does not match the score cache")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                       max.parents = 3, mcmc.scheme = c(5,0,0), prior.choice = 1),
+               "does not match the score cache")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                       max.parents = c(2,2,1,2,2), mcmc.scheme = c(5,0,0), prior.choice = 1),
+               "does not match the score cache")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                       max.parents = c(2,2), mcmc.scheme = c(5,0,0), prior.choice = 1),
+               "one value per node")
+  out.null <- mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                      max.parents = NULL, mcmc.scheme = c(5,0,0), prior.choice = 1)
+  out.vec <- mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                     max.parents = rep(2, 5), mcmc.scheme = c(5,0,0), prior.choice = 1)
+  out.list <- mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                      max.parents = list(A = 2, B = 2, C = 2, D = 2, E = 2), mcmc.scheme = c(5,0,0), prior.choice = 1)
+  expect_identical(out.null$dags, out.vec$dags)
+  expect_identical(out.null$dags, out.list$dags)
+
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "blabla",
                        data.dists = dist,
-                       max.parents = 1,
+                       max.parents = 2,
                        mcmc.scheme = c(5,0,0),
                        seed = 2343,
                        verbose = FALSE,
@@ -307,7 +329,7 @@ test_that("mcmcabn",{
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "mlik",
                        data.dists = unname(dist),
-                       max.parents = 1,
+                       max.parents = 2,
                        mcmc.scheme = c(5,0,0),
                        seed = 2343,
                        verbose = FALSE,
@@ -343,7 +365,7 @@ test_that("mcmcabn",{
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "mlik",
                        data.dists = dist,
-                       max.parents = 1,
+                       max.parents = 2,
                        mcmc.scheme = c(1,0,0),
                        seed = 2343,
                        verbose = FALSE,
@@ -355,7 +377,7 @@ test_that("mcmcabn",{
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "mlik",
                        data.dists = dist,
-                       max.parents = 1,
+                       max.parents = 2,
                        mcmc.scheme = c(1,0,0),
                        seed = 2343,
                        verbose = FALSE,
@@ -368,7 +390,7 @@ test_that("mcmcabn",{
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "mlik",
                        data.dists = dist,
-                       max.parents = 1,
+                       max.parents = 2,
                        mcmc.scheme = c(1,0,0),
                        seed = 2343,
                        verbose = FALSE,

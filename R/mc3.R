@@ -53,11 +53,12 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 ## MC3 helpers
 ##-------------------------------------------------------------------------
 
-## move types available from a DAG (only depends on its number of arcs)
+## move types available from a DAG (only depends on its number of arcs);
+## max.parents: maximal number of parents per node (vector of length n.var)
 mc3.move.types <- function(dag, n.var, max.parents) {
     n.arcs <- sum(dag)
     if (n.arcs == 0) return("addition")
-    if (n.arcs >= n.var * max.parents) return("removal")
+    if (n.arcs >= sum(max.parents)) return("removal")
     return(c("removal", "addition", "reversal"))
 }
 
@@ -76,12 +77,12 @@ mc3.neighbours <- function(dag, move, retain, ban, max.parents) {
                     tmp[a, b] <- 0
                 }
             } else if (move == "addition") {
-                if (dag[a, b] == 0 && dag[b, a] == 0 && sum(dag[a, ]) <= (max.parents - 1) && ban[a, b] != 1) {
+                if (dag[a, b] == 0 && dag[b, a] == 0 && sum(dag[a, ]) <= (max.parents[a] - 1) && ban[a, b] != 1) {
                     tmp <- dag
                     tmp[a, b] <- 1
                 }
             } else if (move == "reversal") {
-                if (dag[a, b] == 1 && sum(dag[b, ]) <= (max.parents - 1) && retain[a, b] != 1 && ban[b, a] != 1) {
+                if (dag[a, b] == 1 && sum(dag[b, ]) <= (max.parents[b] - 1) && retain[a, b] != 1 && ban[b, a] != 1) {
                     tmp <- dag
                     tmp[a, b] <- 0
                     tmp[b, a] <- 1
