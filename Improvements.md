@@ -10,6 +10,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
+| 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas and `#`. | Layout-only commits, parsed code unchanged: 6.a indentation, 6.b braces. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -202,11 +203,25 @@ Profile after 5.c (15 nodes): no dominant part left (`MC3()` 39 % in total, REV 
 **Expected gain.** On asia probably a factor 3-10; on larger networks orders of magnitude, since
 the terms growing like n^4 and with the cache size disappear.
 
-## 6. Code style: indentation (stage 2, after tag `stage1-bugfixes`)
+## 6. Code style (stage 2, after tag `stage1-bugfixes`)
+
+Layout-only changes, one commit each. Checks after each commit: the parsed code is identical to
+before (token comparison ignoring whitespace, comments and added braces) and the test suite
+passes (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2090 ]`). styler 1.11.0 is run with its cache
+deactivated (`styler::cache_deactivate()`): the cache skips code it considers already styled and
+silently ignored a custom rule.
+
+### 6.a Indentation
 
 **Change.** Indentation of `R/` and `tests/` changed from 4 to 2 spaces (tidyverse style),
 done with `styler::style_dir(d, scope = I("indention"), recursive = TRUE)`, i.e. indentation
-only: no braces, line breaks, spacing or quotes changed (further style steps follow separately).
+only: no braces, line breaks, spacing or quotes changed. `git diff -w` is empty (1560 lines
+re-indented in 12 files).
 
-**Checks.** `git diff -w` is empty (whitespace-only change, 1560 lines re-indented in 12
-files); test suite passes (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2090 ]`).
+### 6.b Braces around `if` bodies
+
+**Change.** `if` bodies without braces get `{ }` (73 cases: the input checks and one-line guards
+such as `if (is.na(k)) return(NULL)`), as in the tidyverse style. Done with only the styler
+rules `wrap_if_else_while_for_function_multi_line_in_curly` and `style_line_break_around_curly`;
+the latter also puts the body of one-line braced `if`s on its own line and removes empty lines
+directly after `{` or before `}`.

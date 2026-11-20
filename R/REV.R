@@ -14,7 +14,6 @@
 
 REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
                 prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
-
   ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
   if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
 
@@ -25,7 +24,6 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   n.edges <- nrow(rev.G)
 
   if (n.edges > 0) {
-
     edge <- rev.G[sample.int(n.edges, 1), ]
     j <- edge[[1]]  # child
     i <- edge[[2]]  # parent
@@ -37,7 +35,9 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     ## new parent set of i: must contain j, no descendant of i in M.dot
     cand.i <- local.candidates(i, sc, score.cache, n.var, include = j,
       exclude = dag.descendants(dag.M.dot, i))
-    if (nrow(cand.i$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+    if (nrow(cand.i$parents) == 0) {
+      return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+    }
     w.i <- local.log.weights(cand.i, i, heating, prior.choice, prior.lambda, prior.dag)
     k.i <- sample.int(length(w.i), 1, prob = exp(w.i - max(w.i)))
 
@@ -46,7 +46,9 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
     ## new parent set of j: no descendant of j in M.cross
     cand.j <- local.candidates(j, sc, score.cache, n.var, exclude = dag.descendants(dag.M.cross, j))
-    if (nrow(cand.j$parents) == 0) return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+    if (nrow(cand.j$parents) == 0) {
+      return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+    }
     w.j <- local.log.weights(cand.j, j, heating, prior.choice, prior.lambda, prior.dag)
     k.j <- sample.int(length(w.j), 1, prob = exp(w.j - max(w.j)))
 

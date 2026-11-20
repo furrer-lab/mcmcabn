@@ -5,18 +5,18 @@
 ##-------------------------------------------------------------------------
 
 query <- function(mcmcabn = NULL, formula = NULL) {
-
   if (!is.null(formula) && !is.matrix(formula) && !inherits(formula, "formula")) {
     stop("Formula statment should be given using either a matrix or a formula. Alternativelly, the argument could be null to return all individual arc support")
   }
 
   if (is.matrix(formula)) {
-
     n.var <- length(mcmcabn$data.dist)
-    if (!all(dim(formula) == c(n.var, n.var)))
+    if (!all(dim(formula) == c(n.var, n.var))) {
       stop("The query matrix should be a square matrix with dimension equal to the number of variables.")
-    if (!all(formula %in% c(-1, 0, 1)))
+    }
+    if (!all(formula %in% c(-1, 0, 1))) {
       stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")
+    }
     ## named matrix: rows and columns in the order of the variables
     formula <- .match.names(formula, names(mcmcabn$data.dist), "the query matrix")
 
@@ -27,11 +27,9 @@ query <- function(mcmcabn = NULL, formula = NULL) {
     out <- apply(mcmcabn$dags, 1:2, mean)
     colnames(out) <- rownames(out) <- names(mcmcabn$data.dist)
     return(out)
-
   }
 
   if (inherits(formula,"formula")) {
-
     no.arc <- "The formula does not specify any arc (child|parent with child and parent different)."
 
     f <- as.character(formula)
@@ -41,7 +39,6 @@ query <- function(mcmcabn = NULL, formula = NULL) {
     }
 
     if (grepl("-", f[2], fixed = TRUE)) {
-
       ## split into signed terms: '+term' requested, '-term' excluded
       rhs <- gsub(" ", "", f[2], fixed = TRUE)
       terms <- regmatches(rhs, gregexpr("[+-]?[^+-]+", rhs))[[1]]
@@ -50,7 +47,9 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 
       n.var <- length(mcmcabn$data.dist)
       to.matrix <- function(tt) {
-        if (length(tt) == 0) return(matrix(0, n.var, n.var))
+        if (length(tt) == 0) {
+          return(matrix(0, n.var, n.var))
+        }
         formula.mcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
           name = names(mcmcabn$data.dist))
       }
@@ -59,10 +58,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
       if (!any(m.1 == 1) && !any(m.2 == 1)) stop(no.arc)
 
       return(.query.support(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
-
     } else {
-
-
       m <- formula.mcmcabn(f = formula, name = names(mcmcabn$data.dist))
       if (!any(m == 1)) stop(no.arc)
 
@@ -83,7 +79,6 @@ query <- function(mcmcabn = NULL, formula = NULL) {
       out <- sum(apply(matrix(data = mcmcabn$dags[prob], ncol = sum(m), byrow = TRUE), 1, prod))/n
 
       return(out)
-
     }
   }
 }  #eof

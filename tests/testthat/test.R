@@ -61,7 +61,6 @@ patchSimulateAbn <- function(data.dists, data.param, data.param.var=NULL) {
 context("General tests")
 
 test_that("mc3",{
-
   #add arrow
   dist <- list(A="binomial",
     B="binomial",
@@ -145,11 +144,9 @@ test_that("mc3",{
     prior.choice = 3)
 
   expect_false(table(apply(mc3.out$dags,3, sum))[1]>500)
-
 })
 
 test_that("REV",{
-
   dist <- list(A="binomial",
     B="binomial",
     C="binomial",
@@ -230,7 +227,6 @@ test_that("REV",{
 })
 
 test_that("MBR",{
-
   dist <- list(A="binomial",
     B="binomial",
     C="binomial",
@@ -273,11 +269,9 @@ test_that("MBR",{
     prob.rev = 0,
     prob.mbr = 1,
     prior.choice = 1))
-
 })
 
 test_that("mcmcabn",{
-
   dist<-list(A="binomial",
     B="binomial",
     C="binomial",
@@ -295,9 +289,10 @@ test_that("mcmcabn",{
   ## score must be in the cache; mcmc.scheme whole numbers with >= 1 returned DAG; start.dag type
   expect_error(mcmcabn(score.cache = bsc.compute.0, score = "bic", data.dists = dist,
     max.parents = 2, mcmc.scheme = c(5,0,0), prior.choice = 1), "does not contain 'bic'")
-  for (ms in list(c(0,0,0), c(2.5,0,0), c(2,0,NA), c(2,0)))
+  for (ms in list(c(0,0,0), c(2.5,0,0), c(2,0,NA), c(2,0))) {
     expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
       max.parents = 2, mcmc.scheme = ms, prior.choice = 1), "MCMC scheme")
+  }
   expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
     max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = "Random", prior.choice = 1),
   "start.dag should be")
@@ -358,8 +353,10 @@ test_that("mcmcabn",{
   st[1, 3] <- 0
   pd <- matrix(0.5, 5, 5, dimnames = list(names(dist), names(dist))); pd["C", "B"] <- 0; pd["E", "D"] <- 1
   perm <- c(5, 3, 1, 4, 2)
-  run <- function(s, d) mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
-    mcmc.scheme = c(10,1,0), seed = 5, start.dag = s, prior.dag = d)
+  run <- function(s, d) {
+    mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+      mcmc.scheme = c(10,1,0), seed = 5, start.dag = s, prior.dag = d)
+  }
   expect_identical(run(st, pd)$dags, run(st[perm, perm], pd[perm, perm])$dags)
   expect_identical(run(st, pd)$dags, run(st, unname(pd))$dags)
   bad <- st; colnames(bad)[1] <- "a"
@@ -617,11 +614,9 @@ test_that("mcmcabn",{
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.gaussian.test)
   expect_equal(max(mcmc.out.gaussian.test$scores),fitAbn(object = dag)$mlik, tol=10)
-
 })
 
 test_that("query",{
-
   #data(gaussian.test)
 
   dist.gaussian.test <- list(A = "gaussian",
@@ -735,7 +730,6 @@ test_that("mcmcabnHeated",{
   #maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.marks)
   expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag)$mlik, tol = 0.5)
-
 })
 
 test_that("swap acceptance includes the structural prior", {
@@ -763,8 +757,9 @@ test_that("swap acceptance includes the structural prior", {
 test_that("scalar max.parents in internal helpers", {
   d <- matrix(0, 4, 4); d[2, 1] <- d[3, 1] <- 1
   Z <- matrix(0, 4, 4)
-  for (mv in c("addition", "removal", "reversal"))
+  for (mv in c("addition", "removal", "reversal")) {
     expect_identical(mcmcabn:::mc3.neighbours(d, mv, Z, Z, 2), mcmcabn:::mc3.neighbours(d, mv, Z, Z, rep(2, 4)))
+  }
   expect_identical(mcmcabn:::mc3.move.types(d, 4, 2), mcmcabn:::mc3.move.types(d, 4, rep(2, 4)))
   set.seed(1); r1 <- mcmcabn:::random.start.dag(4, 2, Z, Z)
   set.seed(1); r2 <- mcmcabn:::random.start.dag(4, rep(2, 4), Z, Z)
@@ -811,26 +806,31 @@ test_that("MC3 move counting equals the reference neighbourhoods", {
   ## mc3.neighbours(), in the same order
   p <- 4; off <- which(diag(p) == 0)
   dags <- Filter(mcmcabn:::is.acyclic, lapply(0:(2^length(off) - 1), function(code) {
-    d <- matrix(0, p, p); d[off] <- (code %/% 2^(seq_along(off) - 1)) %% 2; d }))
+    d <- matrix(0, p, p); d[off] <- (code %/% 2^(seq_along(off) - 1)) %% 2; d
+  }))
   expect_equal(length(dags), 543)
   Z <- matrix(0, p, p)
   R1 <- Z; R1[2, 1] <- 1
   B1 <- Z; B1[1, 3] <- 1; B1[4, 2] <- 1; B1[3, 4] <- 1
-  for (d in dags) for (mv in c("addition", "removal", "reversal"))
-    for (cn in list(list(Z, Z, 3), list(R1, B1, c(1, 3, 2, 1)))) {
-      if (any(d[cn[[1]] == 1] != 1) || any(d[cn[[2]] == 1] == 1)) next
-      V <- which(t(mcmcabn:::mc3.moves(d, mv, cn[[1]], cn[[2]], cn[[3]])), arr.ind = TRUE)
-      new <- lapply(seq_len(nrow(V)), function(k) mcmcabn:::mc3.apply(d, mv, a = V[k, 2], b = V[k, 1]))
-      expect_identical(new, mcmcabn:::mc3.neighbours(d, mv, cn[[1]], cn[[2]], cn[[3]]))
+  for (d in dags) {
+    for (mv in c("addition", "removal", "reversal")) {
+      for (cn in list(list(Z, Z, 3), list(R1, B1, c(1, 3, 2, 1)))) {
+        if (any(d[cn[[1]] == 1] != 1) || any(d[cn[[2]] == 1] == 1)) next
+        V <- which(t(mcmcabn:::mc3.moves(d, mv, cn[[1]], cn[[2]], cn[[3]])), arr.ind = TRUE)
+        new <- lapply(seq_len(nrow(V)), function(k) mcmcabn:::mc3.apply(d, mv, a = V[k, 2], b = V[k, 1]))
+        expect_identical(new, mcmcabn:::mc3.neighbours(d, mv, cn[[1]], cn[[2]], cn[[3]]))
+      }
     }
+  }
 })
 
 test_that("n.chains", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
     Bronchitis = "binomial", Either = "binomial", XRay = "binomial", Dyspnea = "binomial")
-  for (n in list(2.5, NA, c(2, 3), 1))
+  for (n in list(2.5, NA, c(2, 3), 1)) {
     expect_error(CoupledHeatedmcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(2, 0, 0), n.chains = n), "n.chains")
+  }
 })
 
 test_that("reported alpha, rejection and heating", {
@@ -855,4 +855,5 @@ test_that("reported alpha, rejection and heating", {
 
 #delete file temporary file
 if (file.exists("model.bug")) {
-  file.remove("model.bug")}
+  file.remove("model.bug")
+}

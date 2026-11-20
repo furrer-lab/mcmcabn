@@ -8,7 +8,6 @@
 CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = NULL, mcmc.scheme = c(100, 1000,
     1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 1, n.chains = 4,
   prior.choice = 2) {
-
   #################################################### Tests
 
   checked <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
@@ -17,35 +16,42 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
   start.dag <- checked$start.dag
   prior.dag <- checked$prior.dag
   if (!is.numeric(n.chains) || length(n.chains) != 1 || !is.finite(n.chains) ||
-    n.chains != round(n.chains) || n.chains < 2)
+    n.chains != round(n.chains) || n.chains < 2) {
     stop("n.chains should be a whole number; coupled heated MCMC runs should have two chains at minimum.")
+  }
 
   ## end of tests
 
   ## format
-  if (is.character(score))
+  if (is.character(score)) {
     score <- tolower(score)
+  }
   score <- c("bic", "aic", "mdl", "mlik")[pmatch(score, c("bic", "aic", "mdl", "mlik"))]
-  if (score %!in% c("bic", "aic", "mdl", "mlik"))
+  if (score %!in% c("bic", "aic", "mdl", "mlik")) {
     stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
-  if (length(score.cache[[score]]) != nrow(score.cache$node.defn))
+  }
+  if (length(score.cache[[score]]) != nrow(score.cache$node.defn)) {
     stop("The score cache does not contain '", score, "' scores (see 'method' in abn::buildScoreCache()).")
+  }
   ## all local scores must be finite: NA/NaN/Inf give NA/Inf DAG scores (MC3) and NA
   ## proposal weights (REV, MBR)
   bad <- !is.finite(score.cache[[score]])
-  if (any(bad))
+  if (any(bad)) {
     stop("The score cache contains ", sum(bad), " non-finite '", score, "' score(s) (NA, NaN or Inf), for node(s) ",
       paste(unique(names(data.dists)[score.cache$children[bad]]), collapse = ", "),
       ". These parent sets have to be (re)computed.")
+  }
   score.name <- score
   if (is.matrix(prior.dag)) {
-    if (!missing(prior.choice) && prior.choice != 3)
+    if (!missing(prior.choice) && prior.choice != 3) {
       warning("prior.dag is given: the user prior (prior.choice = 3) is used instead of prior.choice = ",
         prior.choice, ".")
+    }
     prior.choice <- 3
   }
-  if (is.null(prior.dag) && !is.null(prior.lambda))
+  if (is.null(prior.dag) && !is.null(prior.lambda)) {
     warning("prior.lambda is ignored without prior.dag.")
+  }
   if (is.matrix(prior.dag) && is.null(prior.lambda)) {
     prior.lambda <- 1
   }
@@ -75,9 +81,13 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
   retain <- score.cache$dag.retained
   ban <- score.cache$dag.banned
 
-  if(is.null(retain)){retain <- matrix(data = 0, nrow = n.var, ncol = n.var)}
+  if(is.null(retain)){
+    retain <- matrix(data = 0, nrow = n.var, ncol = n.var)
+  }
 
-  if(is.null(ban)){ban <- matrix(data = 0, nrow = n.var, ncol = n.var)}
+  if(is.null(ban)){
+    ban <- matrix(data = 0, nrow = n.var, ncol = n.var)
+  }
 
 
   ## Initializing matrix
@@ -94,7 +104,6 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
   }
 
   if (is.character(start.dag) && start.dag == "hc"){
-
     start.dag <- searchHeuristic(score.cache = score.cache,
       score =  score,
       num.searches = 100,
@@ -113,7 +122,6 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     hc.scores <- unlist(start.dag$scores)
     best <- if (score %in% c("bic", "aic", "mdl")) which.min(hc.scores) else which.max(hc.scores)
     start.dag <- start.dag[["dags"]][[best]]
-
   }
 
   if (is.matrix(start.dag)) {
@@ -132,10 +140,8 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     ## abn stores bic, aic and mdl on the deviance scale (-2 log L + penalty): the
     ## log target is -score/2. Scores are reported on the original (-score) scale.
     sc <- cbind(tmp, -score.cache[[score]]/2)
-
   }
   if (score == "mlik") {
-
     tmp <- score.cache$node.defn[, as.numeric(colnames(dag.tmp))]
     colnames(tmp) <- as.numeric(colnames(dag.tmp))
 
@@ -172,8 +178,9 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
 
   ## start mcmc search
-  if (verbose)
+  if (verbose) {
     cat("Start MCMC burn in \n")
+  }
 
   j <- 1
 
@@ -189,11 +196,9 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
   tmp.local <- matrix(local, n.var, n.chains)
 
   while (j <= mcmc.scheme[3]) {
-
     ## method choice:
 
     for (c in 1:n.chains) {
-
       heating <- heating.para[c]
       dag.tmp <- tmp.dag[,,c]
       local <- tmp.local[, c]
@@ -253,23 +258,23 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
   ### EOF: Burn-in phase!
 
-  if (verbose)
+  if (verbose) {
     cat("Start MCMC search \n")
+  }
   for (mcmc.search in 1:mcmc.scheme[1]) {
-    if (verbose)
+    if (verbose) {
       cat("processing search ...", mcmc.search, "\n")
+    }
 
     ## start blind search
     j <- 0
 
 
     while (j <= mcmc.scheme[2]) {
-
       method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
       tmp.method[] <- method.choice
 
       for (c in 1:n.chains) {
-
         heating <- heating.para[c]
         dag.tmp <- tmp.dag[,,c]
         local <- tmp.local[, c]
@@ -355,7 +360,6 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     out.rejection[mcmc.search + 1] <- tmp.rejection[1]
 
     out.scores.coupled[mcmc.search + 1,] <- tmp.scores
-
   }  #EOF mcmc search
 
   out.scores.coupled <- data.frame(out.scores.coupled)
@@ -376,7 +380,6 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
   class(out) <- "mcmcabn"
 
   return(out)
-
 }  #eof
 
 ##-------------------------------------------------------------------------
@@ -389,12 +392,15 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
 .swap.alpha <- function(lpost, beta, chains) {
   log.alpha <- (beta[chains[1]] - beta[chains[2]]) * (lpost[chains[2]] - lpost[chains[1]])
-  if (is.na(log.alpha)) return(0)
+  if (is.na(log.alpha)) {
+    return(0)
+  }
   return(exp(min(0, log.alpha)))
 }
 
 ## unnormalised log posterior (log score + log structural prior) of the state of each chain
 .chain.log.post <- function(dags, scores, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
-  scores + vapply(seq_along(scores), function(k)
-    log.prior.dag(dags[, , k], prior.choice, prior.lambda, prior.dag), numeric(1))
+  scores + vapply(seq_along(scores), function(k) {
+    log.prior.dag(dags[, , k], prior.choice, prior.lambda, prior.dag)
+  }, numeric(1))
 }

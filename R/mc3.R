@@ -1,5 +1,4 @@
 MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag, verbose, heating, local = NULL) {
-
   ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
   if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
 
@@ -66,8 +65,12 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 mc3.move.types <- function(dag, n.var, max.parents) {
   max.parents <- node.vector(max.parents, n.var)
   n.arcs <- sum(dag)
-  if (n.arcs == 0) return("addition")
-  if (n.arcs >= sum(max.parents)) return("removal")
+  if (n.arcs == 0) {
+    return("addition")
+  }
+  if (n.arcs >= sum(max.parents)) {
+    return("removal")
+  }
   return(c("removal", "addition", "reversal"))
 }
 

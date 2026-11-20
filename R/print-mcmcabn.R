@@ -7,5 +7,4 @@ print.mcmcabn <- function(x, ...) {
   cat("Thinning: ", (x$thinning), "\n\n", sep = "")
 
   invisible(x)
-
 }  #EOF

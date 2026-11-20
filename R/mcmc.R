@@ -7,7 +7,6 @@
 mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = NULL, mcmc.scheme = c(100, 1000,
     1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 1,
   prior.choice = 2) {
-
   #################################################### Tests
 
   checked <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
@@ -19,29 +18,35 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   ## end of tests
 
   ## format
-  if (is.character(score))
+  if (is.character(score)) {
     score <- tolower(score)
+  }
   score <- c("bic", "aic", "mdl", "mlik")[pmatch(score, c("bic", "aic", "mdl", "mlik"))]
-  if (score %!in% c("bic", "aic", "mdl", "mlik"))
+  if (score %!in% c("bic", "aic", "mdl", "mlik")) {
     stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
-  if (length(score.cache[[score]]) != nrow(score.cache$node.defn))
+  }
+  if (length(score.cache[[score]]) != nrow(score.cache$node.defn)) {
     stop("The score cache does not contain '", score, "' scores (see 'method' in abn::buildScoreCache()).")
+  }
   ## all local scores must be finite: NA/NaN/Inf give NA/Inf DAG scores (MC3) and NA
   ## proposal weights (REV, MBR)
   bad <- !is.finite(score.cache[[score]])
-  if (any(bad))
+  if (any(bad)) {
     stop("The score cache contains ", sum(bad), " non-finite '", score, "' score(s) (NA, NaN or Inf), for node(s) ",
       paste(unique(names(data.dists)[score.cache$children[bad]]), collapse = ", "),
       ". These parent sets have to be (re)computed.")
+  }
   score.name <- score
   if (is.matrix(prior.dag)) {
-    if (!missing(prior.choice) && prior.choice != 3)
+    if (!missing(prior.choice) && prior.choice != 3) {
       warning("prior.dag is given: the user prior (prior.choice = 3) is used instead of prior.choice = ",
         prior.choice, ".")
+    }
     prior.choice <- 3
   }
-  if (is.null(prior.dag) && !is.null(prior.lambda))
+  if (is.null(prior.dag) && !is.null(prior.lambda)) {
     warning("prior.lambda is ignored without prior.dag.")
+  }
   if (is.matrix(prior.dag) && is.null(prior.lambda)) {
     prior.lambda <- 1
   }
@@ -68,9 +73,13 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   retain <- score.cache$dag.retained
   ban <- score.cache$dag.banned
 
-  if(is.null(retain)){retain <- matrix(data = 0, nrow = n.var, ncol = n.var)}
+  if(is.null(retain)){
+    retain <- matrix(data = 0, nrow = n.var, ncol = n.var)
+  }
 
-  if(is.null(ban)){ban <- matrix(data = 0, nrow = n.var, ncol = n.var)}
+  if(is.null(ban)){
+    ban <- matrix(data = 0, nrow = n.var, ncol = n.var)
+  }
 
 
   ## Initializing matrix
@@ -87,7 +96,6 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   }
 
   if (is.character(start.dag) && start.dag == "hc"){
-
     start.dag <- searchHeuristic(score.cache = score.cache,
       score =  score,
       num.searches = 100,
@@ -106,7 +114,6 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     hc.scores <- unlist(start.dag$scores)
     best <- if (score %in% c("bic", "aic", "mdl")) which.min(hc.scores) else which.max(hc.scores)
     start.dag <- start.dag[["dags"]][[best]]
-
   }
 
   if (is.matrix(start.dag)) {
@@ -125,10 +132,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     ## abn stores bic, aic and mdl on the deviance scale (-2 log L + penalty): the
     ## log target is -score/2. Scores are reported on the original (-score) scale.
     sc <- cbind(tmp, -score.cache[[score]]/2)
-
   }
   if (score == "mlik") {
-
     tmp <- score.cache$node.defn[, as.numeric(colnames(dag.tmp))]
     colnames(tmp) <- as.numeric(colnames(dag.tmp))
 
@@ -153,7 +158,9 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     heating.orig <- heating
   }
   heating.at <- function(step) {
-    if (is.null(heating.orig)) return(heating)
+    if (is.null(heating.orig)) {
+      return(heating)
+    }
     1/max(1, heating.orig - step + 1)
   }
   heating <- heating.at(1)
@@ -173,14 +180,14 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   out.heating[1] <- heating
 
   ## start mcmc search
-  if (verbose)
+  if (verbose) {
     cat("Start MCMC burn in \n")
+  }
 
   j <- 1
 
 
   while (j <= mcmc.scheme[3]) {
-
     ## method choice:
 
     method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
@@ -224,11 +231,13 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   ### EOF: Burn-in phase!
 
 
-  if (verbose)
+  if (verbose) {
     cat("Start MCMC search \n")
+  }
   for (mcmc.search in 1:mcmc.scheme[1]) {
-    if (verbose)
+    if (verbose) {
       cat("processing search ...", mcmc.search, "\n")
+    }
 
     ## start blind search
     j <- 0
@@ -236,7 +245,6 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     heating <- heating.at(mcmc.scheme[3] + mcmc.search)
 
     while (j <= mcmc.scheme[2]) {
-
       method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
 
       switch(method.choice, MC3 = {
@@ -285,7 +293,6 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     out.rejection[mcmc.search + 1] <- rejection
 
     out.heating[mcmc.search + 1] <- heating
-
   }  #EOF mcmc search
   ## report bic/aic/mdl on the scale of the cache (-score), as in earlier versions
   score.scale <- if (score.name %in% c("bic", "aic", "mdl")) 2 else 1
@@ -296,5 +303,4 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   class(out) <- "mcmcabn"
 
   return(out)
-
 }  #eof

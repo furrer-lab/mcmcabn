@@ -1,7 +1,6 @@
 ############################################################################### summary.mcmcabn.R --- Author : Gilles Kratzer Last modified : 19.02.2019 :
 
 print.summary.mcmcabn <- function(x, ...) {
-
   cat("MCMC summary:\n", sep = "")
 
   cat("Number of burn-in steps: ", (x$object$burnin), "\n", sep = "")

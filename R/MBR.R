@@ -16,7 +16,6 @@
 
 MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
                 prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
-
   ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
   if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
 
@@ -39,18 +38,26 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     dag <- dag.G.0
     log.q <- 0
     cand <- local.candidates(i, sc, score.cache, n.var, exclude = dag.descendants(dag.G.0, i))
-    if (nrow(cand$parents) == 0) return(NULL)
+    if (nrow(cand$parents) == 0) {
+      return(NULL)
+    }
     w <- local.log.weights(cand, i, heating, prior.choice, prior.lambda, prior.dag)
     k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[i, ])
-    if (is.na(k)) return(NULL)
+    if (is.na(k)) {
+      return(NULL)
+    }
     log.q <- log.q + w[k] - log.sum.exp(w)
     dag[i, ] <- cand$parents[k, ]
     for (c in children) {
       cand <- local.candidates(c, sc, score.cache, n.var, include = i, exclude = dag.descendants(dag, c))
-      if (nrow(cand$parents) == 0) return(NULL)
+      if (nrow(cand$parents) == 0) {
+        return(NULL)
+      }
       w <- local.log.weights(cand, c, heating, prior.choice, prior.lambda, prior.dag)
       k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[c, ])
-      if (is.na(k)) return(NULL)
+      if (is.na(k)) {
+        return(NULL)
+      }
       log.q <- log.q + w[k] - log.sum.exp(w)
       dag[c, ] <- cand$parents[k, ]
     }
@@ -58,12 +65,16 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   }
 
   fwd <- resample()
-  if (is.null(fwd)) return(no.move)
+  if (is.null(fwd)) {
+    return(no.move)
+  }
   dag.MBR <- fwd$dag
 
   ## reverse move: from the proposed DAG back to the current one (same G.0, same order)
   rev <- resample(target = dag.tmp)
-  if (is.null(rev)) return(no.move)
+  if (is.null(rev)) {
+    return(no.move)
+  }
 
   ############################## Acceptance probability
   s.current <- sum.local(local)
