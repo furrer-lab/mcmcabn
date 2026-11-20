@@ -679,6 +679,20 @@ expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag)$mlik, tol = 0.5)
 
 })
 
+test_that("reported alpha, rejection and heating", {
+  abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
+  dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
+                Bronchitis = "binomial", Either = "binomial", XRay = "binomial", Dyspnea = "binomial")
+  ## coupled sampler: alpha and rejection refer to the same (cold chain) move
+  h <- CoupledHeatedmcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(100, 5, 20), seed = 3,
+                            heating = 5, prob.rev = 0.1, prob.mbr = 0.1)
+  expect_true(all(h$alpha[-1][h$rejection[-1] == 0] > 0))
+  expect_true(all(h$alpha[-1][h$rejection[-1] == 1] < 1))
+  ## heating schedule: the first returned DAG is the state after the burn-in
+  m <- mcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(5, 0, 10), seed = 3, heating = 25)
+  expect_equal(m$heating[1:2], 1 / c(25 - 10 + 1, 25 - 11 + 1))
+})
+
 #delete file temporary file
 if (file.exists("model.bug")) {
   file.remove("model.bug")}

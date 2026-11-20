@@ -30,6 +30,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 24 | Start DAG (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | Random start adds the retained arcs after drawing a random DAG: cycles and too many parents; a user `start.dag` is not checked against the cache (banned/retained arcs). Parent sets not in the cache get score `+Inf` and the chain never leaves. | Random start in a random topological order of the retained arcs (shared helper `random.start.dag()`); `.check.start.support()` stops if a parent set of the start DAG is not in the cache. |
 | 25 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`) | For bic/aic/mdl, `abn::searchHeuristic()` returns the scores on the abn scale (smaller is better), but the start DAG is chosen with `which.max()`: the *worst* of the 100 hill-climbing results. | `which.min()` for bic/aic/mdl, `which.max()` for mlik. |
 | 26 | User prior checks (`R/mcmcabn-utiles.R`) | `prior.choice = 3` without `prior.dag` fails with "invalid argument to unary operator"; a non-square `prior.dag` with "non-conformable arrays"; a `data.frame` `prior.dag` is silently ignored (Koivisto prior used); entries outside [0, 1] and negative `prior.lambda` accepted. | Explicit checks with clear messages in `.tests.mcmcabn()`. |
+| 27 | Reported `alpha` / `heating` (`R/mcmc-heated.R`, `R/mcmc.R`) | `CoupledHeatedmcmcabn()` returns the *swap* acceptance probability as `alpha` while `rejection`/`method` refer to the cold chain's move ("rejected" with `alpha = 1`); `mcmcabn()` reports for the first returned DAG the temperature of step 1 instead of the last burn-in step. | `alpha` of the cold chain's move; `heating[1]` after burn-in. Samples unchanged. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -583,3 +584,23 @@ samples from a different posterior than requested. (d) The help pages define the
 in [0, 1]; `prior.choice = 3` requires `prior.dag`; `prior.lambda` (if given) must be a single
 non-negative number. All existing examples, vignettes and tests use valid priors. New tests for
 each case. Test suite: 70/70 pass.
+
+## 27. Reported acceptance probability and heating
+
+**Bug.** (a) In `CoupledHeatedmcmcabn()` the returned `alpha` is the acceptance probability of
+the last *swap* between two chains (the move's own `alpha` was computed but its assignment
+commented out), whereas `method` and `rejection` describe the last move of the cold chain.
+(b) In `mcmcabn()` `heating[1]` is set before the burn-in (value of step 1), but `dags[, , 1]`
+and `scores[1]` are the state after the burn-in.
+
+**Why it is a bug.** (a) `alpha`, `method` and `rejection` are documented (and, in `mcmcabn()`,
+reported) as describing the same MCMC move; mixing in the swap probability makes them
+inconsistent: in a run of 200 samples (asia, 2 parents, `heating = 5`) 30 samples are
+"rejected" with `alpha = 1`. (b) With `heating > 1` and a burn-in the first reported temperature
+is wrong: `heating = 25`, burn-in 10 reports 1/25 instead of 1/16.
+
+**Fix.** (a) Record the cold chain's move `alpha` (`tmp.alpha`) and return it; help page states
+that `alpha`, `method` and `rejection` refer to the last move of the cold chain. (b) Set
+`heating[1]` after the burn-in to the value used in the last burn-in step. Only the bookkeeping
+changes: sampled DAGs and scores are identical to before. New test (fails on the old code).
+Test suite: 73/73 pass.

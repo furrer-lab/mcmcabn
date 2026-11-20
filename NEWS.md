@@ -50,6 +50,9 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
   best hill-climbing result.
 * Input checks for the user prior (`prior.choice = 3` without `prior.dag`, wrong dimension or
   type, entries outside [0, 1], negative `prior.lambda`).
+* `CoupledHeatedmcmcabn()` returned the swap acceptance probability as `alpha`; it is now the
+  acceptance probability of the cold chain's move, consistent with `method` and `rejection`.
+  `mcmcabn()` reports the correct `heating` for the first returned DAG.
 * `heating > 1` schedule could get stuck above one for non-integer values.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
   partial name matching.

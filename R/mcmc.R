@@ -194,6 +194,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
     out.scores[1] <- score
     out.dags[, , 1] <- dag.tmp
+    out.heating[1] <- heating  # value used for the last burn-in step
 
     ### EOF: Burn-in phase!
 

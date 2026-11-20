@@ -249,7 +249,7 @@ for (c in 1:n.chains) {
                   verbose, heating)
                 tmp.dag[,,c] <- out$dag.tmp
                 tmp.scores[c] <- out$score
-                #tmp.alpha[c] <- out$alpha
+                tmp.alpha[c] <- out$alpha
                 tmp.rejection[c] <- out$rejection
             }, REV = {
                 if (verbose) {
@@ -259,7 +259,7 @@ for (c in 1:n.chains) {
                 prior.choice, prior.lambda, prior.dag)
                 tmp.dag[,,c] <- out$dag.tmp
                 tmp.scores[c] <- out$score
-                #tmp.alpha[c] <- out$alpha
+                tmp.alpha[c] <- out$alpha
                 tmp.rejection[c] <- out$rejection
             }, MBR = {
                 if (verbose) {
@@ -269,7 +269,7 @@ for (c in 1:n.chains) {
                 prior.choice, prior.lambda, prior.dag)
                 tmp.dag[,,c] <- out$dag.tmp
                 tmp.scores[c] <- out$score
-                #tmp.alpha[c] <- out$alpha
+                tmp.alpha[c] <- out$alpha
                 tmp.rejection[c] <- out$rejection
             })
           }#eof: multiple heated chains
@@ -305,7 +305,9 @@ for (c in 1:n.chains) {
 
         out.scores[mcmc.search + 1] <- tmp.scores[1]
 
-        out.alpha[mcmc.search + 1] <- alpha
+        ## acceptance probability and rejection of the last move of the cold chain
+        ## (as in mcmcabn()); the swap acceptance is not reported here
+        out.alpha[mcmc.search + 1] <- tmp.alpha[1]
 
         out.method[mcmc.search + 1] <- tmp.method[1]
 
