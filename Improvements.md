@@ -10,7 +10,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
-| 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests. | Layout-only commits, parsed code unchanged: 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests. |
+| 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -257,3 +257,11 @@ space). `git diff -w` is empty; lintr's `infix_spaces_linter` reports nothing in
 **Change.** In `tests/testthat/test.R` single-quoted strings use double quotes (3 cases) and
 lines with several statements separated by `;` are split into one statement per line (22
 lines). Done with the styler rules `fix_quotes` and `resolve_semicolon` only. `R/` had neither.
+
+### 6.g Commented-out code
+
+**Change.** Removed 13 lines of dead commented-out code: a debug `# print(score)` and an old
+`# rejection <- 0` in `R/mcmc-heated.R`, an old `# utils::globalVariables(...)` note in
+`R/plot-mcmcabn.R`, and in `tests/testthat/test.R` `# library(...)`, `# data(...)`, an old
+`# colnames(asia) <- ...` (twice) and a superseded `# out.sim.0 <- simulateAbn(...)` call, each
+with the blank line it left. lintr's `commented_code_linter` reports nothing afterwards.

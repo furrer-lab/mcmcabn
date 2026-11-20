@@ -7,8 +7,6 @@
 ## Purpose: Test the mcmcabn software
 
 Sys.setenv("R_TESTS" = "")
-# library(testthat)
-# library(abn)
 data(asia, package = "bnlearn")
 data(marks, package = "bnlearn")
 data(gaussian.test, package = "bnlearn")
@@ -72,8 +70,6 @@ test_that("mc3", {
 
   diag(data.param) <- 0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
-
-  #  out.sim.0 <- simulateAbn(data.dists = dist,n.chains = 1,n.adapt = 1000,n.thin = 1,n.iter = 1000,data.param = 0.4*data.param, simulate = TRUE,seed = 132,verbose = FALSE)
 
   object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
   out.sim.0 <- simulateAbn(object = object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L)
@@ -501,7 +497,6 @@ test_that("mcmcabn", {
     prior.choice = 1))
 
   ## asia
-  # data(asia)
 
   dist.asia <- list(Asia = "binomial",
     Smoking = "binomial",
@@ -553,15 +548,11 @@ test_that("mcmcabn", {
 
   ## marks datasets
 
-  # data(marks)
-
   dist.marks <- list(MECH = "gaussian",
     VECT = "gaussian",
     ALG = "gaussian",
     ANL = "gaussian",
     STAT = "gaussian")
-
-  # colnames(asia) <- c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
 
 
   bsc.compute.marks <- buildScoreCache(data.df = marks,
@@ -587,7 +578,6 @@ test_that("mcmcabn", {
   expect_equal(max(mcmc.out.marks$scores), fitAbn(object = dag)$mlik)
 
   ## tests
-  # data(gaussian.test)
 
   dist.gaussian.test <- list(A = "gaussian",
     B = "gaussian",
@@ -624,8 +614,6 @@ test_that("mcmcabn", {
 })
 
 test_that("query", {
-  # data(gaussian.test)
-
   dist.gaussian.test <- list(A = "gaussian",
     B = "gaussian",
     C = "gaussian",
@@ -674,8 +662,6 @@ test_that("query", {
 })
 
 test_that("mcmcabnHeated", {
-  # data(asia)
-
   dist.asia <- list(Asia = "binomial",
     Smoking = "binomial",
     Tuberculosis = "binomial",
@@ -715,8 +701,6 @@ test_that("mcmcabnHeated", {
     ALG = "gaussian",
     ANL = "gaussian",
     STAT = "gaussian")
-
-  # colnames(asia) <- c("Asia","Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
 
 
   bsc.compute.marks <- buildScoreCache(data.df = marks,

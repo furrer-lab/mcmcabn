@@ -201,8 +201,6 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
       local <- tmp.local[, c]
       score <- tmp.scores[c]
 
-
-      # print(score)
       method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
 
       switch(method.choice, MC3 = {
@@ -336,8 +334,6 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
         tmp.scores[rand.chains[2]] <- storage.tmp2
         tmp.method[rand.chains[2]] <- storage.tmp3
         tmp.local[, rand.chains[2]] <- storage.tmp4
-
-        # rejection <- 0
       }
 
       j <- j + 1
