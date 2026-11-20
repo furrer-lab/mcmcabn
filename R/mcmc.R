@@ -26,6 +26,13 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
     if (length(score.cache[[score]]) != nrow(score.cache$node.defn))
         stop("The score cache does not contain '", score, "' scores (see 'method' in abn::buildScoreCache()).")
+    ## all local scores must be finite: NA/NaN/Inf give NA/Inf DAG scores (MC3) and NA
+    ## proposal weights (REV, MBR)
+    bad <- !is.finite(score.cache[[score]])
+    if (any(bad))
+        stop("The score cache contains ", sum(bad), " non-finite '", score, "' score(s) (NA, NaN or Inf), for node(s) ",
+             paste(unique(names(data.dists)[score.cache$children[bad]]), collapse = ", "),
+             ". These parent sets have to be (re)computed.")
     score.name <- score
     if (is.matrix(prior.dag)) {
         if (!missing(prior.choice) && prior.choice != 3)

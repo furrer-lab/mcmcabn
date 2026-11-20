@@ -302,6 +302,13 @@ test_that("mcmcabn",{
                        max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = "Random", prior.choice = 1),
                "start.dag should be")
 
+  ## non-finite local scores in the cache are an error
+  for (v in c(NA, NaN, -Inf, Inf)) {
+    bsc.nf <- bsc.compute.0; bsc.nf$mlik[3] <- v
+    expect_error(mcmcabn(score.cache = bsc.nf, score = "mlik", data.dists = dist, max.parents = 2,
+                         mcmc.scheme = c(5,0,0), prior.choice = 1), "non-finite")
+  }
+
   ## a parent set missing from the cache is an error (it used to get score +Inf)
   bsc.inc <- bsc.compute.0
   drop <- which(bsc.inc$children == 2 & rowSums(bsc.inc$node.defn) == 1 & bsc.inc$node.defn[, 1] == 1)

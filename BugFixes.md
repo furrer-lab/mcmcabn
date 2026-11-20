@@ -36,6 +36,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 30 | `data.dists` vs. cache (`R/mcmcabn-utiles.R`) | The order of `data.dists` is not checked against the cache; nodes are identified by position, so `data.dists` in another order mislabels all output (e.g. `query()`). | Names and order of `data.dists` must equal those stored in the cache. |
 | 31 | Input checks: `score`, `mcmc.scheme`, `start.dag` (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | A score not in the cache, `mcmc.scheme` with 0 returned DAGs, and an unknown `start.dag` string or a data.frame fail with internal errors; non-integer `mcmc.scheme` is silently truncated. | Explicit checks with clear messages. |
 | 32 | `score.dag()`, `n.chains` (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | A parent set missing from the cache still gets score `+Inf` (absorbing state) if the cache is incomplete; `n.chains` only checked with `< 2` (2.5, `NA`, vectors pass). | Error for a missing parent set; `n.chains` must be a single whole number >= 2. |
+| 33 | Non-finite scores in the cache (`R/mcmc.R`, `R/mcmc-heated.R`) | `NA`, `NaN` or `±Inf` local scores (e.g. failed fits) give `NA`/`±Inf` DAG scores in MC3 (reported silently) and crash REV/MBR ("NA in probability vector"). | Error at the start listing the number of non-finite scores and their nodes. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -712,3 +713,24 @@ in the score cache: the cache is incomplete."). The summation is unchanged
 (`sum(value, score)`), so all runs are bit-identical (the `makedata/makedata.R` call for
 `mcmc.2par.asia` reproduces the shipped DAGs and scores). (b) `n.chains` must be a single finite
 whole number >= 2. New tests.
+
+## 33. Non-finite local scores in the score cache
+
+From the external static review (finding A6).
+
+**Bug.** The samplers use the cache scores as they are. A non-finite local score (`NA`, `NaN`,
+`-Inf`, `+Inf`, e.g. from a failed model fit) propagates: MC3 computes `NA` or `±Inf` DAG scores
+(`is.na(log.alpha)` gives acceptance 0, `+Inf` is absorbing), REV and MBR draw parent sets with
+`exp(w - max(w))`, which is `NaN` as soon as a weight is not finite, and `log.sum.exp()` returns
+`NaN`.
+
+**Why it is a bug.** Test on `abnCache.2par.asia` with the scores of all parent sets of
+`Smoking` and of the empty parent set of `LungCancer` set to `NA`, `-Inf` or `+Inf`: with MC3 only
+the run completes and silently reports scores `NA`, `-Inf` or `Inf`; with REV or MBR it stops
+with "NA in probability vector".
+
+**Fix.** Both samplers check after selecting the score that all its values in the cache are
+finite and otherwise stop, giving the number of non-finite scores and the nodes concerned
+("These parent sets have to be (re)computed."). Dropping such parent sets instead would silently
+change the model space. The shipped caches contain only finite scores. New test (NA, NaN, -Inf,
+Inf). Test suite: 104/104 pass.

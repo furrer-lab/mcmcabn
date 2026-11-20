@@ -62,6 +62,7 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
 * Clear errors for a `score` not contained in the cache, an invalid `mcmc.scheme` (e.g. no
   returned DAG, non-integer values) and an invalid `start.dag`.
 * A parent set missing from the score cache is an error (it had score `Inf`); `n.chains` is checked.
+* Non-finite scores in the score cache are an error (they gave `NA`/`Inf` scores or crashed REV/MBR).
 * `CoupledHeatedmcmcabn()` returns `swap.acceptance`, the proportion of accepted swaps per pair of
   chains.
 * Warnings when a given `prior.dag` overrides an explicit `prior.choice`, and when `prior.lambda` is
