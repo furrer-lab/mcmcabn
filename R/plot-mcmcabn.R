@@ -1,5 +1,3 @@
-############################################################################### plot.mcmcabn.R --- Author : Gilles Kratzer Last modified : 19/02/2019 :
-
 plot.mcmcabn <- function(x, max.score = FALSE, ...) {
   # utils::globalVariables(c('X','method' ,'scores')) utils::globalVariables(c('.', '%>%'))
   dta <- data.frame(x[2:4])

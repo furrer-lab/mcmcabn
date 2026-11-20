@@ -1,5 +1,3 @@
-############################################################################### print.mcmcabn.R --- Author : Gilles Kratzer Last modified : 05/02/2019 :
-
 print.mcmcabn <- function(x, ...) {
   cat("Posterior Bayesian network score estimated using MCMC:\n")
   cat("Number of burn-in steps: ", (x$burnin), "\n", sep = "")

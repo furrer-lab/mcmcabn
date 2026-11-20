@@ -10,7 +10,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
-| 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas and `#`. | Layout-only commits, parsed code unchanged: 6.a indentation, 6.b braces. |
+| 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas and `#`. | Layout-only commits, parsed code unchanged: 6.a indentation, 6.b braces, 6.c file headers. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -225,3 +225,10 @@ such as `if (is.na(k)) return(NULL)`), as in the tidyverse style. Done with only
 rules `wrap_if_else_while_for_function_multi_line_in_curly` and `style_line_break_around_curly`;
 the latter also puts the body of one-line braced `if`s on its own line and removes empty lines
 directly after `{` or before `}`.
+
+### 6.c Garbled file headers
+
+**Issue.** An old automatic reformatting collapsed the file headers into one comment line
+(e.g. `#### mcmcabn.R --- Author : Gilles Kratzer Document created: 22/10/2019 -`), partly with
+wrong file names. **Change.** Removed in 8 files of `R/`; authorship is recorded in
+`DESCRIPTION`. The intact header of `tests/testthat/test.R` is kept.
