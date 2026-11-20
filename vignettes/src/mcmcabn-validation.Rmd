@@ -1,26 +1,28 @@
 ---
 title: "Validating the mcmcabn sampler against an exact posterior"
 author: "Reinhard Furrer with the help of Claude"
-date: "2026-11-15"
+date: "2026-11-20"
 output:
   pdf_document:
     number_sections: true
-  html_document:
-    number_sections: true
+bibliography: mcmcabn-validation.bib
 link-citations: yes
+papersize: a4
 geometry: margin=2cm
 header-includes:
   - \usepackage{fvextra}
   - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+  - \usepackage{float}
 ---
 
 <!--
 Source of the static vignette vignettes/mcmcabn-validation.pdf (R.rsp::asis).
-Building takes about 6 minutes, hence it is not rebuilt by R CMD build.
+Building takes a few minutes, hence it is not rebuilt by R CMD build. It needs abn
+(buildScoreCache(), fitAbn(); abn >= 3.1 also loads INLA).
 Regenerate after changes to the sampler (from the package root, with the
 current version of mcmcabn installed):
 
-  rmarkdown::render("vignettes/src/mcmcabn-validation.Rmd", output_format = "all")
+  rmarkdown::render("vignettes/src/mcmcabn-validation.Rmd")
   file.copy("vignettes/src/mcmcabn-validation.pdf", "vignettes/", overwrite = TRUE)
 
 This directory is excluded from the package build (.Rbuildignore).
@@ -34,24 +36,75 @@ knitr::opts_chunk$set(
   fig.height = 4.5,
   fig.dpi = 150,
   fig.align = "center",
+  fig.pos = "H",
   warning = FALSE,
   message = FALSE
 )
 ```
 
-This vignette explains what `mcmcabn()` samples, how its three moves work, and how one can
-check that a structural MCMC sampler is *correct*, i.e. that the sampled DAGs follow the
-posterior distribution and not merely that the chain finds good DAGs. The check compares the
-sampler with the exact posterior of a problem small enough to enumerate. This is how the
-corrections of version 0.7 were validated (see `NEWS.md` and `BugFixes.md` in the package
-sources). We also look at what each of the three moves contributes on its own.
+This vignette explains how `mcmcabn()` [@mcmcabn; @Kratzer2020] samples the structure of
+Bayesian networks, typically additive Bayesian networks fitted with the R package **abn**
+[@Kratzer2023], and how one can check that a structural MCMC sampler is *correct*, i.e. that the sampled DAGs follow the
+posterior distribution and not merely that the chain finds good DAGs.
+Section 1 describes the target distribution, the three Metropolis-Hastings moves (MC3, REV and
+MBR) and tempering. Section 2 explains why a real data set says little about the correctness of
+a sampler. Sections 3 and 4 introduce a small synthetic problem whose posterior can be computed
+exactly, by enumerating all DAGs, and compare the sampler with it. Section 5 looks at what each
+move contributes on its own, Section 6 at larger samples, and Section 7 summarises the results
+and gives recommendations for the use of the sampler.
 
 ```{r}
 library(mcmcabn)
+library(abn)
 library(ggplot2)
 ```
 
+```{r draw-dag, include = FALSE}
+## Drawing a DAG with base graphics (convention dag[child, parent] = 1). Arcs in 'new' are
+## drawn in colour, arcs in 'removed' dashed in grey, nodes in 'focus' are filled.
+xy5 <- cbind(x = c(0, -1, 1, 0, 0), y = c(2, 1, 1, 0, -1))   # layout of the nodes A, ..., E
+draw.dag <- function(d, main = "", new = NULL, removed = NULL, focus = NULL,
+                     labels = LETTERS[1:nrow(d)], xy = xy5, node.bg = "white") {
+  r <- 0.27
+  plot.new()
+  plot.window(xlim = range(xy[, 1]) + c(-0.4, 0.4), ylim = range(xy[, 2]) + c(-0.4, 0.4), asp = 1)
+  title(main = main, cex.main = 0.85, font.main = 1, line = 0.3)
+  arc <- function(ch, pa, col, lty) {
+    from <- xy[pa, ]; to <- xy[ch, ]; u <- (to - from) / sqrt(sum((to - from)^2))
+    arrows(from[1] + r * u[1], from[2] + r * u[2], to[1] - 1.1 * r * u[1], to[2] - 1.1 * r * u[2],
+           length = 0.07, col = col, lty = lty, lwd = 1.6)
+  }
+  if (!is.null(removed)) for (k in which(removed != 0)) arc(row(d)[k], col(d)[k], "grey60", 2)
+  for (k in which(d != 0)) {
+    is.new <- !is.null(new) && new[k] != 0
+    arc(row(d)[k], col(d)[k], if (is.new) "#D55E00" else "grey20", 1)
+  }
+  bg <- rep(node.bg, length.out = nrow(d)); bg[focus] <- "#F0E442"
+  symbols(xy[, 1], xy[, 2], circles = rep(r, nrow(d)), inches = FALSE, add = TRUE, bg = bg, fg = "grey30")
+  text(xy[, 1], xy[, 2], labels, cex = 0.85)
+}
+dag.of <- function(arcs, p = 5) {             # arcs as c("A->B", ...)
+  d <- matrix(0, p, p)
+  for (a in strsplit(arcs, "->")) d[match(a[2], LETTERS), match(a[1], LETTERS)] <- 1
+  d
+}
+```
+
 # The sampling procedure
+
+**Notation.** A DAG $G$ on the nodes $1, \dots, p$ is stored as an adjacency matrix with
+`dag[child, parent] = 1`. For a node $i$, $\mathrm{pa}_G(i)$, $\mathrm{ch}_G(i)$ and
+$\mathrm{de}_G(i)$ are its parents, children and descendants. For a parent set $P$ of node $i$,
+$s_i(P)$ is the local (log) network score of $i$ given $P$ and $\log p_i(P)$ the contribution of
+$i$ to the log structural prior; $w_i(P) = s_i(P) + \log p_i(P)$ is the local log posterior.
+$P$ is *admissible* if it is in the score cache, i.e. has at most `max.parents` elements,
+contains the retained and none of the banned parents of $i$. $\beta \le 1$ is the inverse
+temperature (Sections 1.3 and 1.4; $\beta = 1$ without tempering). REV and MBR draw parent sets
+from the local posterior: for a set $\mathcal{P}$ of admissible candidates, $P \in \mathcal{P}$
+is drawn with probability
+$$
+Q_i(P \mid \mathcal{P}) = \frac{\exp\{\beta\, w_i(P)\}}{\sum_{P' \in \mathcal{P}} \exp\{\beta\, w_i(P')\}}.
+$$
 
 ## Target distribution
 
@@ -59,61 +112,106 @@ For data $D$ and a DAG $G$ on $p$ nodes, `mcmcabn()` samples from
 $$
 \pi(G) \;\propto\; p(D \mid G)\, p(G),
 \qquad
-\log p(D\mid G) = \sum_{i=1}^{p} s_i\big(\mathrm{pa}_G(i)\big),
+\log p(D\mid G) = \sum_{i=1}^{p} s_i\big(\mathrm{pa}_G(i)\big).
 $$
-where $s_i(\cdot)$ is the local (log) network score of node $i$ given its parent set. All local
-scores are pre-computed in a *score cache*, usually by `abn::buildScoreCache()`, for every
-parent set of at most `max.parents` nodes that is compatible with the banned and retained
-arcs. The structural prior $p(G)$ is uniform (`prior.choice = 1`), the prior of Koivisto
-and Sood (2004), $p(G) \propto \prod_i \binom{p-1}{|\mathrm{pa}_G(i)|}^{-1}$
+All local scores are pre-computed in a *score cache*, usually by `abn::buildScoreCache()`, for
+every admissible parent set. The structural prior $p(G)$ is uniform (`prior.choice = 1`), the
+prior of @Koivisto2004, $p(G) \propto \prod_i \binom{p-1}{|\mathrm{pa}_G(i)|}^{-1}$
 (`prior.choice = 2`), or a user prior $p(G) \propto \exp(-\lambda \sum_{ij} |G_{ij} - G^\ast_{ij}|)$
-around a prior DAG $G^\ast$ (`prior.choice = 3`). Both $\log p(D\mid G)$ and $\log p(G)$
+around a prior DAG $G^\ast$ (`prior.choice = 3`) as in @Werhli2007. Both $\log p(D\mid G)$ and $\log p(G)$
 decompose over nodes, which all moves exploit.
 
 ## Metropolis-Hastings moves
 
 Each iteration picks one of three moves (probabilities `1 - prob.rev - prob.mbr`,
 `prob.rev`, `prob.mbr`). Each move proposes $G'$ from a proposal distribution
-$q(G \to G')$ and accepts it with probability
+$q(G \to G')$ and accepts it with the Metropolis-Hastings probability
+[@Metropolis1953; @Hastings1970]
 $$
 \alpha = \min\left\{1,\; \frac{\pi(G')^{\beta}}{\pi(G)^{\beta}}\,
 \frac{q(G' \to G)}{q(G \to G')}\right\},
 $$
-computed on the log scale. $\beta$ is the inverse temperature (`heating`, see below), with
-$\beta = 1$ the plain posterior. Since each move satisfies detailed balance with respect to
-$\pi^\beta$, so does any mixture of them.
+computed on the log scale. Since each move satisfies detailed balance with respect to
+$\pi^\beta$, so does any mixture of them. Figure \ref{fig:moves} shows examples of each move.
 
-* **MC3** (Madigan and York 1995). Choose uniformly one of the move types available in $G$
-  (arc addition, removal or reversal; only addition from the empty DAG), then one of the
-  $n_t(G)$ neighbours of that type uniformly. The reverse move is of the reverse type
+* **MC3** [@Madigan1995]. The move types are $t \in \{$addition, removal,
+  reversal$\}$ of a single arc. $T(G)$ is the set of types available in $G$: only addition from
+  the empty DAG, otherwise all three. $n_t(G)$ is the number of DAGs obtained from $G$ by one move
+  of type $t$ that respect `max.parents`, the banned and retained arcs and acyclicity. MC3 picks
+  $t \in T(G)$ uniformly and then one of these $n_t(G)$ neighbours uniformly:
+  $q(G \to G') = 1 / \big(|T(G)|\, n_t(G)\big)$. The reverse move has the reverse type $t'$
   (addition $\leftrightarrow$ removal, reversal $\leftrightarrow$ reversal), hence
-  $q(G'\to G)/q(G\to G') = |T(G)|\, n_t(G) \,/\, \big(|T(G')|\, n_{t'}(G')\big)$.
-* **REV**, new edge reversal (Grzegorczyk and Husmeier 2008). Choose a reversible arc
-  $i \to j$ uniformly, delete all parents of $i$ and $j$, draw a new parent set of $i$ that
-  contains $j$, then a new parent set of $j$, both excluding descendants (acyclicity) and
-  drawn proportionally to $\exp\{\beta(s + \log\text{local prior})\}$ from the cache. The
-  reverse move draws the old parent sets in the same way, so both proposal probabilities
-  are available in closed form.
-* **MBR**, Markov blanket resampling (Su and Borsuk 2016). Choose a node $i$, delete its
-  parents and the other parents of its children, redraw the parent set of $i$ and then, in a
-  random order, the parent sets of its children (which must contain $i$), again
-  proportionally to the local posterior.
+  $$
+  \frac{q(G'\to G)}{q(G\to G')} = \frac{|T(G)|\, n_t(G)}{|T(G')|\, n_{t'}(G')}.
+  $$
+* **REV**, new edge reversal [@Grzegorczyk2008]. Let $N(G)$ be the number of
+  reversible arcs of $G$ (not retained, reversal not banned). REV picks one of them, $i \to j$,
+  uniformly, deletes all parents of $i$ and $j$ (graph $G_\bullet$), draws a new parent set
+  $\tilde P_i \ni j$ of $i$ without descendants of $i$ in $G_\bullet$ (graph $G_\times$), and then a
+  new parent set $\tilde P_j$ of $j$ without descendants of $j$ in $G_\times$:
+  $$
+  q(G \to \tilde G) = \frac{1}{N(G)}\,
+  Q_i\big(\tilde P_i \mid \mathcal{P}_i\big)\, Q_j\big(\tilde P_j \mid \mathcal{P}_j\big).
+  $$
+  The reverse move reverses $j \to i$ in $\tilde G$ and redraws the old parent sets from the
+  same $G_\bullet$, so $q(\tilde G \to G)$ is available in closed form as well.
+* **MBR**, Markov blanket resampling [@Su2016]. MBR picks a node $i$ uniformly,
+  deletes its parents and the other parents of its children (graph $G_0$), draws a new parent set
+  of $i$ without descendants of $i$ in $G_0$ and then, in a random order $\sigma$ of
+  $\mathrm{ch}_G(i)$, a new parent set for each child that contains $i$ and no descendant of the
+  child in the current graph. $q(G \to G')$ is $1/(p\, |\mathrm{ch}_G(i)|!)$ times the product
+  of the $Q$'s; the reverse move starts from the same $G_0$ with the same order.
 
-## Tempering
+```{r moves, echo = FALSE, fig.width = 7, fig.height = 4, fig.cap = "Proposals of the three moves from the DAG $G$ (top left). Arcs of the parent sets drawn by the move are in colour, deleted arcs dashed (hidden where an arc is reversed). REV of $i \\to j$: new parent set of $i$ containing $j$, then of $j$; MBR of $i$ (filled node): new parent set of $i$, then of each child of $i$ (containing $i$)."}
+G <- dag.of(c("A->B", "A->C", "B->D", "C->D", "D->E"))
+op <- par(mfrow = c(2, 4), mar = c(0.3, 0.3, 1.4, 0.3))
+draw.dag(G, main = "current DAG G")
+draw.dag(dag.of(c("A->B", "A->C", "B->C", "B->D", "C->D", "D->E")), new = dag.of("B->C"),
+         main = "MC3: add B -> C")
+draw.dag(dag.of(c("A->B", "A->C", "B->D", "D->E")), removed = dag.of("C->D"),
+         main = "MC3: remove C -> D")
+draw.dag(dag.of(c("A->B", "A->C", "B->D", "C->D", "E->D")), new = dag.of("E->D"),
+         removed = dag.of("D->E"), main = "MC3: reverse D -> E")
+draw.dag(dag.of(c("A->B", "A->C", "D->B", "C->D", "D->E")), new = dag.of(c("A->B", "D->B", "C->D")),
+         removed = dag.of("B->D"), main = "REV of B -> D")
+draw.dag(dag.of(c("A->B", "A->C", "B->D", "E->D", "C->E")), new = dag.of(c("E->D", "B->D", "C->E")),
+         removed = dag.of(c("C->D", "D->E")), main = "REV of D -> E")
+draw.dag(dag.of(c("A->B", "B->C", "C->D", "A->D", "D->E")), new = dag.of(c("B->C", "C->D", "A->D")),
+         removed = dag.of(c("A->C", "B->D")), focus = 3, main = "MBR of C")
+draw.dag(dag.of(c("A->B", "A->C", "A->D", "D->E", "C->E")), new = dag.of(c("A->D", "D->E", "C->E")),
+         removed = dag.of(c("B->D", "C->D")), focus = 4, main = "MBR of D")
+par(op)
+```
+
+## Tempering of a single chain
 
 * `heating` $= \beta < 1$ in `mcmcabn()` targets the flattened distribution $\pi^\beta$.
 * `heating` $= H > 1$ in `mcmcabn()` lowers the temperature $1/\beta$ linearly from $H$ to one
   over the first $H$ steps (burn-in first); afterwards $\beta = 1$. Only the samples after
   these $H$ steps follow $\pi$.
-* `CoupledHeatedmcmcabn()` runs `n.chains` chains with $\beta_c = 1/(1 + \text{heating}\,(c-1))$
-  and proposes to swap the states of two random chains with probability
-  $\min\{1, \exp[(\beta_1-\beta_2)(\ell_2-\ell_1)]\}$, where $\ell_c = \log p(D \mid G_c) +
-  \log p(G_c)$ is the log posterior (up to a constant) of the state of chain $c$. Only the first, cold chain ($\beta_1 = 1$) is
-  returned in `dags` and `scores`.
+
+## Parallel tempering
+
+`CoupledHeatedmcmcabn()` is a different sampler, based on parallel tempering [@Geyer1991]: it runs `n.chains` chains in parallel, chain $c$
+with inverse temperature $\beta_c = 1/(1 + \text{heating}\,(c-1))$, i.e. targeting
+$\pi^{\beta_c}$. Each iteration makes one move (MC3, REV or MBR as above) in every chain and then
+proposes to exchange the states $G_1$, $G_2$ of two randomly chosen chains with inverse
+temperatures $\beta_1$, $\beta_2$. The exchange is accepted with probability
+$$
+\min\big\{1, \exp[(\beta_1-\beta_2)(\ell_2-\ell_1)]\big\},
+\qquad \ell_c = \log p(D \mid G_c) + \log p(G_c),
+$$
+the log posterior (up to a constant) of the state of chain $c$; it includes the structural prior,
+since every chain targets a power of the posterior, not of the likelihood. The hot chains move
+easily between regions of the space, and accepted exchanges carry their states to the cold
+chain. Only the first, cold chain ($\beta_1 = 1$) is returned in `dags` and `scores`; it
+targets $\pi$. The element `swap.acceptance` gives the proportion of accepted exchanges per pair
+of chains, the main diagnostic of the temperatures.
 
 # Why a real data set cannot validate the sampler
 
-The `asia` example shipped with the package has $n = 5000$ observations. Log scores of
+The `asia` example shipped with the package [@Lauritzen1988; data from @Scutari2010] has
+$n = 5000$ observations. Log scores of
 neighbouring DAGs then differ by tens or hundreds of units, e.g. for the parent sets of
 `LungCancer`:
 
@@ -134,57 +232,60 @@ puts noticeable mass on many DAGs, and we need to know it exactly.
 
 ## Data: three binary and two Gaussian nodes
 
-We simulate $n = 150$ observations from the DAG $A \to B$, $A \to C$, $B \to D$, $C \to D$,
-$D \to E$, where $A$, $C$, $D$ are binary and $B$, $E$ are Gaussian, the typical mixed setting
-of **abn**.
+We simulate $n = 75$ observations from the DAG of Figure \ref{fig:truedag},
+$A \to B$, $A \to C$, $B \to D$, $C \to D$, $D \to E$, where $A$, $C$, $D$ are binary and $B$,
+$E$ are Gaussian, the typical mixed setting of **abn**. Binary variables are factors, as
+required by **abn**.
 
 ```{r data}
-set.seed(11)
-n <- 150
-A <- rbinom(n, 1, 0.5)
-B <- rnorm(n, -0.7 + 1.4 * A)
-C <- rbinom(n, 1, ifelse(A == 1, 0.25, 0.75))
-D <- rbinom(n, 1, plogis(-0.5 + 1.2 * B - 1.5 * C))
-E <- rnorm(n, 1.2 * D)
-dat <- data.frame(A, B, C, D, E)
+sim.data <- function(n, seed = 11) {
+  set.seed(seed)
+  A <- rbinom(n, 1, 0.5)
+  B <- rnorm(n, -0.7 + 1.4 * A)
+  C <- rbinom(n, 1, ifelse(A == 1, 0.25, 0.75))
+  D <- rbinom(n, 1, plogis(-0.5 + 1.2 * B - 1.5 * C))
+  E <- rnorm(n, 1.2 * D)
+  data.frame(A = factor(A), B, C = factor(C), D = factor(D), E)
+}
+dat <- sim.data(75)
 dists <- list(A = "binomial", B = "gaussian", C = "binomial", D = "binomial", E = "gaussian")
 p <- ncol(dat)
+G.true <- matrix(0, p, p, dimnames = list(names(dat), names(dat)))
+G.true["B", "A"] <- G.true["C", "A"] <- G.true["D", "B"] <- G.true["D", "C"] <- G.true["E", "D"] <- 1
+```
+
+```{r truedag, echo = FALSE, fig.width = 2.2, fig.height = 2.6, fig.cap = "The data-generating DAG. Binary nodes white, Gaussian nodes grey."}
+par(mar = c(0.3, 0.3, 0.3, 0.3))
+draw.dag(G.true, node.bg = c("white", "grey85", "white", "white", "grey85"))
+```
+
+Fitting the data-generating DAG with `abn::fitAbn()` (maximum likelihood, on the original
+scale of the Gaussian variables: `centre = FALSE`) recovers the parameters of the simulation:
+logistic regression coefficients for the binary nodes, linear regression coefficients for the
+Gaussian ones.
+
+```{r fit}
+fit <- fitAbn(dag = G.true, data.df = dat, data.dists = dists, method = "mle", centre = FALSE)
+true.coef <- c(0, -0.7, 1.4, log(3), -2 * log(3), -0.5, 1.2, -1.5, 0, 1.2)
+data.frame(parameter = unlist(lapply(fit$coef, colnames)), true = round(true.coef, 2),
+           estimate = round(unlist(fit$coef), 2), std.error = round(unlist(fit$Stderror), 2),
+           row.names = NULL)
 ```
 
 ## Local scores and score cache
 
-`abn::buildScoreCache()` approximates the log marginal likelihood of each node given each
-parent set. To keep this vignette self-contained (and fast to build) we compute a simple
-approximation of the same kind ourselves: the BIC-type score
-$s_i(\mathrm{pa}) = \log \hat L_i - \tfrac{k_i}{2}\log n$ of a logistic regression (binary
-node) or linear regression (Gaussian node) on the parents, with $k_i$ the number of
-parameters. For testing the *sampler* the precise form of the score is irrelevant: any fixed,
-decomposable score defines a target posterior that the sampler has to reproduce.
+The local scores are computed with `abn::buildScoreCache()` and its default `method = "bayes"`:
+$s_i(P)$ is the log marginal likelihood of node $i$ given the parent set $P$ (Laplace
+approximation, default priors of **abn**; @Kratzer2023), the score `mlik` that `mcmcabn()` uses by default.
+With `max.parents = 4` the cache contains all $5 \cdot 2^4 = 80$ parent sets, so every DAG on
+the five nodes can be scored. For testing the *sampler* the precise form of the score is
+irrelevant: any fixed, decomposable score defines a target posterior that the sampler has to
+reproduce.
 
 ```{r cache}
-local.score <- function(child, parents) {
-  f <- reformulate(if (length(parents)) parents else "1", response = child)
-  if (dists[[child]] == "binomial") {
-    m <- glm(f, family = binomial, data = dat); k <- length(coef(m))
-  } else {
-    m <- lm(f, data = dat); k <- length(coef(m)) + 1      # + residual variance
-  }
-  as.numeric(logLik(m)) - k / 2 * log(n)
-}
-node.defn <- NULL; children <- integer(); mlik <- numeric()
-for (v in 1:p) for (k in 0:(p - 1)) for (pa in combn(setdiff(1:p, v), k, simplify = FALSE)) {
-  row <- integer(p); row[pa] <- 1L
-  node.defn <- rbind(node.defn, row)
-  children <- c(children, v)
-  mlik <- c(mlik, local.score(names(dat)[v], names(dat)[pa]))
-}
-dimnames(node.defn) <- list(NULL, names(dat))
-cache <- list(children = children, node.defn = node.defn, mlik = mlik)
-nrow(node.defn)
+cache <- buildScoreCache(data.df = dat, data.dists = dists, max.parents = p - 1)
+nrow(cache$node.defn)
 ```
-
-`mcmcabn()` only needs these three components of a score cache: the parent sets
-(`node.defn`), the child each row belongs to (`children`) and the score (`mlik`).
 
 ## The exact posterior
 
@@ -236,8 +337,9 @@ c(n.dags = length(codes), largest = max(post), n.above.1pct = sum(post > 0.01),
   effective.n = 1 / sum(post^2))
 ```
 
-The posterior is spread out: the most probable DAG has about 4%, and the "effective number"
-$1/\sum_G \pi(G)^2$ of DAGs is about 80.
+The posterior is spread over many DAGs: the most probable DAG has a probability of
+`r round(100 * max(post), 1)`%, and the "effective number" $1/\sum_G \pi(G)^2$ of DAGs is about
+`r round(1 / sum(post^2))`.
 
 ```{r topdags}
 arcs <- function(d) {
@@ -258,15 +360,16 @@ data.frame(DAG = sapply(top, function(k) arcs(code.to.dag(codes[k], p))),
 N <- 20000
 out <- mcmcabn(score.cache = cache, score = "mlik", data.dists = dists,
                max.parents = p - 1, mcmc.scheme = c(N, 0, 500), seed = 1,
-               prob.rev = 0.1, prob.mbr = 0.1, prior.choice = 1)
+               prior.choice = 1)          # default moves: prob.rev = prob.mbr = 0.05
 summary(out)$AR
 ```
 
 With no thinning (`mcmc.scheme = c(N, 0, 500)`) every iteration after the burn-in is returned.
 We map each sampled DAG to its index in the enumeration and compare relative frequencies with
-the exact probabilities:
+the exact probabilities (Figure \ref{fig:freq}); Figure \ref{fig:top3} shows the three most
+probable DAGs.
 
-```{r freq}
+```{r freq, fig.height = 3.6, fig.cap = "The 20 most probable DAGs: exact posterior probability and MCMC frequency."}
 sampled.index <- function(out) match(apply(out$dags[, , -1], 3, dag.to.code), codes)
 freq <- function(s, M = length(codes)) tabulate(s, M) / length(s)
 s.all <- sampled.index(out)
@@ -278,15 +381,24 @@ ggplot(data.frame(rank = rep(1:20, 2), prob = c(post[top20], mcmc.freq[top20]),
        aes(x = rank, y = prob, fill = source)) +
   geom_col(position = "dodge", width = 0.8) +
   scale_fill_manual(values = c(exact = "grey60", MCMC = "#56B4E9")) +
-  labs(x = "DAG (ordered by exact posterior probability)", y = "probability", fill = NULL,
-       title = "20 most probable DAGs: exact posterior vs MCMC frequency") +
+  labs(x = "DAG (ordered by exact posterior probability)", y = "probability", fill = NULL) +
   theme_minimal()
 ```
 
-In practice one mostly reports *arc posterior probabilities*, which is what `query()` returns.
-They can be compared to their exact values as well:
+```{r top3, echo = FALSE, fig.width = 6, fig.height = 2.6, fig.cap = "The three most probable DAGs with their exact posterior probability and MCMC frequency. Arcs that are not in the data-generating DAG in colour, arcs of the data-generating DAG that are missing dashed."}
+op <- par(mfrow = c(1, 3), mar = c(0.3, 0.3, 2.2, 0.3))
+for (k in 1:3) {
+  d <- code.to.dag(codes[top20[k]], p)
+  draw.dag(d, new = d * (1 - G.true), removed = G.true * (1 - d),
+           main = sprintf("rank %d: exact %.3f\nMCMC %.3f", k, post[top20[k]], mcmc.freq[top20[k]]))
+}
+par(op)
+```
 
-```{r arcs}
+In practice one mostly reports *arc posterior probabilities*, which is what `query()` returns.
+They can be compared to their exact values as well (Figure \ref{fig:arcs}):
+
+```{r arcs, fig.cap = "Arc posterior probabilities: exact and from the MCMC sample. Triangles mark the arcs of the data-generating DAG."}
 off <- off.pos(p)
 bits <- outer(codes, seq_along(off) - 1, function(c, b) (c %/% 2^b) %% 2)
 exact.arc <- matrix(0, p, p); exact.arc[off] <- colSums(bits * post)
@@ -296,11 +408,15 @@ o <- order(-exact.arc[off])
 df.arc <- data.frame(arc = factor(rep(lab[o], 2), levels = lab[o]),
                      prob = c(exact.arc[off][o], mcmc.arc[off][o]),
                      source = rep(c("exact", "MCMC (query())"), each = length(off)))
+true.arc <- lab[o][G.true[off][o] == 1]       # arcs of the data-generating DAG
 ggplot(df.arc, aes(x = arc, y = prob, fill = source)) +
   geom_col(position = "dodge", width = 0.8) +
+  geom_point(data = data.frame(arc = factor(true.arc, levels = lab[o]), prob = -0.03),
+             aes(x = arc, y = prob, shape = "arc of the data-generating DAG"),
+             inherit.aes = FALSE, size = 2.5) +
+  scale_shape_manual(values = 17, name = NULL) +
   scale_fill_manual(values = c("exact" = "grey60", "MCMC (query())" = "#56B4E9")) +
-  labs(x = NULL, y = "posterior probability of the arc", fill = NULL,
-       title = "Arc posterior probabilities") +
+  labs(x = NULL, y = "posterior probability of the arc", fill = NULL) +
   theme_minimal() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
 max(abs(exact.arc - mcmc.arc))
 ```
@@ -312,10 +428,13 @@ distance,
 $$
 \mathrm{TV} = \tfrac12 \sum_{G} \big|\hat\pi_N(G) - \pi(G)\big| \in [0, 1].
 $$
-Even a perfect sampler has $\mathrm{TV} > 0$ because of Monte Carlo error. A useful reference
-is the TV distance of $N$ *independent* draws from $\pi$. MCMC samples are autocorrelated,
-so a correct sampler is above this reference, roughly by the factor $\sqrt{\tau}$ with $\tau$
-the integrated autocorrelation time, but of the same order.
+Even a perfect sampler has $\mathrm{TV} > 0$ because of Monte Carlo error. As a reference we use
+the TV distance of an *ideal* sampler that produces independent draws: we draw $N$ DAGs
+independently, with replacement, from the enumerated DAGs with the exact probabilities
+$\pi(G)$, compute the TV distance of their relative frequencies to $\pi$ and average over 10
+repetitions (function `tv.iid()` below). We call this the *i.i.d. reference*. MCMC samples are
+autocorrelated, so a correct sampler is above this reference, roughly by the factor
+$\sqrt{\tau}$ with $\tau$ the integrated autocorrelation time [e.g. @Geyer1992], but of the same order.
 
 ```{r tv}
 tv <- function(f, target) 0.5 * sum(abs(f - target))
@@ -325,15 +444,34 @@ tv.iid <- function(N, target, reps = 10)
     tv(tabulate(x, length(target)) / N, target)
   }))
 set.seed(1)
-c(MCMC = tv(mcmc.freq, post), iid.reference = tv.iid(N, post))
+tv.run <- c(MCMC = tv(mcmc.freq, post), iid.reference = tv.iid(N, post))
+tv.run
 ```
+
+The TV distance of the run is `r round(tv.run[1] / tv.run[2], 1)` times the i.i.d. reference.
+A large part of this autocorrelation comes from rejected proposals: a rejected proposal repeats
+the current DAG. If a proportion $a$ of the proposals were accepted and every accepted move led
+to an independent draw from $\pi$, the autocorrelation at lag $k$ would be $(1-a)^k$ and
+$\tau = 1 + 2\sum_{k \ge 1}(1-a)^k = (2-a)/a$. With the acceptance rate
+$a = `r round(1 - mean(out$rejection), 2)`$ of the run this gives
+$\tau \approx `r round((2 - (1 - mean(out$rejection))) / (1 - mean(out$rejection)), 1)`$ and
+$\sqrt{\tau} \approx `r round(sqrt((2 - (1 - mean(out$rejection))) / (1 - mean(out$rejection))), 1)`$;
+since accepted moves change only part of the DAG, the actual autocorrelation is larger.
+
+Why not thin the chain? Keeping only every $k$-th iteration (the second element of
+`mcmc.scheme`) does not reduce the autocorrelation of the chain, it discards samples. For the
+same number $N$ of returned DAGs a thinned run needs $k$ times as many iterations; its TV distance
+approaches the i.i.d. reference once $k$ is large compared with $\tau$, but only because of the
+additional iterations. For a fixed number of iterations the full chain is at least as accurate
+as any thinned version of it [@MacEachern1994]; thinning saves memory, not computing time. For the validation we
+therefore keep every iteration.
 
 The decisive check is how the error behaves as the chain gets longer. For a correct sampler
 the TV distance decreases like $N^{-1/2}$, parallel to the i.i.d. reference. A biased
 sampler levels off at a positive value, no matter how long it runs. We evaluate the TV
-distance on the first $m$ samples of the run for increasing $m$:
+distance on the first $m$ samples of the run for increasing $m$ (Figure \ref{fig:tvcurve}):
 
-```{r tvcurve}
+```{r tvcurve, fig.height = 3.6, fig.cap = "TV distance of the first $m$ samples of the run and the i.i.d. reference: the MCMC error decreases with slope $-1/2$, parallel to the reference."}
 ms <- round(10^seq(2.5, log10(N), length.out = 10))
 tv.curve <- function(s) sapply(ms, function(m) tv(freq(s[1:m]), post))
 iid.curve <- sapply(ms, tv.iid, target = post)
@@ -343,15 +481,16 @@ ggplot(data.frame(m = rep(ms, 2), TV = c(tv.curve(s.all), iid.curve),
   geom_line() + geom_point() +
   scale_x_log10() + scale_y_log10() +
   scale_colour_manual(values = c("MCMC" = "#56B4E9", "i.i.d. reference" = "grey40")) +
-  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", colour = NULL,
-       title = "MCMC error tracks the i.i.d. reference (slope -1/2)") +
+  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", colour = NULL) +
   theme_minimal()
 ```
 
 ## Priors and tempering
 
 The other priors and the tempered variants are compared with their own targets: $\pi^{0.5}$
-for `heating = 0.5`, and $\pi$ for the cold chain of `CoupledHeatedmcmcabn()`.
+for `heating = 0.5`, and the (uniform or Koivisto prior) posterior for the cold chain of
+`CoupledHeatedmcmcabn()`. With a non-uniform prior the exchange of states between chains has to
+include the prior; the coupled run with the Koivisto prior checks this.
 
 ```{r settings}
 N2 <- 10000
@@ -363,36 +502,40 @@ lambda <- 1
 G.star.bits <- matrix(G.star[off], length(codes), length(off), byrow = TRUE)
 lp.user <- -lambda * rowSums(abs(bits - G.star.bits))
 
-run <- function(prior = 1, heating = 1, rev = 0.1, mbr = 0.1, N = N2)
+run <- function(prior = 1, heating = 1, rev = 0.05, mbr = 0.05, N = N2)
   mcmcabn(score.cache = cache, score = "mlik", data.dists = dists, max.parents = p - 1,
           mcmc.scheme = c(N, 0, 500), seed = 7, prob.rev = rev, prob.mbr = mbr,
           prior.choice = prior, heating = heating,
           prior.dag = if (prior == 3) G.star else NULL,
           prior.lambda = if (prior == 3) lambda else NULL)
-coupled <- CoupledHeatedmcmcabn(score.cache = cache, score = "mlik", data.dists = dists,
-                                max.parents = p - 1, mcmc.scheme = c(N2, 0, 500), seed = 7,
-                                prob.rev = 0.1, prob.mbr = 0.1, prior.choice = 1,
-                                heating = 1, n.chains = 4)
+coupled <- function(prior)
+  CoupledHeatedmcmcabn(score.cache = cache, score = "mlik", data.dists = dists,
+                       max.parents = p - 1, mcmc.scheme = c(N2, 0, 500), seed = 7,
+                       prior.choice = prior,
+                       heating = 1, n.chains = 4)
 targets <- list("Koivisto prior" = normalise(logscore + lp.koivisto),
                 "user prior" = normalise(logscore + lp.user),
                 "heating = 0.5" = normalise(0.5 * logscore),
-                "coupled, cold chain" = post)
+                "coupled, uniform prior" = post,
+                "coupled, Koivisto prior" = normalise(logscore + lp.koivisto))
 samples <- list("Koivisto prior" = run(prior = 2), "user prior" = run(prior = 3),
-                "heating = 0.5" = run(heating = 0.5), "coupled, cold chain" = coupled)
+                "heating = 0.5" = run(heating = 0.5),
+                "coupled, uniform prior" = coupled(1), "coupled, Koivisto prior" = coupled(2))
 ## largest error of the arc probabilities of a sample with respect to a target
 arc.error <- function(s, target)
   max(abs(colMeans(bits[s, , drop = FALSE]) - colSums(bits * target)))
-round(t(sapply(names(targets), function(nm) {
+tab.prior <- t(sapply(names(targets), function(nm) {
   s <- sampled.index(samples[[nm]])
   c(TV = tv(freq(s), targets[[nm]]), iid.reference = tv.iid(N2, targets[[nm]]),
     max.arc.error = arc.error(s, targets[[nm]]))
-})), 3)
+}))
+round(tab.prior, 3)
 ```
 
-All four agree with their targets up to the usual factor for autocorrelation, and the arc
-probabilities are within about 0.05 of their exact values. A wrong target shows most clearly in
-the arc probabilities. Here is the `heating = 0.5` sample compared with the untempered
-posterior $\pi$ instead of $\pi^{0.5}$:
+All five agree with their targets up to the usual factor for autocorrelation, and the arc
+probabilities are within `r round(max(tab.prior[, "max.arc.error"]), 2)` of their exact values.
+A wrong target shows most clearly in the arc probabilities. Here is the `heating = 0.5` sample
+compared with the untempered posterior $\pi$ instead of $\pi^{0.5}$:
 
 ```{r wrongtarget}
 s.heat <- sampled.index(samples[["heating = 0.5"]])
@@ -407,16 +550,17 @@ synthetic problem, exact transition kernels, and the real `asia` data.
 
 ## On the synthetic problem
 
-```{r single}
+```{r single, fig.height = 3.8, fig.cap = "TV distance of each move used alone, of the mixture and the i.i.d. reference."}
 single <- list("MC3 only" = run(rev = 0, mbr = 0, N = N),
                "REV only" = run(rev = 1, mbr = 0, N = N),
                "MBR only" = run(rev = 0, mbr = 1, N = N),
-               "mixture (0.8/0.1/0.1)" = out)
+               "default mixture" = out)
 s.single <- lapply(single, sampled.index)
-round(t(sapply(names(single), function(nm) c(
+tab.single <- t(sapply(names(single), function(nm) c(
   acceptance = 1 - mean(single[[nm]]$rejection),
   DAGs.visited = sum(tabulate(s.single[[nm]], length(codes)) > 0),
-  TV = tv(freq(s.single[[nm]]), post)))), 3)
+  TV = tv(freq(s.single[[nm]]), post))))
+round(tab.single, 3)
 
 ggplot(data.frame(m = rep(ms, length(single) + 1),
                   TV = c(unlist(lapply(s.single, tv.curve)), iid.curve),
@@ -426,19 +570,21 @@ ggplot(data.frame(m = rep(ms, length(single) + 1),
   geom_line() + geom_point() +
   scale_x_log10() + scale_y_log10() +
   scale_colour_manual(values = c("#56B4E9", "#E69F00", "#CC79A7", "#009E73", "grey40")) +
-  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", colour = NULL,
-       title = "Error of each move used alone") +
+  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", colour = NULL) +
   theme_minimal()
 ```
 
-The three moves behave very differently:
+The three moves behave very differently (Figure \ref{fig:single}):
 
-* **MC3** changes one arc at a time and is rejected most of the time, but it moves through
+* **MC3** changes one arc at a time and is accepted in only
+  `r round(100 * tab.single["MC3 only", "acceptance"])`% of the iterations, but it moves through
   the whole space and its error decreases steadily.
-* **MBR** is accepted almost always, because it proposes parent sets in proportion to their
-  posterior. But it hardly ever changes the *orientation* of the arcs around the chosen node:
-  it stays in the region where it started and visits only a few hundred DAGs, and its error does
-  not decrease at all within $2 \cdot 10^4$ iterations.
+* **MBR** is accepted in `r round(100 * tab.single["MBR only", "acceptance"])`% of the
+  iterations, because it proposes parent sets in proportion to their posterior. But it hardly
+  ever changes the *orientation* of the arcs around the chosen node: it stays in the region where
+  it started and visits only `r tab.single["MBR only", "DAGs.visited"]` DAGs (MC3:
+  `r tab.single["MC3 only", "DAGs.visited"]`), and its error does not decrease within
+  $2 \cdot 10^4$ iterations.
 * **REV** reverses an arc and resamples the parents of both end points. It mixes well here,
   but it can neither reach nor leave the empty DAG, since every proposal contains the reversed
   arc, so it cannot sample from $\pi$ on its own.
@@ -458,10 +604,12 @@ modulus; $1/(1 - |\lambda_2|)$ is the relaxation time in iterations.
 
 With 29 281 DAGs these matrices are too large for a vignette, so we use the four-node
 sub-problem on $A, B, C, D$ (543 DAGs; the cache rows of these nodes with parents among them).
-We use the internal building blocks of the package, so the kernels are exactly those of
-`mcmcabn()`.
+The kernels are built from the internal building blocks of the package, so they are exactly
+those of `mcmcabn()`; the code is in the Appendix. For each kernel we report the largest
+deviation from stationarity and from detailed balance, the number of DAGs reachable from the
+most probable one, the spectral gap and the relaxation time:
 
-```{r subproblem}
+```{r subproblem, echo = FALSE}
 keep <- cache$children <= 4 & cache$node.defn[, 5] == 0
 cache4 <- list(children = cache$children[keep], node.defn = cache$node.defn[keep, 1:4],
                mlik = cache$mlik[keep])
@@ -492,7 +640,7 @@ add.transition <- function(K, a, b, log.q.fwd, log.q.rev) {
 }
 ```
 
-```{r kernel-mc3}
+```{r kernel-mc3, echo = FALSE}
 ## MC3: q(G -> G') = 1 / (|T(G)| n_t(G)); the reverse move has the reverse type
 reverse.type <- c(removal = "addition", addition = "removal", reversal = "reversal")
 K.mc3 <- matrix(0, M4, M4)
@@ -510,7 +658,7 @@ for (a in 1:M4) {
 }
 ```
 
-```{r kernel-rev}
+```{r kernel-rev, echo = FALSE}
 ## REV: arc i -> j (prob 1/N), new parents of i (containing j), then new parents of j
 K.rev <- matrix(0, M4, M4)
 for (a in 1:M4) {
@@ -541,7 +689,7 @@ for (a in 1:M4) {
 }
 ```
 
-```{r kernel-mbr}
+```{r kernel-mbr, echo = FALSE}
 ## MBR: node i (prob 1/p), child order sigma, then all parent sets of i and of its children
 complete <- function(i, dag, sigma, logq) {   # all completions for the remaining children
   if (!length(sigma)) return(list(list(dag = dag, logq = logq)))
@@ -580,7 +728,7 @@ for (a in 1:M4) {
 }
 ```
 
-```{r kernel-check}
+```{r kernel-check, echo = FALSE}
 reachable <- function(K, from) {              # states reachable from 'from'
   r <- from
   repeat { r.new <- unique(c(r, which(colSums(K[r, , drop = FALSE] > 0) > 0)))
@@ -597,6 +745,7 @@ check <- function(K) {
     relaxation.time = 1 / (1 - ev[2]))
 }
 kernels <- list("MC3" = K.mc3, "REV" = K.rev, "MBR" = K.mbr,
+                "default: 0.9 MC3 + 0.05 REV + 0.05 MBR" = 0.9 * K.mc3 + 0.05 * K.rev + 0.05 * K.mbr,
                 "0.8 MC3 + 0.1 REV + 0.1 MBR" = 0.8 * K.mc3 + 0.1 * K.rev + 0.1 * K.mbr,
                 "0.5 MC3 + 0.5 MBR" = 0.5 * K.mc3 + 0.5 * K.mbr)
 kc <- t(sapply(kernels, check))
@@ -606,18 +755,21 @@ signif(kc, 3)
 All three kernels leave the posterior invariant up to rounding errors of order $10^{-16}$: none
 of the moves is biased. Their differences are about *mixing*:
 
-* **REV** reaches only 542 of the 543 DAGs: the empty DAG is missing (and if the chain were in
-  the empty DAG, it could not leave it). The kernel is reducible, the eigenvalue 1 is double and
-  the spectral gap is 0.
+* **REV** reaches only `r kc["REV", "reachable"]` of the `r M4` DAGs: the empty DAG is missing
+  (and if the chain were in the empty DAG, it could not leave it). The kernel is reducible, the
+  eigenvalue 1 is double and the spectral gap is 0.
 * **MBR** is irreducible, but its relaxation time is about
   `r format(signif(kc["MBR", "relaxation.time"], 1), scientific = TRUE)` iterations, against
   `r round(kc["MC3", "relaxation.time"])` for MC3. In practice MBR alone never leaves the
-  region it starts in. This is the flat line of `MBR only` above.
-* The mixture with the default-like weights relaxes faster than MC3 alone
-  (`r round(kc["0.8 MC3 + 0.1 REV + 0.1 MBR", "relaxation.time"])` iterations), but giving MBR
-  half of the iterations makes it slower (`r round(kc["0.5 MC3 + 0.5 MBR", "relaxation.time"])`).
-  REV and MBR are meant as occasional additional moves, which is how `mcmcabn()` uses them by
-  default (`prob.rev = prob.mbr = 0.05`).
+  region it starts in. This is the flat line of `MBR only` in Figure \ref{fig:single}.
+* The default mixture relaxes in
+  `r round(kc["default: 0.9 MC3 + 0.05 REV + 0.05 MBR", "relaxation.time"])` iterations, about
+  `r round(kc["MC3", "relaxation.time"] / kc["default: 0.9 MC3 + 0.05 REV + 0.05 MBR", "relaxation.time"], 1)`
+  times faster than MC3 alone; with 10% REV and 10% MBR it takes
+  `r round(kc["0.8 MC3 + 0.1 REV + 0.1 MBR", "relaxation.time"])` iterations, with half of
+  the iterations MBR `r round(kc["0.5 MC3 + 0.5 MBR", "relaxation.time"])`. An iteration of REV
+  or MBR costs about three times as much computing time as one of MC3, and the best shares
+  depend on the problem; occasional REV and MBR moves, as by default, already help a lot.
 
 The exact kernel is the strongest available test of a move: it checks the acceptance
 probability for every possible proposal and does not depend on Monte Carlo error. The TV
@@ -625,18 +777,21 @@ comparison of the previous sections checks the whole sampler as a user runs it. 
 
 ## On real data
 
-On the `asia` data (eight nodes, $n = 5000$, a very peaked posterior) the moves differ in another way: in how quickly they find the high-posterior
-region at all. We start each move from the same random DAG; the dashed line is the score of the
-best DAG, computed exactly with `abn::mostProbable()` (Koivisto prior, at most two parents).
+On the `asia` data (eight nodes, $n = 5000$, a very peaked posterior) the moves differ in another
+way: in how quickly they find the high-posterior region at all. We start each move from the same
+random DAG; the dashed line in Figure \ref{fig:asia} is the score of the optimal DAG, computed
+exactly with `abn::mostProbable()` (Koivisto prior, at most two parents).
 
-```{r asia}
+```{r asia, fig.cap = "asia data: log score of the current DAG during the first 2000 iterations of each move used alone and of the mixture. Dashed: score of the best DAG."}
 asia.run <- function(rev, mbr)
   mcmcabn(score.cache = abnCache.2par.asia, score = "mlik", data.dists = dist.asia,
           max.parents = 2, mcmc.scheme = c(2000, 0, 0), seed = 3,
           prob.rev = rev, prob.mbr = mbr, prior.choice = 2)
 asia <- list("MC3 only" = asia.run(0, 0), "REV only" = asia.run(1, 0),
-             "MBR only" = asia.run(0, 1), "mixture (0.8/0.1/0.1)" = asia.run(0.1, 0.1))
-best <- -11151.13
+             "MBR only" = asia.run(0, 1), "default mixture" = asia.run(0.05, 0.05))
+opt <- mostProbable(score.cache = abnCache.2par.asia, prior.choice = 2)$dag   # optimal DAG
+best <- mcmcabn:::score.dag(unname(opt), abnCache.2par.asia,
+                            cbind(abnCache.2par.asia$node.defn, abnCache.2par.asia$mlik))
 ggplot(data.frame(iteration = rep(0:2000, length(asia)),
                   score = unlist(lapply(asia, `[[`, "scores")),
                   sampler = factor(rep(names(asia), each = 2001), levels = names(asia))),
@@ -644,7 +799,7 @@ ggplot(data.frame(iteration = rep(0:2000, length(asia)),
   geom_hline(yintercept = best, linetype = "dashed", colour = "grey40") +
   geom_line(colour = "#56B4E9") +
   facet_wrap(~sampler, scales = "free_y") +
-  labs(y = "log score of the current DAG", title = "asia: first 2000 iterations") +
+  labs(y = "log score of the current DAG") +
   theme_minimal()
 sapply(asia, function(o) c(best.score = max(o$scores), final.score = tail(o$scores, 1)))
 ```
@@ -653,54 +808,131 @@ MC3 climbs slowly and gets stuck in a local optimum: with at most two parents, m
 improvements require reversing an arc into a node that already has two parents, which single-arc
 moves cannot do in one step. REV alone moves fast at first but cannot change the network
 enough. MBR alone gets close to the optimum but, as above, hardly changes arc orientations. The
-mixture reaches the optimal network.
+default mixture gets within `r round(best - max(asia[["default mixture"]]$scores), 1)` log units
+of the optimum in these 2000 iterations; longer runs reach it (the shipped sample
+`mcmc.2par.asia`, about $10^5$ iterations, has the maximum score
+`r sprintf("%.2f", max(mcmc.2par.asia$scores))`). Figure \ref{fig:asiadags} compares the best DAGs
+visited by MC3 alone, MBR alone and the default mixture with the optimal DAG.
 
-# What this test caught
-
-Before version 0.7 the same kind of comparison (on a four-node problem derived from the `asia`
-score cache) gave TV distances around 0.3 for MC3 alone and up to 0.67 for MBR alone, against
-0.03 to 0.06 for i.i.d. samples, and the distance did not decrease with longer chains. The
-reasons were errors in the acceptance probabilities, e.g. for MC3
-$$
-\alpha_{\le 0.6} = \min\Big\{1, \exp\Big[(s' - s)\,\frac{n_G}{n_{G'}}\,\frac{p(G')}{p(G)}\Big]\Big\}
-\quad\text{instead of}\quad
-\alpha = \min\Big\{1, e^{\,s'-s}\,\frac{p(G')}{p(G)}\,\frac{q(G'\to G)}{q(G\to G')}\Big\}.
-$$
-Multiplying the *log*-score difference by the ratios changes the acceptance probability by
-orders of magnitude:
-
-```{r oldnew}
-ds <- -3; ratio <- 2              # G' is 3 log units worse; proposal x prior ratio 2
-c(old = min(1, exp(ds * ratio)), correct = min(1, exp(ds) * ratio))
+```{r asiadags, echo = FALSE, fig.width = 7, fig.height = 2.4, fig.cap = "asia data: the optimal DAG (left) and the best DAG visited in the first 2000 iterations by MC3 alone, MBR alone and the default mixture, with their scores. Arcs that are not in the optimal DAG in colour, arcs of the optimal DAG that are missing dashed. A: Asia, S: Smoking, T: Tuberculosis, L: LungCancer, B: Bronchitis, E: Either, X: XRay, D: Dyspnea."}
+xy.asia <- cbind(x = c(0, 3, 0, 1.5, 4, 1, 0, 3), y = c(3, 3, 2, 2.5, 1.5, 1, 0, 0))
+best.dag <- function(o) o$dags[, , which.max(o$scores)]
+opt <- unname(opt)
+op <- par(mfrow = c(1, 4), mar = c(0.3, 0.3, 1.6, 0.3))
+draw.dag(opt, xy = xy.asia, labels = c("A", "S", "T", "L", "B", "E", "X", "D"),
+         main = sprintf("optimal (score %.1f)", best))
+for (nm in c("MC3 only", "MBR only", "default mixture")) {
+  d <- best.dag(asia[[nm]])
+  draw.dag(d, new = d * (1 - opt), removed = opt * (1 - d), xy = xy.asia,
+           labels = c("A", "S", "T", "L", "B", "E", "X", "D"),
+           main = sprintf("%s (score %.1f)", nm, max(asia[[nm]]$scores)))
+}
+par(op)
 ```
 
-Further problems were the wrong reverse neighbourhood in MC3, the omission of the proposal
-probabilities in REV and MBR, MBR deleting co-parents without resampling them, and an inverted
-swap probability in the coupled sampler. None of these affect the best DAG found on large data
-sets, which is why they went unnoticed. Each is described in `BugFixes.md`.
+# Increasing the sample size
 
-# Using the approach for your own problems
+With more observations the posterior concentrates on fewer DAGs, and the sampler has to
+reproduce it all the same. We repeat the comparison of Section 4.1 for data sets with
+$n = 150$, $1500$ and $5000$ observations from the same model. Figure \ref{fig:largen} shows,
+for all four sample sizes, the ten DAGs that are most probable for $n = 75$ (in this order; the
+first three are those of Figure \ref{fig:top3}).
 
-The recipe above works for any score cache with up to five nodes. For a new move kernel or
-prior, test it
+```{r largen, fig.height = 3, fig.cap = "Exact posterior probability and MCMC frequency of the ten most probable DAGs for $n = 75$ (in this order), for increasing sample size $n$ (all moves, default probabilities, $2 \\cdot 10^4$ iterations)."}
+ns.obs <- c(150, 1500, 5000)
+true.code <- dag.to.code(G.true)
+res.n <- lapply(ns.obs, function(n) {
+  dat.n <- sim.data(n)
+  cache.n <- buildScoreCache(data.df = dat.n, data.dists = dists, max.parents = p - 1)
+  post.n <- normalise(dag.logscores(codes, cache.n, p))
+  out.n <- mcmcabn(score.cache = cache.n, score = "mlik", data.dists = dists,
+                   max.parents = p - 1, mcmc.scheme = c(N, 0, 500), seed = 1,
+                   prior.choice = 1)
+  list(post = post.n, freq = freq(sampled.index(out.n)))
+})
+res.all <- c(list(list(post = post, freq = mcmc.freq)), res.n)   # n = 75 from Section 4.1
+n.all <- c(75, ns.obs)
+t10 <- order(post, decreasing = TRUE)[1:10]                    # order of the n = 75 case
+top.n <- do.call(rbind, lapply(seq_along(n.all), function(k)
+  data.frame(n = paste("n =", n.all[k]), rank = rep(1:10, 2),
+             prob = c(res.all[[k]]$post[t10], res.all[[k]]$freq[t10]),
+             source = rep(c("exact", "MCMC"), each = 10))))
+top.n$n <- factor(top.n$n, levels = paste("n =", n.all))
+ggplot(top.n, aes(x = factor(rank), y = prob, fill = source)) +
+  geom_col(position = "dodge", width = 0.8) +
+  facet_wrap(~n, nrow = 1, scales = "free_y") +
+  scale_fill_manual(values = c(exact = "grey60", MCMC = "#56B4E9")) +
+  labs(x = "DAG (rank for n = 75)", y = "probability", fill = NULL) +
+  theme_minimal()
+set.seed(1)
+round(t(sapply(seq_along(n.all), function(k) c(
+  n = n.all[k], largest = max(res.all[[k]]$post), effective.n = 1 / sum(res.all[[k]]$post^2),
+  p.true.DAG = res.all[[k]]$post[match(true.code, codes)],
+  TV = tv(res.all[[k]]$freq, res.all[[k]]$post), iid.reference = tv.iid(N, res.all[[k]]$post)))), 3)
+## the ten DAGs of the figure and their posterior probability for each n
+tab10 <- data.frame(DAG = sapply(t10, function(k) arcs(code.to.dag(codes[k], p))),
+                    sapply(res.all, function(r) round(r$post[t10], 3)))
+names(tab10)[-1] <- paste0("n.", n.all)
+tab10
+## the two most probable DAGs for n = 5000
+t2 <- order(res.n[[3]]$post, decreasing = TRUE)[1:2]
+data.frame(DAG = sapply(t2, function(k) arcs(code.to.dag(codes[k], p))),
+           posterior = round(res.n[[3]]$post[t2], 3), rank.n.75 = match(t2, order(post, decreasing = TRUE)))
+```
 
-1. alone and in mixture with the others,
-2. with a flat posterior (few observations), where errors are visible,
-3. by checking that the error to the exact target decreases like $N^{-1/2}$,
-4. and, if a run disagrees with the target, by computing its exact transition kernel to
-   distinguish a wrong acceptance probability (no invariance) from slow mixing or
-   reducibility (small or zero spectral gap).
+The first table gives, for each $n$, the largest posterior probability, the effective number of
+DAGs, the probability of the data-generating DAG and the TV distance with its i.i.d. reference;
+the second the probabilities of the ten DAGs of Figure \ref{fig:largen}. For large $n$ the
+mass is on the Markov equivalence class of the data-generating DAG: the DAGs with its skeleton
+and its v-structure $B \to D \leftarrow C$, i.e. the three orientations of the arcs between $A$,
+$B$ and $C$ without a collider at $A$. The score of **abn** for mixed data is not score
+equivalent, so these DAGs get different probabilities; for $n = 5000$ almost all the mass is on
+two of them, with $A \to C$ or $C \to A$ (third table, with their rank for $n = 75$). The TV
+distance then mainly measures how evenly the chain divides its time between these two DAGs. The
+chain switches between them only occasionally, so the TV distance is several times the i.i.d.
+reference and fluctuates with the run length, but it remains small.
 
-For larger networks, where enumeration is impossible, one can compare arc probabilities from
-independent long runs with different starting points, moves and seeds.
+# Summary and recommendations
+
+**What was validated.** On a problem small enough to enumerate:
+
+* The exact transition kernels of MC3, REV, MBR and their mixtures leave the posterior
+  invariant and satisfy detailed balance up to rounding errors: none of the moves is biased.
+* The sampler as a user runs it reproduces the exact posterior, with an error that decreases like
+  $N^{-1/2}$ as for independent draws: with the uniform, the Koivisto and a user prior, with
+  `heating < 1` (target $\pi^\beta$) and for the cold chain of `CoupledHeatedmcmcabn()`. It
+  also reproduces the much more concentrated posteriors of larger samples ($n$ up to 5000).
+* The same checks with banned and retained arcs (exact kernels and exact posterior) are in the
+  script `makedata/validation-constraints.R` of the package sources.
+
+**Recommendations for users.**
+
+* Use MC3 as the main move and REV and MBR as occasional additional moves, each with a share
+  of about 5-10% (default `prob.rev = prob.mbr = 0.05`). Neither REV nor MBR should be used
+  alone: REV cannot reach the empty DAG, MBR alone mixes extremely slowly.
+* For data with a strongly peaked posterior (many observations), the chain may stay in a local
+  optimum for a long time. Run several chains from different starting DAGs
+  (`start.dag = "random"` with different seeds, or `"hc"`) and compare them; if they disagree,
+  use `CoupledHeatedmcmcabn()` and check `swap.acceptance`.
+* For networks too large to enumerate, compare the arc posterior probabilities (`query()`) of
+  independent long runs with different seeds, starting DAGs and move mixtures.
+
+New moves or priors can be tested in the same way: alone and in mixture with the others, on a
+flat posterior (few observations), by checking that the error to the exact target decreases like
+$N^{-1/2}$, and with the exact transition kernel to tell a wrong acceptance probability from slow
+mixing.
 
 # References
 
-* Grzegorczyk, M. and Husmeier, D. (2008). Improving the structure MCMC sampler for Bayesian
-  networks by introducing a new edge reversal move. *Machine Learning*, 71(2), 265-305.
-* Koivisto, M. and Sood, K. (2004). Exact Bayesian structure discovery in Bayesian networks.
-  *Journal of Machine Learning Research*, 5, 549-573.
-* Madigan, D. and York, J. (1995). Bayesian graphical models for discrete data.
-  *International Statistical Review*, 63, 215-232.
-* Su, C. and Borsuk, M. E. (2016). Improving structure MCMC for Bayesian networks through
-  Markov blanket resampling. *Journal of Machine Learning Research*, 17(118), 1-20.
+::: {#refs}
+:::
+
+# Appendix: code of the exact transition kernels {-}
+
+The kernels of Section 5.2 are built as follows. `draws()` lists all parent sets a move can draw
+for a node together with their log proposal probabilities; `add.transition()` adds a proposal
+and its acceptance to the kernel; the MC3, REV and MBR kernels go through all random choices of
+the moves.
+
+```{r appendix-kernels, ref.label = c("subproblem", "kernel-mc3", "kernel-rev", "kernel-mbr", "kernel-check"), eval = FALSE}
+```
