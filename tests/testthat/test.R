@@ -738,6 +738,28 @@ expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag)$mlik, tol = 0.5)
 
 })
 
+test_that("swap acceptance includes the structural prior", {
+  ## two DAGs with equal scores but different priors, inverse temperatures 1 and 0.5:
+  ## the swap is accepted with min(1, exp((beta1 - beta2) * (lpost2 - lpost1)))
+  g1 <- matrix(0, 3, 3)
+  g2 <- g1; g2[2, 1] <- g2[3, 1] <- 1
+  dags <- array(c(g1, g2), dim = c(3, 3, 2))
+  scores <- c(-10, -10)
+  beta <- c(1, 0.5)
+  pd <- matrix(0.5, 3, 3); pd[2, 1] <- pd[3, 1] <- 0.9
+  for (pc in 1:3) {
+    lp <- sapply(1:2, function(k) mcmcabn:::log.prior.dag(dags[, , k], pc, 2, pd))
+    lpost <- mcmcabn:::.chain.log.post(dags, scores, pc, 2, pd)
+    expect_equal(lpost, scores + lp)
+    expect_equal(mcmcabn:::.swap.alpha(lpost, beta, c(1, 2)), min(1, exp((beta[1] - beta[2]) * (lp[2] - lp[1]))))
+    expect_equal(mcmcabn:::.swap.alpha(lpost, beta, c(2, 1)), min(1, exp((beta[2] - beta[1]) * (lp[1] - lp[2]))))
+  }
+  ## user prior favouring g2: moving g2 into the cold chain is always accepted, the reverse is not
+  lpost <- mcmcabn:::.chain.log.post(dags, scores, 3, 2, pd)
+  expect_equal(mcmcabn:::.swap.alpha(lpost, beta, c(1, 2)), 1)
+  expect_lt(mcmcabn:::.swap.alpha(lpost[2:1], beta, c(1, 2)), 1)
+})
+
 test_that("n.chains", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",

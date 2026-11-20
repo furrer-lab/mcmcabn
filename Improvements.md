@@ -7,6 +7,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 |---|------|-------|--------|
 | 1 | Swap diagnostic (`R/mcmc-heated.R`) | Follow-up of BugFixes.md #27: the swap acceptance is no longer reported, so there is no diagnostic of the exchange between the tempered chains. | New output `swap.acceptance`: proportion of accepted swaps per pair of chains after burn-in. |
 | 2 | Prior arguments overridden or ignored silently (`R/mcmc.R`, `R/mcmc-heated.R`) | A given `prior.dag` replaces an explicit `prior.choice = 1/2` by 3 without notice; `prior.lambda` without `prior.dag` is ignored without notice. | Warnings in both cases (not when `prior.choice` is left at its default). |
+| 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -34,3 +35,34 @@ prior.choice = k." if `prior.choice` was given explicitly (`!missing(prior.choic
 documented. Warning "prior.lambda is ignored without prior.dag." otherwise. The behaviour
 (prior used) is unchanged. All calls in the help pages, vignettes and tests stay silent. Help
 pages document the rule; new tests. Test suite: 84/84 pass.
+
+## 3. Validation with banned/retained arcs and unit test of the swap (external review, C1/C5)
+
+**Issue.** The external static review recommends (C5) to compare MC3, REV, MBR and their mixtures
+with the exact posterior on a small network with banned and retained arcs, and (C1) to test the
+swap acceptance analytically with two DAGs of equal score and different priors. Our exactness
+checks covered the priors, per-node `max.parents` and tempering, but never a cache with
+constraints; the validation vignette runs `CoupledHeatedmcmcabn()` only with the uniform prior
+(which is why BugFixes #21 was not caught there).
+
+**Script.** `makedata/validation-constraints.R` (run from the package root with the current
+version installed; it takes the data, cache and enumeration helpers from the vignette source).
+
+**Exact kernels with constraints.** 4-node subproblem of the validation vignette with retained
+A -> B and banned C -> A, B -> D (96 admissible DAGs): the exact transition kernels of MC3, REV,
+MBR and of the mixtures 0.8/0.1/0.1 and 0.5/0.5, built with the package's own helpers, satisfy
+stationarity and detailed balance to about 3e-17; no move ever proposes an inadmissible DAG.
+With constraints REV and MBR can find no admissible parent set (the sampler then stays); this
+"no move" mass has to be put on the diagonal of the reconstructed kernel (it does not occur
+without constraints). Relaxation times: MC3 29, MBR 105, 0.8 MC3 + 0.1 REV + 0.1 MBR 16.
+
+**Exact posterior with constraints.** 5-node problem of the vignette, retained A -> B, banned
+C -> A, E -> D, B -> D (2 932 admissible DAGs, Koivisto prior, effective number 8.3). All samples
+satisfy the constraints. TV distance at N = 5 000 / 20 000 (i.i.d. reference 0.037 / 0.019):
+MC3 0.093 / 0.060, MC3 + REV 0.110 / 0.051, MC3 + MBR 0.075 / 0.030, all moves 0.075 / 0.044,
+all moves with user prior 0.093 / 0.047, coupled (3 chains, Koivisto prior) 0.062 / 0.027;
+MC3 at 80 000: 0.040 (i.i.d. 0.009), i.e. TV keeps decreasing (slow mixing, no plateau).
+
+**Unit test.** New test "swap acceptance includes the structural prior": for two DAGs with
+equal scores and prior choices 1-3, `.swap.alpha(.chain.log.post(...))` equals
+`min(1, exp((beta1 - beta2)(lpost2 - lpost1)))`. Test suite: 115/115 pass.
