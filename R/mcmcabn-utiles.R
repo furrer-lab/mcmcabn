@@ -27,11 +27,15 @@
     if (prob.rev + prob.mbr > 1)
         stop("prob.rev + prob.mbr should not exceed one (the remainder is the MC3 probability).")
 
-    if (is.matrix(start.dag) && (dim(start.dag)[1] != length(data.dists)))
+    if (is.matrix(start.dag) && any(dim(start.dag) != length(data.dists)))
         stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
 
-    if (is.matrix(start.dag) && is.null(topoSortMAT((start.dag)))) {
+    if (is.matrix(start.dag) && is.null(colnames(start.dag))) {
         stop("start.dag should be a named DAG.")
+    }
+
+    if (is.matrix(start.dag) && !is.acyclic(start.dag)) {
+        stop("start.dag should be a DAG, i.e. acyclic.")
     }
 
     if (length(data.dists) != max(score.cache$children))
@@ -285,6 +289,14 @@ log.prior.dag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NU
 ##-------------------------------------------------------------------------
 ## Helpers for the parent-set resampling moves (REV, MBR)
 ##-------------------------------------------------------------------------
+
+## TRUE if the graph (nonzero entries, diagonal ignored) has no directed cycle;
+## topoSortMAT(index = TRUE) returns -1 for cyclic graphs, with or without dimnames
+is.acyclic <- function(dag) {
+    m <- unname(1 * (dag != 0))
+    diag(m) <- 0
+    topoSortMAT(m, index = TRUE)[1] != -1
+}
 
 ## all descendants of node v (adjacency convention dag[child, parent] == 1)
 dag.descendants <- function(dag, v) {

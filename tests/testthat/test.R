@@ -314,6 +314,16 @@ test_that("mcmcabn",{
   expect_identical(out.null$dags, out.vec$dags)
   expect_identical(out.null$dags, out.list$dags)
 
+  ## start.dag must be acyclic
+  st <- matrix(0, 5, 5, dimnames = list(names(dist), names(dist)))
+  st[2, 1] <- st[3, 2] <- 1
+  expect_silent(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                        max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = st, prior.choice = 1))
+  st[1, 3] <- 1
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+                       max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = st, prior.choice = 1),
+               "acyclic")
+
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "blabla",
                        data.dists = dist,

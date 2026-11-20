@@ -43,6 +43,7 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
 * `max.parents` can be given per node (vector or list, as in abn) and defaults to the
   values of the score cache (`NULL`); a `max.parents` that does not match the cache is now an
   error (before: chain stuck at score `Inf`, or MC3 out of detailed balance).
+* A cyclic `start.dag` is now rejected (it was accepted and cyclic graphs were returned).
 * `heating > 1` schedule could get stuck above one for non-integer values.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
   partial name matching.

@@ -26,6 +26,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 20 | Examples / vignette (`man/query.Rd`, `vignettes/mcmcabn.Rmd`) | `data("mcmc_run_asia")` refers to a non-existent data set (file is `mcmc_asia.rda`) and warns; objects only appear because of LazyData. | `data("mcmc_asia")`; old help aliases kept. |
 | 21 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance uses only the log scores, although each chain targets the tempered *posterior* (score + structural prior); wrong for `prior.choice = 2` (default) and `3`. | Swap on the log posterior via new `.chain.log.post()`. |
 | 22 | `max.parents` (`R/mcmcabn-utiles.R`, `R/mc3.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | Check against the cache is off by one and one-sided: a larger `max.parents` makes MC3 propose parent sets missing from the cache (score `+Inf`, chain stuck); a smaller one breaks the MC3 Hastings ratio (REV/MBR draw larger sets from the cache). Per-node values (abn) not supported. | `max.parents` as scalar, per-node vector or list (default `NULL` = from cache), must equal the cache's values; per-node limits in MC3 and the random start. |
+| 23 | `.tests.mcmcabn()` start DAG (`R/mcmcabn-utiles.R`) | Acyclicity check `is.null(topoSortMAT(start.dag))` never fires for a cyclic named matrix (`character(0)`, not `NULL`); cyclic graphs are then sampled and returned. | Explicit check with new helper `is.acyclic()`; names and both dimensions checked explicitly. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -494,3 +495,22 @@ Exactness test with per-node limits `max.parents = c(A = 1, B = 2, C = 1, D = 2,
 prior): all moves TV 0.163 / 0.067 / 0.032 at N = 5 000 / 20 000 / 80 000 (shrinks like
 1/sqrt(N); i.i.d. reference at 20 000: 0.025); MC3 only 0.071, MC3 + REV with the limits given
 as a shuffled named list 0.066 (N = 20 000).
+
+## 23. Cyclic `start.dag` accepted
+
+**Bug.** `.tests.mcmcabn()` checks `is.null(topoSortMAT(start.dag))` and stops with "start.dag
+should be a named DAG".
+
+**Why it is a bug.** `gRbase::topoSortMAT()` (with the default `index = FALSE`) returns the node
+names in topological order for a DAG and `character(0)` for a cyclic graph; it returns `NULL`
+only for an *acyclic matrix without names*. So the check rejects unnamed DAGs (the documented
+requirement "named", met by accident) but never a cyclic graph. A cyclic `start.dag` is then
+used: removals do not check acyclicity, so the chain wanders through cyclic graphs until all
+cycles are broken, and these graphs are returned. Example: `abnCache.2par.asia` with a start
+containing `Asia -> Smoking -> Asia`, `mcmc.scheme = c(5, 0, 0)`: 4 of the 6 returned graphs are
+cyclic. Also only the number of rows of `start.dag` was checked.
+
+**Fix.** New helper `is.acyclic()` (uses `topoSortMAT(index = TRUE)`, which returns -1 for a
+cyclic graph independently of dimnames; diagonal ignored, as `mcmcabn()` sets it to zero);
+explicit checks for the names and both dimensions. New tests (acyclic start runs, cyclic start
+is an error).
