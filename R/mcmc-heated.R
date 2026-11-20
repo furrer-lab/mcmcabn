@@ -148,6 +148,9 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     .check.start.support(dag.tmp, score.cache, sc, names(data.dists))
     score.init <- score.dag(dag.tmp,score.cache,sc)
 
+    ## index of the cache for the moves (Improvements 5.a)
+    score.cache$index.mcmcabn <- .cache.index(sc, score.cache$children, n.var)
+
     ## out
     out.dags[, , 1] <- dag.tmp
 

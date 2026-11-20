@@ -141,6 +141,9 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     .check.start.support(dag.tmp, score.cache, sc, names(data.dists))
     score.init <- score.dag(dag.tmp,score.cache,sc)
 
+    ## index of the cache for the moves (Improvements 5.a)
+    score.cache$index.mcmcabn <- .cache.index(sc, score.cache$children, n.var)
+
     ## heating scheme: heating > 1 gives the number of steps over which the temperature
     ## 1/beta decreases linearly from 'heating' to one; beta is then kept at one.
     ## Steps are counted over the burn-in iterations and then the returned samples.

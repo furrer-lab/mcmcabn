@@ -325,15 +325,36 @@ formula.mcmcabn <- function(f, name) {
 score.dag <- function(dag,bsc.score,sc){
   n.var <- dim(dag)[1]
   score <- 0
+  idx <- bsc.score$index.mcmcabn
   for (a in 1:n.var) {
-    sc.tmp <- sc[bsc.score$children == a, ,drop=FALSE]
-    k <- if (nrow(sc.tmp) == 0) NA_integer_ else row.match(unname(sc.tmp[, 1:n.var, drop = FALSE]), unname(dag[a, ]))
+    if (!is.null(idx)) {
+      ## indexed cache (built by the samplers): row of the parent set via its key
+      k <- match(sum(idx$pow[dag[a, ] != 0]), idx$keys[[a]])
+      row <- idx$rows[[a]][k]
+    } else {
+      rows <- which(bsc.score$children == a)
+      k <- if (length(rows) == 0) NA_integer_ else
+        row.match(unname(sc[rows, 1:n.var, drop = FALSE]), unname(dag[a, ]))
+      row <- rows[k]
+    }
     if (is.na(k))
       stop("The parent set of node ", a, " (", paste(which(dag[a, ] != 0), collapse = ", "),
            ") is not in the score cache: the cache is incomplete.")
-    score <- sum(sc.tmp[k, n.var + 1], score)
+    score <- sum(sc[row, n.var + 1], score)
   }
   return(score)
+}
+
+## index of the score cache, built once by the samplers and stored as
+## score.cache$index.mcmcabn: per node the rows of the cache and the keys of their parent
+## sets (key = sum of 2^(j - 1) over the parents j; exact for up to 52 nodes, otherwise
+## no index and the cache is searched as before)
+.cache.index <- function(sc, children, n.var) {
+    if (n.var > 52) return(NULL)
+    pow <- 2^(0:(n.var - 1))
+    keys <- drop((sc[, 1:n.var, drop = FALSE] != 0) %*% pow)
+    rows <- lapply(seq_len(n.var), function(v) which(children == v))
+    list(rows = rows, keys = lapply(rows, function(r) keys[r]), pow = pow)
 }
 
 ##-------------------------------------------------------------------------
@@ -442,7 +463,8 @@ dag.descendants <- function(dag, v) {
 ## parent sets of node v in the score cache that contain all nodes in 'include'
 ## and none of the nodes in 'exclude'; returns the parent matrix and the scores
 local.candidates <- function(v, sc, score.cache, n.var, include = NULL, exclude = NULL) {
-    rows <- sc[score.cache$children == v, , drop = FALSE]
+    idx <- score.cache$index.mcmcabn
+    rows <- sc[if (is.null(idx)) score.cache$children == v else idx$rows[[v]], , drop = FALSE]
     pa <- rows[, 1:n.var, drop = FALSE]
     keep <- rep(TRUE, nrow(pa))
     if (length(include) > 0) keep <- keep & rowSums(pa[, include, drop = FALSE] == 1) == length(include)

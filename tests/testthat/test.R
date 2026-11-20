@@ -771,6 +771,20 @@ test_that("scalar max.parents in internal helpers", {
   expect_identical(r1, r2)
 })
 
+test_that("indexed score cache gives the same lookups", {
+  C <- mcmcabn::abnCache.4par.asia
+  sc <- cbind(C$node.defn, C$mlik)
+  Ci <- C; Ci$index.mcmcabn <- mcmcabn:::.cache.index(sc, C$children, 8)
+  set.seed(1)
+  for (r in 1:20) {
+    d <- mcmcabn:::random.start.dag(8, 4, matrix(0, 8, 8), matrix(0, 8, 8))
+    expect_identical(mcmcabn:::score.dag(d, Ci, sc), mcmcabn:::score.dag(d, C, sc))
+    v <- sample(8, 1); inc <- setdiff(sample(8, 1), v); exc <- setdiff(sample(8, 2), c(v, inc))
+    expect_identical(mcmcabn:::local.candidates(v, sc, Ci, 8, include = inc, exclude = exc),
+                     mcmcabn:::local.candidates(v, sc, C, 8, include = inc, exclude = exc))
+  }
+})
+
 test_that("n.chains", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",

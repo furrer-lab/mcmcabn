@@ -116,6 +116,20 @@ is a parent) and store, per node, the row indices in the cache and a lookup key 
 MBR) use the precomputed per-node rows and the keys instead of scanning the cache and comparing
 rows.
 
+*Done (5.a).* `.cache.index()` builds per node the cache rows and parent-set keys once (after
+the start DAG is scored) and stores them as `score.cache$index.mcmcabn` in the samplers' local
+copy of the cache; `score.dag()` looks up the row by `match()` on the keys, `local.candidates()`
+takes the precomputed rows. Without index (e.g. the helpers called by the exact-kernel code of
+the vignette and of `makedata/validation-constraints.R` with their own caches, or more than 52
+nodes) the cache is searched as before. Checks: bit-identical output (DAGs, scores, alpha,
+method, rejection, heating, coupled scores, swap acceptance) of old and new code for 9
+configurations (asia 2/4 parents, priors 1-3, heating < 1 and schedule > 1, bic cache with
+retained/banned arcs, coupled sampler, the `makedata/makedata.R` call reproducing
+`mcmc.2par.asia`); new test comparing indexed and unindexed lookups. Time: factor 1.5-1.9 on
+asia (e.g. 4 parents 2.47 s -> 1.47 s; `makedata` call 78.5 s -> 42.1 s). Profile after 5.a
+(same run as above: 1.0 s): `score.dag()` 8 % (was 42 %), `mc3.neighbours()` 50 % (of which
+`topoSortMAT()` 18 %), `local.candidates()` 9 %.
+
 **5.b Incremental local scores.** The state of the chain becomes the DAG plus the vector of its n
 local scores (and local log priors; the structural prior is decomposable over nodes as well).
 A move looks up the local scores of the changed nodes only; the score difference is the sum of
