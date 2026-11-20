@@ -9,6 +9,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 2 | Prior arguments overridden or ignored silently (`R/mcmc.R`, `R/mcmc-heated.R`) | A given `prior.dag` replaces an explicit `prior.choice = 1/2` by 3 without notice; `prior.lambda` without `prior.dag` is ignored without notice. | Warnings in both cases (not when `prior.choice` is left at its default). |
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
+| 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -82,3 +83,65 @@ shipped PDF was rendered before #22).
 source stays unchanged; its kernel chunk runs again with the same results (stationarity and
 detailed balance of all kernels to about 1e-16, 543 states). The samplers already pass vectors,
 so runs are unchanged. New test (scalar and vector give the same neighbourhoods and move types).
+
+## 5. Performance of the moves (external review A9; branch `perf-scoring`)
+
+Pure performance: the sampled DAGs and scores must stay identical for the same seed.
+
+**Profile (before).** `mcmcabn()` on asia, 8 nodes, 4-parent cache, 2 000 steps, default mix
+(90 % MC3): 1.8 s, about 0.9 ms per step. Shares of the run time: `MC3()` 78 %,
+`score.dag()` 42 % (of which `row.match()` 29 %), `mc3.neighbours()` 35 % (of which
+`topoSortMAT()` 7 %), REV + MBR 13 %.
+
+**Where the time goes.**
+1. `score.dag()` rescores whole DAGs: for each of the n nodes it selects that node's rows of the
+   cache (a logical scan over the whole cache) and compares them elementwise with the parent set.
+   MC3 calls it twice per step (G and G'), although the score of G is the current state and G'
+   differs from G in one node (addition/removal) or two (reversal); REV changes two nodes, MBR
+   the node and its children. Cost per call about n x (rows per node) x n instead of a lookup of
+   one or two local scores.
+2. MC3 builds the whole neighbourhood twice to count it: `mc3.neighbours()` loops over all n^2
+   ordered pairs, builds a full n x n copy for each admissible one and runs a topological sort
+   (cycle check) on it; once for G (to draw a neighbour) and once for G', only for the count
+   n_t'(G') in the Hastings ratio: O(n^2) copies and up to O(n^2) sorts of cost O(n^2), twice
+   per step.
+
+Both are negligible on asia but grow quickly with the number of nodes and parents: the cache has
+about n * choose(n - 1, k) rows (about 23 000 for 20 nodes and 3 parents), the neighbourhood
+construction grows roughly like n^4.
+
+**5.a Cache index.** At the start encode each parent set as an integer key (bit j set if node j
+is a parent) and store, per node, the row indices in the cache and a lookup key -> local score
+(`match()` on the key vector, or an environment). `score.dag()` and `local.candidates()` (REV,
+MBR) use the precomputed per-node rows and the keys instead of scanning the cache and comparing
+rows.
+
+**5.b Incremental local scores.** The state of the chain becomes the DAG plus the vector of its n
+local scores (and local log priors; the structural prior is decomposable over nodes as well).
+A move looks up the local scores of the changed nodes only; the score difference is the sum of
+(new - old) over these nodes. Caveat: summing only the changed terms can differ from the full
+sum in the last bits. The returned scores are therefore kept as full sums (exactly as now); for
+the acceptance decision identical runs are checked empirically (an acceptance test on such a
+boundary is practically impossible but not guaranteed).
+
+**5.c MC3 neighbour counting.** One transitive closure (reachability between nodes, O(n^3) or
+cheaper) gives the valid moves as logical matrices: removals = non-retained arcs (no cycle check
+needed); additions b -> a = admissible (not banned, room for a parent) and a does not reach b;
+reversals of a -> b = admissible and b not reachable from a except via the direct arc. The
+count is the sum, the drawn move an index into them; only the chosen G' is built, and the same
+computation on G' gives the count of the reverse move.
+
+**Guarantees and checks (each commit).**
+- Same random draws: the same RNG calls in the same order; valid moves enumerated in the order
+  of the current double loop (a outer, b inner), so `sample()` picks the same neighbour.
+- Identical output: the `makedata/makedata.R` call reproduces `mcmc.2par.asia` (DAGs and
+  scores), plus seed-identical comparison of old and new code for both samplers, all moves and
+  priors, with and without banned/retained arcs (`makedata/validation-constraints.R` setting).
+- Reference implementations: `mc3.neighbours()`, `mc3.move.types()` and `local.candidates()` are
+  kept (used by the exact-kernel checks of the validation vignette and of
+  `makedata/validation-constraints.R`); new tests compare the fast counts with them on all DAGs of
+  the 4-node problems, with and without constraints.
+- Test suite and the profile/benchmark above repeated after each commit.
+
+**Expected gain.** On asia probably a factor 3-10; on larger networks orders of magnitude, since
+the terms growing like n^4 and with the cache size disappear.
