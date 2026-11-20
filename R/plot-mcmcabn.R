@@ -1,6 +1,6 @@
 plot.mcmcabn <- function(x, max.score = FALSE, ...) {
   dta <- data.frame(x[2:4])
-  dta$X <- 1:length(x$scores)
+  dta$X <- seq_along(x$scores)
   max.score. <- max(x$scores)
 
   if (!max.score) {

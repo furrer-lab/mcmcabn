@@ -231,7 +231,7 @@ formula.mcmcabn <- function(f, name) {
 
   ## transformation name + or | or : or . or name to name_name
   if (sum((c("+", "|", ":", ".") %in% unlist(strsplit(name, split = c(""))))) != 0) {
-    for (i in 1:length(name)) {
+    for (i in seq_along(name)) {
       if (sum(unlist(strsplit(name[i], split = c(""))) %in% c("+")) != 0) {
         f[[2]] <- gsub(name[i], gsub("+", "_", name[i], fixed = TRUE), f[[2]], fixed = TRUE)
         name[i] <- gsub("+", "_", name[i], fixed = TRUE)
@@ -283,7 +283,7 @@ formula.mcmcabn <- function(f, name) {
 
 
   ## contruction of the output matrix
-  for (i in 1:length(f.p)) {
+  for (i in seq_along(f.p)) {
     tmp <- f.p.completed[i]
 
     ## forget unique terms -> test for |
@@ -308,8 +308,8 @@ formula.mcmcabn <- function(f, name) {
       }
 
       ## loop over the
-      for (j in 1:length(tmp.p.p.1[[1]])) {
-        for (k in 1:length(tmp.p.p.2[[1]])) {
+      for (j in seq_along(tmp.p.p.1[[1]])) {
+        for (k in seq_along(tmp.p.p.2[[1]])) {
           ## update of matrix
           out[match(tmp.p.p.1[[1]][j], name), match(tmp.p.p.2[[1]][k], name)] <- 1
         }
