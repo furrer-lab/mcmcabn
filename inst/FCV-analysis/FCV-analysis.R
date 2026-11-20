@@ -354,13 +354,13 @@ dev.off()
 options(digits=2)
 mcmc.out.query<- list(dags=(mcmc.out),data.dist=dists,scores=mcmc.out.score)
 
-1.0-query(mcmcabn = mcmc.out.query,formula = ~URTD|FCV) -
-  query(mcmcabn = mcmc.out.query,formula= ~FCV|URTD)
+1.0-query(object = mcmc.out.query,formula = ~URTD|FCV) -
+  query(object = mcmc.out.query,formula= ~FCV|URTD)
 
-query(mcmcabn = mcmc.out.query,formula = ~FCV|Gingivostomatitis-FCV|Vaccinated) +
-  query(mcmcabn = mcmc.out.query, formula = ~Gingivostomatitis|FCV-FCV|Vaccinated) +
-  query(mcmcabn = mcmc.out.query, formula = ~Gingivostomatitis|FCV-Vaccinated|FCV) +
-  query(mcmcabn = mcmc.out.query,formula = ~FCV|Gingivostomatitis-Vaccinated|FCV)
+query(object = mcmc.out.query,formula = ~FCV|Gingivostomatitis-FCV|Vaccinated) +
+  query(object = mcmc.out.query, formula = ~Gingivostomatitis|FCV-FCV|Vaccinated) +
+  query(object = mcmc.out.query, formula = ~Gingivostomatitis|FCV-Vaccinated|FCV) +
+  query(object = mcmc.out.query,formula = ~FCV|Gingivostomatitis-Vaccinated|FCV)
 
 query(mcmc.out.query)*100
 
@@ -453,7 +453,7 @@ tographviz(dag.m = dag.boot.50,data.df = mice_output,data.dists = dists,outfile 
 
 fabn <-fitAbn(dag.m = dag.boot.50,data.df = mice_output,data.dists = dists, method = "mle")
 
-links <- query(mcmcabn = mcmc.out.100000)
+links <- query(object = mcmc.out.100000)
 links[links<=0.5]<-0
 
 ## DAGs AIC / BIC

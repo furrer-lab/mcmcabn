@@ -170,29 +170,29 @@ This function return some MCMC diagnostics and descriptive metrics.
 The main advantage of computing MCMC samples from the posterior is that we can structurally query them. Hence we account for the uncertainty in the structures through Bayesian model averaging. In practice, we compute the probabilities of the arcs in the DAG or the probability of a given part of a structure. Below are the individual frequencies of the arcs.
 
 ```{r}
-query(mcmcabn = mcmc.2par.asia)
+query(object = mcmc.2par.asia)
 ```
 
 The `query()` function takes formula statements. So it is possible to explicitly query: **what is the probability of LungCancer node being children of the Smoking node?**
 
 ```{r}
-query(mcmcabn = mcmc.2par.asia, formula = ~ LungCancer|Smoking)
+query(object = mcmc.2par.asia, formula = ~ LungCancer|Smoking)
 ```
 
-This means that an arrow from Smoking to LungCancer appears in `r query(mcmcabn = mcmc.2par.asia, formula = ~LungCancer|Smoking)*100`% of the sampled DAGs. 
+This means that an arrow from Smoking to LungCancer appears in `r query(object = mcmc.2par.asia, formula = ~LungCancer|Smoking)*100`% of the sampled DAGs. 
 
 One can also ask more complicated structural requests. If we want to know **what is the probability of Smoking node being parent of both LungCancer and Bronchitis node?**
 
 ```{r}
-query(mcmcabn = mcmc.2par.asia, formula = ~ LungCancer|Smoking + Bronchitis|Smoking)
+query(object = mcmc.2par.asia, formula = ~ LungCancer|Smoking + Bronchitis|Smoking)
 ```
 
-It means that an arrow from Smoking to LungCancer **and** an arrow from Smoking to Bronchitis appears in `r query(mcmcabn = mcmc.2par.asia, formula = ~ LungCancer|Smoking+Bronchitis|Smoking)*100`% of the sampled DAGs. This probability cannot be read from the matrix above. Indeed, it is a structural statement. 
+It means that an arrow from Smoking to LungCancer **and** an arrow from Smoking to Bronchitis appears in `r query(object = mcmc.2par.asia, formula = ~ LungCancer|Smoking+Bronchitis|Smoking)*100`% of the sampled DAGs. This probability cannot be read from the matrix above. Indeed, it is a structural statement. 
 
 If one wants to query positive and negative statements such as **What is the probability of the previous statement when there is no arc from Smoking to Tuberculosis and no arc from Bronchitis to XRay?**
 
 ```{r}
-query(mcmcabn = mcmc.2par.asia ,formula = ~LungCancer|Smoking + Bronchitis|Smoking - Tuberculosis|Smoking - XRay|Bronchitis)
+query(object = mcmc.2par.asia ,formula = ~LungCancer|Smoking + Bronchitis|Smoking - Tuberculosis|Smoking - XRay|Bronchitis)
 ```
 
 So essentially zero! 

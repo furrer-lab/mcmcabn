@@ -11,7 +11,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
-| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`. |
+| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -316,3 +316,11 @@ and the package name: `mcmcabnHeated()`; no deprecated alias (release 1.0.0). He
 `man/mcmcabnHeated.Rd` (alias `CoupledHeated` dropped), tests, `makedata/validation-constraints.R`
 and the validation vignette source updated; the pkgdown site `docs/` is regenerated in stage 4.
 **Checks.** `R CMD check --ignore-vignettes` (tests included): Status OK.
+
+### 7.d `query(mcmcabn = )` renamed `query(object = )`
+
+**Change.** The argument holding the sampler output is called `object`, as in abn
+(`fitAbn(object = )`, `simulateAbn(object = )`), instead of having the name of the function
+`mcmcabn()`. Help page, tests, `vignettes/mcmcabn.Rmd` and `inst/FCV-analysis/FCV-analysis.R`
+updated; positional calls `query(x)` are unaffected. **Checks.** `R CMD build` (with
+vignettes) and `R CMD check`: Status OK.

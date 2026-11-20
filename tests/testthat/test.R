@@ -641,24 +641,24 @@ test_that("query", {
     prob.mbr = 0.1,
     prior.choice = 2)
 
-  expect_true(is.matrix(query(mcmcabn = mcmc.out.gaussian.test)))
+  expect_true(is.matrix(query(object = mcmc.out.gaussian.test)))
 
-  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[1, 2], query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B))
-  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[2, 3], query(mcmcabn = mcmc.out.gaussian.test, formula = ~ B | C))
-  expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6, 1], query(mcmcabn = mcmc.out.gaussian.test, formula = ~ G | A))
+  expect_equal(query(object = mcmc.out.gaussian.test)[1, 2], query(object = mcmc.out.gaussian.test, formula = ~ A | B))
+  expect_equal(query(object = mcmc.out.gaussian.test)[2, 3], query(object = mcmc.out.gaussian.test, formula = ~ B | C))
+  expect_equal(query(object = mcmc.out.gaussian.test)[6, 1], query(object = mcmc.out.gaussian.test, formula = ~ G | A))
 
   ## named query matrix is matched by names
   vv <- names(dist.gaussian.test)
   qm <- matrix(0, 7, 7, dimnames = list(vv, vv))
   qm["A", "B"] <- 1
-  expect_equal(query(mcmcabn = mcmc.out.gaussian.test, formula = qm[7:1, 7:1]),
-    query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B))
+  expect_equal(query(object = mcmc.out.gaussian.test, formula = qm[7:1, 7:1]),
+    query(object = mcmc.out.gaussian.test, formula = ~ A | B))
 
   ## malformed formulas are errors, not silently ignored terms
-  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A), "child|parent", fixed = TRUE)
-  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B + C), "child|parent", fixed = TRUE)
-  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B - C), "child|parent", fixed = TRUE)
-  expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | A), "does not specify any arc")
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~A), "child|parent", fixed = TRUE)
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B + C), "child|parent", fixed = TRUE)
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B - C), "child|parent", fixed = TRUE)
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | A), "does not specify any arc")
 })
 
 test_that("mcmcabnHeated", {
