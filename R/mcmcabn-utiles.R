@@ -55,8 +55,20 @@
         stop("prior.choice should be either 1,2 or 3.")
     }
 
-    if (is.matrix(prior.dag) && dim(prior.dag)[1] != length(data.dists))
-        stop("prior.dag should be a squared matrix with dimension equal to the number of variables.")
+    ## user prior (prior.choice = 3; a given prior.dag sets prior.choice to 3)
+    if (!is.null(prior.dag)) {
+        if (!is.matrix(prior.dag) || !is.numeric(prior.dag) || any(dim(prior.dag) != length(data.dists)))
+            stop("prior.dag should be a squared numeric matrix with dimension equal to the number of variables.")
+        if (anyNA(prior.dag) || any(prior.dag < 0 | prior.dag > 1))
+            stop("prior.dag entries should range from zero to one (0.5 is non-informative).")
+    }
+
+    if (prior.choice == 3 && is.null(prior.dag))
+        stop("prior.choice = 3 (user prior) requires prior.dag.")
+
+    if (!is.null(prior.lambda) && (!is.numeric(prior.lambda) || length(prior.lambda) != 1 ||
+                                   is.na(prior.lambda) || prior.lambda < 0))
+        stop("prior.lambda should be a single non-negative number.")
 
 
   if (!is.numeric(heating) || length(heating) != 1)

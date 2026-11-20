@@ -29,6 +29,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 23 | `.tests.mcmcabn()` start DAG (`R/mcmcabn-utiles.R`) | Acyclicity check `is.null(topoSortMAT(start.dag))` never fires for a cyclic named matrix (`character(0)`, not `NULL`); cyclic graphs are then sampled and returned. | Explicit check with new helper `is.acyclic()`; names and both dimensions checked explicitly. |
 | 24 | Start DAG (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | Random start adds the retained arcs after drawing a random DAG: cycles and too many parents; a user `start.dag` is not checked against the cache (banned/retained arcs). Parent sets not in the cache get score `+Inf` and the chain never leaves. | Random start in a random topological order of the retained arcs (shared helper `random.start.dag()`); `.check.start.support()` stops if a parent set of the start DAG is not in the cache. |
 | 25 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`) | For bic/aic/mdl, `abn::searchHeuristic()` returns the scores on the abn scale (smaller is better), but the start DAG is chosen with `which.max()`: the *worst* of the 100 hill-climbing results. | `which.min()` for bic/aic/mdl, `which.max()` for mlik. |
+| 26 | User prior checks (`R/mcmcabn-utiles.R`) | `prior.choice = 3` without `prior.dag` fails with "invalid argument to unary operator"; a non-square `prior.dag` with "non-conformable arrays"; a `data.frame` `prior.dag` is silently ignored (Koivisto prior used); entries outside [0, 1] and negative `prior.lambda` accepted. | Explicit checks with clear messages in `.tests.mcmcabn()`. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -562,3 +563,23 @@ choice was correct.
 are the best hill-climbing results for all three criteria (bic 22281.43, aic 22202.94, mdl
 22312.63); mlik unchanged. New test (bic, 5-node example): start score equals the best
 hill-climbing score (fails on the old code: -534 instead of -532). Test suite: 65/65 pass.
+
+## 26. Input checks for the user prior
+
+**Bug.** `.tests.mcmcabn()` only checks `nrow(prior.dag)` when `prior.dag` is a matrix:
+(a) `prior.choice = 3` without `prior.dag` fails inside the first move with "invalid argument to
+unary operator"; (b) a `prior.dag` with the wrong number of columns fails with "non-conformable
+arrays"; (c) a `prior.dag` given as a `data.frame` is not a matrix, so `prior.choice` is not set
+to 3 and the default Koivisto prior is used without notice; (d) entries outside [0, 1] and (e) a
+negative `prior.lambda` are accepted.
+
+**Why it is a bug.** (a), (b) are user errors reported with internal messages; (c) silently
+samples from a different posterior than requested. (d) The help pages define the entries of
+`prior.dag` as prior beliefs between zero and one (0.5 non-informative); outside this range
+`-lambda * |G - prior.dag|` no longer has this meaning. (e) With `prior.lambda < 0` the prior
+*rewards* deviations from `prior.dag`, the opposite of the documented strength of belief.
+
+**Fix.** `prior.dag` (if given) must be a numeric square matrix of dimension `n.var` with entries
+in [0, 1]; `prior.choice = 3` requires `prior.dag`; `prior.lambda` (if given) must be a single
+non-negative number. All existing examples, vignettes and tests use valid priors. New tests for
+each case. Test suite: 70/70 pass.

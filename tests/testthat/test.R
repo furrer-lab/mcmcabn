@@ -350,6 +350,19 @@ test_that("mcmcabn",{
                  mcmc.scheme = c(1,0,0), seed = 1, start.dag = "hc", prior.choice = 1)
   expect_equal(out$scores[1], -min(unlist(hc$scores)))
 
+  ## user prior: prior.dag required for prior.choice = 3 and checked
+  pd <- matrix(0.5, 5, 5)
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                       mcmc.scheme = c(2,0,0), prior.choice = 3), "requires prior.dag")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                       mcmc.scheme = c(2,0,0), prior.dag = pd[, 1:4]), "squared numeric matrix")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                       mcmc.scheme = c(2,0,0), prior.dag = as.data.frame(pd)), "squared numeric matrix")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                       mcmc.scheme = c(2,0,0), prior.dag = 4 * pd), "from zero to one")
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                       mcmc.scheme = c(2,0,0), prior.dag = pd, prior.lambda = -1), "non-negative")
+
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "blabla",
                        data.dists = dist,

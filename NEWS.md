@@ -48,6 +48,8 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
   start DAG with parent sets not in the score cache is an error (the chain was stuck at score `Inf`).
 * `start.dag = "hc"` with `score = "bic"`, `"aic"` or `"mdl"` started from the worst instead of the
   best hill-climbing result.
+* Input checks for the user prior (`prior.choice = 3` without `prior.dag`, wrong dimension or
+  type, entries outside [0, 1], negative `prior.lambda`).
 * `heating > 1` schedule could get stuck above one for non-integer values.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
   partial name matching.
