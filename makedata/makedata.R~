@@ -1,0 +1,22 @@
+# script to make data:
+
+[200~mcmc.4par.asia <- mcmcabn(score.cache = bsc.compute.asia,
+				                  score = "mlik",
+						                    data.dists = dist.asia,
+						                    max.parents = 4,
+								                      mcmc.scheme = c(1000, 99, 1000),
+								                      seed = 42,
+										                        verbose = FALSE,
+										                        start.dag = "random",
+													                  prob.rev = 0.03,
+													                  prob.mbr = 0.03,
+															                    prior.choice = 2)
+
+
+
+plot(density(mcmc.4par.asia$scores))
+lines(density(mcmc.out.asia$scores,bw = 1),col=2)
+
+
+plot(mcmc.4par.asia$scores, type='l', col='gray')
+rug((1:1001)[maxpar==4],side=3)

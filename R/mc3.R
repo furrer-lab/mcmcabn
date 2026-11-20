@@ -29,9 +29,9 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     log.hastings <- log(length(moves.G)) + log(n.G) - log(length(moves.Gprime)) - log(n.Gprime)
 
     ## log scores and log structural priors
-    score.G <- sum.local(local)
-    local.Gprime <- update.local(local, dag.tmp, dag.gprime, score.cache, sc)
-    score.Gprime <- sum.local(local.Gprime)
+    score.G <- sumLocal(local)
+    local.Gprime <- updateLocal(local, dag.tmp, dag.gprime, score.cache, sc)
+    score.Gprime <- sumLocal(local.Gprime)
 
     log.prior.G <- log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)
     log.prior.Gprime <- log.prior.dag(dag.gprime, prior.choice, prior.lambda, prior.dag)

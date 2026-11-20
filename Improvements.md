@@ -11,6 +11,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
+| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -275,3 +276,22 @@ of never. **Why not a bug fix.** None of the 5 cases (`formula.mcmcabn()` in
 name contains a special character, the terms are checked to be non-empty `child|parent` just
 before, and a sampler output has at least two scores. **Change.** `seq_along(x)`; same result
 for every reachable input. lintr's `seq_linter` reports nothing afterwards.
+
+## 7. Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`)
+
+Decisions of the maintainer: version 1.0.0 without backward compatibility (the CRAN version has
+been archived for a long time); internal *functions* follow abn's camelCase, arguments and
+local variables keep their names; the S3 methods, `MC3`/`REV`/`MBR`, `%!in%`, the class
+`"mcmcabn"` and `query()` keep their names.
+
+### 7.a Internal functions that look like S3 methods; `strsplits`
+
+**Issue.** `formula.mcmcabn` is, for R, the `formula()` method of class `"mcmcabn"` (the class of
+the sampler output); `update.local`, `sum.local`, `rev.arcs` and `log.sum.exp` look like methods
+of `update()`, `sum()`, `rev()` and `log()`. abn renamed its own parser `formula_abn` for the same
+reason. `strsplits` is an identical copy of abn's exported `strsplits()` (abn is imported).
+**Change.** `formulaMcmcabn`, `updateLocal`, `sumLocal`, `revArcs`, `logSumExp` (also in
+`makedata/validation-constraints.R` and `vignettes/src/mcmcabn-validation.Rmd`); local
+`strsplits` deleted, abn's is used. **Checks.** All `ns$...` / `mcmcabn:::...` references in
+tests, `makedata/` and vignettes exist in the installed package; tests pass
+(`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2090 ]`).

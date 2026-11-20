@@ -46,7 +46,7 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     if (is.na(k)) {
       return(NULL)
     }
-    log.q <- log.q + w[k] - log.sum.exp(w)
+    log.q <- log.q + w[k] - logSumExp(w)
     dag[i, ] <- cand$parents[k, ]
     for (c in children) {
       cand <- local.candidates(c, sc, score.cache, n.var, include = i, exclude = dag.descendants(dag, c))
@@ -58,7 +58,7 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
       if (is.na(k)) {
         return(NULL)
       }
-      log.q <- log.q + w[k] - log.sum.exp(w)
+      log.q <- log.q + w[k] - logSumExp(w)
       dag[c, ] <- cand$parents[k, ]
     }
     list(dag = dag, log.q = log.q)
@@ -77,9 +77,9 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   }
 
   ############################## Acceptance probability
-  s.current <- sum.local(local)
-  local.proposed <- update.local(local, dag.tmp, dag.MBR, score.cache, sc)
-  s.proposed <- sum.local(local.proposed)
+  s.current <- sumLocal(local)
+  local.proposed <- updateLocal(local, dag.tmp, dag.MBR, score.cache, sc)
+  s.proposed <- sumLocal(local.proposed)
   log.A <- heating * ((s.proposed - s.current) +
     log.prior.dag(dag.MBR, prior.choice, prior.lambda, prior.dag) -
     log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +

@@ -20,7 +20,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   rejection <- 1
   A <- 0
 
-  rev.G <- rev.arcs(dag.tmp, retain, ban)
+  rev.G <- revArcs(dag.tmp, retain, ban)
   n.edges <- nrow(rev.G)
 
   if (n.edges > 0) {
@@ -56,10 +56,10 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     dag.M.tilde[j, ] <- cand.j$parents[k.j, ]
 
     ## log q(G -> G~)
-    log.q.fwd <- -log(n.edges) + (w.i[k.i] - log.sum.exp(w.i)) + (w.j[k.j] - log.sum.exp(w.j))
+    log.q.fwd <- -log(n.edges) + (w.i[k.i] - logSumExp(w.i)) + (w.j[k.j] - logSumExp(w.j))
 
     ## log q(G~ -> G): reverse j -> i, re-draw old parents of j (must contain i), then of i
-    n.edges.tilde <- nrow(rev.arcs(dag.M.tilde, retain, ban))
+    n.edges.tilde <- nrow(revArcs(dag.M.tilde, retain, ban))
     rcand.j <- local.candidates(j, sc, score.cache, n.var, include = i,
       exclude = dag.descendants(dag.M.dot, j))
     rw.j <- local.log.weights(rcand.j, j, heating, prior.choice, prior.lambda, prior.dag)
@@ -68,13 +68,13 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     rcand.i <- local.candidates(i, sc, score.cache, n.var, exclude = dag.descendants(dag.back, i))
     rw.i <- local.log.weights(rcand.i, i, heating, prior.choice, prior.lambda, prior.dag)
     log.q.rev <- -log(n.edges.tilde) +
-      (rw.j[row.match(rcand.j$parents, dag.tmp[j, ])] - log.sum.exp(rw.j)) +
-      (rw.i[row.match(rcand.i$parents, dag.tmp[i, ])] - log.sum.exp(rw.i))
+      (rw.j[row.match(rcand.j$parents, dag.tmp[j, ])] - logSumExp(rw.j)) +
+      (rw.i[row.match(rcand.i$parents, dag.tmp[i, ])] - logSumExp(rw.i))
 
     ## Metropolis-Hastings acceptance for the target (p(D|G) p(G))^heating
-    s.current <- sum.local(local)
-    local.proposed <- update.local(local, dag.tmp, dag.M.tilde, score.cache, sc)
-    s.proposed <- sum.local(local.proposed)
+    s.current <- sumLocal(local)
+    local.proposed <- updateLocal(local, dag.tmp, dag.M.tilde, score.cache, sc)
+    s.proposed <- sumLocal(local.proposed)
     log.A <- heating * ((s.proposed - s.current) +
       log.prior.dag(dag.M.tilde, prior.choice, prior.lambda, prior.dag) -
       log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +

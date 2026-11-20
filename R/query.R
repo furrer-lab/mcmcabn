@@ -48,7 +48,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
         if (length(tt) == 0) {
           return(matrix(0, n.var, n.var))
         }
-        formula.mcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
+        formulaMcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
           name = names(mcmcabn$data.dist))
       }
       m.1 <- to.matrix(terms[!excluded])
@@ -57,7 +57,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 
       return(.query.support(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
     } else {
-      m <- formula.mcmcabn(f = formula, name = names(mcmcabn$data.dist))
+      m <- formulaMcmcabn(f = formula, name = names(mcmcabn$data.dist))
       if (!any(m == 1)) stop(no.arc)
 
       # creat array

@@ -51,7 +51,7 @@ draws <- function(v, dag, include = NULL) {
                               exclude = ns$dag.descendants(dag, v))
   if (nrow(cand$parents) == 0) return(list(parents = cand$parents, logq = numeric(0)))  # no admissible set
   w <- ns$local.log.weights(cand, v, 1, 1)
-  list(parents = cand$parents, logq = w - ns$log.sum.exp(w))
+  list(parents = cand$parents, logq = w - ns$logSumExp(w))
 }
 add.transition <- function(K, a, b, log.q.fwd, log.q.rev) {
   acc <- exp(min(0, lp4[b] - lp4[a] + log.q.rev - log.q.fwd))
@@ -80,7 +80,7 @@ for (a in 1:M4) {
 K.rev <- matrix(0, M4, M4)
 for (a in 1:M4) {
   G <- dags4[[a]]
-  E <- ns$rev.arcs(G, R4, B4)
+  E <- ns$revArcs(G, R4, B4)
   if (!nrow(E)) { K.rev[a, a] <- 1; next }
   for (e in 1:nrow(E)) {
     j <- E[e, 1]; i <- E[e, 2]
@@ -96,7 +96,7 @@ for (a in 1:M4) {
         r.i <- draws(i, back)
         K.rev <- add.transition(K.rev, a, idx4(G.new),
           log.q.fwd = -log(nrow(E)) + d.i$logq[m] + d.j$logq[k],
-          log.q.rev = -log(nrow(ns$rev.arcs(G.new, R4, B4))) +
+          log.q.rev = -log(nrow(ns$revArcs(G.new, R4, B4))) +
                       r.j$logq[ns$row.match(r.j$parents, G[j, ])] +
                       r.i$logq[ns$row.match(r.i$parents, G[i, ])])
       }

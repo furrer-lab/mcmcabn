@@ -205,24 +205,12 @@ node.vector <- function(x, n.var) {
 }
 
 ## -------------------------------------------------------------------------
-## Internal function that call multiple times strsplit() and remove space
-## -------------------------------------------------------------------------
-
-strsplits <- function(x, splits, ...) {
-  for (split in splits) {
-    x <- unlist(strsplit(x, split, ...))
-  }
-  x <- gsub(" ", "", x, fixed = TRUE)  # remove space
-  return(x[!x == ""])  # Remove empty values
-}
-
-## -------------------------------------------------------------------------
 ## Internal function that produce a square matrix length(name) with {0,1} depending on f. f have to start with ~
 ## terms are entries of name terms are separated by + term1 | term2 indicates col(term1) row(term2) puts a 1 term1 |
 ## term2:term3: ... : is used as a sep . = all terms in name
 ## -------------------------------------------------------------------------
 
-formula.mcmcabn <- function(f, name) {
+formulaMcmcabn <- function(f, name) {
   name_orignial <- name
 
   f <- as.character(f)
@@ -344,7 +332,7 @@ formula.mcmcabn <- function(f, name) {
 ## sum of the local scores of the parent sets of 'dag'; a parent set that is not in the
 ## cache is an error (min() over no match used to give +Inf, an absorbing state)
 score.dag <- function(dag, bsc.score, sc){
-  return(sum.local(local.scores(dag, bsc.score, sc)))
+  return(sumLocal(local.scores(dag, bsc.score, sc)))
 }
 
 ## local score of node a with parent indicator vector 'parents'
@@ -378,7 +366,7 @@ local.scores <- function(dag, bsc.score, sc) {
 
 ## DAG score from the local scores; summed node by node exactly as score.dag() always did,
 ## so that the result is bit-identical to a full rescoring
-sum.local <- function(local) {
+sumLocal <- function(local) {
   score <- 0
   for (a in seq_along(local)) score <- sum(local[a], score)
   return(score)
@@ -386,7 +374,7 @@ sum.local <- function(local) {
 
 ## local scores of 'dag.new' from those of 'dag.old': only nodes whose parent set changed
 ## are looked up (Improvements 5.b)
-update.local <- function(local, dag.old, dag.new, bsc.score, sc) {
+updateLocal <- function(local, dag.old, dag.new, bsc.score, sc) {
   for (a in which(rowSums(dag.old != dag.new) > 0)) local[a] <- local.score.of(a, dag.new[a, ], bsc.score, sc)
   return(local)
 }
@@ -533,11 +521,11 @@ local.log.weights <- function(cand, v, heating, prior.choice, prior.lambda = NUL
 
 ## arcs that may be reversed: rows (child, parent) of arcs that are not retained and
 ## whose reversal is not banned
-rev.arcs <- function(dag, retain, ban) {
+revArcs <- function(dag, retain, ban) {
   which(dag == 1 & retain != 1 & t(ban) != 1, arr.ind = TRUE)
 }
 
-log.sum.exp <- function(x) {
+logSumExp <- function(x) {
   m <- max(x)
   m + log(sum(exp(x - m)))
 }

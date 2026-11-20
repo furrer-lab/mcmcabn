@@ -630,7 +630,7 @@ draws <- function(v, dag, include = NULL) {
   cand <- ns$local.candidates(v, sc4, cache4, p4, include = include,
                               exclude = ns$dag.descendants(dag, v))
   w <- ns$local.log.weights(cand, v, 1, 1)
-  list(parents = cand$parents, logq = w - ns$log.sum.exp(w))
+  list(parents = cand$parents, logq = w - ns$logSumExp(w))
 }
 add.transition <- function(K, a, b, log.q.fwd, log.q.rev) {
   acc <- exp(min(0, lp4[b] - lp4[a] + log.q.rev - log.q.fwd))
@@ -663,7 +663,7 @@ for (a in 1:M4) {
 K.rev <- matrix(0, M4, M4)
 for (a in 1:M4) {
   G <- dags4[[a]]
-  E <- ns$rev.arcs(G, Z, Z)                   # rows: (child j, parent i)
+  E <- ns$revArcs(G, Z, Z)                   # rows: (child j, parent i)
   if (!nrow(E)) { K.rev[a, a] <- 1; next }    # no arc to reverse: the chain stays
   for (e in 1:nrow(E)) {
     j <- E[e, 1]; i <- E[e, 2]
@@ -680,7 +680,7 @@ for (a in 1:M4) {
         r.i <- draws(i, back)
         K.rev <- add.transition(K.rev, a, idx4(G.new),
           log.q.fwd = -log(nrow(E)) + d.i$logq[m] + d.j$logq[k],
-          log.q.rev = -log(nrow(ns$rev.arcs(G.new, Z, Z))) +
+          log.q.rev = -log(nrow(ns$revArcs(G.new, Z, Z))) +
                       r.j$logq[ns$row.match(r.j$parents, G[j, ])] +
                       r.i$logq[ns$row.match(r.i$parents, G[i, ])])
       }
