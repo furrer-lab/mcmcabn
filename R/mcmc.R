@@ -1,6 +1,6 @@
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## MCMC procedure
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = NULL, mcmc.scheme = c(100, 1000,
     1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 1,
@@ -8,7 +8,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   #################################################### Tests
 
   checked <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-    prob.rev, prob.mbr, prior.choice,heating)
+    prob.rev, prob.mbr, prior.choice, heating)
   max.parents <- checked$max.parents
   start.dag <- checked$start.dag
   prior.dag <- checked$prior.dag
@@ -142,7 +142,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
   ## scoring init: every parent set of the start DAG must be in the cache
   .check.start.support(dag.tmp, score.cache, sc, names(data.dists))
-  score.init <- score.dag(dag.tmp,score.cache,sc)
+  score.init <- score.dag(dag.tmp, score.cache, sc)
 
   ## index of the cache for the moves (Improvements 5.a)
   score.cache$index.mcmcabn <- .cache.index(sc, score.cache$children, n.var)
@@ -203,7 +203,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
       if (verbose) {
         print("REV move")
       }
-      out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+      out <- REV(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
         prior.choice, prior.lambda, prior.dag, local = local)
       dag.tmp <- out$dag.tmp
       local <- out$local
@@ -220,7 +220,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     })
 
     j <- j + 1
-  }  #EOF Burn in
+  }  # EOF Burn in
 
   out.scores[1] <- score
   out.dags[, , 1] <- dag.tmp
@@ -257,7 +257,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
         if (verbose) {
           print("REV move")
         }
-        out <- REV(n.var, (dag.tmp),retain, ban, max.parents, sc, score.cache, score, verbose, heating,
+        out <- REV(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
           prior.choice, prior.lambda, prior.dag, local = local)
         dag.tmp <- out$dag.tmp
         local <- out$local
@@ -278,7 +278,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
       })
 
       j <- j + 1
-    }  #EOF mcmc search
+    }  # EOF mcmc search
 
     out.dags[, , mcmc.search + 1] <- dag.tmp
 
@@ -291,7 +291,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     out.rejection[mcmc.search + 1] <- rejection
 
     out.heating[mcmc.search + 1] <- heating
-  }  #EOF mcmc search
+  }  # EOF mcmc search
   ## report bic/aic/mdl on the scale of the cache (-score), as in earlier versions
   score.scale <- if (score.name %in% c("bic", "aic", "mdl")) 2 else 1
   out.scores <- score.scale * out.scores
@@ -301,4 +301,4 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   class(out) <- "mcmcabn"
 
   return(out)
-}  #eof
+}  # eof

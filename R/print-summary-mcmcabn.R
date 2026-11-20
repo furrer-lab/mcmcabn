@@ -7,7 +7,7 @@ print.summary.mcmcabn <- function(x, ...) {
 
   cat("Maximum score: ", max(x$object$scores), "\n", sep = "")
   cat("Empirical mean: ", mean(x$object$scores), "\n", sep = "")
-  cat("Empirical standard deviation: ", format(sd(x$object$scores),...), "\n", sep = "")
+  cat("Empirical standard deviation: ", format(sd(x$object$scores), ...), "\n", sep = "")
 
   cat("Quantiles of the posterior network score:\n")
 
@@ -26,4 +26,4 @@ print.summary.mcmcabn <- function(x, ...) {
   print(x$acf, ...)
 
   invisible(x)
-}  #EOF
+}  # EOF

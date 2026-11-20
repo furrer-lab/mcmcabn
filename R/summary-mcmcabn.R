@@ -14,4 +14,4 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
   ans <- list( object = object, quant = out1, AR = out2, acf = out3)
   class(ans) <- "summary.mcmcabn"
   return(ans)
-}  #EOF
+}  # EOF

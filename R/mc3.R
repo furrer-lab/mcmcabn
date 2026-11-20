@@ -53,11 +53,11 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   }
 
   return(list(dag.tmp = dag.tmp, score = score, alpha = alpha, rejection = rejection, local = local))
-}  #EOF
+}  # EOF
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## MC3 helpers
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 ## move types available from a DAG (only depends on its number of arcs);
 ## max.parents: maximal number of parents per node (vector of length n.var; a single

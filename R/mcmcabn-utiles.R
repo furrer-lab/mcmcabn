@@ -1,9 +1,9 @@
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Internal function to test input of mcmcabn()
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 .tests.mcmcabn <- function(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-  prob.rev, prob.mbr, prior.choice,heating, coupled = FALSE) {
+  prob.rev, prob.mbr, prior.choice, heating, coupled = FALSE) {
   # start tests
   if (is.null(score.cache)) {
     stop("A cache of score should be provided. You can produce it using the R package abn.")
@@ -111,13 +111,13 @@
   return(invisible(list(max.parents = max.parents, start.dag = start.dag, prior.dag = prior.dag)))
 }
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Internal: a user-supplied n.var x n.var matrix (start.dag, prior.dag, query matrix)
 ## with row/column names is reordered to the order of 'vars' (names of data.dists);
 ## the names must then be exactly these variables. Without names, the matrix is taken
 ## as is (rows and columns in the order of 'vars'). Only row or column names: the same
 ## names are used for both.
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 .match.names <- function(m, vars, what) {
   rn <- rownames(m)
@@ -136,7 +136,7 @@
   return(m)
 }
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Internal: maximal number of parents per node.
 ## 'max.parents' may be NULL (take it from the cache), a single number, a vector with
 ## one value per node or a list (as in abn::buildScoreCache()); a named vector/list is
@@ -144,7 +144,7 @@
 ## agree with the cache: MC3 adds arcs up to these limits, whereas REV and MBR draw
 ## parent sets from the cache, so any mismatch either breaks the MC3 Hastings ratio or
 ## proposes parent sets that are not in the cache.
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 .max.parents.check <- function(max.parents, score.cache, data.dists) {
   n.var <- length(data.dists)
@@ -204,23 +204,23 @@ node.vector <- function(x, n.var) {
   if (length(x) == 1) rep(x, n.var) else x
 }
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Internal function that call multiple times strsplit() and remove space
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 strsplits <- function(x, splits, ...) {
   for (split in splits) {
     x <- unlist(strsplit(x, split, ...))
   }
-  x <- gsub(" ", "", x, fixed = TRUE)  #remove space
+  x <- gsub(" ", "", x, fixed = TRUE)  # remove space
   return(x[!x == ""])  # Remove empty values
 }
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Internal function that produce a square matrix length(name) with {0,1} depending on f. f have to start with ~
 ## terms are entries of name terms are separated by + term1 | term2 indicates col(term1) row(term2) puts a 1 term1 |
 ## term2:term3: ... : is used as a sep . = all terms in name
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 formula.mcmcabn <- function(f, name) {
   name_orignial <- name
@@ -331,19 +331,19 @@ formula.mcmcabn <- function(f, name) {
 }
 
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## not in function
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 "%!in%" <- function(x, y) !(x %in% y)
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## scoring DAGs
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 ## sum of the local scores of the parent sets of 'dag'; a parent set that is not in the
 ## cache is an error (min() over no match used to give +Inf, an absorbing state)
-score.dag <- function(dag,bsc.score,sc){
+score.dag <- function(dag, bsc.score, sc){
   return(sum.local(local.scores(dag, bsc.score, sc)))
 }
 
@@ -405,9 +405,9 @@ update.local <- function(local, dag.old, dag.new, bsc.score, sc) {
   list(rows = rows, keys = lapply(rows, function(r) keys[r]), pow = pow)
 }
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Start DAG
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 ## random start DAG: in a random node order, each node gets parents among the preceding
 ## nodes (sparse), then retained arcs are added and banned ones removed; surplus
@@ -470,12 +470,12 @@ random.topo.order <- function(amat) {
   invisible(TRUE)
 }
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## log structural prior of a DAG (up to a constant)
 ##   prior.choice 1: uniform
 ##   prior.choice 2: Koivisto & Sood (2004), prod_i 1 / choose(n.var - 1, |pa_i|)
 ##   prior.choice 3: user prior, exp(-prior.lambda * sum |G - prior.dag|)
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 log.prior.dag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
   switch(as.character(prior.choice),
@@ -484,9 +484,9 @@ log.prior.dag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NU
     "3" = -prior.lambda * sum(abs(dag - prior.dag)))
 }
 
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Helpers for the parent-set resampling moves (REV, MBR)
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 ## TRUE if the graph (nonzero entries, diagonal ignored) has no directed cycle;
 ## topoSortMAT(index = TRUE) returns -1 for cyclic graphs, with or without dimnames

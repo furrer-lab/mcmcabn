@@ -1,4 +1,4 @@
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## New edge reversal move (REV), Grzegorczyk and Husmeier (2008)
 ##
 ## Adjacency convention: dag[child, parent] == 1. An arc i -> j is reversed by
@@ -10,7 +10,7 @@
 ## score cache. The acceptance probability is the exact Metropolis-Hastings ratio,
 ## where the reverse move reverses j -> i in the proposed graph and re-draws the
 ## original parent sets of j and then i from the same M.dot.
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
                 prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
@@ -90,4 +90,4 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   }
 
   return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
-}  #EOF
+}  # EOF

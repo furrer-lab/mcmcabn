@@ -1,4 +1,4 @@
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 ## Markov blanket resampling move (MBR), Su and Borsuk (2016)
 ##
 ## Adjacency convention: dag[child, parent] == 1.
@@ -12,7 +12,7 @@
 ## score cache. The acceptance probability is the exact Metropolis-Hastings ratio; the
 ## reverse move starts from the same G.0 (the children of i are unchanged) and re-draws
 ## the original parent sets in the same child order.
-##-------------------------------------------------------------------------
+## -------------------------------------------------------------------------
 
 MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
                 prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
@@ -95,4 +95,4 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
   ############################## Return
   return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
-}  #EOF
+}  # EOF

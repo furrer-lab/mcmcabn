@@ -30,4 +30,4 @@ plot.mcmcabn <- function(x, max.score = FALSE, ...) {
     plot(p)
     invisible(p)
   }
-}  #EOF
+}  # EOF
