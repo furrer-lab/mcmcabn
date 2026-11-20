@@ -8,6 +8,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 1 | Swap diagnostic (`R/mcmc-heated.R`) | Follow-up of BugFixes.md #27: the swap acceptance is no longer reported, so there is no diagnostic of the exchange between the tempered chains. | New output `swap.acceptance`: proportion of accepted swaps per pair of chains after burn-in. |
 | 2 | Prior arguments overridden or ignored silently (`R/mcmc.R`, `R/mcmc-heated.R`) | A given `prior.dag` replaces an explicit `prior.choice = 1/2` by 3 without notice; `prior.lambda` without `prior.dag` is ignored without notice. | Warnings in both cases (not when `prior.choice` is left at its default). |
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
+| 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -66,3 +67,18 @@ MC3 at 80 000: 0.040 (i.i.d. 0.009), i.e. TV keeps decreasing (slow mixing, no p
 **Unit test.** New test "swap acceptance includes the structural prior": for two DAGs with
 equal scores and prior choices 1-3, `.swap.alpha(.chain.log.post(...))` equals
 `min(1, exp((beta1 - beta2)(lpost2 - lpost1)))`. Test suite: 115/115 pass.
+
+## 4. Scalar `max.parents` in the internal helpers
+
+**Issue.** Since BugFixes #22 the samplers pass `max.parents` as a vector with one value per
+node, and the internal helpers `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()`
+index it per node. Called with a single number (as abn allows for `max.parents`), they compare
+with `max.parents[a] = NA` for `a > 1` and fail. This broke the exact-kernel chunk of the
+validation vignette, which calls `mc3.move.types(dag, p4, 3)` and `mc3.neighbours(..., 3)` (the
+shipped PDF was rendered before #22).
+
+**Change.** New helper `node.vector()`: a single `max.parents` is expanded to
+`rep(max.parents, n.var)` in these helpers, coherent with `abn::buildScoreCache()`. The vignette
+source stays unchanged; its kernel chunk runs again with the same results (stationarity and
+detailed balance of all kernels to about 1e-16, 543 states). The samplers already pass vectors,
+so runs are unchanged. New test (scalar and vector give the same neighbourhoods and move types).

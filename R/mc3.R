@@ -54,8 +54,10 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 ##-------------------------------------------------------------------------
 
 ## move types available from a DAG (only depends on its number of arcs);
-## max.parents: maximal number of parents per node (vector of length n.var)
+## max.parents: maximal number of parents per node (vector of length n.var; a single
+## number is used for all nodes, as in abn)
 mc3.move.types <- function(dag, n.var, max.parents) {
+    max.parents <- node.vector(max.parents, n.var)
     n.arcs <- sum(dag)
     if (n.arcs == 0) return("addition")
     if (n.arcs >= sum(max.parents)) return("removal")
@@ -66,6 +68,7 @@ mc3.move.types <- function(dag, n.var, max.parents) {
 ## (adjacency convention: dag[child, parent] == 1)
 mc3.neighbours <- function(dag, move, retain, ban, max.parents) {
     n.var <- nrow(dag)
+    max.parents <- node.vector(max.parents, n.var)
     out <- list()
     for (a in 1:n.var) {
         for (b in 1:n.var) {

@@ -760,6 +760,17 @@ test_that("swap acceptance includes the structural prior", {
   expect_lt(mcmcabn:::.swap.alpha(lpost[2:1], beta, c(1, 2)), 1)
 })
 
+test_that("scalar max.parents in internal helpers", {
+  d <- matrix(0, 4, 4); d[2, 1] <- d[3, 1] <- 1
+  Z <- matrix(0, 4, 4)
+  for (mv in c("addition", "removal", "reversal"))
+    expect_identical(mcmcabn:::mc3.neighbours(d, mv, Z, Z, 2), mcmcabn:::mc3.neighbours(d, mv, Z, Z, rep(2, 4)))
+  expect_identical(mcmcabn:::mc3.move.types(d, 4, 2), mcmcabn:::mc3.move.types(d, 4, rep(2, 4)))
+  set.seed(1); r1 <- mcmcabn:::random.start.dag(4, 2, Z, Z)
+  set.seed(1); r2 <- mcmcabn:::random.start.dag(4, rep(2, 4), Z, Z)
+  expect_identical(r1, r2)
+})
+
 test_that("n.chains", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",

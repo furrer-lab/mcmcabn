@@ -175,6 +175,11 @@
     return(mp)
 }
 
+## a single max.parents is used for all nodes (as in abn::buildScoreCache())
+node.vector <- function(x, n.var) {
+    if (length(x) == 1) rep(x, n.var) else x
+}
+
 ##-------------------------------------------------------------------------
 ## Internal function that call multiple times strsplit() and remove space
 ##-------------------------------------------------------------------------
@@ -342,6 +347,7 @@ score.dag <- function(dag,bsc.score,sc){
 ## arcs, so that adding them keeps the graph acyclic. Without retained arcs and with a
 ## scalar max.parents, the random draws are the same as in versions <= 0.7.
 random.start.dag <- function(n.var, max.parents, retain, ban) {
+    max.parents <- node.vector(max.parents, n.var)
     dag <- matrix(data = 0, nrow = n.var, ncol = n.var)
     mp <- max(max.parents)
     vec.tmp <- c(rep(1, mp), rep(0, 2 * n.var - mp))
