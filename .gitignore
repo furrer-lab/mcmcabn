@@ -3,3 +3,4 @@ doc
 .Rproj.user
 .Rhistory
 .RData
+tests/testthat/_problems/

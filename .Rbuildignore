@@ -19,3 +19,4 @@ paper
 ^BugFixes\.md$
 ^vignettes/src$
 ^Improvements\.md$
+^tests/testthat/_problems$
