@@ -38,6 +38,8 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
 * MC3 proposed no arc reversals unless arcs were retained.
 * `CoupledHeatedmcmcabn()`: swap acceptance had the wrong sign; burn-in swaps copied
   instead of exchanging chains.
+* `CoupledHeatedmcmcabn()`: the swap acceptance ignored the structural prior
+  (wrong for `prior.choice = 2` and `3`).
 * `heating > 1` schedule could get stuck above one for non-integer values.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
   partial name matching.

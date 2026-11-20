@@ -210,7 +210,8 @@ for (c in 1:n.chains) {
         ## swap between two randomly chosen chains
         rand.chains <- sample(x = 1:n.chains,2)
 
-        alpha <- .swap.alpha(tmp.scores, heating.para, rand.chains)
+        alpha <- .swap.alpha(.chain.log.post(tmp.dag, tmp.scores, prior.choice, prior.lambda, prior.dag),
+                             heating.para, rand.chains)
 
         if (runif(1) < alpha) {
           rc <- rand.chains
@@ -284,7 +285,8 @@ for (c in 1:n.chains) {
             ## swap between two randomly chosen chains
             rand.chains <- sample(x = 1:n.chains,2)
 
-            alpha <- .swap.alpha(tmp.scores, heating.para, rand.chains)
+            alpha <- .swap.alpha(.chain.log.post(tmp.dag, tmp.scores, prior.choice, prior.lambda, prior.dag),
+                             heating.para, rand.chains)
 
 
                         if (runif(1)<(alpha)) {
@@ -338,13 +340,20 @@ for (c in 1:n.chains) {
 
 ##-------------------------------------------------------------------------
 ## Swap acceptance probability between two tempered chains.
-## Chain c targets p(G|D)^beta_c, so exchanging the states (scores s1, s2) of
-## chains 1 and 2 is accepted with min(1, exp((beta1 - beta2) * (s2 - s1))).
+## Chain c targets (p(D|G) p(G))^beta_c, so exchanging the states (log posteriors
+## l1, l2 = log score + log structural prior) of chains 1 and 2 is accepted with
+## min(1, exp((beta1 - beta2) * (l2 - l1))).
 ## Computed on the log scale to avoid overflow of exp(score difference).
 ##-------------------------------------------------------------------------
 
-.swap.alpha <- function(scores, beta, chains) {
-    log.alpha <- (beta[chains[1]] - beta[chains[2]]) * (scores[chains[2]] - scores[chains[1]])
+.swap.alpha <- function(lpost, beta, chains) {
+    log.alpha <- (beta[chains[1]] - beta[chains[2]]) * (lpost[chains[2]] - lpost[chains[1]])
     if (is.na(log.alpha)) return(0)
     return(exp(min(0, log.alpha)))
+}
+
+## unnormalised log posterior (log score + log structural prior) of the state of each chain
+.chain.log.post <- function(dags, scores, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
+    scores + vapply(seq_along(scores), function(k)
+        log.prior.dag(dags[, , k], prior.choice, prior.lambda, prior.dag), numeric(1))
 }

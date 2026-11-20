@@ -107,7 +107,8 @@ $\pi^\beta$, so does any mixture of them.
   these $H$ steps follow $\pi$.
 * `CoupledHeatedmcmcabn()` runs `n.chains` chains with $\beta_c = 1/(1 + \text{heating}\,(c-1))$
   and proposes to swap the states of two random chains with probability
-  $\min\{1, \exp[(\beta_1-\beta_2)(s_2-s_1)]\}$. Only the first, cold chain ($\beta_1 = 1$) is
+  $\min\{1, \exp[(\beta_1-\beta_2)(\ell_2-\ell_1)]\}$, where $\ell_c = \log p(D \mid G_c) +
+  \log p(G_c)$ is the log posterior (up to a constant) of the state of chain $c$. Only the first, cold chain ($\beta_1 = 1$) is
   returned in `dags` and `scores`.
 
 # Why a real data set cannot validate the sampler

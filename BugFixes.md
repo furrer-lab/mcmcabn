@@ -24,6 +24,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 18 | Release metadata | Version/NEWS not updated; `inst/CITATION` still cites version 0.5. | Version 0.7, NEWS entry, CITATION updated. |
 | 19 | `score = "bic"/"aic"/"mdl"` (`R/mcmc.R`, `R/mcmc-heated.R`) | abn stores these on the deviance scale (-2 log L + penalty), but the sampler used `-score` as log target, i.e. sampled the *squared* approximate posterior. | Log target `-score/2`; reported scores unchanged (`-score`); documented. |
 | 20 | Examples / vignette (`man/query.Rd`, `vignettes/mcmcabn.Rmd`) | `data("mcmc_run_asia")` refers to a non-existent data set (file is `mcmc_asia.rda`) and warns; objects only appear because of LazyData. | `data("mcmc_asia")`; old help aliases kept. |
+| 21 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance uses only the log scores, although each chain targets the tempered *posterior* (score + structural prior); wrong for `prior.choice = 2` (default) and `3`. | Swap on the log posterior via new `.chain.log.post()`. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -432,3 +433,27 @@ context, the call is misleading. `mcmc_run_asia` exists only as a help alias.
 **Fix.** Use `data("mcmc_asia")` (loads `mcmc.2par.asia`, `mcmc.4par.asia` and both caches).
 The aliases `mcmc_run_asia` / `mcmc.run.asia` of the help page are kept so that existing
 `?mcmc_run_asia` calls keep working.
+
+## 21. Structural prior missing in the parallel-tempering swap
+
+**Bug.** In `CoupledHeatedmcmcabn()` the swap between two chains is accepted with
+`.swap.alpha(tmp.scores, heating.para, rand.chains)` =
+`min(1, exp((beta1 - beta2) * (s2 - s1)))`, where `s` are the log scores `log p(D | G)` only.
+
+**Why it is a bug.** Since #10-#13 every move of chain c targets
+`(p(D | G) p(G))^beta_c`: MC3, REV and MBR temper score *and* log prior. The exchange of the
+states of chains 1 and 2 must therefore be accepted with
+`min(1, exp((beta1 - beta2) * (l2 - l1)))`, `l = log p(D | G) + log p(G)` (the derivation in #9
+is correct, the implementation dropped `p(G)`). With `prior.choice = 1` the prior is constant and
+the swap is exact; with the default `prior.choice = 2` (Koivisto & Sood) and with a user prior
+(`prior.choice = 3`) the cold chain does not sample the posterior. Test on the 5-node problem of
+the validation vignette with a strong user prior (`prior.lambda = 2`, prior favouring two arcs
+against the data, TV 0.63 between this posterior and the uniform-prior one), 4 chains,
+`heating = 1`, N = 10 000, seed 1: TV to the exact posterior 0.284, against 0.129 for
+`mcmcabn()` with the same settings.
+
+**Fix.** New helper `.chain.log.post()` (log score + `log.prior.dag()` of each chain's state);
+`.swap.alpha()` is called with these log posteriors in burn-in and sampling. Same test after the
+fix: TV 0.123. `prior.choice = 1` runs are unchanged. Test suite (with INLA): 25/25 pass.
+The swap formula in the validation vignette source is corrected; the vignette is re-rendered
+after the remaining fixes.
