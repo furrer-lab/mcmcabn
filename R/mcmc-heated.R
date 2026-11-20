@@ -69,27 +69,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
         start.dag <- "random"
     }
     if (is.character(start.dag) && start.dag == "random") {
-        mp <- max(max.parents)
-        vec.tmp <- c(rep(1, mp), rep(0, 2 * n.var - mp))
-        for (lines in 1:(n.var - 1)) {
-            dag.tmp[1 + lines, 1:lines] <- sample(vec.tmp)[1:lines]
-        }
-        colnames(dag.tmp) <- rownames(dag.tmp) <- name.dag <- sample(1:n.var)
-        dag.tmp <- dag.tmp[order(name.dag), order(name.dag)]
-        ## per-node limits: drop surplus parents at random
-        for (v in which(rowSums(dag.tmp) > max.parents)) {
-            pa <- which(dag.tmp[v, ] == 1)
-            keep <- pa[sample.int(length(pa), max.parents[v])]
-            dag.tmp[v, setdiff(pa, keep)] <- 0
-        }
-        #check constraints
-        dag.tmp <- dag.tmp + retain
-        dag.tmp <- dag.tmp*(1-ban)
-        ## run a series of checks on the DAG passed
-        dag.tmp <- abs(dag.tmp)
-        ## consistency checks
-        diag(dag.tmp) <- 0
-        dag.tmp[dag.tmp > 0] <- 1
+        dag.tmp <- random.start.dag(n.var, max.parents, retain, ban)
     }
 
     if (is.character(start.dag) && start.dag == "hc"){
@@ -139,7 +119,8 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
 
 
-    ## scoring init
+    ## scoring init: every parent set of the start DAG must be in the cache
+    .check.start.support(dag.tmp, score.cache, sc, names(data.dists))
     score.init <- score.dag(dag.tmp,score.cache,sc)
 
     ## out

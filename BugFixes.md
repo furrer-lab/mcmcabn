@@ -27,6 +27,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 21 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance uses only the log scores, although each chain targets the tempered *posterior* (score + structural prior); wrong for `prior.choice = 2` (default) and `3`. | Swap on the log posterior via new `.chain.log.post()`. |
 | 22 | `max.parents` (`R/mcmcabn-utiles.R`, `R/mc3.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | Check against the cache is off by one and one-sided: a larger `max.parents` makes MC3 propose parent sets missing from the cache (score `+Inf`, chain stuck); a smaller one breaks the MC3 Hastings ratio (REV/MBR draw larger sets from the cache). Per-node values (abn) not supported. | `max.parents` as scalar, per-node vector or list (default `NULL` = from cache), must equal the cache's values; per-node limits in MC3 and the random start. |
 | 23 | `.tests.mcmcabn()` start DAG (`R/mcmcabn-utiles.R`) | Acyclicity check `is.null(topoSortMAT(start.dag))` never fires for a cyclic named matrix (`character(0)`, not `NULL`); cyclic graphs are then sampled and returned. | Explicit check with new helper `is.acyclic()`; names and both dimensions checked explicitly. |
+| 24 | Start DAG (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | Random start adds the retained arcs after drawing a random DAG: cycles and too many parents; a user `start.dag` is not checked against the cache (banned/retained arcs). Parent sets not in the cache get score `+Inf` and the chain never leaves. | Random start in a random topological order of the retained arcs (shared helper `random.start.dag()`); `.check.start.support()` stops if a parent set of the start DAG is not in the cache. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -514,3 +515,31 @@ cyclic. Also only the number of rows of `start.dag` was checked.
 cyclic graph independently of dimnames; diagonal ignored, as `mcmcabn()` sets it to zero);
 explicit checks for the names and both dimensions. New tests (acyclic start runs, cyclic start
 is an error).
+
+## 24. Start DAG outside the support of the score cache
+
+**Bug.** (a) `start.dag = "random"` (the default) draws a random DAG in a random node order and
+then adds the retained arcs (`dag.tmp + retain`) and removes the banned ones. (b) A user
+`start.dag` is checked for size and `max.parents` only, not against the banned/retained arcs of
+the cache. (c) `score.dag()` scores a parent set that is not in the cache as
+`min(numeric(0)) = +Inf` (with a warning only).
+
+**Why it is a bug.** The retained arcs ignore the random node order, so (a) creates directed
+cycles and nodes with more than `max.parents` parents. Any parent set that is not in the cache
+(too many parents, a banned arc, a missing retained arc) has score `+Inf`; since the log
+acceptance ratio is then `-Inf` for every move away, the chain never leaves the start, and a
+cyclic start is sampled and returned. Test with the asia data, cache (`method = "mle"`,
+`score = "bic"`) with the retained chain Asia -> Smoking -> LungCancer -> Either -> XRay and a
+banned arc, 30 seeds: 12 random starts cyclic, 3 with score `Inf`; a user start containing the
+banned arc runs with all scores `Inf`.
+
+**Fix.** The random start moves to the shared helper `random.start.dag()` (it was duplicated in
+both samplers). With retained arcs the node order is a random topological order of the retained
+arcs (`random.topo.order()`), so adding them keeps the graph acyclic; surplus parents are
+dropped among the non-retained ones only. Without retained arcs and with a scalar
+`max.parents` the random draws are as before (the `makedata/makedata.R` call reproduces
+`mcmc.2par.asia` exactly). New `.check.start.support()` runs for every start DAG (random, `"hc"`
+or user) and stops with the names of the nodes whose parent set is not in the cache. Same test
+after the fix: 30/30 random starts acyclic, constraints satisfied, finite scores; the user start
+with the banned arc gives an error naming `Asia`. New tests (10 seeds with retained/banned arcs,
+user start violating a ban); they fail on the old code (7 failures). Test suite: 64/64 pass.

@@ -324,6 +324,25 @@ test_that("mcmcabn",{
                        max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = st, prior.choice = 1),
                "acyclic")
 
+  ## start DAG within the support of a cache with retained / banned arcs
+  ret <- matrix(0, 5, 5, dimnames = list(names(dist), names(dist)))
+  ret["B", "A"] <- ret["C", "B"] <- ret["D", "C"] <- 1
+  ban <- 0 * ret; ban["A", "E"] <- 1
+  bsc.ret <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2,
+                             method = "mle", dag.retained = ret, dag.banned = ban)
+  for (sd in 1:10) {
+    out <- mcmcabn(score.cache = bsc.ret, score = "bic", data.dists = dist, max.parents = 2,
+                   mcmc.scheme = c(2,0,0), seed = sd, start.dag = "random", prior.choice = 1)
+    d <- out$dags[, , 1]
+    expect_true(mcmcabn:::is.acyclic(d))
+    expect_true(all(d[ret == 1] == 1) && all(d[ban == 1] == 0) && all(rowSums(d) <= 2))
+    expect_true(all(is.finite(out$scores)))
+  }
+  st <- ret; st["A", "E"] <- 1
+  expect_error(mcmcabn(score.cache = bsc.ret, score = "bic", data.dists = dist, max.parents = 2,
+                       mcmc.scheme = c(2,0,0), start.dag = st, prior.choice = 1),
+               "not in the score cache")
+
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "blabla",
                        data.dists = dist,

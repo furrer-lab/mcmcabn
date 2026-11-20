@@ -44,6 +44,8 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
   values of the score cache (`NULL`); a `max.parents` that does not match the cache is now an
   error (before: chain stuck at score `Inf`, or MC3 out of detailed balance).
 * A cyclic `start.dag` is now rejected (it was accepted and cyclic graphs were returned).
+* The random start DAG respects retained arcs (could be cyclic or exceed `max.parents`), and a
+  start DAG with parent sets not in the score cache is an error (the chain was stuck at score `Inf`).
 * `heating > 1` schedule could get stuck above one for non-integer values.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
   partial name matching.

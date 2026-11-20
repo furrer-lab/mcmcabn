@@ -273,6 +273,69 @@ score.dag <- function(dag,bsc.score,sc){
 }
 
 ##-------------------------------------------------------------------------
+## Start DAG
+##-------------------------------------------------------------------------
+
+## random start DAG: in a random node order, each node gets parents among the preceding
+## nodes (sparse), then retained arcs are added and banned ones removed; surplus
+## non-retained parents are dropped at random to respect max.parents (per-node vector).
+## With retained arcs, the node order is a random topological order of the retained
+## arcs, so that adding them keeps the graph acyclic. Without retained arcs and with a
+## scalar max.parents, the random draws are the same as in versions <= 0.7.
+random.start.dag <- function(n.var, max.parents, retain, ban) {
+    dag <- matrix(data = 0, nrow = n.var, ncol = n.var)
+    mp <- max(max.parents)
+    vec.tmp <- c(rep(1, mp), rep(0, 2 * n.var - mp))
+    for (lines in 1:(n.var - 1)) {
+        dag[1 + lines, 1:lines] <- sample(vec.tmp)[1:lines]
+    }
+    name.dag <- if (any(retain != 0)) random.topo.order(retain) else sample(1:n.var)
+    colnames(dag) <- rownames(dag) <- name.dag
+    dag <- dag[order(name.dag), order(name.dag)]
+    ## constraints of the cache
+    dag[retain != 0] <- 1
+    dag[ban != 0] <- 0
+    diag(dag) <- 0
+    ## per-node limits
+    for (v in which(rowSums(dag) > max.parents)) {
+        pa <- which(dag[v, ] == 1 & retain[v, ] == 0)
+        n.drop <- sum(dag[v, ]) - max.parents[v]
+        if (n.drop > length(pa)) next  # too many retained parents: see .check.start.support()
+        dag[v, pa[sample.int(length(pa), n.drop)]] <- 0
+    }
+    return(dag)
+}
+
+## random topological order (parents first) of the graph given by 'amat' (amat[child, parent])
+random.topo.order <- function(amat) {
+    left <- seq_len(nrow(amat))
+    ord <- integer(0)
+    while (length(left) > 0) {
+        free <- left[rowSums(amat[left, left, drop = FALSE] != 0) == 0]
+        if (length(free) == 0) stop("The retained arcs of the score cache contain a cycle.")
+        v <- free[sample.int(length(free), 1)]
+        ord <- c(ord, v)
+        left <- setdiff(left, v)
+    }
+    return(ord)
+}
+
+## stop if a parent set of the start DAG is not in the score cache (it would get the
+## score min(numeric(0)) = Inf and the chain would never leave it)
+.check.start.support <- function(dag, score.cache, sc, node.names) {
+    n.var <- nrow(dag)
+    missing <- vapply(seq_len(n.var), function(a) {
+        rows <- sc[score.cache$children == a, 1:n.var, drop = FALSE]
+        nrow(rows) == 0 || is.na(row.match(unname(rows), unname(dag[a, ])))
+    }, logical(1))
+    if (any(missing))
+        stop("The parent set(s) of node(s) ", paste(node.names[missing], collapse = ", "),
+             " in the start DAG are not in the score cache: the start DAG violates max.parents ",
+             "or the banned/retained arcs used to build the cache.")
+    invisible(TRUE)
+}
+
+##-------------------------------------------------------------------------
 ## log structural prior of a DAG (up to a constant)
 ##   prior.choice 1: uniform
 ##   prior.choice 2: Koivisto & Sood (2004), prod_i 1 / choose(n.var - 1, |pa_i|)
