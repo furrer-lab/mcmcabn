@@ -30,6 +30,8 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 
     if (inherits(formula,"formula")) {
 
+        no.arc <- "The formula does not specify any arc (child|parent with child and parent different)."
+
         f <- as.character(formula)
 
         if (!grepl("~", f[1], fixed = TRUE)) {
@@ -52,6 +54,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
             }
             m.1 <- to.matrix(terms[!excluded])
             m.2 <- to.matrix(terms[excluded])
+            if (!any(m.1 == 1) && !any(m.2 == 1)) stop(no.arc)
 
             return(.query.support(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
 
@@ -59,6 +62,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 
 
             m <- formula.mcmcabn(f = formula, name = names(mcmcabn$data.dist))
+            if (!any(m == 1)) stop(no.arc)
 
             # creat array
             n <- length(mcmcabn$scores)

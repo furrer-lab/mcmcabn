@@ -206,6 +206,12 @@ formula.mcmcabn <- function(f, name) {
     ## delete all spaces
     f.p <- gsub(" ", "", f.p[[1]], fixed = TRUE)
 
+    ## every term must be child(ren)|parent(s), otherwise it would be silently ignored
+    bad <- !grepl("^[^|]+[|][^|]+$", f.p)
+    if (any(bad))
+        stop("Each term of the formula should have the form child|parent (not: ",
+             paste(f.p[bad], collapse = ", "), ").")
+
     ## replace '.' by all names
     f.p.completed <- gsub(".", name.c, f.p, fixed = TRUE)
 

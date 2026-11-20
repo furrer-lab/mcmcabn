@@ -608,6 +608,12 @@ expect_true(is.matrix(query(mcmcabn = mcmc.out.gaussian.test)))
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[1,2],query(mcmcabn = mcmc.out.gaussian.test,formula = ~A|B))
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[2,3],query(mcmcabn = mcmc.out.gaussian.test,formula = ~B|C))
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6,1],query(mcmcabn = mcmc.out.gaussian.test,formula = ~G|A))
+
+## malformed formulas are errors, not silently ignored terms
+expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A), "child|parent", fixed = TRUE)
+expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|B + C), "child|parent", fixed = TRUE)
+expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|B - C), "child|parent", fixed = TRUE)
+expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|A), "does not specify any arc")
 })
 
 test_that("mcmcabnHeated",{

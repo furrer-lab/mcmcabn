@@ -31,6 +31,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 25 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`) | For bic/aic/mdl, `abn::searchHeuristic()` returns the scores on the abn scale (smaller is better), but the start DAG is chosen with `which.max()`: the *worst* of the 100 hill-climbing results. | `which.min()` for bic/aic/mdl, `which.max()` for mlik. |
 | 26 | User prior checks (`R/mcmcabn-utiles.R`) | `prior.choice = 3` without `prior.dag` fails with "invalid argument to unary operator"; a non-square `prior.dag` with "non-conformable arrays"; a `data.frame` `prior.dag` is silently ignored (Koivisto prior used); entries outside [0, 1] and negative `prior.lambda` accepted. | Explicit checks with clear messages in `.tests.mcmcabn()`. |
 | 27 | Reported `alpha` / `heating` (`R/mcmc-heated.R`, `R/mcmc.R`) | `CoupledHeatedmcmcabn()` returns the *swap* acceptance probability as `alpha` while `rejection`/`method` refer to the cold chain's move ("rejected" with `alpha = 1`); `mcmcabn()` reports for the first returned DAG the temperature of step 1 instead of the last burn-in step. | `alpha` of the cold chain's move; `heating[1]` after burn-in. Samples unchanged. |
+| 28 | `query()` formula (`R/mcmcabn-utiles.R`, `R/query.R`) | Terms without `\|` are silently ignored (`~LungCancer\|Smoking + Asia` = `~LungCancer\|Smoking`); a formula without any arc returns 0 (`~LungCancer`, `~A\|A`) or 1 (`~ -Asia`). | Error for terms that are not `child\|parent` and for formulas without arcs. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -604,3 +605,22 @@ that `alpha`, `method` and `rejection` refer to the last move of the cold chain.
 `heating[1]` after the burn-in to the value used in the last burn-in step. Only the bookkeeping
 changes: sampled DAGs and scores are identical to before. New test (fails on the old code).
 Test suite: 73/73 pass.
+
+## 28. `query()` formulas with terms that are not `child|parent`
+
+**Bug.** `formula.mcmcabn()` only processes terms containing `|`; all other terms are dropped
+without notice. `query()` then computes the support of the remaining arcs; if none is left
+it returns 0 (formula branch: product over an empty set of arcs, summed as 0) or 1 (branch
+with `-` terms: empty condition).
+
+**Why it is a bug.** A malformed query is answered with a probability that looks plausible.
+On `mcmc.2par.asia`: `~LungCancer|Smoking + Asia` and `~LungCancer|Smoking - Asia` both give
+0.649, the support of `LungCancer|Smoking` alone; `~LungCancer` and `~LungCancer + Smoking`
+give 0; `~ -Asia` gives 1; the self-arc `~LungCancer|LungCancer` (removed with the diagonal)
+gives 0.
+
+**Fix.** `formula.mcmcabn()` stops if a term does not have the form `children|parents` and lists
+the offending terms; `query()` stops if the formula specifies no arc. Valid queries give the
+same results as before (checked on all formulas used in the help pages, vignettes and tests,
+and e.g. `~LungCancer|.` and `~ .|Smoking - Asia|.`). The help page states the rule. New
+tests. Test suite: 77/77 pass.

@@ -26,7 +26,7 @@ The adjacency matrix should be squared of dimension equal to the number of nodes
 
 The formula statement has been designed to ease querying over the MCMC sample. It allows user to make complex queries without explicitly writing an adjacency matrix (which can be painful when the number of variables is large). The formula argument can be provided using a formula alike:
 \code{~ node1|parent1:parent2 + node2:node3|parent3}. The formula statement has to start with `~`. In this example, node1 has two parents (parent1 and parent2). node2 and node3 have the same parent3. The parents' names have to match those given in name exactly. `:` is the separator between either children or parents, `|` separates children (left side) and parents (right side), `+` separates
-terms, `.` replaces all the variables in name. Additional, when one wants to exclude an arc simply put `-` in front of that statement. Then a formula alike: \code{~ -node1|parent1} exclude all DAGs that have an arc between \code{parent1} and \code{node1}.
+terms, `.` replaces all the variables in name. Additional, when one wants to exclude an arc simply put `-` in front of that statement. Then a formula alike: \code{~ -node1|parent1} exclude all DAGs that have an arc between \code{parent1} and \code{node1}. Every term must contain exactly one `|` with children on the left and parents on the right; other terms, and formulas that specify no arc (e.g. \code{~ node1|node1}), give an error.
 
 If the formula argument is not provided, the function returns the average support of all individual arcs using a named matrix.
 }
