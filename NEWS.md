@@ -57,6 +57,8 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
   formulas without any arc returned 0 or 1; both are now errors.
 * Named `start.dag`, `prior.dag` and query matrices are matched by their names (they were read
   by position, so a matrix in another order than `data.dists` was misread).
+* `data.dists` must list the variables in the order of the score cache (otherwise all output was
+  labelled with the wrong names).
 * `CoupledHeatedmcmcabn()` returns `swap.acceptance`, the proportion of accepted swaps per pair of
   chains.
 * Warnings when a given `prior.dag` overrides an explicit `prior.choice`, and when `prior.lambda` is

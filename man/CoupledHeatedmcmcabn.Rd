@@ -63,7 +63,7 @@ The parameter \code{prior.choice} determines the prior used within each node for
 
 MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn-in phase length (i.e., throwing away first MCMC iterations) should be adequately chosen.
 
-The argument \code{data.dists} must be a list with named arguments, one for each of the variables in \code{data.df}, where each entry is either \code{"poisson"}, \code{"binomial"}, or \code{"gaussian"}.
+The argument \code{data.dists} must be a list with named arguments, one for each of the variables in \code{data.df}, in the order used to build \code{score.cache} (checked against the names stored in the cache), where each entry is either \code{"poisson"}, \code{"binomial"}, or \code{"gaussian"}.
 
 The parameter \code{heating} could improve convergence. It should be a real positive number. One is neutral. The larger, the more probable to accept any move.
 }

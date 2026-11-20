@@ -292,6 +292,10 @@ test_that("mcmcabn",{
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist,  max.parents = 2)
 
+  ## data.dists must name the variables of the cache in the cache's order
+  expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = rev(dist),
+                       max.parents = 2, mcmc.scheme = c(5,0,0), prior.choice = 1), "same order")
+
   ## max.parents must agree with the cache (scalar, per-node vector, list or NULL)
   expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
                        max.parents = 1, mcmc.scheme = c(5,0,0), prior.choice = 1),

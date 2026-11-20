@@ -33,6 +33,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 27 | Reported `alpha` / `heating` (`R/mcmc-heated.R`, `R/mcmc.R`) | `CoupledHeatedmcmcabn()` returns the *swap* acceptance probability as `alpha` while `rejection`/`method` refer to the cold chain's move ("rejected" with `alpha = 1`); `mcmcabn()` reports for the first returned DAG the temperature of step 1 instead of the last burn-in step. | `alpha` of the cold chain's move; `heating[1]` after burn-in. Samples unchanged. |
 | 28 | `query()` formula (`R/mcmcabn-utiles.R`, `R/query.R`) | Terms without `\|` are silently ignored (`~LungCancer\|Smoking + Asia` = `~LungCancer\|Smoking`); a formula without any arc returns 0 (`~LungCancer`, `~A\|A`) or 1 (`~ -Asia`). | Error for terms that are not `child\|parent` and for formulas without arcs. |
 | 29 | Names of user matrices (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | The names of a (required to be named) `start.dag`, of `prior.dag` and of a query matrix are ignored: the matrices are read by position, so a permuted named matrix puts arcs/beliefs on the wrong variables. | Named matrices are matched to `names(data.dists)` and reordered (new `.match.names()`); wrong names are an error; unnamed matrices positional as before. |
+| 30 | `data.dists` vs. cache (`R/mcmcabn-utiles.R`) | The order of `data.dists` is not checked against the cache; nodes are identified by position, so `data.dists` in another order mislabels all output (e.g. `query()`). | Names and order of `data.dists` must equal those stored in the cache. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -649,3 +650,22 @@ named in the order of `data.dists` and are unaffected. Checks: permuted named `s
 `prior.dag` give identical runs (both samplers), as does an unnamed `prior.dag`; permuted query
 matrix gives the same value as the formula. Help pages updated; new tests (the start/prior tests
 fail on the old code). Test suite: 88/88 pass.
+
+## 30. Order of `data.dists` not checked against the score cache
+
+**Bug.** `.tests.mcmcabn()` only checks that `data.dists` is a named list with as many entries as
+the cache has nodes.
+
+**Why it is a bug.** The samplers identify nodes by their index in the cache
+(`score.cache$children`, columns of `node.defn`); `data.dists` only supplies the names, which
+label all output (`data.dist` element, `query()` matrices and formulas, error messages). With
+`data.dists` in another order than the cache, the run is the same but every arc is reported
+under wrong variable names: `mcmcabn(abnCache.2par.asia, data.dists = rev(dist.asia), ...)` runs and
+`query()` labels the first node `Dyspnea` instead of `Asia`. Since #29 named user matrices are
+also matched through `names(data.dists)`, so they would be misplaced as well.
+
+**Fix.** If the cache stores the variable names (`names(score.cache$data.dists)` of abn caches,
+or else the column names of `node.defn`), `names(data.dists)` must be identical (same names,
+same order); the error lists the cache order. Caches without names are not checked. All
+examples, vignettes and tests pass `data.dists` in the cache order. Help pages state the
+requirement; new test. Test suite: 89/89 pass.

@@ -34,6 +34,13 @@
         stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
     }
 
+    ## nodes are identified by their position in the cache: data.dists must list the
+    ## variables of the cache in the same order (it names all output)
+    cache.names <- if (!is.null(names(score.cache$data.dists))) names(score.cache$data.dists) else colnames(score.cache$node.defn)
+    if (!is.null(cache.names) && !identical(names(data.dists), cache.names))
+        stop("data.dists should name the variables of the score cache in the same order: ",
+             paste(cache.names, collapse = ", "), ".")
+
     max.parents <- .max.parents.check(max.parents, score.cache, data.dists)
 
     if (is.matrix(start.dag) && any(dim(start.dag) != length(data.dists)))
