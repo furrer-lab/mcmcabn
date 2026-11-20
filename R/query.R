@@ -8,7 +8,7 @@ query <- function(object = NULL, formula = NULL) {
   }
 
   if (is.matrix(formula)) {
-    n.var <- length(object$data.dist)
+    n.var <- length(object$data.dists)
     if (!all(dim(formula) == c(n.var, n.var))) {
       stop("The query matrix should be a square matrix with dimension equal to the number of variables.")
     }
@@ -16,14 +16,14 @@ query <- function(object = NULL, formula = NULL) {
       stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")
     }
     ## named matrix: rows and columns in the order of the variables
-    formula <- .matchNames(formula, names(object$data.dist), "the query matrix")
+    formula <- .matchNames(formula, names(object$data.dists), "the query matrix")
 
     return(.querySupport(object, present = formula == 1, absent = formula == -1))
   }
 
   if (is.null(formula)) {
     out <- apply(object$dags, 1:2, mean)
-    colnames(out) <- rownames(out) <- names(object$data.dist)
+    colnames(out) <- rownames(out) <- names(object$data.dists)
     return(out)
   }
 
@@ -43,13 +43,13 @@ query <- function(object = NULL, formula = NULL) {
       excluded <- startsWith(terms, "-")
       terms <- sub("^[+-]", "", terms)
 
-      n.var <- length(object$data.dist)
+      n.var <- length(object$data.dists)
       to.matrix <- function(tt) {
         if (length(tt) == 0) {
           return(matrix(0, n.var, n.var))
         }
         formulaMcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
-          name = names(object$data.dist))
+          name = names(object$data.dists))
       }
       m.1 <- to.matrix(terms[!excluded])
       m.2 <- to.matrix(terms[excluded])
@@ -57,12 +57,12 @@ query <- function(object = NULL, formula = NULL) {
 
       return(.querySupport(object, present = m.1 == 1, absent = m.2 == 1))
     } else {
-      m <- formulaMcmcabn(f = formula, name = names(object$data.dist))
+      m <- formulaMcmcabn(f = formula, name = names(object$data.dists))
       if (!any(m == 1)) stop(no.arc)
 
       # creat array
       n <- length(object$scores)
-      n.var <- length(object$data.dist)
+      n.var <- length(object$data.dists)
       m.array <- array(data = 0, dim = c(n.var, n.var, n))
       for (i in 1:n.var) {
         for (j in 1:n.var) {

@@ -296,7 +296,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   score.scale <- if (score.name %in% c("bic", "aic", "mdl")) 2 else 1
   out.scores <- score.scale * out.scores
   out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method, rejection = out.rejection,
-    iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dist = data.dists, heating = out.heating)
+    iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, heating = out.heating)
 
   class(out) <- "mcmcabn"
 

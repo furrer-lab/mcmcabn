@@ -130,7 +130,7 @@ The function `mcmcabn()` returns a list with multiple entries:
 - *iterations* is the total number of MCMC iterations.
 - *thinning* is the number of thinned steps for one returned MCMC jump
 - *burnin* is the length of the burn-in phase.
-- *data.dist* is the list giving the distribution for each node in the network.
+- *data.dists* is the list giving the distribution for each node in the network.
 
 The object `mcmc.out` is of class `mcmcabn`. We can check that we reach the maximum possible posterior DAG score even with a small number of MCMC steps. To do so we use an exact search from Koivisto 2004 implemented in `mostProbable()` from `abn`.
 
@@ -203,9 +203,9 @@ The **formula** statement has been designed to ease querying over the MCMC sampl
 
 `~ node1|parent1:parent2 + node2:node3|parent3`. The formula statement has to start with `~`. In this example, node1 has two parents (parent1 and parent2). 
 node2 and node3 have the same parent3. The parents' names have to match 
-those given in `data.dist` exactly. `:` is the separator between either children or parents, 
+those given in `data.dists` exactly. `:` is the separator between either children or parents, 
 `|` separates children (left side), and parents (right side), `+` separates terms, `.` replaces all the variables in name. Then, the arrows go from the left to the right side of the formula. Additionally, when one wants to exclude an arc put `-` in front of that statement. Then a formula like:
-`~ -node1|parent1` excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. The rows indicate the set of parents of the index nodes. The order of rows and columns should be the same as the ones used in the `mcmcabn()` function in the `data.dist` argument. The matrix should not be named, but it should be squared.
+`~ -node1|parent1` excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. The rows indicate the set of parents of the index nodes. The order of rows and columns should be the same as the ones used in the `mcmcabn()` function in the `data.dists` argument. The matrix should not be named, but it should be squared.
 
 ## Technical foundations
 

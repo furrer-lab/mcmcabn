@@ -367,7 +367,7 @@ mcmcabnHeated <- function(score.cache = NULL, score = "mlik", data.dists = NULL,
   out.scores <- score.scale * out.scores
   out.scores.coupled <- score.scale * out.scores.coupled
   out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method, rejection = out.rejection,
-    iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dist = data.dists, heating = heating.para, score.coupled = out.scores.coupled,
+    iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, heating = heating.para, score.coupled = out.scores.coupled,
     swap.acceptance = swap.acceptance)
 
   class(out) <- "mcmcabn"

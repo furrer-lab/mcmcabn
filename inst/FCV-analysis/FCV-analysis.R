@@ -352,7 +352,7 @@ dev.off()
 
 
 options(digits=2)
-mcmc.out.query<- list(dags=(mcmc.out),data.dist=dists,scores=mcmc.out.score)
+mcmc.out.query<- list(dags=(mcmc.out),data.dists=dists,scores=mcmc.out.score)
 
 1.0-query(object = mcmc.out.query,formula = ~URTD|FCV) -
   query(object = mcmc.out.query,formula= ~FCV|URTD)
