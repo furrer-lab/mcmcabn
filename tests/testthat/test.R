@@ -362,6 +362,13 @@ test_that("mcmcabn",{
                        mcmc.scheme = c(2,0,0), prior.dag = 4 * pd), "from zero to one")
   expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
                        mcmc.scheme = c(2,0,0), prior.dag = pd, prior.lambda = -1), "non-negative")
+  ## a given prior.dag overrides an explicit prior.choice (warning); prior.lambda alone is ignored
+  expect_warning(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                         mcmc.scheme = c(2,0,0), prior.dag = pd, prior.choice = 1), "user prior")
+  expect_silent(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                        mcmc.scheme = c(2,0,0), prior.dag = pd))
+  expect_warning(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                         mcmc.scheme = c(2,0,0), prior.lambda = 2), "ignored without prior.dag")
 
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "blabla",

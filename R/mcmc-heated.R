@@ -25,8 +25,13 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
         stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
     score.name <- score
     if (is.matrix(prior.dag)) {
+        if (!missing(prior.choice) && prior.choice != 3)
+            warning("prior.dag is given: the user prior (prior.choice = 3) is used instead of prior.choice = ",
+                    prior.choice, ".")
         prior.choice <- 3
     }
+    if (is.null(prior.dag) && !is.null(prior.lambda))
+        warning("prior.lambda is ignored without prior.dag.")
     if (is.matrix(prior.dag) && is.null(prior.lambda)) {
         prior.lambda <- 1
     }

@@ -33,6 +33,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 27 | Reported `alpha` / `heating` (`R/mcmc-heated.R`, `R/mcmc.R`) | `CoupledHeatedmcmcabn()` returns the *swap* acceptance probability as `alpha` while `rejection`/`method` refer to the cold chain's move ("rejected" with `alpha = 1`); `mcmcabn()` reports for the first returned DAG the temperature of step 1 instead of the last burn-in step. | `alpha` of the cold chain's move; `heating[1]` after burn-in. Samples unchanged. |
 | 28 | `query()` formula (`R/mcmcabn-utiles.R`, `R/query.R`) | Terms without `\|` are silently ignored (`~LungCancer\|Smoking + Asia` = `~LungCancer\|Smoking`); a formula without any arc returns 0 (`~LungCancer`, `~A\|A`) or 1 (`~ -Asia`). | Error for terms that are not `child\|parent` and for formulas without arcs. |
 | 29 | Swap diagnostic (`R/mcmc-heated.R`) | Follow-up of #27: the swap acceptance is no longer reported, so there is no diagnostic of the exchange between the tempered chains. | New output `swap.acceptance`: proportion of accepted swaps per pair of chains after burn-in. |
+| 30 | Prior arguments overridden or ignored silently (`R/mcmc.R`, `R/mcmc-heated.R`) | A given `prior.dag` replaces an explicit `prior.choice = 1/2` by 3 without notice; `prior.lambda` without `prior.dag` is ignored without notice. | Warnings in both cases (not when `prior.choice` is left at its default). |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -639,3 +640,16 @@ proportions (`NA` on the diagonal and for pairs never proposed). No additional r
 the samples are unchanged. Example (asia, 2 parents, `heating = 0.05`, 4 chains): rates
 decrease with the temperature gap, 0.97 (chains 1-2) to 0.79 (chains 1-4); with `heating = 0`
 all swaps are accepted. Help page updated; new tests. Test suite: 81/81 pass.
+
+## 30. Warnings when prior arguments are overridden or ignored (improvement)
+
+**Issue.** If `prior.dag` is given, both samplers set `prior.choice <- 3`, also when the user
+explicitly asked for `prior.choice = 1` or `2`; a `prior.lambda` without `prior.dag` has no
+effect. In both cases the run silently uses a different prior than the call suggests.
+
+**Change.** Warning "prior.dag is given: the user prior (prior.choice = 3) is used instead of
+prior.choice = k." if `prior.choice` was given explicitly (`!missing(prior.choice)`) and is not
+3; no warning when it is left at its default, so `mcmcabn(..., prior.dag = G)` stays silent as
+documented. Warning "prior.lambda is ignored without prior.dag." otherwise. The behaviour
+(prior used) is unchanged. All calls in the help pages, vignettes and tests stay silent. Help
+pages document the rule; new tests. Test suite: 84/84 pass.

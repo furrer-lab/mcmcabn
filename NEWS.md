@@ -57,6 +57,8 @@ Bug-fix release; sampler results change. See `BugFixes.md` for details.
   formulas without any arc returned 0 or 1; both are now errors.
 * `CoupledHeatedmcmcabn()` returns `swap.acceptance`, the proportion of accepted swaps per pair of
   chains.
+* Warnings when a given `prior.dag` overrides an explicit `prior.choice`, and when `prior.lambda` is
+  given without `prior.dag`.
 * `heating > 1` schedule could get stuck above one for non-integer values.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs;
   partial name matching.
