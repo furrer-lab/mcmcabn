@@ -16,7 +16,9 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     max.parents <- checked$max.parents
     start.dag <- checked$start.dag
     prior.dag <- checked$prior.dag
-  if(n.chains<2){stop("Coupled heated MCMC runs should have two chains at minimum.")}
+  if (!is.numeric(n.chains) || length(n.chains) != 1 || !is.finite(n.chains) ||
+      n.chains != round(n.chains) || n.chains < 2)
+    stop("n.chains should be a whole number; coupled heated MCMC runs should have two chains at minimum.")
 
     ## end of tests
 

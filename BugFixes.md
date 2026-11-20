@@ -35,6 +35,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 29 | Names of user matrices (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | The names of a (required to be named) `start.dag`, of `prior.dag` and of a query matrix are ignored: the matrices are read by position, so a permuted named matrix puts arcs/beliefs on the wrong variables. | Named matrices are matched to `names(data.dists)` and reordered (new `.match.names()`); wrong names are an error; unnamed matrices positional as before. |
 | 30 | `data.dists` vs. cache (`R/mcmcabn-utiles.R`) | The order of `data.dists` is not checked against the cache; nodes are identified by position, so `data.dists` in another order mislabels all output (e.g. `query()`). | Names and order of `data.dists` must equal those stored in the cache. |
 | 31 | Input checks: `score`, `mcmc.scheme`, `start.dag` (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | A score not in the cache, `mcmc.scheme` with 0 returned DAGs, and an unknown `start.dag` string or a data.frame fail with internal errors; non-integer `mcmc.scheme` is silently truncated. | Explicit checks with clear messages. |
+| 32 | `score.dag()`, `n.chains` (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | A parent set missing from the cache still gets score `+Inf` (absorbing state) if the cache is incomplete; `n.chains` only checked with `< 2` (2.5, `NA`, vectors pass). | Error for a missing parent set; `n.chains` must be a single whole number >= 2. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -688,3 +689,26 @@ cache does not contain 'bic' scores (see 'method' in abn::buildScoreCache())"). 
 `mcmc.scheme` must be three finite whole numbers >= 0 with at least one returned DAG.
 (c) `start.dag` must be `NULL`, `"random"`, `"hc"` or a numeric/logical matrix. All examples,
 vignettes and tests use valid values. New tests. Test suite: 95/95 pass.
+
+## 32. Missing parent sets in `score.dag()` and the `n.chains` check
+
+Both points are from an external static review (findings A4 and A8 of
+"mcmcabn: Offene Befunde nach den Bugfixes").
+
+**Bug.** (a) `score.dag()` looks up each parent set with `min(score[match])`; without a match
+`min(numeric(0))` is `+Inf` (warning only). #22 and #24 removed the ways the sampler itself
+reached such states with a complete cache, but with an incomplete cache (e.g. parent sets
+removed by hand, or not computed) a proposal containing a missing parent set still gets
+log score `+Inf`, is always accepted and never left. (b) `CoupledHeatedmcmcabn()` only checks
+`n.chains < 2`: `2.5`, `NA` or a vector are not caught.
+
+**Why it is a bug.** (a) A DAG that cannot be scored is treated as infinitely good; the chain
+is stuck and reports `Inf`. Example: `abnCache.2par.asia` without the parent set `{Asia}` of
+`Smoking` (MC3 only, 200 x 6 steps): the run ends at score `Inf`. (b) Unclear errors or array
+dimensions from non-integer values.
+
+**Fix.** (a) `score.dag()` stops with an error naming the node and the parent set ("... is not
+in the score cache: the cache is incomplete."). The summation is unchanged
+(`sum(value, score)`), so all runs are bit-identical (the `makedata/makedata.R` call for
+`mcmc.2par.asia` reproduces the shipped DAGs and scores). (b) `n.chains` must be a single finite
+whole number >= 2. New tests.

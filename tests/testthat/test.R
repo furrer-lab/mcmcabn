@@ -302,6 +302,15 @@ test_that("mcmcabn",{
                        max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = "Random", prior.choice = 1),
                "start.dag should be")
 
+  ## a parent set missing from the cache is an error (it used to get score +Inf)
+  bsc.inc <- bsc.compute.0
+  drop <- which(bsc.inc$children == 2 & rowSums(bsc.inc$node.defn) == 1 & bsc.inc$node.defn[, 1] == 1)
+  bsc.inc$node.defn <- bsc.inc$node.defn[-drop, ]; bsc.inc$children <- bsc.inc$children[-drop]
+  bsc.inc$mlik <- bsc.inc$mlik[-drop]
+  expect_error(mcmcabn(score.cache = bsc.inc, score = "mlik", data.dists = dist, max.parents = 2,
+                       mcmc.scheme = c(200,5,0), seed = 1, prior.choice = 1, prob.rev = 0, prob.mbr = 0),
+               "the cache is incomplete")
+
   ## data.dists must name the variables of the cache in the cache's order
   expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = rev(dist),
                        max.parents = 2, mcmc.scheme = c(5,0,0), prior.choice = 1), "same order")
@@ -720,6 +729,14 @@ mcmc.out.marks <- CoupledHeatedmcmcabn(score.cache = bsc.compute.marks,
 dag <- mostProbable(score.cache = bsc.compute.marks)
 expect_equal(max(mcmc.out.marks$scores),fitAbn(object = dag)$mlik, tol = 0.5)
 
+})
+
+test_that("n.chains", {
+  abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
+  dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
+                Bronchitis = "binomial", Either = "binomial", XRay = "binomial", Dyspnea = "binomial")
+  for (n in list(2.5, NA, c(2, 3), 1))
+    expect_error(CoupledHeatedmcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(2, 0, 0), n.chains = n), "n.chains")
 })
 
 test_that("reported alpha, rejection and heating", {

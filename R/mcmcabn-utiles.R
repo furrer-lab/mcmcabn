@@ -315,12 +315,18 @@ formula.mcmcabn <- function(f, name) {
 ## scoring DAGs
 ##-------------------------------------------------------------------------
 
+## sum of the local scores of the parent sets of 'dag'; a parent set that is not in the
+## cache is an error (min() over no match used to give +Inf, an absorbing state)
 score.dag <- function(dag,bsc.score,sc){
   n.var <- dim(dag)[1]
   score <- 0
   for (a in 1:n.var) {
     sc.tmp <- sc[bsc.score$children == a, ,drop=FALSE]
-    score <- sum(min(sc.tmp[(apply(sc.tmp, 1, function(x) identical(unname(x[1:n.var]), unname(dag[a,])))), n.var + 1]), score)
+    k <- if (nrow(sc.tmp) == 0) NA_integer_ else row.match(unname(sc.tmp[, 1:n.var, drop = FALSE]), unname(dag[a, ]))
+    if (is.na(k))
+      stop("The parent set of node ", a, " (", paste(which(dag[a, ] != 0), collapse = ", "),
+           ") is not in the score cache: the cache is incomplete.")
+    score <- sum(sc.tmp[k, n.var + 1], score)
   }
   return(score)
 }
