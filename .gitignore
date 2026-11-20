@@ -4,3 +4,6 @@ doc
 .Rhistory
 .RData
 tests/testthat/_problems/
+*~
+Rplots.pdf
+mcmcabn.Rcheck/
