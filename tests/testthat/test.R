@@ -343,6 +343,13 @@ test_that("mcmcabn",{
                        mcmc.scheme = c(2,0,0), start.dag = st, prior.choice = 1),
                "not in the score cache")
 
+  ## start.dag = "hc" with bic: the best hill-climbing result (smallest bic) is used
+  bsc.mle <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2, method = "mle")
+  hc <- searchHeuristic(score.cache = bsc.mle, score = "bic", num.searches = 100, max.steps = 500, seed = 1)
+  out <- mcmcabn(score.cache = bsc.mle, score = "bic", data.dists = dist, max.parents = 2,
+                 mcmc.scheme = c(1,0,0), seed = 1, start.dag = "hc", prior.choice = 1)
+  expect_equal(out$scores[1], -min(unlist(hc$scores)))
+
   expect_error(mcmcabn(score.cache = bsc.compute.0,
                        score = "blabla",
                        data.dists = dist,

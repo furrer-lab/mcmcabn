@@ -28,6 +28,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 22 | `max.parents` (`R/mcmcabn-utiles.R`, `R/mc3.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | Check against the cache is off by one and one-sided: a larger `max.parents` makes MC3 propose parent sets missing from the cache (score `+Inf`, chain stuck); a smaller one breaks the MC3 Hastings ratio (REV/MBR draw larger sets from the cache). Per-node values (abn) not supported. | `max.parents` as scalar, per-node vector or list (default `NULL` = from cache), must equal the cache's values; per-node limits in MC3 and the random start. |
 | 23 | `.tests.mcmcabn()` start DAG (`R/mcmcabn-utiles.R`) | Acyclicity check `is.null(topoSortMAT(start.dag))` never fires for a cyclic named matrix (`character(0)`, not `NULL`); cyclic graphs are then sampled and returned. | Explicit check with new helper `is.acyclic()`; names and both dimensions checked explicitly. |
 | 24 | Start DAG (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | Random start adds the retained arcs after drawing a random DAG: cycles and too many parents; a user `start.dag` is not checked against the cache (banned/retained arcs). Parent sets not in the cache get score `+Inf` and the chain never leaves. | Random start in a random topological order of the retained arcs (shared helper `random.start.dag()`); `.check.start.support()` stops if a parent set of the start DAG is not in the cache. |
+| 25 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`) | For bic/aic/mdl, `abn::searchHeuristic()` returns the scores on the abn scale (smaller is better), but the start DAG is chosen with `which.max()`: the *worst* of the 100 hill-climbing results. | `which.min()` for bic/aic/mdl, `which.max()` for mlik. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -543,3 +544,21 @@ or user) and stops with the names of the nodes whose parent set is not in the ca
 after the fix: 30/30 random starts acyclic, constraints satisfied, finite scores; the user start
 with the banned arc gives an error naming `Asia`. New tests (10 seeds with retained/banned arcs,
 user start violating a ban); they fail on the old code (7 failures). Test suite: 64/64 pass.
+
+## 25. Hill-climbing start picks the worst DAG for bic, aic and mdl
+
+**Bug.** With `start.dag = "hc"` both samplers run `abn::searchHeuristic()` (100 searches) and
+take `dags[[which.max(unlist(scores))]]`.
+
+**Why it is a bug.** `searchHeuristic()` maximises `-score` internally for bic/aic/mdl but
+returns the scores on the abn scale again (`-x`), where smaller is better. `which.max()` thus
+selects the worst of the 100 local optima. Asia data, `method = "mle"`, 2 parents: the bic
+results range from 22281.43 to 27389.08 and the chain started at bic 27389.08 (aic: 29392.04
+instead of 22202.94; mdl: 27426.51 instead of 22312.63). Only the start is affected (a worse
+start needs a longer burn-in), not the target distribution. For mlik (larger is better) the
+choice was correct.
+
+**Fix.** `which.min()` for bic/aic/mdl, `which.max()` for mlik. After the fix the start scores
+are the best hill-climbing results for all three criteria (bic 22281.43, aic 22202.94, mdl
+22312.63); mlik unchanged. New test (bic, 5-node example): start score equals the best
+hill-climbing score (fails on the old code: -534 instead of -532). Test suite: 65/65 pass.

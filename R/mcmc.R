@@ -84,7 +84,11 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
                        tabu.memory = 10,
                        temperature = 0.9)
 
-      start.dag <- start.dag[["dags"]][[which.max(x = unlist(start.dag$scores))]]
+      ## searchHeuristic() returns bic, aic and mdl on the abn scale (smaller is better),
+      ## mlik as log marginal likelihood (larger is better)
+      hc.scores <- unlist(start.dag$scores)
+      best <- if (score %in% c("bic", "aic", "mdl")) which.min(hc.scores) else which.max(hc.scores)
+      start.dag <- start.dag[["dags"]][[best]]
 
     }
 
