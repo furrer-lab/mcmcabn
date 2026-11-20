@@ -192,7 +192,7 @@ par(op)
 
 ## Parallel tempering
 
-`CoupledHeatedmcmcabn()` is a different sampler, based on parallel tempering [@Geyer1991]: it runs `n.chains` chains in parallel, chain $c$
+`mcmcabnHeated()` is a different sampler, based on parallel tempering [@Geyer1991]: it runs `n.chains` chains in parallel, chain $c$
 with inverse temperature $\beta_c = 1/(1 + \text{heating}\,(c-1))$, i.e. targeting
 $\pi^{\beta_c}$. Each iteration makes one move (MC3, REV or MBR as above) in every chain and then
 proposes to exchange the states $G_1$, $G_2$ of two randomly chosen chains with inverse
@@ -489,7 +489,7 @@ ggplot(data.frame(m = rep(ms, 2), TV = c(tv.curve(s.all), iid.curve),
 
 The other priors and the tempered variants are compared with their own targets: $\pi^{0.5}$
 for `heating = 0.5`, and the (uniform or Koivisto prior) posterior for the cold chain of
-`CoupledHeatedmcmcabn()`. With a non-uniform prior the exchange of states between chains has to
+`mcmcabnHeated()`. With a non-uniform prior the exchange of states between chains has to
 include the prior; the coupled run with the Koivisto prior checks this.
 
 ```{r settings}
@@ -509,7 +509,7 @@ run <- function(prior = 1, heating = 1, rev = 0.05, mbr = 0.05, N = N2)
           prior.dag = if (prior == 3) G.star else NULL,
           prior.lambda = if (prior == 3) lambda else NULL)
 coupled <- function(prior)
-  CoupledHeatedmcmcabn(score.cache = cache, score = "mlik", data.dists = dists,
+  mcmcabnHeated(score.cache = cache, score = "mlik", data.dists = dists,
                        max.parents = p - 1, mcmc.scheme = c(N2, 0, 500), seed = 7,
                        prior.choice = prior,
                        heating = 1, n.chains = 4)
@@ -900,7 +900,7 @@ reference and fluctuates with the run length, but it remains small.
   invariant and satisfy detailed balance up to rounding errors: none of the moves is biased.
 * The sampler as a user runs it reproduces the exact posterior, with an error that decreases like
   $N^{-1/2}$ as for independent draws: with the uniform, the Koivisto and a user prior, with
-  `heating < 1` (target $\pi^\beta$) and for the cold chain of `CoupledHeatedmcmcabn()`. It
+  `heating < 1` (target $\pi^\beta$) and for the cold chain of `mcmcabnHeated()`. It
   also reproduces the much more concentrated posteriors of larger samples ($n$ up to 5000).
 * The same checks with banned and retained arcs (exact kernels and exact posterior) are in the
   script `makedata/validation-constraints.R` of the package sources.
@@ -913,7 +913,7 @@ reference and fluctuates with the run length, but it remains small.
 * For data with a strongly peaked posterior (many observations), the chain may stay in a local
   optimum for a long time. Run several chains from different starting DAGs
   (`start.dag = "random"` with different seeds, or `"hc"`) and compare them; if they disagree,
-  use `CoupledHeatedmcmcabn()` and check `swap.acceptance`.
+  use `mcmcabnHeated()` and check `swap.acceptance`.
 * For networks too large to enumerate, compare the arc posterior probabilities (`query()`) of
   independent long runs with different seeds, starting DAGs and move mixtures.
 

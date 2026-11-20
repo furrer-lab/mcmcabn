@@ -206,7 +206,7 @@ res <- rbind(res,
   "MC3 + MBR (0.3)" = run(0, 0.3, prior.choice = 2),
   "all moves (0.1/0.1)" = run(0.1, 0.1, prior.choice = 2),
   "all moves, user prior" = run(0.1, 0.1, target = post$user, prior.dag = pd, prior.lambda = 1, prior.choice = 3),
-  "coupled, 3 chains" = tv(CoupledHeatedmcmcabn(cc, "mlik", dists, NULL, c(N, 0, 500), seed = 1,
+  "coupled, 3 chains" = tv(mcmcabnHeated(cc, "mlik", dists, NULL, c(N, 0, 500), seed = 1,
                                                 prob.rev = 0.1, prob.mbr = 0.1, prior.choice = 2,
                                                 heating = 0.5, n.chains = 3), post$KS, ms))
 colnames(res) <- paste("TV at N =", ms)

@@ -4,27 +4,26 @@
 % Last modification :
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\name{CoupledHeatedmcmcabn}
-\alias{CoupledHeatedmcmcabn}
-\alias{CoupledHeated}
+\name{mcmcabnHeated}
+\alias{mcmcabnHeated}
 \title{Coupled Heated Structural MCMC sampler for DAGs}
 
 \usage{
-CoupledHeatedmcmcabn(score.cache = NULL,
-                 score = "mlik",
-                 data.dists = NULL,
-                 max.parents = NULL,
-                 mcmc.scheme = c(100,1000,1000),
-                 seed = 42,
-                 verbose = FALSE,
-                 start.dag = NULL,
-                 prior.dag = NULL,
-                 prior.lambda = NULL,
-                 prob.rev = 0.05,
-                 prob.mbr = 0.05,
-                 heating = 1,
-                 n.chains = 4,
-                 prior.choice = 2)
+mcmcabnHeated(score.cache = NULL,
+              score = "mlik",
+              data.dists = NULL,
+              max.parents = NULL,
+              mcmc.scheme = c(100,1000,1000),
+              seed = 42,
+              verbose = FALSE,
+              start.dag = NULL,
+              prior.dag = NULL,
+              prior.lambda = NULL,
+              prob.rev = 0.05,
+              prob.mbr = 0.05,
+              heating = 1,
+              n.chains = 4,
+              prior.choice = 2)
                  }
 
 \arguments{
@@ -118,7 +117,7 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 # run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps and 3 chains
 # with a random DAG as starting point
 
-mcmc.2par.asia.small1 <- CoupledHeatedmcmcabn(score.cache = abnCache.2par.asia,
+mcmc.2par.asia.small1 <- mcmcabnHeated(score.cache = abnCache.2par.asia,
                          score = "mlik",
                          data.dists = dist.asia,
                          max.parents = 2,

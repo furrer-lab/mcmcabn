@@ -679,7 +679,7 @@ test_that("mcmcabnHeated", {
     max.parents = 2)
 
 
-  mcmc.out.asia <- CoupledHeatedmcmcabn(score.cache = bsc.compute.asia,
+  mcmc.out.asia <- mcmcabnHeated(score.cache = bsc.compute.asia,
     score = "mlik",
     data.dists = dist.asia,
     max.parents = 2,
@@ -708,7 +708,7 @@ test_that("mcmcabnHeated", {
     max.parents = 2)
 
 
-  mcmc.out.marks <- CoupledHeatedmcmcabn(score.cache = bsc.compute.marks,
+  mcmc.out.marks <- mcmcabnHeated(score.cache = bsc.compute.marks,
     score = "mlik",
     data.dists = dist.marks,
     max.parents = 2,
@@ -839,7 +839,7 @@ test_that("n.chains", {
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
     Bronchitis = "binomial", Either = "binomial", XRay = "binomial", Dyspnea = "binomial")
   for (n in list(2.5, NA, c(2, 3), 1)) {
-    expect_error(CoupledHeatedmcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(2, 0, 0), n.chains = n), "n.chains")
+    expect_error(mcmcabnHeated(abnCache.2par.asia, "mlik", dists, 2, c(2, 0, 0), n.chains = n), "n.chains")
   }
 })
 
@@ -848,7 +848,7 @@ test_that("reported alpha, rejection and heating", {
   dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
     Bronchitis = "binomial", Either = "binomial", XRay = "binomial", Dyspnea = "binomial")
   ## coupled sampler: alpha and rejection refer to the same (cold chain) move
-  h <- CoupledHeatedmcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(100, 5, 20), seed = 3,
+  h <- mcmcabnHeated(abnCache.2par.asia, "mlik", dists, 2, c(100, 5, 20), seed = 3,
     heating = 5, prob.rev = 0.1, prob.mbr = 0.1)
   expect_true(all(h$alpha[-1][h$rejection[-1] == 0] > 0))
   expect_true(all(h$alpha[-1][h$rejection[-1] == 1] < 1))
@@ -856,7 +856,7 @@ test_that("reported alpha, rejection and heating", {
   expect_equal(dim(h$swap.acceptance), c(4, 4))
   expect_equal(h$swap.acceptance, t(h$swap.acceptance))
   expect_true(all(h$swap.acceptance >= 0 & h$swap.acceptance <= 1, na.rm = TRUE))
-  h0 <- CoupledHeatedmcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(20, 0, 0), seed = 3, heating = 0)
+  h0 <- mcmcabnHeated(abnCache.2par.asia, "mlik", dists, 2, c(20, 0, 0), seed = 3, heating = 0)
   expect_true(all(h0$swap.acceptance == 1, na.rm = TRUE))   # equal temperatures: always accepted
   ## heating schedule: the first returned DAG is the state after the burn-in
   m <- mcmcabn(abnCache.2par.asia, "mlik", dists, 2, c(5, 0, 10), seed = 3, heating = 25)

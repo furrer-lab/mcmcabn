@@ -1,5 +1,5 @@
 export(mcmcabn,
-CoupledHeatedmcmcabn,
+mcmcabnHeated,
 query,
 plot.mcmcabn,
 summary.mcmcabn,

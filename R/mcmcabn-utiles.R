@@ -98,7 +98,7 @@
     stop("heating parameter should be a single number.")
   }
 
-  ## CoupledHeatedmcmcabn(): chain c has inverse temperature 1/(1 + heating * (c - 1)), so
+  ## mcmcabnHeated(): chain c has inverse temperature 1/(1 + heating * (c - 1)), so
   ## heating = 0 (no tempering) is valid; mcmcabn(): heating is the inverse temperature itself
   if (coupled && heating < 0) {
     stop("heating parameter should be a non-negative real number. Zero means no tempering; the larger, the hotter the auxiliary chains.")
