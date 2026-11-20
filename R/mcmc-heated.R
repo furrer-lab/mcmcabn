@@ -7,7 +7,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
   prior.choice = 2) {
   #################################################### Tests
 
-  checked <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+  checked <- .testsMcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
     prob.rev, prob.mbr, prior.choice, heating, coupled = TRUE)
   max.parents <- checked$max.parents
   start.dag <- checked$start.dag
@@ -97,7 +97,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     start.dag <- "random"
   }
   if (is.character(start.dag) && start.dag == "random") {
-    dag.tmp <- random.start.dag(n.var, max.parents, retain, ban)
+    dag.tmp <- randomStartDag(n.var, max.parents, retain, ban)
   }
 
   if (is.character(start.dag) && start.dag == "hc"){
@@ -148,13 +148,13 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
 
   ## scoring init: every parent set of the start DAG must be in the cache
-  .check.start.support(dag.tmp, score.cache, sc, names(data.dists))
-  score.init <- score.dag(dag.tmp, score.cache, sc)
+  .checkStartSupport(dag.tmp, score.cache, sc, names(data.dists))
+  score.init <- scoreDag(dag.tmp, score.cache, sc)
 
   ## index of the cache for the moves (Improvements 5.a)
-  score.cache$index.mcmcabn <- .cache.index(sc, score.cache$children, n.var)
+  score.cache$index.mcmcabn <- .cacheIndex(sc, score.cache$children, n.var)
   ## local scores of the current DAG (Improvements 5.b)
-  local <- local.scores(dag.tmp, score.cache, sc)
+  local <- localScores(dag.tmp, score.cache, sc)
 
   ## out
   out.dags[, , 1] <- dag.tmp
@@ -233,7 +233,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
     ## swap between two randomly chosen chains
     rand.chains <- sample(x = 1:n.chains, 2)
 
-    alpha <- .swap.alpha(.chain.log.post(tmp.dag, tmp.scores, prior.choice, prior.lambda, prior.dag),
+    alpha <- .swapAlpha(.chainLogPost(tmp.dag, tmp.scores, prior.choice, prior.lambda, prior.dag),
       heating.para, rand.chains)
 
     if (runif(1) < alpha) {
@@ -313,7 +313,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
       ## swap between two randomly chosen chains
       rand.chains <- sample(x = 1:n.chains, 2)
 
-      alpha <- .swap.alpha(.chain.log.post(tmp.dag, tmp.scores, prior.choice, prior.lambda, prior.dag),
+      alpha <- .swapAlpha(.chainLogPost(tmp.dag, tmp.scores, prior.choice, prior.lambda, prior.dag),
         heating.para, rand.chains)
 
 
@@ -383,7 +383,7 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 ## Computed on the log scale to avoid overflow of exp(score difference).
 ## -------------------------------------------------------------------------
 
-.swap.alpha <- function(lpost, beta, chains) {
+.swapAlpha <- function(lpost, beta, chains) {
   log.alpha <- (beta[chains[1]] - beta[chains[2]]) * (lpost[chains[2]] - lpost[chains[1]])
   if (is.na(log.alpha)) {
     return(0)
@@ -392,8 +392,8 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 }
 
 ## unnormalised log posterior (log score + log structural prior) of the state of each chain
-.chain.log.post <- function(dags, scores, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
+.chainLogPost <- function(dags, scores, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
   scores + vapply(seq_along(scores), function(k) {
-    log.prior.dag(dags[, , k], prior.choice, prior.lambda, prior.dag)
+    logPriorDag(dags[, , k], prior.choice, prior.lambda, prior.dag)
   }, numeric(1))
 }

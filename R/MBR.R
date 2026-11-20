@@ -17,7 +17,7 @@
 MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
                 prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
   ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
-  if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
+  if (is.null(local)) local <- localScores(dag.tmp, score.cache, sc)
 
   rejection <- 1
   A <- 0
@@ -37,24 +37,24 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   resample <- function(target = NULL) {
     dag <- dag.G.0
     log.q <- 0
-    cand <- local.candidates(i, sc, score.cache, n.var, exclude = dag.descendants(dag.G.0, i))
+    cand <- localCandidates(i, sc, score.cache, n.var, exclude = dagDescendants(dag.G.0, i))
     if (nrow(cand$parents) == 0) {
       return(NULL)
     }
-    w <- local.log.weights(cand, i, heating, prior.choice, prior.lambda, prior.dag)
-    k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[i, ])
+    w <- localLogWeights(cand, i, heating, prior.choice, prior.lambda, prior.dag)
+    k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else rowMatch(cand$parents, target[i, ])
     if (is.na(k)) {
       return(NULL)
     }
     log.q <- log.q + w[k] - logSumExp(w)
     dag[i, ] <- cand$parents[k, ]
     for (c in children) {
-      cand <- local.candidates(c, sc, score.cache, n.var, include = i, exclude = dag.descendants(dag, c))
+      cand <- localCandidates(c, sc, score.cache, n.var, include = i, exclude = dagDescendants(dag, c))
       if (nrow(cand$parents) == 0) {
         return(NULL)
       }
-      w <- local.log.weights(cand, c, heating, prior.choice, prior.lambda, prior.dag)
-      k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else row.match(cand$parents, target[c, ])
+      w <- localLogWeights(cand, c, heating, prior.choice, prior.lambda, prior.dag)
+      k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else rowMatch(cand$parents, target[c, ])
       if (is.na(k)) {
         return(NULL)
       }
@@ -81,8 +81,8 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   local.proposed <- updateLocal(local, dag.tmp, dag.MBR, score.cache, sc)
   s.proposed <- sumLocal(local.proposed)
   log.A <- heating * ((s.proposed - s.current) +
-    log.prior.dag(dag.MBR, prior.choice, prior.lambda, prior.dag) -
-    log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
+    logPriorDag(dag.MBR, prior.choice, prior.lambda, prior.dag) -
+    logPriorDag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
     rev$log.q - fwd$log.q
   A <- if (is.na(log.A)) 0 else exp(min(0, log.A))
 

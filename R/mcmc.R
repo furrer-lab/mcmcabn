@@ -7,7 +7,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
   prior.choice = 2) {
   #################################################### Tests
 
-  checked <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+  checked <- .testsMcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
     prob.rev, prob.mbr, prior.choice, heating)
   max.parents <- checked$max.parents
   start.dag <- checked$start.dag
@@ -90,7 +90,7 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
     start.dag <- "random"
   }
   if (is.character(start.dag) && start.dag == "random") {
-    dag.tmp <- random.start.dag(n.var, max.parents, retain, ban)
+    dag.tmp <- randomStartDag(n.var, max.parents, retain, ban)
   }
 
   if (is.character(start.dag) && start.dag == "hc"){
@@ -141,13 +141,13 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
 
   ## scoring init: every parent set of the start DAG must be in the cache
-  .check.start.support(dag.tmp, score.cache, sc, names(data.dists))
-  score.init <- score.dag(dag.tmp, score.cache, sc)
+  .checkStartSupport(dag.tmp, score.cache, sc, names(data.dists))
+  score.init <- scoreDag(dag.tmp, score.cache, sc)
 
   ## index of the cache for the moves (Improvements 5.a)
-  score.cache$index.mcmcabn <- .cache.index(sc, score.cache$children, n.var)
+  score.cache$index.mcmcabn <- .cacheIndex(sc, score.cache$children, n.var)
   ## local scores of the current DAG (Improvements 5.b)
-  local <- local.scores(dag.tmp, score.cache, sc)
+  local <- localScores(dag.tmp, score.cache, sc)
 
   ## heating scheme: heating > 1 gives the number of steps over which the temperature
   ## 1/beta decreases linearly from 'heating' to one; beta is then kept at one.

@@ -47,10 +47,10 @@ idx4 <- function(d) {
 }
 sc4 <- cbind(cache4$node.defn, cache4$mlik)
 draws <- function(v, dag, include = NULL) {
-  cand <- ns$local.candidates(v, sc4, cache4, p4, include = include,
-                              exclude = ns$dag.descendants(dag, v))
+  cand <- ns$localCandidates(v, sc4, cache4, p4, include = include,
+                              exclude = ns$dagDescendants(dag, v))
   if (nrow(cand$parents) == 0) return(list(parents = cand$parents, logq = numeric(0)))  # no admissible set
-  w <- ns$local.log.weights(cand, v, 1, 1)
+  w <- ns$localLogWeights(cand, v, 1, 1)
   list(parents = cand$parents, logq = w - ns$logSumExp(w))
 }
 add.transition <- function(K, a, b, log.q.fwd, log.q.rev) {
@@ -64,15 +64,15 @@ add.transition <- function(K, a, b, log.q.fwd, log.q.rev) {
 reverse.type <- c(removal = "addition", addition = "removal", reversal = "reversal")
 K.mc3 <- matrix(0, M4, M4)
 for (a in 1:M4) {
-  types <- ns$mc3.move.types(dags4[[a]], p4, 3)
+  types <- ns$mc3MoveTypes(dags4[[a]], p4, 3)
   for (t in types) {
-    nbs <- ns$mc3.neighbours(dags4[[a]], t, R4, B4, 3)
+    nbs <- ns$mc3Neighbours(dags4[[a]], t, R4, B4, 3)
     if (!length(nbs)) { K.mc3[a, a] <- K.mc3[a, a] + 1 / length(types); next }
     for (g in nbs)
       K.mc3 <- add.transition(K.mc3, a, idx4(g),
         log.q.fwd = -log(length(types)) - log(length(nbs)),
-        log.q.rev = -log(length(ns$mc3.move.types(g, p4, 3))) -
-                    log(length(ns$mc3.neighbours(g, reverse.type[[t]], R4, B4, 3))))
+        log.q.rev = -log(length(ns$mc3MoveTypes(g, p4, 3))) -
+                    log(length(ns$mc3Neighbours(g, reverse.type[[t]], R4, B4, 3))))
   }
 }
 
@@ -97,8 +97,8 @@ for (a in 1:M4) {
         K.rev <- add.transition(K.rev, a, idx4(G.new),
           log.q.fwd = -log(nrow(E)) + d.i$logq[m] + d.j$logq[k],
           log.q.rev = -log(nrow(ns$revArcs(G.new, R4, B4))) +
-                      r.j$logq[ns$row.match(r.j$parents, G[j, ])] +
-                      r.i$logq[ns$row.match(r.i$parents, G[i, ])])
+                      r.j$logq[ns$rowMatch(r.j$parents, G[j, ])] +
+                      r.i$logq[ns$rowMatch(r.i$parents, G[i, ])])
       }
     }
   }
@@ -116,7 +116,7 @@ logq.of <- function(i, G0, sigma, target) {
   dag <- G0; lq <- 0
   for (v in c(i, sigma)) {
     d <- draws(v, dag, include = if (v == i) NULL else i)
-    lq <- lq + d$logq[ns$row.match(d$parents, target[v, ])]
+    lq <- lq + d$logq[ns$rowMatch(d$parents, target[v, ])]
     dag[v, ] <- target[v, ]
   }
   lq
@@ -179,7 +179,7 @@ cc <- list(children = chl[keep], node.defn = nd[keep, ], mlik = cache$mlik[keep]
            dag.retained = ret, dag.banned = ban)
 ls2 <- dag.logscores(codes, cc, p); ok <- !is.na(ls2); codes2 <- codes[ok]
 log.prior <- function(pc, lam = NULL, pd = NULL)
-  sapply(codes2, function(cd) ns$log.prior.dag(code.to.dag(cd, p), pc, lam, pd))
+  sapply(codes2, function(cd) ns$logPriorDag(code.to.dag(cd, p), pc, lam, pd))
 pd <- matrix(0.5, p, p, dimnames = list(vars, vars)); pd["D", "C"] <- 0; pd["E", "B"] <- 1
 post <- list(KS = normalise(ls2[ok] + log.prior(2)), user = normalise(ls2[ok] + log.prior(3, 1, pd)))
 cat("\n2. Exact posterior, retained A -> B, banned C -> A, E -> D, B -> D:", length(codes2),

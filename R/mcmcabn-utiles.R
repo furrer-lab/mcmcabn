@@ -2,7 +2,7 @@
 ## Internal function to test input of mcmcabn()
 ## -------------------------------------------------------------------------
 
-.tests.mcmcabn <- function(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+.testsMcmcabn <- function(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
   prob.rev, prob.mbr, prior.choice, heating, coupled = FALSE) {
   # start tests
   if (is.null(score.cache)) {
@@ -48,7 +48,7 @@
       paste(cache.names, collapse = ", "), ".")
   }
 
-  max.parents <- .max.parents.check(max.parents, score.cache, data.dists)
+  max.parents <- .maxParentsCheck(max.parents, score.cache, data.dists)
 
   if (is.matrix(start.dag) && any(dim(start.dag) != length(data.dists))) {
     stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
@@ -59,9 +59,9 @@
   }
 
   ## rows and columns in the order of data.dists
-  if (is.matrix(start.dag)) start.dag <- .match.names(start.dag, names(data.dists), "start.dag")
+  if (is.matrix(start.dag)) start.dag <- .matchNames(start.dag, names(data.dists), "start.dag")
 
-  if (is.matrix(start.dag) && !is.acyclic(start.dag)) {
+  if (is.matrix(start.dag) && !isAcyclic(start.dag)) {
     stop("start.dag should be a DAG, i.e. acyclic.")
   }
 
@@ -81,7 +81,7 @@
     if (anyNA(prior.dag) || any(prior.dag < 0 | prior.dag > 1)) {
       stop("prior.dag entries should range from zero to one (0.5 is non-informative).")
     }
-    prior.dag <- .match.names(prior.dag, names(data.dists), "prior.dag")
+    prior.dag <- .matchNames(prior.dag, names(data.dists), "prior.dag")
   }
 
   if (prior.choice == 3 && is.null(prior.dag)) {
@@ -119,7 +119,7 @@
 ## names are used for both.
 ## -------------------------------------------------------------------------
 
-.match.names <- function(m, vars, what) {
+.matchNames <- function(m, vars, what) {
   rn <- rownames(m)
   cn <- colnames(m)
   if (is.null(rn) && is.null(cn)) {
@@ -146,7 +146,7 @@
 ## proposes parent sets that are not in the cache.
 ## -------------------------------------------------------------------------
 
-.max.parents.check <- function(max.parents, score.cache, data.dists) {
+.maxParentsCheck <- function(max.parents, score.cache, data.dists) {
   n.var <- length(data.dists)
   vars <- names(data.dists)
 
@@ -200,7 +200,7 @@
 }
 
 ## a single max.parents is used for all nodes (as in abn::buildScoreCache())
-node.vector <- function(x, n.var) {
+nodeVector <- function(x, n.var) {
   if (length(x) == 1) rep(x, n.var) else x
 }
 
@@ -331,12 +331,12 @@ formulaMcmcabn <- function(f, name) {
 
 ## sum of the local scores of the parent sets of 'dag'; a parent set that is not in the
 ## cache is an error (min() over no match used to give +Inf, an absorbing state)
-score.dag <- function(dag, bsc.score, sc){
-  return(sumLocal(local.scores(dag, bsc.score, sc)))
+scoreDag <- function(dag, bsc.score, sc){
+  return(sumLocal(localScores(dag, bsc.score, sc)))
 }
 
 ## local score of node a with parent indicator vector 'parents'
-local.score.of <- function(a, parents, bsc.score, sc) {
+localScoreOf <- function(a, parents, bsc.score, sc) {
   n.var <- length(parents)
   idx <- bsc.score$index.mcmcabn
   if (!is.null(idx)) {
@@ -348,7 +348,7 @@ local.score.of <- function(a, parents, bsc.score, sc) {
     k <- if (length(rows) == 0) {
       NA_integer_
     } else {
-      row.match(unname(sc[rows, 1:n.var, drop = FALSE]), unname(parents))
+      rowMatch(unname(sc[rows, 1:n.var, drop = FALSE]), unname(parents))
     }
     row <- rows[k]
   }
@@ -360,11 +360,11 @@ local.score.of <- function(a, parents, bsc.score, sc) {
 }
 
 ## local scores of all nodes of 'dag'
-local.scores <- function(dag, bsc.score, sc) {
-  vapply(seq_len(nrow(dag)), function(a) local.score.of(a, dag[a, ], bsc.score, sc), numeric(1))
+localScores <- function(dag, bsc.score, sc) {
+  vapply(seq_len(nrow(dag)), function(a) localScoreOf(a, dag[a, ], bsc.score, sc), numeric(1))
 }
 
-## DAG score from the local scores; summed node by node exactly as score.dag() always did,
+## DAG score from the local scores; summed node by node exactly as scoreDag() always did,
 ## so that the result is bit-identical to a full rescoring
 sumLocal <- function(local) {
   score <- 0
@@ -375,7 +375,7 @@ sumLocal <- function(local) {
 ## local scores of 'dag.new' from those of 'dag.old': only nodes whose parent set changed
 ## are looked up (Improvements 5.b)
 updateLocal <- function(local, dag.old, dag.new, bsc.score, sc) {
-  for (a in which(rowSums(dag.old != dag.new) > 0)) local[a] <- local.score.of(a, dag.new[a, ], bsc.score, sc)
+  for (a in which(rowSums(dag.old != dag.new) > 0)) local[a] <- localScoreOf(a, dag.new[a, ], bsc.score, sc)
   return(local)
 }
 
@@ -383,7 +383,7 @@ updateLocal <- function(local, dag.old, dag.new, bsc.score, sc) {
 ## score.cache$index.mcmcabn: per node the rows of the cache and the keys of their parent
 ## sets (key = sum of 2^(j - 1) over the parents j; exact for up to 52 nodes, otherwise
 ## no index and the cache is searched as before)
-.cache.index <- function(sc, children, n.var) {
+.cacheIndex <- function(sc, children, n.var) {
   if (n.var > 52) {
     return(NULL)
   }
@@ -403,15 +403,15 @@ updateLocal <- function(local, dag.old, dag.new, bsc.score, sc) {
 ## With retained arcs, the node order is a random topological order of the retained
 ## arcs, so that adding them keeps the graph acyclic. Without retained arcs and with a
 ## scalar max.parents, the random draws are the same as in versions <= 0.7.
-random.start.dag <- function(n.var, max.parents, retain, ban) {
-  max.parents <- node.vector(max.parents, n.var)
+randomStartDag <- function(n.var, max.parents, retain, ban) {
+  max.parents <- nodeVector(max.parents, n.var)
   dag <- matrix(data = 0, nrow = n.var, ncol = n.var)
   mp <- max(max.parents)
   vec.tmp <- c(rep(1, mp), rep(0, 2 * n.var - mp))
   for (lines in 1:(n.var - 1)) {
     dag[1 + lines, 1:lines] <- sample(vec.tmp)[1:lines]
   }
-  name.dag <- if (any(retain != 0)) random.topo.order(retain) else sample(1:n.var)
+  name.dag <- if (any(retain != 0)) randomTopoOrder(retain) else sample(1:n.var)
   colnames(dag) <- rownames(dag) <- name.dag
   dag <- dag[order(name.dag), order(name.dag)]
   ## constraints of the cache
@@ -422,14 +422,14 @@ random.start.dag <- function(n.var, max.parents, retain, ban) {
   for (v in which(rowSums(dag) > max.parents)) {
     pa <- which(dag[v, ] == 1 & retain[v, ] == 0)
     n.drop <- sum(dag[v, ]) - max.parents[v]
-    if (n.drop > length(pa)) next  # too many retained parents: see .check.start.support()
+    if (n.drop > length(pa)) next  # too many retained parents: see .checkStartSupport()
     dag[v, pa[sample.int(length(pa), n.drop)]] <- 0
   }
   return(dag)
 }
 
 ## random topological order (parents first) of the graph given by 'amat' (amat[child, parent])
-random.topo.order <- function(amat) {
+randomTopoOrder <- function(amat) {
   left <- seq_len(nrow(amat))
   ord <- integer(0)
   while (length(left) > 0) {
@@ -444,11 +444,11 @@ random.topo.order <- function(amat) {
 
 ## stop if a parent set of the start DAG is not in the score cache (it would get the
 ## score min(numeric(0)) = Inf and the chain would never leave it)
-.check.start.support <- function(dag, score.cache, sc, node.names) {
+.checkStartSupport <- function(dag, score.cache, sc, node.names) {
   n.var <- nrow(dag)
   missing <- vapply(seq_len(n.var), function(a) {
     rows <- sc[score.cache$children == a, 1:n.var, drop = FALSE]
-    nrow(rows) == 0 || is.na(row.match(unname(rows), unname(dag[a, ])))
+    nrow(rows) == 0 || is.na(rowMatch(unname(rows), unname(dag[a, ])))
   }, logical(1))
   if (any(missing)) {
     stop("The parent set(s) of node(s) ", paste(node.names[missing], collapse = ", "),
@@ -465,7 +465,7 @@ random.topo.order <- function(amat) {
 ##   prior.choice 3: user prior, exp(-prior.lambda * sum |G - prior.dag|)
 ## -------------------------------------------------------------------------
 
-log.prior.dag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
+logPriorDag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
   switch(as.character(prior.choice),
     "1" = 0,
     "2" = -sum(lchoose(nrow(dag) - 1, rowSums(dag))),
@@ -478,14 +478,14 @@ log.prior.dag <- function(dag, prior.choice, prior.lambda = NULL, prior.dag = NU
 
 ## TRUE if the graph (nonzero entries, diagonal ignored) has no directed cycle;
 ## topoSortMAT(index = TRUE) returns -1 for cyclic graphs, with or without dimnames
-is.acyclic <- function(dag) {
+isAcyclic <- function(dag) {
   m <- unname(1 * (dag != 0))
   diag(m) <- 0
   topoSortMAT(m, index = TRUE)[1] != -1
 }
 
 ## all descendants of node v (adjacency convention dag[child, parent] == 1)
-dag.descendants <- function(dag, v) {
+dagDescendants <- function(dag, v) {
   desc <- integer(0)
   front <- v
   while (length(front) > 0) {
@@ -499,7 +499,7 @@ dag.descendants <- function(dag, v) {
 
 ## parent sets of node v in the score cache that contain all nodes in 'include'
 ## and none of the nodes in 'exclude'; returns the parent matrix and the scores
-local.candidates <- function(v, sc, score.cache, n.var, include = NULL, exclude = NULL) {
+localCandidates <- function(v, sc, score.cache, n.var, include = NULL, exclude = NULL) {
   idx <- score.cache$index.mcmcabn
   rows <- sc[if (is.null(idx)) score.cache$children == v else idx$rows[[v]], , drop = FALSE]
   pa <- rows[, 1:n.var, drop = FALSE]
@@ -510,7 +510,7 @@ local.candidates <- function(v, sc, score.cache, n.var, include = NULL, exclude 
 }
 
 ## log weights (tempered local score + local log prior) of candidate parent sets of node v
-local.log.weights <- function(cand, v, heating, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
+localLogWeights <- function(cand, v, heating, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
   pa <- cand$parents
   lp <- switch(as.character(prior.choice),
     "1" = 0,
@@ -531,7 +531,7 @@ logSumExp <- function(x) {
 }
 
 ## index of the row of 'mat' equal to 'vec' (NA if none)
-row.match <- function(mat, vec) {
+rowMatch <- function(mat, vec) {
   k <- which(rowSums(mat != matrix(vec, nrow(mat), ncol(mat), byrow = TRUE)) == 0)
   if (length(k) == 0) NA_integer_ else k[1]
 }

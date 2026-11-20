@@ -15,7 +15,7 @@
 REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, verbose, heating,
                 prior.choice = 1, prior.lambda = NULL, prior.dag = NULL, local = NULL) {
   ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
-  if (is.null(local)) local <- local.scores(dag.tmp, score.cache, sc)
+  if (is.null(local)) local <- localScores(dag.tmp, score.cache, sc)
 
   rejection <- 1
   A <- 0
@@ -33,23 +33,23 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     dag.M.dot[c(i, j), ] <- 0
 
     ## new parent set of i: must contain j, no descendant of i in M.dot
-    cand.i <- local.candidates(i, sc, score.cache, n.var, include = j,
-      exclude = dag.descendants(dag.M.dot, i))
+    cand.i <- localCandidates(i, sc, score.cache, n.var, include = j,
+      exclude = dagDescendants(dag.M.dot, i))
     if (nrow(cand.i$parents) == 0) {
       return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
     }
-    w.i <- local.log.weights(cand.i, i, heating, prior.choice, prior.lambda, prior.dag)
+    w.i <- localLogWeights(cand.i, i, heating, prior.choice, prior.lambda, prior.dag)
     k.i <- sample.int(length(w.i), 1, prob = exp(w.i - max(w.i)))
 
     dag.M.cross <- dag.M.dot
     dag.M.cross[i, ] <- cand.i$parents[k.i, ]
 
     ## new parent set of j: no descendant of j in M.cross
-    cand.j <- local.candidates(j, sc, score.cache, n.var, exclude = dag.descendants(dag.M.cross, j))
+    cand.j <- localCandidates(j, sc, score.cache, n.var, exclude = dagDescendants(dag.M.cross, j))
     if (nrow(cand.j$parents) == 0) {
       return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
     }
-    w.j <- local.log.weights(cand.j, j, heating, prior.choice, prior.lambda, prior.dag)
+    w.j <- localLogWeights(cand.j, j, heating, prior.choice, prior.lambda, prior.dag)
     k.j <- sample.int(length(w.j), 1, prob = exp(w.j - max(w.j)))
 
     dag.M.tilde <- dag.M.cross
@@ -60,24 +60,24 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
     ## log q(G~ -> G): reverse j -> i, re-draw old parents of j (must contain i), then of i
     n.edges.tilde <- nrow(revArcs(dag.M.tilde, retain, ban))
-    rcand.j <- local.candidates(j, sc, score.cache, n.var, include = i,
-      exclude = dag.descendants(dag.M.dot, j))
-    rw.j <- local.log.weights(rcand.j, j, heating, prior.choice, prior.lambda, prior.dag)
+    rcand.j <- localCandidates(j, sc, score.cache, n.var, include = i,
+      exclude = dagDescendants(dag.M.dot, j))
+    rw.j <- localLogWeights(rcand.j, j, heating, prior.choice, prior.lambda, prior.dag)
     dag.back <- dag.M.dot
     dag.back[j, ] <- dag.tmp[j, ]
-    rcand.i <- local.candidates(i, sc, score.cache, n.var, exclude = dag.descendants(dag.back, i))
-    rw.i <- local.log.weights(rcand.i, i, heating, prior.choice, prior.lambda, prior.dag)
+    rcand.i <- localCandidates(i, sc, score.cache, n.var, exclude = dagDescendants(dag.back, i))
+    rw.i <- localLogWeights(rcand.i, i, heating, prior.choice, prior.lambda, prior.dag)
     log.q.rev <- -log(n.edges.tilde) +
-      (rw.j[row.match(rcand.j$parents, dag.tmp[j, ])] - logSumExp(rw.j)) +
-      (rw.i[row.match(rcand.i$parents, dag.tmp[i, ])] - logSumExp(rw.i))
+      (rw.j[rowMatch(rcand.j$parents, dag.tmp[j, ])] - logSumExp(rw.j)) +
+      (rw.i[rowMatch(rcand.i$parents, dag.tmp[i, ])] - logSumExp(rw.i))
 
     ## Metropolis-Hastings acceptance for the target (p(D|G) p(G))^heating
     s.current <- sumLocal(local)
     local.proposed <- updateLocal(local, dag.tmp, dag.M.tilde, score.cache, sc)
     s.proposed <- sumLocal(local.proposed)
     log.A <- heating * ((s.proposed - s.current) +
-      log.prior.dag(dag.M.tilde, prior.choice, prior.lambda, prior.dag) -
-      log.prior.dag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
+      logPriorDag(dag.M.tilde, prior.choice, prior.lambda, prior.dag) -
+      logPriorDag(dag.tmp, prior.choice, prior.lambda, prior.dag)) +
       log.q.rev - log.q.fwd
     A <- if (is.na(log.A)) 0 else exp(min(0, log.A))
 

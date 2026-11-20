@@ -627,9 +627,9 @@ sc4 <- cbind(cache4$node.defn, cache4$mlik)   # cache in the format used by the 
 ## all parent sets of 'v' that contain 'include' and no descendant of v in 'dag',
 ## with their (log) proposal probabilities
 draws <- function(v, dag, include = NULL) {
-  cand <- ns$local.candidates(v, sc4, cache4, p4, include = include,
-                              exclude = ns$dag.descendants(dag, v))
-  w <- ns$local.log.weights(cand, v, 1, 1)
+  cand <- ns$localCandidates(v, sc4, cache4, p4, include = include,
+                              exclude = ns$dagDescendants(dag, v))
+  w <- ns$localLogWeights(cand, v, 1, 1)
   list(parents = cand$parents, logq = w - ns$logSumExp(w))
 }
 add.transition <- function(K, a, b, log.q.fwd, log.q.rev) {
@@ -645,15 +645,15 @@ add.transition <- function(K, a, b, log.q.fwd, log.q.rev) {
 reverse.type <- c(removal = "addition", addition = "removal", reversal = "reversal")
 K.mc3 <- matrix(0, M4, M4)
 for (a in 1:M4) {
-  types <- ns$mc3.move.types(dags4[[a]], p4, 3)
+  types <- ns$mc3MoveTypes(dags4[[a]], p4, 3)
   for (t in types) {
-    nbs <- ns$mc3.neighbours(dags4[[a]], t, Z, Z, 3)
+    nbs <- ns$mc3Neighbours(dags4[[a]], t, Z, Z, 3)
     if (!length(nbs)) { K.mc3[a, a] <- K.mc3[a, a] + 1 / length(types); next }
     for (g in nbs)
       K.mc3 <- add.transition(K.mc3, a, idx4(g),
         log.q.fwd = -log(length(types)) - log(length(nbs)),
-        log.q.rev = -log(length(ns$mc3.move.types(g, p4, 3))) -
-                    log(length(ns$mc3.neighbours(g, reverse.type[[t]], Z, Z, 3))))
+        log.q.rev = -log(length(ns$mc3MoveTypes(g, p4, 3))) -
+                    log(length(ns$mc3Neighbours(g, reverse.type[[t]], Z, Z, 3))))
   }
 }
 ```
@@ -681,8 +681,8 @@ for (a in 1:M4) {
         K.rev <- add.transition(K.rev, a, idx4(G.new),
           log.q.fwd = -log(nrow(E)) + d.i$logq[m] + d.j$logq[k],
           log.q.rev = -log(nrow(ns$revArcs(G.new, Z, Z))) +
-                      r.j$logq[ns$row.match(r.j$parents, G[j, ])] +
-                      r.i$logq[ns$row.match(r.i$parents, G[i, ])])
+                      r.j$logq[ns$rowMatch(r.j$parents, G[j, ])] +
+                      r.i$logq[ns$rowMatch(r.i$parents, G[i, ])])
       }
     }
   }
@@ -702,7 +702,7 @@ logq.of <- function(i, G0, sigma, target) {   # log q of drawing the parent sets
   dag <- G0; lq <- 0
   for (v in c(i, sigma)) {
     d <- draws(v, dag, include = if (v == i) NULL else i)
-    lq <- lq + d$logq[ns$row.match(d$parents, target[v, ])]
+    lq <- lq + d$logq[ns$rowMatch(d$parents, target[v, ])]
     dag[v, ] <- target[v, ]
   }
   lq
@@ -790,7 +790,7 @@ asia.run <- function(rev, mbr)
 asia <- list("MC3 only" = asia.run(0, 0), "REV only" = asia.run(1, 0),
              "MBR only" = asia.run(0, 1), "default mixture" = asia.run(0.05, 0.05))
 opt <- mostProbable(score.cache = abnCache.2par.asia, prior.choice = 2)$dag   # optimal DAG
-best <- mcmcabn:::score.dag(unname(opt), abnCache.2par.asia,
+best <- mcmcabn:::scoreDag(unname(opt), abnCache.2par.asia,
                             cbind(abnCache.2par.asia$node.defn, abnCache.2par.asia$mlik))
 ggplot(data.frame(iteration = rep(0:2000, length(asia)),
                   score = unlist(lapply(asia, `[[`, "scores")),

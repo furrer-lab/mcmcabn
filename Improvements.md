@@ -11,7 +11,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
-| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn. |
+| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -294,4 +294,17 @@ reason. `strsplits` is an identical copy of abn's exported `strsplits()` (abn is
 `makedata/validation-constraints.R` and `vignettes/src/mcmcabn-validation.Rmd`); local
 `strsplits` deleted, abn's is used. **Checks.** All `ns$...` / `mcmcabn:::...` references in
 tests, `makedata/` and vignettes exist in the installed package; tests pass
+(`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2090 ]`).
+
+### 7.b Other internal functions in camelCase
+
+**Change.** The remaining 25 internal functions follow abn's camelCase: `scoreDag`,
+`localScores`, `localScoreOf`, `localCandidates`, `localLogWeights`, `logPriorDag`, `mc3Apply`,
+`mc3Moves`, `mc3MoveTypes`, `mc3Neighbours`, `dagDescendants`, `dagReach`, `isAcyclic`, `rowMatch`,
+`nodeVector`, `randomStartDag`, `randomTopoOrder`, and with leading dot `.testsMcmcabn`,
+`.cacheIndex`, `.chainLogPost`, `.checkStartSupport`, `.matchNames`, `.maxParentsCheck`,
+`.querySupport`, `.swapAlpha` (formerly `score.dag`, ..., `.swap.alpha`). Also in the tests,
+`makedata/validation-constraints.R` and `vignettes/src/mcmcabn-validation.Rmd`; none of the
+names was used for a variable, list component or argument. **Checks.** No undefined function
+(`codetools::checkUsagePackage()`), all `ns$...` / `mcmcabn:::...` references exist, tests pass
 (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2090 ]`).

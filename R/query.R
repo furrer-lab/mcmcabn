@@ -16,9 +16,9 @@ query <- function(mcmcabn = NULL, formula = NULL) {
       stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")
     }
     ## named matrix: rows and columns in the order of the variables
-    formula <- .match.names(formula, names(mcmcabn$data.dist), "the query matrix")
+    formula <- .matchNames(formula, names(mcmcabn$data.dist), "the query matrix")
 
-    return(.query.support(mcmcabn, present = formula == 1, absent = formula == -1))
+    return(.querySupport(mcmcabn, present = formula == 1, absent = formula == -1))
   }
 
   if (is.null(formula)) {
@@ -55,7 +55,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
       m.2 <- to.matrix(terms[excluded])
       if (!any(m.1 == 1) && !any(m.2 == 1)) stop(no.arc)
 
-      return(.query.support(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
+      return(.querySupport(mcmcabn, present = m.1 == 1, absent = m.2 == 1))
     } else {
       m <- formulaMcmcabn(f = formula, name = names(mcmcabn$data.dist))
       if (!any(m == 1)) stop(no.arc)
@@ -86,7 +86,7 @@ query <- function(mcmcabn = NULL, formula = NULL) {
 ## none of the 'absent' arcs (logical n.var x n.var masks)
 ## -------------------------------------------------------------------------
 
-.query.support <- function(mcmcabn, present, absent = NULL) {
+.querySupport <- function(mcmcabn, present, absent = NULL) {
   dags <- mcmcabn$dags
   n <- dim(dags)[3]
   ok <- rep(TRUE, n)

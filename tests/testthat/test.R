@@ -374,7 +374,7 @@ test_that("mcmcabn", {
     out <- mcmcabn(score.cache = bsc.ret, score = "bic", data.dists = dist, max.parents = 2,
       mcmc.scheme = c(2, 0, 0), seed = sd, start.dag = "random", prior.choice = 1)
     d <- out$dags[, , 1]
-    expect_true(mcmcabn:::is.acyclic(d))
+    expect_true(mcmcabn:::isAcyclic(d))
     expect_true(all(d[ret == 1] == 1) && all(d[ban == 1] == 0) && all(rowSums(d) <= 2))
     expect_true(all(is.finite(out$scores)))
   }
@@ -737,16 +737,16 @@ test_that("swap acceptance includes the structural prior", {
   pd <- matrix(0.5, 3, 3)
   pd[2, 1] <- pd[3, 1] <- 0.9
   for (pc in 1:3) {
-    lp <- sapply(1:2, function(k) mcmcabn:::log.prior.dag(dags[, , k], pc, 2, pd))
-    lpost <- mcmcabn:::.chain.log.post(dags, scores, pc, 2, pd)
+    lp <- sapply(1:2, function(k) mcmcabn:::logPriorDag(dags[, , k], pc, 2, pd))
+    lpost <- mcmcabn:::.chainLogPost(dags, scores, pc, 2, pd)
     expect_equal(lpost, scores + lp)
-    expect_equal(mcmcabn:::.swap.alpha(lpost, beta, c(1, 2)), min(1, exp((beta[1] - beta[2]) * (lp[2] - lp[1]))))
-    expect_equal(mcmcabn:::.swap.alpha(lpost, beta, c(2, 1)), min(1, exp((beta[2] - beta[1]) * (lp[1] - lp[2]))))
+    expect_equal(mcmcabn:::.swapAlpha(lpost, beta, c(1, 2)), min(1, exp((beta[1] - beta[2]) * (lp[2] - lp[1]))))
+    expect_equal(mcmcabn:::.swapAlpha(lpost, beta, c(2, 1)), min(1, exp((beta[2] - beta[1]) * (lp[1] - lp[2]))))
   }
   ## user prior favouring g2: moving g2 into the cold chain is always accepted, the reverse is not
-  lpost <- mcmcabn:::.chain.log.post(dags, scores, 3, 2, pd)
-  expect_equal(mcmcabn:::.swap.alpha(lpost, beta, c(1, 2)), 1)
-  expect_lt(mcmcabn:::.swap.alpha(lpost[2:1], beta, c(1, 2)), 1)
+  lpost <- mcmcabn:::.chainLogPost(dags, scores, 3, 2, pd)
+  expect_equal(mcmcabn:::.swapAlpha(lpost, beta, c(1, 2)), 1)
+  expect_lt(mcmcabn:::.swapAlpha(lpost[2:1], beta, c(1, 2)), 1)
 })
 
 test_that("scalar max.parents in internal helpers", {
@@ -754,13 +754,13 @@ test_that("scalar max.parents in internal helpers", {
   d[2, 1] <- d[3, 1] <- 1
   Z <- matrix(0, 4, 4)
   for (mv in c("addition", "removal", "reversal")) {
-    expect_identical(mcmcabn:::mc3.neighbours(d, mv, Z, Z, 2), mcmcabn:::mc3.neighbours(d, mv, Z, Z, rep(2, 4)))
+    expect_identical(mcmcabn:::mc3Neighbours(d, mv, Z, Z, 2), mcmcabn:::mc3Neighbours(d, mv, Z, Z, rep(2, 4)))
   }
-  expect_identical(mcmcabn:::mc3.move.types(d, 4, 2), mcmcabn:::mc3.move.types(d, 4, rep(2, 4)))
+  expect_identical(mcmcabn:::mc3MoveTypes(d, 4, 2), mcmcabn:::mc3MoveTypes(d, 4, rep(2, 4)))
   set.seed(1)
-  r1 <- mcmcabn:::random.start.dag(4, 2, Z, Z)
+  r1 <- mcmcabn:::randomStartDag(4, 2, Z, Z)
   set.seed(1)
-  r2 <- mcmcabn:::random.start.dag(4, rep(2, 4), Z, Z)
+  r2 <- mcmcabn:::randomStartDag(4, rep(2, 4), Z, Z)
   expect_identical(r1, r2)
 })
 
@@ -768,28 +768,28 @@ test_that("indexed score cache gives the same lookups", {
   C <- mcmcabn::abnCache.4par.asia
   sc <- cbind(C$node.defn, C$mlik)
   Ci <- C
-  Ci$index.mcmcabn <- mcmcabn:::.cache.index(sc, C$children, 8)
+  Ci$index.mcmcabn <- mcmcabn:::.cacheIndex(sc, C$children, 8)
   set.seed(1)
   for (r in 1:20) {
-    d <- mcmcabn:::random.start.dag(8, 4, matrix(0, 8, 8), matrix(0, 8, 8))
-    expect_identical(mcmcabn:::score.dag(d, Ci, sc), mcmcabn:::score.dag(d, C, sc))
+    d <- mcmcabn:::randomStartDag(8, 4, matrix(0, 8, 8), matrix(0, 8, 8))
+    expect_identical(mcmcabn:::scoreDag(d, Ci, sc), mcmcabn:::scoreDag(d, C, sc))
     v <- sample(8, 1)
     inc <- setdiff(sample(8, 1), v)
     exc <- setdiff(sample(8, 2), c(v, inc))
-    expect_identical(mcmcabn:::local.candidates(v, sc, Ci, 8, include = inc, exclude = exc),
-      mcmcabn:::local.candidates(v, sc, C, 8, include = inc, exclude = exc))
+    expect_identical(mcmcabn:::localCandidates(v, sc, Ci, 8, include = inc, exclude = exc),
+      mcmcabn:::localCandidates(v, sc, C, 8, include = inc, exclude = exc))
   }
 })
 
 test_that("local scores kept by the moves equal a full rescoring", {
   C <- mcmcabn::abnCache.4par.asia
   sc <- cbind(C$node.defn, C$mlik)
-  C$index.mcmcabn <- mcmcabn:::.cache.index(sc, C$children, 8)
+  C$index.mcmcabn <- mcmcabn:::.cacheIndex(sc, C$children, 8)
   Z <- matrix(0, 8, 8)
   set.seed(2)
-  dag <- mcmcabn:::random.start.dag(8, 4, Z, Z)
-  local <- mcmcabn:::local.scores(dag, C, sc)
-  score <- mcmcabn:::score.dag(dag, C, sc)
+  dag <- mcmcabn:::randomStartDag(8, 4, Z, Z)
+  local <- mcmcabn:::localScores(dag, C, sc)
+  score <- mcmcabn:::scoreDag(dag, C, sc)
   for (s in 1:60) {
     mv <- c("MC3", "REV", "MBR")[s %% 3 + 1]
     out <- switch(mv,
@@ -799,17 +799,17 @@ test_that("local scores kept by the moves equal a full rescoring", {
     dag <- out$dag.tmp
     local <- out$local
     score <- out$score
-    expect_identical(local, mcmcabn:::local.scores(dag, C, sc))
-    expect_identical(score, mcmcabn:::score.dag(dag, C, sc))
+    expect_identical(local, mcmcabn:::localScores(dag, C, sc))
+    expect_identical(score, mcmcabn:::scoreDag(dag, C, sc))
   }
 })
 
 test_that("MC3 move counting equals the reference neighbourhoods", {
-  ## all DAGs on 4 nodes; mc3.moves() + mc3.apply() must give exactly the neighbours of
-  ## mc3.neighbours(), in the same order
+  ## all DAGs on 4 nodes; mc3Moves() + mc3Apply() must give exactly the neighbours of
+  ## mc3Neighbours(), in the same order
   p <- 4
   off <- which(diag(p) == 0)
-  dags <- Filter(mcmcabn:::is.acyclic, lapply(0:(2^length(off) - 1), function(code) {
+  dags <- Filter(mcmcabn:::isAcyclic, lapply(0:(2^length(off) - 1), function(code) {
     d <- matrix(0, p, p)
     d[off] <- (code %/% 2^(seq_along(off) - 1)) %% 2
     d
@@ -826,9 +826,9 @@ test_that("MC3 move counting equals the reference neighbourhoods", {
     for (mv in c("addition", "removal", "reversal")) {
       for (cn in list(list(Z, Z, 3), list(R1, B1, c(1, 3, 2, 1)))) {
         if (any(d[cn[[1]] == 1] != 1) || any(d[cn[[2]] == 1] == 1)) next
-        V <- which(t(mcmcabn:::mc3.moves(d, mv, cn[[1]], cn[[2]], cn[[3]])), arr.ind = TRUE)
-        new <- lapply(seq_len(nrow(V)), function(k) mcmcabn:::mc3.apply(d, mv, a = V[k, 2], b = V[k, 1]))
-        expect_identical(new, mcmcabn:::mc3.neighbours(d, mv, cn[[1]], cn[[2]], cn[[3]]))
+        V <- which(t(mcmcabn:::mc3Moves(d, mv, cn[[1]], cn[[2]], cn[[3]])), arr.ind = TRUE)
+        new <- lapply(seq_len(nrow(V)), function(k) mcmcabn:::mc3Apply(d, mv, a = V[k, 2], b = V[k, 1]))
+        expect_identical(new, mcmcabn:::mc3Neighbours(d, mv, cn[[1]], cn[[2]], cn[[3]]))
       }
     }
   }
