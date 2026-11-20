@@ -10,8 +10,11 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.p
 
     #################################################### Tests
 
-    max.parents <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+    checked <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
         prob.rev, prob.mbr, prior.choice,heating)
+    max.parents <- checked$max.parents
+    start.dag <- checked$start.dag
+    prior.dag <- checked$prior.dag
 
     ## end of tests
 

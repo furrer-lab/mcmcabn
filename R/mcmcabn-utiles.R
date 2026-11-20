@@ -27,17 +27,6 @@
     if (prob.rev + prob.mbr > 1)
         stop("prob.rev + prob.mbr should not exceed one (the remainder is the MC3 probability).")
 
-    if (is.matrix(start.dag) && any(dim(start.dag) != length(data.dists)))
-        stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
-
-    if (is.matrix(start.dag) && is.null(colnames(start.dag))) {
-        stop("start.dag should be a named DAG.")
-    }
-
-    if (is.matrix(start.dag) && !is.acyclic(start.dag)) {
-        stop("start.dag should be a DAG, i.e. acyclic.")
-    }
-
     if (length(data.dists) != max(score.cache$children))
         stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
 
@@ -46,6 +35,20 @@
     }
 
     max.parents <- .max.parents.check(max.parents, score.cache, data.dists)
+
+    if (is.matrix(start.dag) && any(dim(start.dag) != length(data.dists)))
+        stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
+
+    if (is.matrix(start.dag) && is.null(colnames(start.dag)) && is.null(rownames(start.dag))) {
+        stop("start.dag should be a named DAG.")
+    }
+
+    ## rows and columns in the order of data.dists
+    if (is.matrix(start.dag)) start.dag <- .match.names(start.dag, names(data.dists), "start.dag")
+
+    if (is.matrix(start.dag) && !is.acyclic(start.dag)) {
+        stop("start.dag should be a DAG, i.e. acyclic.")
+    }
 
     if (is.matrix(start.dag) && any(rowSums(start.dag != 0) > max.parents)) {
       stop("start.dag should not have more parents than max.parents allows.")
@@ -61,6 +64,7 @@
             stop("prior.dag should be a squared numeric matrix with dimension equal to the number of variables.")
         if (anyNA(prior.dag) || any(prior.dag < 0 | prior.dag > 1))
             stop("prior.dag entries should range from zero to one (0.5 is non-informative).")
+        prior.dag <- .match.names(prior.dag, names(data.dists), "prior.dag")
     }
 
     if (prior.choice == 3 && is.null(prior.dag))
@@ -81,8 +85,30 @@
   if (!coupled && heating <= 0)
     stop("heating parameter should be a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps over which the temperature is decreased linearly to one.")
 
-  ## per-node maximal number of parents, used by the samplers
-  return(invisible(max.parents))
+  ## per-node maximal number of parents and the user matrices in the order of data.dists
+  return(invisible(list(max.parents = max.parents, start.dag = start.dag, prior.dag = prior.dag)))
+}
+
+##-------------------------------------------------------------------------
+## Internal: a user-supplied n.var x n.var matrix (start.dag, prior.dag, query matrix)
+## with row/column names is reordered to the order of 'vars' (names of data.dists);
+## the names must then be exactly these variables. Without names, the matrix is taken
+## as is (rows and columns in the order of 'vars'). Only row or column names: the same
+## names are used for both.
+##-------------------------------------------------------------------------
+
+.match.names <- function(m, vars, what) {
+    rn <- rownames(m)
+    cn <- colnames(m)
+    if (is.null(rn) && is.null(cn)) return(m)
+    if (is.null(rn)) rn <- cn
+    if (is.null(cn)) cn <- rn
+    ok <- function(x) length(x) == length(vars) && !anyDuplicated(x) && setequal(x, vars)
+    if (!ok(rn) || !ok(cn))
+        stop("The row and column names of ", what, " should be the names of the variables (data.dists).")
+    m <- m[match(vars, rn), match(vars, cn), drop = FALSE]
+    dimnames(m) <- list(vars, vars)
+    return(m)
 }
 
 ##-------------------------------------------------------------------------

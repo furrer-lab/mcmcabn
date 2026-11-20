@@ -11,8 +11,11 @@ CoupledHeatedmcmcabn <- function(score.cache = NULL, score = "mlik", data.dists 
 
     #################################################### Tests
 
-    max.parents <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+    checked <- .tests.mcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
         prob.rev, prob.mbr, prior.choice,heating, coupled = TRUE)
+    max.parents <- checked$max.parents
+    start.dag <- checked$start.dag
+    prior.dag <- checked$prior.dag
   if(n.chains<2){stop("Coupled heated MCMC runs should have two chains at minimum.")}
 
     ## end of tests

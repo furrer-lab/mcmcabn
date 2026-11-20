@@ -32,6 +32,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 26 | User prior checks (`R/mcmcabn-utiles.R`) | `prior.choice = 3` without `prior.dag` fails with "invalid argument to unary operator"; a non-square `prior.dag` with "non-conformable arrays"; a `data.frame` `prior.dag` is silently ignored (Koivisto prior used); entries outside [0, 1] and negative `prior.lambda` accepted. | Explicit checks with clear messages in `.tests.mcmcabn()`. |
 | 27 | Reported `alpha` / `heating` (`R/mcmc-heated.R`, `R/mcmc.R`) | `CoupledHeatedmcmcabn()` returns the *swap* acceptance probability as `alpha` while `rejection`/`method` refer to the cold chain's move ("rejected" with `alpha = 1`); `mcmcabn()` reports for the first returned DAG the temperature of step 1 instead of the last burn-in step. | `alpha` of the cold chain's move; `heating[1]` after burn-in. Samples unchanged. |
 | 28 | `query()` formula (`R/mcmcabn-utiles.R`, `R/query.R`) | Terms without `\|` are silently ignored (`~LungCancer\|Smoking + Asia` = `~LungCancer\|Smoking`); a formula without any arc returns 0 (`~LungCancer`, `~A\|A`) or 1 (`~ -Asia`). | Error for terms that are not `child\|parent` and for formulas without arcs. |
+| 29 | Names of user matrices (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | The names of a (required to be named) `start.dag`, of `prior.dag` and of a query matrix are ignored: the matrices are read by position, so a permuted named matrix puts arcs/beliefs on the wrong variables. | Named matrices are matched to `names(data.dists)` and reordered (new `.match.names()`); wrong names are an error; unnamed matrices positional as before. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -624,3 +625,27 @@ the offending terms; `query()` stops if the formula specifies no arc. Valid quer
 same results as before (checked on all formulas used in the help pages, vignettes and tests,
 and e.g. `~LungCancer|.` and `~ .|Smoking - Asia|.`). The help page states the rule. New
 tests. Test suite: 77/77 pass.
+
+## 29. Names of `start.dag`, `prior.dag` and query matrices ignored
+
+**Bug.** `start.dag` must be "a named square matrix" (help page; checked), but the names are
+never used: the samplers overwrite them with `1:n.var` and read the matrix by position. The
+same holds for the row/column names of `prior.dag` and of the adjacency matrix given to
+`query()`.
+
+**Why it is a bug.** A named matrix whose rows/columns are not in the order of `data.dists`
+is silently misread. Example (asia): a start DAG with the single arc `Smoking -> LungCancer`,
+rows and columns in reverse order, starts the chain from `XRay -> Bronchitis`; a permuted
+`prior.dag` puts the prior beliefs on other arcs (wrong target distribution); a permuted query
+matrix queries other arcs.
+
+**Fix.** New helper `.match.names()`: a matrix with row and/or column names must have exactly
+the variable names (any order) and is reordered to the order of `data.dists`; other names are
+an error. Matrices without names are used by position, as before (still an error for
+`start.dag`, which must be named). `.tests.mcmcabn()` returns the reordered `start.dag` and
+`prior.dag` (the `max.parents` and acyclicity checks are done on the reordered `start.dag`);
+`query()` reorders a named query matrix. All existing examples, vignettes and tests use matrices
+named in the order of `data.dists` and are unaffected. Checks: permuted named `start.dag` and
+`prior.dag` give identical runs (both samplers), as does an unnamed `prior.dag`; permuted query
+matrix gives the same value as the formula. Help pages updated; new tests (the start/prior tests
+fail on the old code). Test suite: 88/88 pass.

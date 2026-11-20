@@ -17,6 +17,8 @@ query <- function(mcmcabn = NULL, formula = NULL) {
             stop("The query matrix should be a square matrix with dimension equal to the number of variables.")
         if (!all(formula %in% c(-1, 0, 1)))
             stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")
+        ## named matrix: rows and columns in the order of the variables
+        formula <- .match.names(formula, names(mcmcabn$data.dist), "the query matrix")
 
         return(.query.support(mcmcabn, present = formula == 1, absent = formula == -1))
     }

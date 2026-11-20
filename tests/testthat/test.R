@@ -324,6 +324,17 @@ test_that("mcmcabn",{
                        max.parents = 2, mcmc.scheme = c(5,0,0), start.dag = st, prior.choice = 1),
                "acyclic")
 
+  ## named start.dag / prior.dag are matched by names, not by position
+  st[1, 3] <- 0
+  pd <- matrix(0.5, 5, 5, dimnames = list(names(dist), names(dist))); pd["C", "B"] <- 0; pd["E", "D"] <- 1
+  perm <- c(5, 3, 1, 4, 2)
+  run <- function(s, d) mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
+                                mcmc.scheme = c(10,1,0), seed = 5, start.dag = s, prior.dag = d)
+  expect_identical(run(st, pd)$dags, run(st[perm, perm], pd[perm, perm])$dags)
+  expect_identical(run(st, pd)$dags, run(st, unname(pd))$dags)
+  bad <- st; colnames(bad)[1] <- "a"
+  expect_error(run(bad, pd), "names of the variables")
+
   ## start DAG within the support of a cache with retained / banned arcs
   ret <- matrix(0, 5, 5, dimnames = list(names(dist), names(dist)))
   ret["B", "A"] <- ret["C", "B"] <- ret["D", "C"] <- 1
@@ -615,6 +626,11 @@ expect_true(is.matrix(query(mcmcabn = mcmc.out.gaussian.test)))
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[1,2],query(mcmcabn = mcmc.out.gaussian.test,formula = ~A|B))
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[2,3],query(mcmcabn = mcmc.out.gaussian.test,formula = ~B|C))
 expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6,1],query(mcmcabn = mcmc.out.gaussian.test,formula = ~G|A))
+
+## named query matrix is matched by names
+vv <- names(dist.gaussian.test); qm <- matrix(0, 7, 7, dimnames = list(vv, vv)); qm["A", "B"] <- 1
+expect_equal(query(mcmcabn = mcmc.out.gaussian.test, formula = qm[7:1, 7:1]),
+             query(mcmcabn = mcmc.out.gaussian.test, formula = ~A|B))
 
 ## malformed formulas are errors, not silently ignored terms
 expect_error(query(mcmcabn = mcmc.out.gaussian.test, formula = ~A), "child|parent", fixed = TRUE)
