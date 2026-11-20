@@ -9,9 +9,9 @@
 Sys.setenv("R_TESTS" = "")
 # library(testthat)
 # library(abn)
-data(asia, package = 'bnlearn')
-data(marks, package = 'bnlearn')
-data(gaussian.test, package = 'bnlearn')
+data(asia, package = "bnlearn")
+data(marks, package = "bnlearn")
+data(gaussian.test, package = "bnlearn")
 
 
 patchSimulateAbn <- function(data.dists, data.param, data.param.var = NULL) {
@@ -299,7 +299,8 @@ test_that("mcmcabn", {
 
   ## non-finite local scores in the cache are an error
   for (v in c(NA, NaN, -Inf, Inf)) {
-    bsc.nf <- bsc.compute.0; bsc.nf$mlik[3] <- v
+    bsc.nf <- bsc.compute.0
+    bsc.nf$mlik[3] <- v
     expect_error(mcmcabn(score.cache = bsc.nf, score = "mlik", data.dists = dist, max.parents = 2,
       mcmc.scheme = c(5, 0, 0), prior.choice = 1), "non-finite")
   }
@@ -307,7 +308,8 @@ test_that("mcmcabn", {
   ## a parent set missing from the cache is an error (it used to get score +Inf)
   bsc.inc <- bsc.compute.0
   drop <- which(bsc.inc$children == 2 & rowSums(bsc.inc$node.defn) == 1 & bsc.inc$node.defn[, 1] == 1)
-  bsc.inc$node.defn <- bsc.inc$node.defn[-drop, ]; bsc.inc$children <- bsc.inc$children[-drop]
+  bsc.inc$node.defn <- bsc.inc$node.defn[-drop, ]
+  bsc.inc$children <- bsc.inc$children[-drop]
   bsc.inc$mlik <- bsc.inc$mlik[-drop]
   expect_error(mcmcabn(score.cache = bsc.inc, score = "mlik", data.dists = dist, max.parents = 2,
     mcmc.scheme = c(200, 5, 0), seed = 1, prior.choice = 1, prob.rev = 0, prob.mbr = 0),
@@ -351,7 +353,9 @@ test_that("mcmcabn", {
 
   ## named start.dag / prior.dag are matched by names, not by position
   st[1, 3] <- 0
-  pd <- matrix(0.5, 5, 5, dimnames = list(names(dist), names(dist))); pd["C", "B"] <- 0; pd["E", "D"] <- 1
+  pd <- matrix(0.5, 5, 5, dimnames = list(names(dist), names(dist)))
+  pd["C", "B"] <- 0
+  pd["E", "D"] <- 1
   perm <- c(5, 3, 1, 4, 2)
   run <- function(s, d) {
     mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist, max.parents = 2,
@@ -359,13 +363,15 @@ test_that("mcmcabn", {
   }
   expect_identical(run(st, pd)$dags, run(st[perm, perm], pd[perm, perm])$dags)
   expect_identical(run(st, pd)$dags, run(st, unname(pd))$dags)
-  bad <- st; colnames(bad)[1] <- "a"
+  bad <- st
+  colnames(bad)[1] <- "a"
   expect_error(run(bad, pd), "names of the variables")
 
   ## start DAG within the support of a cache with retained / banned arcs
   ret <- matrix(0, 5, 5, dimnames = list(names(dist), names(dist)))
   ret["B", "A"] <- ret["C", "B"] <- ret["D", "C"] <- 1
-  ban <- 0 * ret; ban["A", "E"] <- 1
+  ban <- 0 * ret
+  ban["A", "E"] <- 1
   bsc.ret <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2,
     method = "mle", dag.retained = ret, dag.banned = ban)
   for (sd in 1:10) {
@@ -376,7 +382,8 @@ test_that("mcmcabn", {
     expect_true(all(d[ret == 1] == 1) && all(d[ban == 1] == 0) && all(rowSums(d) <= 2))
     expect_true(all(is.finite(out$scores)))
   }
-  st <- ret; st["A", "E"] <- 1
+  st <- ret
+  st["A", "E"] <- 1
   expect_error(mcmcabn(score.cache = bsc.ret, score = "bic", data.dists = dist, max.parents = 2,
     mcmc.scheme = c(2, 0, 0), start.dag = st, prior.choice = 1),
   "not in the score cache")
@@ -653,7 +660,9 @@ test_that("query", {
   expect_equal(query(mcmcabn = mcmc.out.gaussian.test)[6, 1], query(mcmcabn = mcmc.out.gaussian.test, formula = ~ G | A))
 
   ## named query matrix is matched by names
-  vv <- names(dist.gaussian.test); qm <- matrix(0, 7, 7, dimnames = list(vv, vv)); qm["A", "B"] <- 1
+  vv <- names(dist.gaussian.test)
+  qm <- matrix(0, 7, 7, dimnames = list(vv, vv))
+  qm["A", "B"] <- 1
   expect_equal(query(mcmcabn = mcmc.out.gaussian.test, formula = qm[7:1, 7:1]),
     query(mcmcabn = mcmc.out.gaussian.test, formula = ~ A | B))
 
@@ -736,11 +745,13 @@ test_that("swap acceptance includes the structural prior", {
   ## two DAGs with equal scores but different priors, inverse temperatures 1 and 0.5:
   ## the swap is accepted with min(1, exp((beta1 - beta2) * (lpost2 - lpost1)))
   g1 <- matrix(0, 3, 3)
-  g2 <- g1; g2[2, 1] <- g2[3, 1] <- 1
+  g2 <- g1
+  g2[2, 1] <- g2[3, 1] <- 1
   dags <- array(c(g1, g2), dim = c(3, 3, 2))
   scores <- c(-10, -10)
   beta <- c(1, 0.5)
-  pd <- matrix(0.5, 3, 3); pd[2, 1] <- pd[3, 1] <- 0.9
+  pd <- matrix(0.5, 3, 3)
+  pd[2, 1] <- pd[3, 1] <- 0.9
   for (pc in 1:3) {
     lp <- sapply(1:2, function(k) mcmcabn:::log.prior.dag(dags[, , k], pc, 2, pd))
     lpost <- mcmcabn:::.chain.log.post(dags, scores, pc, 2, pd)
@@ -755,26 +766,32 @@ test_that("swap acceptance includes the structural prior", {
 })
 
 test_that("scalar max.parents in internal helpers", {
-  d <- matrix(0, 4, 4); d[2, 1] <- d[3, 1] <- 1
+  d <- matrix(0, 4, 4)
+  d[2, 1] <- d[3, 1] <- 1
   Z <- matrix(0, 4, 4)
   for (mv in c("addition", "removal", "reversal")) {
     expect_identical(mcmcabn:::mc3.neighbours(d, mv, Z, Z, 2), mcmcabn:::mc3.neighbours(d, mv, Z, Z, rep(2, 4)))
   }
   expect_identical(mcmcabn:::mc3.move.types(d, 4, 2), mcmcabn:::mc3.move.types(d, 4, rep(2, 4)))
-  set.seed(1); r1 <- mcmcabn:::random.start.dag(4, 2, Z, Z)
-  set.seed(1); r2 <- mcmcabn:::random.start.dag(4, rep(2, 4), Z, Z)
+  set.seed(1)
+  r1 <- mcmcabn:::random.start.dag(4, 2, Z, Z)
+  set.seed(1)
+  r2 <- mcmcabn:::random.start.dag(4, rep(2, 4), Z, Z)
   expect_identical(r1, r2)
 })
 
 test_that("indexed score cache gives the same lookups", {
   C <- mcmcabn::abnCache.4par.asia
   sc <- cbind(C$node.defn, C$mlik)
-  Ci <- C; Ci$index.mcmcabn <- mcmcabn:::.cache.index(sc, C$children, 8)
+  Ci <- C
+  Ci$index.mcmcabn <- mcmcabn:::.cache.index(sc, C$children, 8)
   set.seed(1)
   for (r in 1:20) {
     d <- mcmcabn:::random.start.dag(8, 4, matrix(0, 8, 8), matrix(0, 8, 8))
     expect_identical(mcmcabn:::score.dag(d, Ci, sc), mcmcabn:::score.dag(d, C, sc))
-    v <- sample(8, 1); inc <- setdiff(sample(8, 1), v); exc <- setdiff(sample(8, 2), c(v, inc))
+    v <- sample(8, 1)
+    inc <- setdiff(sample(8, 1), v)
+    exc <- setdiff(sample(8, 2), c(v, inc))
     expect_identical(mcmcabn:::local.candidates(v, sc, Ci, 8, include = inc, exclude = exc),
       mcmcabn:::local.candidates(v, sc, C, 8, include = inc, exclude = exc))
   }
@@ -795,7 +812,9 @@ test_that("local scores kept by the moves equal a full rescoring", {
       MC3 = mcmcabn:::MC3(8, dag, Z, Z, rep(4, 8), sc, C, score, 2, NULL, NULL, FALSE, 0.5, local = local),
       REV = mcmcabn:::REV(8, dag, Z, Z, rep(4, 8), sc, C, score, FALSE, 0.5, 2, local = local),
       MBR = mcmcabn:::MBR(8, dag, Z, Z, rep(4, 8), sc, C, score, FALSE, 0.5, 2, local = local))
-    dag <- out$dag.tmp; local <- out$local; score <- out$score
+    dag <- out$dag.tmp
+    local <- out$local
+    score <- out$score
     expect_identical(local, mcmcabn:::local.scores(dag, C, sc))
     expect_identical(score, mcmcabn:::score.dag(dag, C, sc))
   }
@@ -804,14 +823,21 @@ test_that("local scores kept by the moves equal a full rescoring", {
 test_that("MC3 move counting equals the reference neighbourhoods", {
   ## all DAGs on 4 nodes; mc3.moves() + mc3.apply() must give exactly the neighbours of
   ## mc3.neighbours(), in the same order
-  p <- 4; off <- which(diag(p) == 0)
+  p <- 4
+  off <- which(diag(p) == 0)
   dags <- Filter(mcmcabn:::is.acyclic, lapply(0:(2^length(off) - 1), function(code) {
-    d <- matrix(0, p, p); d[off] <- (code %/% 2^(seq_along(off) - 1)) %% 2; d
+    d <- matrix(0, p, p)
+    d[off] <- (code %/% 2^(seq_along(off) - 1)) %% 2
+    d
   }))
   expect_equal(length(dags), 543)
   Z <- matrix(0, p, p)
-  R1 <- Z; R1[2, 1] <- 1
-  B1 <- Z; B1[1, 3] <- 1; B1[4, 2] <- 1; B1[3, 4] <- 1
+  R1 <- Z
+  R1[2, 1] <- 1
+  B1 <- Z
+  B1[1, 3] <- 1
+  B1[4, 2] <- 1
+  B1[3, 4] <- 1
   for (d in dags) {
     for (mv in c("addition", "removal", "reversal")) {
       for (cn in list(list(Z, Z, 3), list(R1, B1, c(1, 3, 2, 1)))) {
