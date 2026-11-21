@@ -118,10 +118,13 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
 }
 
 \value{An object of class \code{mcmcabn}, a list with the elements
-  \item{dags}{array of the sampled DAGs (adjacency matrices \code{dag[child, parent]}), the
-    start DAG followed by the returned DAGs.}
+  \item{dags}{array of the sampled DAGs (adjacency matrices \code{dag[child, parent]}): the
+    state at the end of the burn-in (the start DAG if there is no burn-in), followed by the
+    \code{mcmc.scheme[1]} returned DAGs.}
   \item{scores}{scores of the sampled DAGs, see \code{score}.}
-  \item{alpha}{acceptance probability of the last move before each returned DAG.}
+  \item{alpha}{acceptance probability of the last move before each returned DAG (\code{NA}
+    for the first element, which no move belongs to; also for \code{method} and
+    \code{rejection}).}
   \item{method}{type of the last move before each returned DAG: \code{"MC3"}, \code{"REV"}
     or \code{"MBR"}.}
   \item{rejection}{whether this move was rejected (1) or accepted (0).}

@@ -18,7 +18,8 @@ print.summary.mcmcabn <- function(x, ...) {
 
   print(x$quant, ...)
 
-  cat("\n\nGlobal acceptance rate: ", format( 1 - mean(x$object$rejection), ...), "\n", sep = "")
+  cat("\n\nGlobal acceptance rate: ", format(1 - mean(x$object$rejection, na.rm = TRUE), ...),
+    "\n", sep = "")
 
   print(x$AR, ...)
 

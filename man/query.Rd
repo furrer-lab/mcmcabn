@@ -31,8 +31,8 @@ Alternatively, the feature is given by a square matrix with one row and column p
 the query). A matrix with row and column names (the variable names, in any order) is matched
 by name; otherwise the order of the variables in the score cache is assumed.
 
-The estimate is the proportion of the returned DAGs (including the start DAG) that have the
-feature.
+The estimate is the proportion of the DAGs in \code{object$dags} (the state at the end of the
+burn-in followed by the returned DAGs) that have the feature.
 }
 
 \value{The estimated posterior probability of the feature, or, without \code{formula}, a

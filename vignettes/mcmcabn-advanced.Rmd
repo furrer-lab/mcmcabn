@@ -100,7 +100,7 @@ out1 <- mcmcabn(score.cache = abnCache.2par.asia,
 summary(out1)
 ```
 
-As one can see, the acceptance rate increases from `r round(mean(out$rejection == 0), 2)` to `r round(mean(out1$rejection == 0), 2)`. As the landscape of visited DAGs growth, the chance to find a better scoring structure improve. But this introduces a bias in the computed posterior distribution. 
+As one can see, the acceptance rate increases from `r round(mean(out$rejection == 0, na.rm = TRUE), 2)` to `r round(mean(out1$rejection == 0, na.rm = TRUE), 2)`. As the landscape of visited DAGs growth, the chance to find a better scoring structure improve. But this introduces a bias in the computed posterior distribution. 
 
 ## Heating-up scheme
 

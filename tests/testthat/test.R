@@ -904,6 +904,12 @@ test_that("reported alpha, rejection and heating", {
   expect_true(all(h$swap.acceptance >= 0 & h$swap.acceptance <= 1, na.rm = TRUE))
   h0 <- mcmcabnHeated(abnCache.2par.asia, "mlik", 2, c(20, 0, 0), seed = 3, heating = 0)
   expect_true(all(h0$swap.acceptance == 1, na.rm = TRUE))   # equal temperatures: always accepted
+  ## the first element (state after the burn-in) has no move
+  m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(3, 0, 10), prob.rev = 0, prob.mbr = 0)
+  expect_true(is.na(m$alpha[1]) && is.na(m$method[1]) && is.na(m$rejection[1]))
+  expect_false(anyNA(m$rejection[-1]))
+  expect_equal(sum(summary(m)$AR), 3)
+  expect_true(is.na(h$alpha[1]) && is.na(h$method[1]) && is.na(h$rejection[1]))
   ## heating schedule: the first returned DAG is the state after the burn-in
   expect_warning(m <- mcmcabn(abnCache.2par.asia, "mlik", 2, c(5, 0, 10), seed = 3,
     heating = 25), "5 of the 5 returned DAGs")

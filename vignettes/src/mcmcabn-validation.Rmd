@@ -460,9 +460,9 @@ A large part of this autocorrelation comes from rejected proposals: a rejected p
 the current DAG. If a proportion $a$ of the proposals were accepted and every accepted move led
 to an independent draw from $\pi$, the autocorrelation at lag $k$ would be $(1-a)^k$ and
 $\tau = 1 + 2\sum_{k \ge 1}(1-a)^k = (2-a)/a$. With the acceptance rate
-$a = `r round(1 - mean(out$rejection), 2)`$ of the run this gives
-$\tau \approx `r round((2 - (1 - mean(out$rejection))) / (1 - mean(out$rejection)), 1)`$ and
-$\sqrt{\tau} \approx `r round(sqrt((2 - (1 - mean(out$rejection))) / (1 - mean(out$rejection))), 1)`$;
+$a = `r round(1 - mean(out$rejection, na.rm = TRUE), 2)`$ of the run this gives
+$\tau \approx `r round((2 - (1 - mean(out$rejection, na.rm = TRUE))) / (1 - mean(out$rejection, na.rm = TRUE)), 1)`$ and
+$\sqrt{\tau} \approx `r round(sqrt((2 - (1 - mean(out$rejection, na.rm = TRUE))) / (1 - mean(out$rejection, na.rm = TRUE))), 1)`$;
 since accepted moves change only part of the DAG, the actual autocorrelation is larger.
 
 Why not thin the chain? Keeping only every $k$-th iteration (the second element of
@@ -564,7 +564,7 @@ single <- list("MC3 only" = run(rev = 0, mbr = 0, N = N),
                "default mixture" = out)
 s.single <- lapply(single, sampled.index)
 tab.single <- t(sapply(names(single), function(nm) c(
-  acceptance = 1 - mean(single[[nm]]$rejection),
+  acceptance = 1 - mean(single[[nm]]$rejection, na.rm = TRUE),
   DAGs.visited = sum(tabulate(s.single[[nm]], length(codes)) > 0),
   TV = tv(freq(s.single[[nm]]), post))))
 round(tab.single, 3)

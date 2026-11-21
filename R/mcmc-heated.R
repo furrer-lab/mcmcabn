@@ -179,11 +179,12 @@ mcmcabnHeated <- function(
 
   out.scores.coupled[1, ] <- rep(score.init, n.chains)
 
-  out.alpha[1] <- alpha <- 0
+  ## the first element is the state at the end of the burn-in: no move belongs to it
+  out.alpha[1] <- alpha <- NA
 
-  out.method[1] <- "MC3"
+  out.method[1] <- NA
 
-  out.rejection[1] <- 0
+  out.rejection[1] <- NA
 
   for (j in 1:n.chains) {
     heating.para[j] <- 1 / (1 + heating * (j - 1))

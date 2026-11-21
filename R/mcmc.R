@@ -191,11 +191,12 @@ mcmcabn <- function(
 
   out.scores[1] <- score <- score.init
 
-  out.alpha[1] <- alpha <- 0
+  ## the first element is the state at the end of the burn-in: no move belongs to it
+  out.alpha[1] <- alpha <- NA
 
-  out.method[1] <- "MC3"
+  out.method[1] <- NA
 
-  out.rejection[1] <- 0
+  out.rejection[1] <- NA
 
   out.heating[1] <- heating
 

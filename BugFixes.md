@@ -40,6 +40,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 34 | Heating schedule after burn-in (`R/mcmc.R`) | For `heating > 1` the step counter advances once per returned DAG instead of once per step in the sampling phase: with thinning the temperature decreases `thinning + 1` times too slowly, tempered DAGs are returned without notice. | Count every step; warning if returned DAGs are tempered. |
 | 35 | Diagnostics after a swap (`R/mcmc-heated.R`) | `method` is exchanged with the states in a swap, `alpha`/`rejection` are not; a cold-chain DAG that changed by a swap is reported as a rejected move, without any indication. | Only states are exchanged; new output `swap` marks returned DAGs obtained by a swap. |
 | 36 | Move type per chain (`R/mcmc-heated.R`) | In burn-in each chain draws its move type, after burn-in all chains share one draw; undocumented, and inconsistent between the phases. | One draw per chain in both phases (to be confirmed). |
+| 37 | First element of the output (`R/mcmc.R`, `R/mcmc-heated.R`, `R/summary-mcmcabn.R`) | The state after burn-in gets placeholder diagnostics `"MC3"`, `alpha = 0`, accepted: `summary()` counts a move that never happened; help pages call it the start DAG. | Diagnostics `NA` for this element, not counted; docs describe it correctly. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -799,4 +800,23 @@ page: "the move type is drawn independently for each chain". This changes the sa
 `mcmcabnHeated()` for a given seed (`mcmcabn()` unchanged). Assumption made while the maintainer
 was away: if the shared draw is preferred, revert this commit and document the shared draw
 instead. Test suite: 2105/2105 pass.
+
+## 37. Placeholder diagnostics of the first element (C4; G9 in part)
+
+**Bug.** The first element of `dags` and `scores` is the state at the end of the burn-in, but
+its `method`, `alpha` and `rejection` were set to `"MC3"`, 0 and 0 (accepted). The help pages
+of both samplers and of `query()` call it the start DAG.
+
+**Why it is a bug.** `summary()` and the "global acceptance rate" count this placeholder as an
+accepted MC3 move: a 3-sample MC3 run reports 4 moves, 3 of them accepted, although only 2 of
+the 3 real moves were accepted; the same bias enters `mean(rejection == 0)` in the advanced
+vignette. The documentation is wrong unless there is no burn-in.
+
+**Fix.** `method`, `alpha` and `rejection` of the first element are `NA` (both samplers);
+`summary()` does not count it (`table()` drops `NA`), the global acceptance rate uses
+`na.rm = TRUE`, `plot()` leaves it out of the score densities per move type, the vignettes use
+`na.rm = TRUE`. Help pages (`mcmcabn`, `mcmcabnHeated`, `query`): the first element is the state
+at the end of the burn-in (the start DAG without burn-in). DAGs and scores unchanged. Whether
+this state should be part of the sample at all (G9: `query()` uses `mcmc.scheme[1] + 1` DAGs) is
+left to the maintainer. New tests. Test suite: 2109/2109 pass.
 
