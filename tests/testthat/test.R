@@ -897,8 +897,15 @@ test_that("reported alpha, rejection and heating", {
   h0 <- mcmcabnHeated(abnCache.2par.asia, "mlik", 2, c(20, 0, 0), seed = 3, heating = 0)
   expect_true(all(h0$swap.acceptance == 1, na.rm = TRUE))   # equal temperatures: always accepted
   ## heating schedule: the first returned DAG is the state after the burn-in
-  m <- mcmcabn(abnCache.2par.asia, "mlik", 2, c(5, 0, 10), seed = 3, heating = 25)
+  expect_warning(m <- mcmcabn(abnCache.2par.asia, "mlik", 2, c(5, 0, 10), seed = 3,
+    heating = 25), "5 of the 5 returned DAGs")
   expect_equal(m$heating[1:2], 1 / c(25 - 10 + 1, 25 - 11 + 1))
+  ## steps are counted in the sampling phase too (thinning + 1 per returned DAG):
+  ## burn-in 3, returned DAGs after steps 5, 7, 9, 11, 13
+  expect_warning(m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 10),
+    "3 of the 5 returned DAGs")
+  expect_equal(m$heating, 1 / c(8, 6, 4, 2, 1, 1))
+  expect_silent(mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 5))
 })
 
 # delete file temporary file

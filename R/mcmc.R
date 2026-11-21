@@ -164,9 +164,18 @@ mcmcabn <- function(
 
   ## heating scheme: heating > 1 gives the number of steps over which the temperature
   ## 1/beta decreases linearly from 'heating' to one; beta is then kept at one.
-  ## Steps are counted over the burn-in iterations and then the returned samples.
+  ## Steps are all MCMC steps: the burn-in steps, then every step of the sampling phase
+  ## (mcmc.scheme[2] + 1 per returned DAG).
   if (heating > 1) {
     heating.orig <- heating
+    ## returned DAG m follows step burn-in + m * (thinning + 1); the power is one from
+    ## step 'heating' on
+    n.tempered <- sum(mcmc.scheme[3] + seq_len(mcmc.scheme[1]) * (mcmc.scheme[2] + 1) < heating)
+    if (n.tempered > 0) {
+      warning("heating = ", heating, " exceeds the burn-in: ", n.tempered, " of the ",
+        mcmc.scheme[1], " returned DAGs are sampled before the temperature has decreased to ",
+        "one (see the output component 'heating'). Use a burn-in of at least 'heating' steps.")
+    }
   }
   heating.at <- function(step) {
     if (is.null(heating.orig)) {
@@ -254,9 +263,11 @@ mcmcabn <- function(
     ## start blind search
     j <- 0
 
-    heating <- heating.at(mcmc.scheme[3] + mcmc.search)
-
     while (j <= mcmc.scheme[2]) {
+      ## step counter over burn-in and sampling: burn-in steps, then thinning + 1 steps
+      ## per returned DAG
+      heating <- heating.at(mcmc.scheme[3] + (mcmc.search - 1) * (mcmc.scheme[2] + 1) + j + 1)
+
       method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1,
         prob = c(prob.mc3, prob.rev, prob.mbr))
 

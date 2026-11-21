@@ -72,9 +72,12 @@ The parameter \code{heating} can help to reach the high-posterior region. With a
 between zero and one the log posterior is multiplied by it (the target is the posterior raised to
 this power), so moves to worse DAGs are accepted more often: the sample is then no longer from
 the posterior. With a value larger than one the temperature decreases linearly: at step
-\eqn{t} (burn-in steps first) the power is \eqn{1/\max(1, heating - t + 1)}{1/max(1, heating - t + 1)},
-so after \code{heating} steps the posterior is sampled. The applied values are returned in
-\code{heating}; the corresponding steps should be part of the burn-in.
+\eqn{t} the power is \eqn{1/\max(1, heating - t + 1)}{1/max(1, heating - t + 1)}, so from
+step \code{heating} on the posterior is sampled. Steps are counted over the burn-in and then over
+all steps of the sampling phase, the thinned ones included (\code{mcmc.scheme[2] + 1} per returned
+DAG). The power at the step before each returned DAG is returned in \code{heating}. The
+tempered steps should be part of the burn-in: a warning is given if returned DAGs are sampled
+before the power has reached one.
 }
 
 \section{Moves}{
@@ -126,7 +129,7 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
   \item{thinning, burnin}{the number of thinned and of burn-in steps.}
   \item{data.dists}{the distributions, from the cache.}
   \item{score}{the name of the score.}
-  \item{heating}{the power applied to the posterior at each returned DAG.}
+  \item{heating}{the power applied to the posterior at the step before each returned DAG.}
 }
 
 \references{

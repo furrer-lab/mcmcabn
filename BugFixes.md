@@ -37,6 +37,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 31 | Input checks: `score`, `mcmc.scheme`, `start.dag` (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`) | A score not in the cache, `mcmc.scheme` with 0 returned DAGs, and an unknown `start.dag` string or a data.frame fail with internal errors; non-integer `mcmc.scheme` is silently truncated. | Explicit checks with clear messages. |
 | 32 | `score.dag()`, `n.chains` (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | A parent set missing from the cache still gets score `+Inf` (absorbing state) if the cache is incomplete; `n.chains` only checked with `< 2` (2.5, `NA`, vectors pass). | Error for a missing parent set; `n.chains` must be a single whole number >= 2. |
 | 33 | Non-finite scores in the cache (`R/mcmc.R`, `R/mcmc-heated.R`) | `NA`, `NaN` or `±Inf` local scores (e.g. failed fits) give `NA`/`±Inf` DAG scores in MC3 (reported silently) and crash REV/MBR ("NA in probability vector"). | Error at the start listing the number of non-finite scores and their nodes. |
+| 34 | Heating schedule after burn-in (`R/mcmc.R`) | For `heating > 1` the step counter advances once per returned DAG instead of once per step in the sampling phase: with thinning the temperature decreases `thinning + 1` times too slowly, tempered DAGs are returned without notice. | Count every step; warning if returned DAGs are tempered. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -734,3 +735,31 @@ finite and otherwise stop, giving the number of non-finite scores and the nodes 
 ("These parent sets have to be (re)computed."). Dropping such parent sets instead would silently
 change the model space. The shipped caches contain only finite scores. New test (NA, NaN, -Inf,
 Inf). Test suite: 104/104 pass.
+
+## Second external review of version 1.0.0
+
+Two external reviews of the 1.0.0 sources (a static audit, numbered G1-G15 here, and a review
+with exact posterior checks, C1-C16, numbered as in their final tables). Findings that are not
+bugs or need a decision are not fixed here; the triage is kept with the reviews (local).
+
+## 34. Heating schedule after burn-in (G3, C2)
+
+**Bug.** With `heating > 1` the help page says the power is `1/max(1, heating - t + 1)` at step
+`t`, counting the burn-in steps first. In the sampling phase the step counter was
+`burn-in + m` for the m-th returned DAG and the same power was used for all `thinning + 1` steps
+before it.
+
+**Why it is a bug.** With thinning the schedule runs in two different units: e.g.
+`heating = 8`, burn-in 3, thinning 4 anneals over 3 + 5 x 5 = 28 steps instead of 8, and
+5 tempered DAGs are returned (`heating` = 1/6, 1/5, 1/4, 1/3, 1/2, 1, 1). Tempered DAGs are
+not posterior samples, yet `query()` and `summary()` use them, without notice.
+
+**Fix.** The step counter runs over all steps: `burn-in + (m - 1) (thinning + 1) + j` for the
+j-th step before the m-th returned DAG; the power is updated at every step. With thinning 0
+nothing changes. A warning is given when returned DAGs are sampled before the power reaches one
+("heating = ... exceeds the burn-in: k of the n returned DAGs ..."), as in the advanced vignette
+(burn-in 0 on purpose, text adapted). Help page: steps counted over burn-in and all sampling
+steps, `heating` component is the power of the step before each returned DAG. Example above now
+gives `heating` 1/6, 1, ..., 1. New tests (thinning 1; warning and its absence). Test suite:
+2102/2102 pass.
+

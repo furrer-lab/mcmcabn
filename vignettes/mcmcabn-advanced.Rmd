@@ -131,7 +131,7 @@ ggplot(data = p.data, aes(x = x, y = heating)) +
   geom_line(lwd = 2)
 
 ```
-Then, at least, the first 500 steps should be considered as the burn-in phase. As one can see below, the MCMC chain moves more easily within structures during this phase. 
+Then, at least, the first 500 steps should be considered as the burn-in phase (hence the warning: here the burn-in is deliberately set to zero to show the tempered steps). As one can see below, the MCMC chain moves more easily within structures during this phase. 
 
 ```{r}
 plot(out2)
