@@ -645,3 +645,15 @@ reference of the Koivisto run changes in the third digit (0.070 -> 0.069, random
 the coupled runs); the inline bound on the arc errors reads 0.06 (was 0.07). All other numbers
 unchanged.
 
+
+## 10. Second iteration of the external reviews
+
+Items CB1-CB8 (Claude) and GB1-GB5 (ChatGPT) of the second iteration; triage in the local
+`ReviewTriage.md`.
+
+### 10.a Local review notes in the tarball (CB1)
+
+**Issue.** `ReviewTriage.md`, `evalChatGPT.md` and `evalClaude.md` are local, untracked notes,
+but `R CMD build` from the working directory puts them into the tarball (NOTE on non-standard
+top-level files).
+**Change.** `.Rbuildignore`: `^ReviewTriage\.md$`, `^eval.*\.md$`.

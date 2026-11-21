@@ -22,3 +22,5 @@ paper
 ^pkgdown$
 ^Rplots\.pdf$
 ^.*\.Rcheck$
+^ReviewTriage\.md$
+^eval.*\.md$
