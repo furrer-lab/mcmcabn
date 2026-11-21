@@ -21,12 +21,12 @@ bibentry(bibtype = "Article",
 )
 
 bibentry(bibtype = "Manual",
-    title = "mcmcabn: Flexible Implementation of a Structural MCMC Sampler for DAGs",
-    author = c(as.person("Gilles Kratzer"), as.person("Reinhard Furrer")),
-    year = "2022",
-    note = "R package version 0.7",
-    url = "https://CRAN.R-project.org/package=mcmcabn",
-  textVersion  =
-  paste("Kratzer, G. and Furrer, R. (2019). mcmcabn: Flexible Implementation of a Structural MCMC Sampler for DAGs}. R package version 0.7.
-  https://CRAN.R-project.org/package=mcmcabn"),
+  title = "mcmcabn: Flexible Implementation of a Structural MCMC Sampler for DAGs",
+  author = c(as.person("Reinhard Furrer"), as.person("Gilles Kratzer")),
+  year = "2026",
+  note = "R package version 1.0.0",
+  url = "https://github.com/furrer-lab/mcmcabn",
+  textVersion = paste("Furrer, R. and Kratzer, G. (2026). mcmcabn: Flexible Implementation",
+    "of a Structural MCMC Sampler for DAGs. R package version 1.0.0.",
+    "https://github.com/furrer-lab/mcmcabn")
 )
