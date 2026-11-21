@@ -13,7 +13,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 | 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette; 8.f version 1.0.0, NEWS, CITATION; 8.g help pages. |
-| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; further items below. |
+| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; 9.e FCV script; further items below. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -589,4 +589,17 @@ the help pages of the samplers and of `query()` spoke of posterior probabilities
 **Change.** `score` in `?mcmcabn` and `?mcmcabnHeated`: only `"mlik"` gives the posterior, the
 other scores a score-based weighting, which `query()` estimates; `?query` says the same. No
 code change. **Checks.** Help pages parse (`R CMD Rd2txt`).
+
+### 9.e `inst/FCV-analysis/FCV-analysis.R` updated and marked as archival (C11)
+
+**Issue.** The script that reproduces Kratzer et al. (2020) calls functions removed in abn 3.0,
+which `DESCRIPTION` requires: `plotabn(dag.m = )` (5 calls), `tographviz(dag.m = )` (5),
+`fitAbn(dag.m = )` (6). It also builds the input of `query()` as a plain list, which `query()`
+rejects since #40, and it relies on the score scale of 0.x (`-bic`).
+**Change.** `plotAbn(dag = )`, `toGraphviz(dag = )`, `fitAbn(dag = )`; the query object gets
+class `"mcmcabn"`. A note at the top of the script and in its README: archival, written for
+mcmcabn 0.x, calls updated but not rerun (more than 40 hours), scores of 1.0.0 on the abn scale
+and bic target `exp(-bic/2)`, so numbers differ from the article.
+**Checks.** The script parses; argument names checked against abn 3.1.13 (`plotAbn`,
+`toGraphviz`, `fitAbn`); the data set `FCV` it loads is in abn. Not run.
 
