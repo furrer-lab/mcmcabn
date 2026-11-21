@@ -348,18 +348,32 @@ nodeVector <- function(x, n.var) {
 ## children|parents, where children and parents are variable names separated by : and
 ## . stands for all variables; it puts a 1 in rows(children), columns(parents).
 ## The formula is split into tokens, which are matched exactly to the names: the names are
-## never rewritten, so e.g. x.1 and x_1 are different variables. Names that contain +, | or
-## : cannot be given in a formula (use a query matrix).
+## never rewritten, so e.g. x.1 and x_1 are different variables. The text is split only
+## outside backticks, so names with +, -, |, : or spaces are given in backticks.
+## formulaMcmcabn() takes a formula, formulaTermsMatrix() the terms "child|parent" as text.
 ## -------------------------------------------------------------------------
 
 formulaMcmcabn <- function(f, name) {
   f <- as.character(f)
-  rhs <- f[[length(f)]]
+  formulaTermsMatrix(splitOutsideBackticks(f[[length(f)]], "+"), name)
+}
+
+## split the text x at the characters in 'sep' that are not between backticks; the attribute
+## "sep" gives the separator before each piece ("" for the first)
+splitOutsideBackticks <- function(x, sep) {
+  ch <- strsplit(x, "", fixed = TRUE)[[1]]
+  inside <- cumsum(ch == "`") %% 2 == 1
+  cut <- which(ch %in% sep & !inside)
+  pieces <- substring(x, c(1, cut + 1), c(cut - 1, length(ch)))
+  attr(pieces, "sep") <- c("", ch[cut])
+  pieces
+}
+
+formulaTermsMatrix <- function(terms, name) {
   ## tokens: without surrounding spaces and backticks (non-syntactic names)
   tokens <- function(x) gsub("^`|`$", "", trimws(x))
 
-  terms <- strsplit(rhs, split = "+", fixed = TRUE)[[1]]
-  sides <- lapply(terms, function(tt) strsplit(tt, split = "|", fixed = TRUE)[[1]])
+  sides <- lapply(terms, function(tt) as.vector(splitOutsideBackticks(tt, "|")))
   ## every term must be child(ren)|parent(s), otherwise it would be silently ignored
   bad <- vapply(sides, function(sd) length(sd) != 2 || any(trimws(sd) == ""), logical(1))
   if (any(bad)) {
@@ -367,12 +381,14 @@ formulaMcmcabn <- function(f, name) {
       paste(trimws(terms[bad]), collapse = ", "), ").")
   }
 
-  vars <- lapply(sides, function(sd) lapply(strsplit(sd, split = ":", fixed = TRUE), tokens))
+  vars <- lapply(sides, function(sd) {
+    lapply(sd, function(s) tokens(as.vector(splitOutsideBackticks(s, ":"))))
+  })
   unknown <- setdiff(unlist(vars), c(name, "."))
   if (length(unknown) > 0) {
     stop("Formula contains some variables not used in the mcmcabn search: ",
       paste(unknown, collapse = ", "),
-      if (any(grepl("[+|:]", name))) " (names with +, | or : need a query matrix)", ".")
+      if (any(grepl("[-+|: ]", name))) " (names with +, -, |, : or spaces need backticks)", ".")
   }
 
   out <- matrix(data = 0, nrow = length(name), ncol = length(name))

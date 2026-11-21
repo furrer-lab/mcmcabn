@@ -993,3 +993,21 @@ unnamed ones in the order of the cache. (e) Replaced by joint arcs. "Flat heatin
 the advanced vignette no longer claims that a warning is shown (warnings are hidden there; see
 #34). Both vignettes render.
 
+
+## 46. Query formulas with non-syntactic names in backticks (CB2)
+
+**Bug.** `query()` split the formula text on `+`, `-`, `|` and `:` before removing backticks:
+for a variable `a-b`, ``query(x, ~ c | `a-b`)`` failed with "unexpected INCOMPLETE_STRING";
+names with `+`, `|` or `:` could not be queried at all, and the `-` branch removed all spaces,
+also inside backticks.
+
+**Why it is a bug.** Backticks are R's way to write such names in a formula (and `deparse()`
+keeps them), and abn accepts these names, so the documented formula interface did not work for
+valid variables (only the query matrix did).
+
+**Fix.** The text is split only at operators outside backticks (`splitOutsideBackticks()`);
+`query()` takes the signed terms from this split and passes the term texts to
+`formulaTermsMatrix()` instead of re-parsing a formula; the backticks are removed from the
+tokens afterwards. Results for syntactic names are unchanged. `man/query.Rd` documents the
+backticks; the error for an unknown name hints at them. New tests: names `a-b`, `c+d|e:f`,
+`g h`, with `+`, `-`, `:`, a leading `-` and the equivalent query matrix.

@@ -23,7 +23,9 @@ separates several children or several parents, \code{+} separates terms and \cod
 for all variables. The example requires the arcs \code{parent1 -> node1},
 \code{parent2 -> node1}, \code{parent3 -> node2} and \code{parent3 -> node3}. A term preceded by
 \code{-} excludes its arcs: \code{~ -node1|parent1} is the probability that there is no arc
-\code{parent1 -> node1}. Variable names must match exactly. Terms without \code{|} and formulas
+\code{parent1 -> node1}. Variable names must match exactly; names that are not syntactic
+(e.g. with \code{-}, \code{+}, \code{|}, \code{:} or spaces) are given in backticks, as in
+\code{~ `node-1`|parent1}. Terms without \code{|} and formulas
 that specify no arc (e.g. \code{~ node1|node1}) are errors.
 
 Alternatively, the feature is given by a square matrix with one row and column per variable

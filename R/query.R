@@ -41,20 +41,23 @@ query <- function(object = NULL, formula = NULL) {
       stop("Formula specifications should start with a ~")
     }
 
-    if (grepl("-", f[2], fixed = TRUE)) {
-      ## split into signed terms: '+term' requested, '-term' excluded
-      rhs <- gsub(" ", "", f[2], fixed = TRUE)
-      terms <- regmatches(rhs, gregexpr("[+-]?[^+-]+", rhs))[[1]]
-      excluded <- startsWith(terms, "-")
-      terms <- sub("^[+-]", "", terms)
+    ## signed terms: '+term' requested, '-term' excluded (+ and - outside backticks)
+    terms <- splitOutsideBackticks(f[2], c("+", "-"))
+    excluded <- attr(terms, "sep") == "-"
+    terms <- as.vector(terms)
+    ## a formula starting with a sign (~ -a|b) gives an empty first piece
+    if (length(terms) > 1 && trimws(terms[1]) == "") {
+      terms <- terms[-1]
+      excluded <- excluded[-1]
+    }
 
+    if (any(excluded)) {
       n.var <- length(object$data.dists)
       to.matrix <- function(tt) {
         if (length(tt) == 0) {
           return(matrix(0, n.var, n.var))
         }
-        formulaMcmcabn(f = as.formula(paste0("~", paste(tt, collapse = "+"))),
-          name = names(object$data.dists))
+        formulaTermsMatrix(tt, name = names(object$data.dists))
       }
       m.1 <- to.matrix(terms[!excluded])
       m.2 <- to.matrix(terms[excluded])

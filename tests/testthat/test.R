@@ -778,6 +778,19 @@ test_that("query: variable names", {
   expect_equal(query(fake, ~ y | .), 0.25)
   expect_equal(query(fake, ~ x_1:y | x.1), 0.25)
   expect_equal(query(fake, ~ .| x.1), 0.25)
+
+  ## non-syntactic names in backticks: +, -, |, : and spaces inside them are not operators
+  names(fake$data.dists) <- c("a-b", "c+d|e:f", "g h")
+  expect_equal(query(fake, ~ `g h` | `c+d|e:f`), 0.75)
+  expect_equal(query(fake, ~ `g h` | `a-b`), 0.25)
+  expect_equal(query(fake, ~ `g h` | `c+d|e:f` - `g h` | `a-b`), 0.5)
+  expect_equal(query(fake, ~ `a-b`:`g h` | `c+d|e:f`), 0.25)
+  expect_equal(query(fake, ~ -`g h` | `a-b`), 0.75)
+  m <- matrix(0, 3, 3)
+  m[3, 2] <- 1
+  m[3, 1] <- -1
+  expect_equal(query(fake, ~ `g h` | `c+d|e:f` - `g h` | `a-b`), query(fake, m))
+  expect_error(query(fake, ~ `g h` | a), "need backticks")
 })
 
 test_that("mcmcabnHeated", {
