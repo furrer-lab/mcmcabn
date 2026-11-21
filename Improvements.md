@@ -13,7 +13,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 | 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette; 8.f version 1.0.0, NEWS, CITATION; 8.g help pages. |
-| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; 9.e FCV script; further items below. |
+| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; 9.e FCV script; 9.f shipped samples regenerated; further items below. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -602,4 +602,15 @@ mcmcabn 0.x, calls updated but not rerun (more than 40 hours), scores of 1.0.0 o
 and bic target `exp(-bic/2)`, so numbers differ from the article.
 **Checks.** The script parses; argument names checked against abn 3.1.13 (`plotAbn`,
 `toGraphviz`, `fitAbn`); the data set `FCV` it loads is in abn. Not run.
+
+### 9.f Shipped samples regenerated
+
+**Issue.** `mcmc.2par.asia` and `mcmc.4par.asia` (`data/mcmc_asia.rda`) were produced before #37
+and 9.b: their first element has the placeholder move (`"MC3"`, accepted) and they have no
+`moves` component, so `summary()` of the shipped objects showed the old acceptance table.
+**Change.** Regenerated with `makedata/makedata.R` (unchanged). **Checks.** All other objects
+built by the script (`asia`, `dist.asia`, both caches, `sim5`, `dist.sim5`, `dag.sim5`) are
+identical to the shipped ones, as are the DAGs, scores, `heating` and the diagnostics of the
+returned DAGs of both samples; only `alpha`, `method`, `rejection` of the first element (now
+`NA`) and the new `moves` differ. Only `data/mcmc_asia.rda` is replaced.
 
