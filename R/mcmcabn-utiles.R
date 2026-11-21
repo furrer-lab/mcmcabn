@@ -496,6 +496,50 @@ randomTopoOrder <- function(amat) {
   invisible(TRUE)
 }
 
+## start.dag = "hc": greedy hill climbing on the log posterior (log score + log structural
+## prior) with the MC3 neighbourhood of the sampler (mc3Moves()), so that the result respects
+## the banned and retained arcs and max.parents of the (possibly restricted) cache. Each of
+## 'num.searches' climbs starts from a random DAG (randomStartDag()) and moves to the best
+## neighbour as long as it improves; the best local optimum is returned.
+hillClimbDag <- function(n.var, retain, ban, max.parents, score.cache, sc, prior.choice,
+                         prior.lambda, prior.dag, num.searches = 100, max.steps = 500) {
+  log.post <- function(dag, local) {
+    sumLocal(local) + logPriorDag(dag, prior.choice, prior.lambda, prior.dag)
+  }
+  best.dag <- NULL
+  best.val <- -Inf
+  for (s in seq_len(num.searches)) {
+    dag <- randomStartDag(n.var, max.parents, retain, ban)
+    dimnames(dag) <- NULL
+    local <- localScores(dag, score.cache, sc)
+    val <- log.post(dag, local)
+    for (step in seq_len(max.steps)) {
+      new.dag <- NULL
+      for (move in c("addition", "removal", "reversal")) {
+        V <- which(mc3Moves(dag, move, retain, ban, max.parents), arr.ind = TRUE)
+        for (i in seq_len(nrow(V))) {
+          g <- mc3Apply(dag, move, a = V[i, 1], b = V[i, 2])
+          l <- updateLocal(local, dag, g, score.cache, sc)
+          v <- log.post(g, l)
+          if (v > val) {
+            new.dag <- g
+            new.local <- l
+            val <- v
+          }
+        }
+      }
+      if (is.null(new.dag)) break
+      dag <- new.dag
+      local <- new.local
+    }
+    if (val > best.val) {
+      best.dag <- dag
+      best.val <- val
+    }
+  }
+  return(best.dag)
+}
+
 ## -------------------------------------------------------------------------
 ## log structural prior of a DAG (up to a constant)
 ##   prior.choice 1: uniform

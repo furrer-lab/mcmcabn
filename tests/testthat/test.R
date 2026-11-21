@@ -426,14 +426,47 @@ test_that("mcmcabn", {
     mcmc.scheme = c(2, 0, 0), start.dag = st, prior.choice = 1),
   "not in the score cache")
 
-  ## start.dag = "hc" with bic: the best hill-climbing result (smallest bic) is used
+  ## start.dag = "hc": a local optimum of the log posterior (for bic: smallest bic with the
+  ## uniform prior) in the MC3 neighbourhood, as good as the best searchHeuristic() result
   bsc.mle <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2,
     method = "mle")
   hc <- searchHeuristic(score.cache = bsc.mle, score = "bic", num.searches = 100, max.steps = 500,
     seed = 1)
   out <- mcmcabn(score.cache = bsc.mle, score = "bic", max.parents = 2,
     mcmc.scheme = c(1, 0, 0), seed = 1, start.dag = "hc", prior.choice = 1)
-  expect_equal(out$scores[1], min(unlist(hc$scores)))
+  expect_lte(out$scores[1], min(unlist(hc$scores)) + 1e-8)
+  is.local.opt <- function(d, cache, mp, retain, ban) {
+    bic <- function(g) {
+      sum(vapply(1:5, function(a) {
+        r <- which(cache$children == a & apply(cache$node.defn, 1, function(p) all(p == g[a, ])))
+        cache$bic[r]
+      }, numeric(1)))
+    }
+    b0 <- bic(d)
+    for (mv in c("addition", "removal", "reversal")) {
+      for (g in mcmcabn:::mc3Neighbours(d, mv, retain, ban, mp)) {
+        if (bic(g) < b0 - 1e-8) return(FALSE)
+      }
+    }
+    TRUE
+  }
+  expect_true(is.local.opt(out$dags[, , 1], bsc.mle, 2, 0 * ret, 0 * ret))
+  ## ... also with retained and banned arcs, and per-node max.parents (failed with
+  ## searchHeuristic(), which ignores them)
+  bsc.ret.mle <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2,
+    method = "mle", dag.retained = ret, dag.banned = ban)
+  out <- mcmcabn(score.cache = bsc.ret.mle, score = "bic", mcmc.scheme = c(1, 0, 0), seed = 1,
+    start.dag = "hc", prior.choice = 1)
+  d <- out$dags[, , 1]
+  expect_true(all(d[ret == 1] == 1) && all(d[ban == 1] == 0))
+  expect_true(is.local.opt(d, bsc.ret.mle, 2, ret, ban))
+  mp <- c(A = 0, B = 1, C = 2, D = 1, E = 2)
+  out <- mcmcabn(score.cache = bsc.mle, score = "bic", max.parents = mp, mcmc.scheme = c(1, 0, 0),
+    seed = 1, start.dag = "hc", prior.choice = 1)
+  expect_true(all(rowSums(out$dags[, , 1]) <= mp))
+  out <- mcmcabnHeated(score.cache = bsc.ret.mle, score = "bic", mcmc.scheme = c(1, 0, 0),
+    start.dag = "hc", n.chains = 2)
+  expect_true(all(out$dags[, , 1][ret == 1] == 1))
 
   ## scores on the abn scale (as searchHeuristic(), fitAbn()): for bic the bic of each sampled
   ## DAG as stored in the cache (smaller is better), for both samplers; the score is recorded

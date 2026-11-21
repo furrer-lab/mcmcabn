@@ -41,6 +41,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 35 | Diagnostics after a swap (`R/mcmc-heated.R`) | `method` is exchanged with the states in a swap, `alpha`/`rejection` are not; a cold-chain DAG that changed by a swap is reported as a rejected move, without any indication. | Only states are exchanged; new output `swap` marks returned DAGs obtained by a swap. |
 | 36 | Move type per chain (`R/mcmc-heated.R`) | In burn-in each chain draws its move type, after burn-in all chains share one draw; undocumented, and inconsistent between the phases. | One draw per chain in both phases (to be confirmed). |
 | 37 | First element of the output (`R/mcmc.R`, `R/mcmc-heated.R`, `R/summary-mcmcabn.R`) | The state after burn-in gets placeholder diagnostics `"MC3"`, `alpha = 0`, accepted: `summary()` counts a move that never happened; help pages call it the start DAG. | Diagnostics `NA` for this element, not counted; docs describe it correctly. |
+| 38 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | `abn::searchHeuristic()` ignores the banned/retained arcs and per-node `max.parents` (the `dag.retained = NULL`, `dag.banned = NULL` arguments are swallowed by `...`): its DAG is outside the cache and the run stops. | Internal hill climber with the MC3 moves of the sampler (to be confirmed). |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -819,4 +820,32 @@ vignette. The documentation is wrong unless there is no burn-in.
 at the end of the burn-in (the start DAG without burn-in). DAGs and scores unchanged. Whether
 this state should be part of the sample at all (G9: `query()` uses `mcmc.scheme[1] + 1` DAGs) is
 left to the maintainer. New tests. Test suite: 2109/2109 pass.
+
+## 38. `start.dag = "hc"` with constraints (C1) -- to be confirmed
+
+**Bug.** The hill-climbing start called `abn::searchHeuristic(..., dag.retained = NULL,
+dag.banned = NULL)`. abn 3.x has no such arguments (they disappear in `...`), the search does
+not respect the banned and retained arcs, and it uses one `max.parents` for all nodes.
+
+**Why it is a bug.** A documented option fails in common settings. Asia cache with the retained
+arc `Smoking -> Asia`: "The parent set(s) of node(s) Asia in the start DAG are not in the score
+cache"; the same with `max.parents = c(1, 2, ..., 2)`, after 50 warnings
+"no non-missing arguments to min". A banned arc fails whenever the search happens to use it.
+
+**Fix.** New internal `hillClimbDag()`: 100 greedy climbs, each from a random start DAG
+(`randomStartDag()`), moving to the best MC3 neighbour (`mc3Moves()`, i.e. the neighbourhood of
+the sampler: banned/retained arcs, per-node `max.parents` of the possibly restricted cache) as
+long as the log posterior (log score + log structural prior, the target of the sampler)
+improves; the best local optimum is the start DAG. Its parent sets are in the cache by
+construction. The local score matrix and the cache index are now built before the start DAG
+(no change in the result: same values, same random numbers). Takes about 1.5 s on the asia
+caches. `abn::searchHeuristic()` is no longer used. Help pages updated.
+**Checks.** Samples for random and user start DAGs identical to the previous commit (4 settings,
+both samplers). Tests: the `"hc"` start with bic is a local optimum and at least as good as the
+best of `searchHeuristic()`; with retained/banned arcs and per-node `max.parents` it respects
+them (both samplers); the asia test that a run from `"hc"` reaches the exact optimum
+(`mostProbable()`) passes. Test suite: 2114/2114 pass.
+**To be confirmed.** The `"hc"` start DAG differs from that of earlier versions (prior included,
+own search). Alternative: keep `searchHeuristic()` and fall back to `"random"` with a warning
+when its DAG is outside the cache; revert this commit for that.
 

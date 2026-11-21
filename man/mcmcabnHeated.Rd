@@ -98,7 +98,9 @@ moves and checks them against an exactly enumerated posterior.
 \section{Start DAG}{
 With \code{start.dag = "random"} a random DAG that respects \code{max.parents}, the banned and
 the retained arcs is drawn (sparse DAGs are favoured). With \code{"hc"} the best of 100
-hill-climbing searches with \link[abn:searchHeuristic]{searchHeuristic} is used. A user-defined
+greedy hill-climbing searches, each from a random DAG, is used: they maximise the log posterior
+(log score plus log structural prior) with the MC3 moves of the sampler, so the result respects
+\code{max.parents} and the banned and retained arcs. A user-defined
 start DAG is a square matrix of zeros and ones (\code{start.dag[child, parent] = 1}) whose row
 and column names are the variable names (in any order); it must be acyclic and its parent sets
 must be in the cache.

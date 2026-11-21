@@ -95,6 +95,14 @@ mcmcabn <- function(
   }
 
 
+  ## local scores: node.defn (parent indicators) and the log target of each parent set;
+  ## abn stores bic, aic and mdl on the deviance scale (-2 log L + penalty): the log target
+  ## is -score/2. Scores are reported on the scale of the cache.
+  sc <- cbind(score.cache$node.defn,
+    if (score %in% c("bic", "aic", "mdl")) -score.cache[[score]] / 2 else score.cache[[score]])
+  ## index of the cache for the moves (Improvements 5.a)
+  score.cache$index.mcmcabn <- .cacheIndex(sc, score.cache$children, n.var)
+
   ## Initializing matrix
   dag.tmp <- matrix(data = 0, nrow = n.var, ncol = n.var)
 
@@ -106,25 +114,9 @@ mcmcabn <- function(
     dag.tmp <- randomStartDag(n.var, max.parents, retain, ban)
   }
 
-  if (is.character(start.dag) && start.dag == "hc"){
-    start.dag <- searchHeuristic(score.cache = score.cache,
-      score = score,
-      num.searches = 100,
-      max.steps = 500,
-      seed = seed,
-      verbose = verbose,
-      start.dag = NULL,
-      dag.retained = NULL,
-      dag.banned = NULL,
-      algo = "hc",
-      tabu.memory = 10,
-      temperature = 0.9)
-
-    ## searchHeuristic() returns bic, aic and mdl on the abn scale (smaller is better),
-    ## mlik as log marginal likelihood (larger is better)
-    hc.scores <- unlist(start.dag$scores)
-    best <- if (score %in% c("bic", "aic", "mdl")) which.min(hc.scores) else which.max(hc.scores)
-    start.dag <- start.dag[["dags"]][[best]]
+  if (is.character(start.dag) && start.dag == "hc") {
+    dag.tmp <- hillClimbDag(n.var, retain, ban, max.parents, score.cache, sc, prior.choice,
+      prior.lambda, prior.dag)
   }
 
   if (is.matrix(start.dag)) {
@@ -135,30 +127,10 @@ mcmcabn <- function(
   }
 
 
-  ## scores
-  if (score %in% c("bic", "aic", "mdl")) {
-    tmp <- score.cache$node.defn[, as.numeric(colnames(dag.tmp))]
-    colnames(tmp) <- as.numeric(colnames(dag.tmp))
-
-    ## abn stores bic, aic and mdl on the deviance scale (-2 log L + penalty): the
-    ## log target is -score/2. Scores are reported on the scale of the cache.
-    sc <- cbind(tmp, -score.cache[[score]] / 2)
-  }
-  if (score == "mlik") {
-    tmp <- score.cache$node.defn[, as.numeric(colnames(dag.tmp))]
-    colnames(tmp) <- as.numeric(colnames(dag.tmp))
-
-    sc <- cbind(tmp, score.cache[[score]])
-  }
-
-
-
   ## scoring init: every parent set of the start DAG must be in the cache
   .checkStartSupport(dag.tmp, score.cache, sc, names(data.dists))
   score.init <- scoreDag(dag.tmp, score.cache, sc)
 
-  ## index of the cache for the moves (Improvements 5.a)
-  score.cache$index.mcmcabn <- .cacheIndex(sc, score.cache$children, n.var)
   ## local scores of the current DAG (Improvements 5.b)
   local <- localScores(dag.tmp, score.cache, sc)
 
