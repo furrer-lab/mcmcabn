@@ -631,3 +631,17 @@ regenerated as `R CMD check` does it (`R CMD BATCH --vanilla testthat.R`, curren
 #34-#45 and Improvements 9.a-9.g in its sections (breaking changes: `query()` needs an
 `mcmcabn` object; sampler correctness; input checks and output; data and documentation).
 
+### 9.i Validation vignette re-rendered
+
+**Issue.** The static validation vignette was rendered before #36 (move type per chain in
+`mcmcabnHeated()`), #37 (`NA` diagnostics of the first element; the source now uses
+`na.rm = TRUE`) and 9.b (`summary()` from the move counts).
+**Change.** Re-rendered (`vignettes/src/mcmcabn-validation.pdf`, copied to `vignettes/`).
+**Checks.** Text differences to the previous PDF: the acceptance table of the first run has one
+accepted MC3 move less (the former placeholder; rows in the order MC3, REV, MBR); the coupled
+runs give TV 0.160 and 0.152 (before 0.158, 0.147) against i.i.d. references 0.068 and 0.070,
+max. arc error 0.063 and 0.055: the cold chain still samples the exact posterior; the i.i.d.
+reference of the Koivisto run changes in the third digit (0.070 -> 0.069, random draws after
+the coupled runs); the inline bound on the arc errors reads 0.06 (was 0.07). All other numbers
+unchanged.
+
