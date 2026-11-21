@@ -665,3 +665,25 @@ the tarball and `news(package = "mcmcabn")` was empty, although 1.0.0 changes us
 behaviour.
 **Change.** Line removed from `.Rbuildignore`. **Checks.** `NEWS.md` parses with R's NEWS.md
 reader (versions 1.0.0, 0.6, ..., 0.1).
+
+### 10.c Unavailable moves counted separately (GB4)
+
+**Issue.** A move for which no valid proposal exists (MC3: no neighbour of the chosen type;
+REV: no reversible arc, or no admissible new parent set; MBR: no admissible new parent set)
+leaves the chain where it is and was counted as a rejected move, together with the
+Metropolis-Hastings rejections. A high rejection rate could thus mean either low acceptance
+probabilities or a move that structurally cannot be applied (e.g. REV from sparse DAGs or under
+many constraints).
+**Change.** `MC3()`, `REV()` and `MBR()` also return `available`; the `moves` array of both
+samplers has a third column `"unavailable"` (`[type, c("proposed", "accepted",
+"unavailable"), phase(, chain)]`), and `summary()` reports `Accepted`, `Rejected`
+(Metropolis-Hastings rejections only) and `Unavailable`; their sum is still the number of
+proposed moves, so the global acceptance rate is unchanged. An MBR proposal whose reverse move
+cannot return to the current DAG has acceptance probability 0 and stays a rejection.
+`data/mcmc_asia.rda`: both samples regenerated from the shipped caches with the call of
+`makedata/makedata.R`; all components except `moves` are identical, and `moves` equals the
+previous one plus the new column (0 unavailable moves in both runs). Help pages of `mcmcabn()`,
+`mcmcabnHeated()` and `summary()` updated.
+**Checks.** Seeded DAGs, scores, `alpha`, `swap` and the proposed/accepted counts of both
+samplers are identical to the previous commit. New tests: REV from the empty DAG is counted as
+unavailable; unavailable <= proposed - accepted; column names of `summary()$AR`.

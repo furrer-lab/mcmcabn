@@ -53,8 +53,9 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     }
   }
 
+  ## available: a valid neighbour of the chosen type exists (otherwise the chain stays)
   return(list(dag.tmp = dag.tmp, score = score, alpha = alpha, rejection = rejection,
-    local = local))
+    local = local, available = n.G > 0))
 }  # EOF
 
 ## -------------------------------------------------------------------------

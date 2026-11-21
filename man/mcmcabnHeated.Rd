@@ -144,9 +144,12 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
   \item{heating}{the powers \eqn{\beta_j}{beta_j} of the chains.}
   \item{score.coupled}{data frame of the scores of all chains (columns \code{1}, ...,
     \code{n.chains}; rows: start and returned DAGs).}
-  \item{moves}{array of the numbers of proposed and accepted moves of each type, over all
-    steps of the burn-in and of the sampling phase, for each chain
-    (\code{[type, c("proposed", "accepted"), c("burnin", "sampling"), chain]}).}
+  \item{moves}{array of the numbers of proposed, accepted and unavailable moves of each type,
+    over all steps of the burn-in and of the sampling phase, for each chain
+    (\code{[type, c("proposed", "accepted", "unavailable"), c("burnin", "sampling"), chain]}).
+    An unavailable move is one for which no valid proposal exists (MC3: no neighbour of the
+    chosen type; REV: no reversible arc or no admissible new parent set; MBR: no admissible
+    new parent set); the chain stays, and the move also counts as proposed, not accepted.}
   \item{swap}{logical: whether the cold chain took part in an accepted swap after this move,
     i.e. the returned DAG comes from another chain (\code{NA} for the first element).}
   \item{swap.acceptance}{matrix of the proportions of accepted exchanges for each pair of

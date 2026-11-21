@@ -87,9 +87,9 @@ mcmcabnHeated <- function(
   heating.para <- array(data = NA, dim = c(n.chains))
   ## proposed and accepted swaps per pair of chains (after burn-in)
   swap.proposed <- swap.accepted <- matrix(0, n.chains, n.chains)
-  ## proposed and accepted moves per type, phase and chain (all steps)
-  moves <- array(0, dim = c(3, 2, 2, n.chains), dimnames = list(c("MC3", "REV", "MBR"),
-    c("proposed", "accepted"), c("burnin", "sampling"), 1:n.chains))
+  ## proposed, accepted and unavailable moves per type, phase and chain (all steps)
+  moves <- array(0, dim = c(3, 3, 2, n.chains), dimnames = list(c("MC3", "REV", "MBR"),
+    c("proposed", "accepted", "unavailable"), c("burnin", "sampling"), 1:n.chains))
 
   ## seeding
   set.seed(seed = seed)
@@ -222,7 +222,7 @@ mcmcabnHeated <- function(
         tmp.scores[c] <- out$score
       })
       moves[method.choice, , "burnin", c] <- moves[method.choice, , "burnin", c] +
-        c(1, 1 - out$rejection)
+        c(1, 1 - out$rejection, !out$available)
     }# eof: multiple heated chains
 
     ## swap between two randomly chosen chains
@@ -304,7 +304,7 @@ mcmcabnHeated <- function(
           tmp.rejection[c] <- out$rejection
         })
         moves[method.choice, , "sampling", c] <- moves[method.choice, , "sampling", c] +
-          c(1, 1 - out$rejection)
+          c(1, 1 - out$rejection, !out$available)
       }# eof: multiple heated chains
 
       ## swap between two randomly chosen chains

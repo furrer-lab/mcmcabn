@@ -7,10 +7,12 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
     ## all moves after the burn-in (of the cold chain for mcmcabnHeated()), types used only
     mv <- object$moves
     if (length(dim(mv)) == 4) mv <- mv[, , , 1]
-    mv <- matrix(mv[, , "sampling"], ncol = 2, dimnames = dimnames(mv)[1:2])
+    mv <- matrix(mv[, , "sampling"], nrow = dim(mv)[1], dimnames = dimnames(mv)[1:2])
     mv <- mv[mv[, "proposed"] > 0, , drop = FALSE]
-    out2 <- matrix(c(mv[, "accepted"], mv[, "proposed"] - mv[, "accepted"]), ncol = 2,
-      dimnames = list(rownames(mv), c("Accepted", "Rejected")))
+    ## Rejected: Metropolis-Hastings rejections; Unavailable: no valid proposal
+    out2 <- matrix(c(mv[, "accepted"], mv[, "proposed"] - mv[, "accepted"] - mv[, "unavailable"],
+      mv[, "unavailable"]), nrow = nrow(mv),
+      dimnames = list(rownames(mv), c("Accepted", "Rejected", "Unavailable")))
   } else {
     ## objects of earlier versions: the last move before each returned DAG
     ## rejection = 0 (accepted) / 1 (rejected); keep both columns even if one level is absent;

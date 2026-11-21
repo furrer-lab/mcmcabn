@@ -73,10 +73,14 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     list(dag = dag, log.q = log.q)
   }
 
+  ## available: new parent sets could be drawn (otherwise the chain stays); a reverse move
+  ## that cannot return to the current DAG is a rejection (acceptance probability 0)
   fwd <- resample()
   if (is.null(fwd)) {
+    no.move$available <- FALSE
     return(no.move)
   }
+  no.move$available <- TRUE
   dag.MBR <- fwd$dag
 
   ## reverse move: from the proposed DAG back to the current one (same G.0, same order)
@@ -103,5 +107,6 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   }
 
   ############################## Return
-  return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+  return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local,
+    available = TRUE))
 }  # EOF

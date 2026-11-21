@@ -1034,9 +1034,18 @@ test_that("reported alpha, rejection and heating", {
   m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), prob.rev = 0, prob.mbr = 0)
   expect_equal(rownames(summary(m)$AR), "MC3")
   h2 <- mcmcabnHeated(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), n.chains = 3)
-  expect_equal(dim(h2$moves), c(3, 2, 2, 3))
+  expect_equal(dim(h2$moves), c(3, 3, 2, 3))
   expect_true(all(apply(h2$moves[, "proposed", , ], 2:3, sum) == c(7, 30)))
   expect_equal(sum(summary(h2)$AR), 30)
+  ## unavailable moves: REV from the empty DAG has no arc to reverse
+  st <- matrix(0, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
+  e <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(1, 0, 0), start.dag = st, prob.rev = 0.999,
+    prob.mbr = 0, seed = 1)
+  expect_equal(e$moves["REV", , "sampling"], c(proposed = 1, accepted = 0, unavailable = 1))
+  expect_equal(summary(e)$AR["REV", ], c(Accepted = 0, Rejected = 0, Unavailable = 1))
+  expect_true(all(m$moves[, "unavailable", ] <= m$moves[, "proposed", ] -
+    m$moves[, "accepted", ]))
+  expect_equal(colnames(summary(m)$AR), c("Accepted", "Rejected", "Unavailable"))
   ## objects of earlier versions (no 'moves', placeholder MC3 move at element 1)
   old <- m
   old$moves <- NULL

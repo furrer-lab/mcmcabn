@@ -37,7 +37,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
       exclude = dagDescendants(dag.M.dot, i))
     if (nrow(cand.i$parents) == 0) {
       return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection,
-        local = local))
+        local = local, available = FALSE))
     }
     w.i <- localLogWeights(cand.i, i, heating, prior.choice, prior.lambda, prior.dag)
     k.i <- sample.int(length(w.i), 1, prob = exp(w.i - max(w.i)))
@@ -49,7 +49,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     cand.j <- localCandidates(j, sc, score.cache, n.var, exclude = dagDescendants(dag.M.cross, j))
     if (nrow(cand.j$parents) == 0) {
       return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection,
-        local = local))
+        local = local, available = FALSE))
     }
     w.j <- localLogWeights(cand.j, j, heating, prior.choice, prior.lambda, prior.dag)
     k.j <- sample.int(length(w.j), 1, prob = exp(w.j - max(w.j)))
@@ -91,6 +91,7 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     }
   }
 
+  ## available: an arc could be reversed and new parent sets drawn (otherwise the chain stays)
   return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection,
-    local = local))
+    local = local, available = n.edges > 0))
 }  # EOF
