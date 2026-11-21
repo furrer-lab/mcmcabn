@@ -2,14 +2,16 @@
 ## Coupled heated MCMC procedure
 ## -------------------------------------------------------------------------
 
-mcmcabnHeated <- function(score.cache = NULL, score = "mlik", data.dists = NULL, max.parents = NULL, mcmc.scheme = c(100, 1000,
+mcmcabnHeated <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc.scheme = c(100, 1000,
     1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 1, n.chains = 4,
   prior.choice = 2) {
   #################################################### Tests
 
-  checked <- .testsMcmcabn(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+  checked <- .testsMcmcabn(score.cache, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
     prob.rev, prob.mbr, prior.choice, heating, coupled = TRUE)
   max.parents <- checked$max.parents
+  data.dists <- checked$data.dists
+  score.cache <- checked$score.cache
   start.dag <- checked$start.dag
   prior.dag <- checked$prior.dag
   if (!is.numeric(n.chains) || length(n.chains) != 1 || !is.finite(n.chains) ||

@@ -164,7 +164,6 @@ save(mice_output, dists,mycache,dag,file = paste0(dat.save,"bootstrapping_input.
 start.time <- Sys.time()
 mcmc.out.1 <- mcmcabn(score.cache = mycache,
                       score = "bic",
-                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 5637,
@@ -179,7 +178,6 @@ time.taken <- end.time - start.time
 start.time <- Sys.time()
 mcmc.out.2 <- mcmcabn(score.cache = mycache,
                       score = "bic",
-                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 4896,
@@ -194,7 +192,6 @@ time.taken <- end.time - start.time
 start.time <- Sys.time()
 mcmc.out.3 <- mcmcabn(score.cache = mycache,
                       score = "bic",
-                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 41894896,
@@ -209,7 +206,6 @@ time.taken <- end.time - start.time
 start.time <- Sys.time()
 mcmc.out.4 <- mcmcabn(score.cache = mycache,
                       score = "bic",
-                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 23146,

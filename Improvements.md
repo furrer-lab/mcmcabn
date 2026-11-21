@@ -11,7 +11,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
-| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`. |
+| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -351,3 +351,29 @@ position. Help pages (`mcmc.Rd`, `mcmcabnHeated.Rd`, `plot.Rd`, `summary.Rd`) up
 cache for both samplers (also `score.coupled[, 1]`), and `score` is recorded; the hill-climbing
 start test now expects `min(hc$scores)`. Tests pass (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2096 ]`,
 `tests/testthat.Rout.save` updated); `R CMD build` (with vignettes) and `R CMD check`: Status OK.
+
+### 7.g `data.dists` from the cache; a smaller `max.parents` restricts the cache
+
+**Issue.** `mcmcabn()` and `mcmcabnHeated()` required `data.dists`, although the abn cache
+contains it (abn's `mostProbable()` and `searchHeuristic()` take it from the cache), and
+checked that it repeats the cache's variables in the same order. `max.parents` had to equal the
+cache value, so a search with fewer parents needed a new cache. **Change (decision of the
+maintainer).** The argument `data.dists` is removed; the node distributions and variable names
+are taken from `score.cache$data.dists` (an error if the cache has no named `data.dists`).
+`max.parents = NULL` takes the cache value as before; a smaller value (scalar, per-node vector
+or list) restricts the cache to parent sets of at most that size (new internal
+`.restrictCache()`; the result equals the cache that `abn::buildScoreCache()` builds with this
+`max.parents`, same rows in the same order); a larger value is an error, as is a restriction
+that leaves a node without parent set (retained arcs). All calls in tests, help pages,
+vignettes, `makedata/` and `inst/FCV-analysis/` updated (85 calls, by a call-aware rewrite that
+removed the named argument or the third positional one); the hand-built cache of
+`makedata/validation-constraints.R` gets `data.dists`. **Checks.** New tests: a cache without
+or with unnamed `data.dists` is an error; `max.parents` larger than the cache is an error; a
+smaller `max.parents` gives exactly the samples of a cache built with it, for both samplers; a
+per-node restriction and `max.parents = 0` are respected. Old tests of the `data.dists` order
+and of "max.parents must match the cache" replaced. Tests pass (`[ FAIL 0 | WARN 0 | SKIP 0 |
+PASS 2098 ]`, `tests/testthat.Rout.save` updated); `R CMD build` (with vignettes) and
+`R CMD check`: Status OK. Seed-identical samples (DAGs, moves, rejections, acceptance
+probabilities, scores) as tag `stage1-bugfixes` for 9 settings (MC3, REV, MBR, mixtures, user
+and uniform prior with heating, hill-climbing start, coupled sampler, bic up to the sign of
+7.f): stages 2 and 3 do not change the sampler.

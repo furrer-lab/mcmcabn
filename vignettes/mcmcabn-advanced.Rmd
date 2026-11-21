@@ -38,7 +38,6 @@ library(ggplot2)
 # MCMC search
 out <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
-                         data.dists = dist.asia,
                          max.parents = 2,
                          mcmc.scheme = c(1000,0,0),
                          seed = 42,
@@ -84,7 +83,6 @@ Same example as before with heating parameter set up to 0.5
 # MCMC search with heating = 0.5 for all moves
 out1 <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
-                         data.dists = dist.asia,
                          max.parents = 2,
                          mcmc.scheme = c(1000,0,0),
                          seed = 42,
@@ -107,7 +105,6 @@ Another implemented heating-up scheme is by deciding the number of steps during 
 # MCMC search with a heating scheme of 500 steps
 out2 <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
-                         data.dists = dist.asia,
                          max.parents = 2,
                          mcmc.scheme = c(1500,0,0),
                          seed = 42,
@@ -144,7 +141,6 @@ The main incentive to perform structural MCMC is the belief that presenting a si
 # MCMC search
 out <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
-                         data.dists = dist.asia,
                          max.parents = 2,
                          mcmc.scheme = c(2000,0,2000),
                          seed = 231,

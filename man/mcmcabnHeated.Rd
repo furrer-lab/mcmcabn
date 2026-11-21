@@ -11,7 +11,6 @@
 \usage{
 mcmcabnHeated(score.cache = NULL,
               score = "mlik",
-              data.dists = NULL,
               max.parents = NULL,
               mcmc.scheme = c(100,1000,1000),
               seed = 42,
@@ -29,8 +28,7 @@ mcmcabnHeated(score.cache = NULL,
 \arguments{
   \item{score.cache}{output from \link[abn:buildScoreCache]{buildScoreCache} from the \code{abn} R package.}
   \item{score}{character giving which network score should be used to sample the DAGs landscape: \code{"mlik"} (log marginal likelihood) or one of \code{"bic"}, \code{"aic"}, \code{"mdl"}. The latter are stored by \pkg{abn} on the deviance scale (\eqn{-2 \log L}{-2 log L} + penalty), so the sampler targets \eqn{\exp(-score/2)}{exp(-score/2)}; the returned \code{scores} are on the scale of the cache, as in \code{abn::searchHeuristic()} and \code{abn::fitAbn()}: the log marginal likelihood for \code{"mlik"} (larger is better), the score itself for \code{"bic"}, \code{"aic"}, \code{"mdl"} (smaller is better).}
-  \item{data.dists}{a named list giving the distribution for each node in the network, see details.}
-  \item{max.parents}{maximum number of parents per node: a single number, a vector with one value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is matched to the names of \code{data.dists}). It must agree with the values used to build \code{score.cache}. The default \code{NULL} takes them from the cache.}
+  \item{max.parents}{maximum number of parents per node: a single number, a vector with one value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is matched to the names of \code{data.dists}). The default \code{NULL} takes them from the cache. Smaller values than in the cache restrict the sampler to parent sets of at most that size (the cache is reduced to them, which gives the cache \code{abn::buildScoreCache()} builds with this \code{max.parents}); larger values are an error.}
   \item{mcmc.scheme}{a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn-in phase.}
   \item{seed}{a non-negative integer which sets the seed.}
   \item{verbose}{extra output, see output for details.}
@@ -62,7 +60,7 @@ The parameter \code{prior.choice} determines the prior used within each node for
 
 MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn-in phase length (i.e., throwing away first MCMC iterations) should be adequately chosen.
 
-The argument \code{data.dists} must be a list with named arguments, one for each of the variables in \code{data.df}, in the order used to build \code{score.cache} (checked against the names stored in the cache), where each entry is either \code{"poisson"}, \code{"binomial"}, or \code{"gaussian"}.
+The distribution of each node (\code{data.dists}) and the variable names are taken from \code{score.cache}, as in \code{abn::mostProbable()}; the cache must therefore be built by \code{abn::buildScoreCache()}.
 
 The parameter \code{heating} could improve convergence. It should be a real positive number. One is neutral. The larger, the more probable to accept any move.
 }
@@ -119,7 +117,6 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 
 mcmc.2par.asia.small1 <- mcmcabnHeated(score.cache = abnCache.2par.asia,
                          score = "mlik",
-                         data.dists = dist.asia,
                          max.parents = 2,
                          mcmc.scheme = c(100,0,0),
                          seed = 5416,
@@ -135,7 +132,6 @@ summary(mcmc.2par.asia.small1)
 
 mcmc.2par.asia.small2 <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
-                         data.dists = dist.asia,
                          max.parents = 2,
                          mcmc.scheme = c(100,0,0),
                          seed = 5416,

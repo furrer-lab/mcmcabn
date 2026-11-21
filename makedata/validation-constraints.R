@@ -176,7 +176,7 @@ ret <- matrix(0, p, p, dimnames = list(vars, vars)); ret["B", "A"] <- 1
 ban <- 0 * ret; ban["A", "C"] <- ban["D", "E"] <- ban["B", "D"] <- 1
 keep <- sapply(seq_len(nrow(nd)), function(r) admissible(r, ret, ban))
 cc <- list(children = chl[keep], node.defn = nd[keep, ], mlik = cache$mlik[keep],
-           dag.retained = ret, dag.banned = ban)
+           data.dists = cache$data.dists, dag.retained = ret, dag.banned = ban)
 ls2 <- dag.logscores(codes, cc, p); ok <- !is.na(ls2); codes2 <- codes[ok]
 log.prior <- function(pc, lam = NULL, pd = NULL)
   sapply(codes2, function(cd) ns$logPriorDag(code.to.dag(cd, p), pc, lam, pd))
@@ -199,14 +199,14 @@ tv.iid <- function(N, target) {
 N <- 20000; ms <- c(5000, 20000)
 res <- rbind("i.i.d. reference" = sapply(ms, tv.iid, target = post$KS))
 run <- function(pr, pm, target = post$KS, ...)
-  tv(mcmcabn(cc, "mlik", dists, NULL, c(N, 0, 500), seed = 1, prob.rev = pr, prob.mbr = pm, ...), target, ms)
+  tv(mcmcabn(cc, "mlik", NULL, c(N, 0, 500), seed = 1, prob.rev = pr, prob.mbr = pm, ...), target, ms)
 res <- rbind(res,
   "MC3 only" = run(0, 0, prior.choice = 2),
   "MC3 + REV (0.3)" = run(0.3, 0, prior.choice = 2),
   "MC3 + MBR (0.3)" = run(0, 0.3, prior.choice = 2),
   "all moves (0.1/0.1)" = run(0.1, 0.1, prior.choice = 2),
   "all moves, user prior" = run(0.1, 0.1, target = post$user, prior.dag = pd, prior.lambda = 1, prior.choice = 3),
-  "coupled, 3 chains" = tv(mcmcabnHeated(cc, "mlik", dists, NULL, c(N, 0, 500), seed = 1,
+  "coupled, 3 chains" = tv(mcmcabnHeated(cc, "mlik", NULL, c(N, 0, 500), seed = 1,
                                                 prob.rev = 0.1, prob.mbr = 0.1, prior.choice = 2,
                                                 heating = 0.5, n.chains = 3), post$KS, ms))
 colnames(res) <- paste("TV at N =", ms)

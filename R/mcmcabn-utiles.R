@@ -2,7 +2,7 @@
 ## Internal function to test input of mcmcabn()
 ## -------------------------------------------------------------------------
 
-.testsMcmcabn <- function(score.cache, data.dists, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
+.testsMcmcabn <- function(score.cache, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
   prob.rev, prob.mbr, prior.choice, heating, coupled = FALSE) {
   # start tests
   if (is.null(score.cache)) {
@@ -32,23 +32,18 @@
     stop("prob.rev + prob.mbr should not exceed one (the remainder is the MC3 probability).")
   }
 
-  if (length(data.dists) != max(score.cache$children)) {
-    stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
-  }
-
-  if (length(data.dists) == 0 || is.null(names(data.dists))) {
-    stop("data.dists should be a named list of all variables used to build the cache of precomputed score.")
-  }
-
-  ## nodes are identified by their position in the cache: data.dists must list the
-  ## variables of the cache in the same order (it names all output)
-  cache.names <- if (!is.null(names(score.cache$data.dists))) names(score.cache$data.dists) else colnames(score.cache$node.defn)
-  if (!is.null(cache.names) && !identical(names(data.dists), cache.names)) {
-    stop("data.dists should name the variables of the score cache in the same order: ",
-      paste(cache.names, collapse = ", "), ".")
+  ## the node distributions are taken from the cache (as in abn::mostProbable()); nodes are
+  ## identified by their position in the cache, data.dists names all output
+  data.dists <- score.cache$data.dists
+  if (length(data.dists) == 0 || is.null(names(data.dists)) ||
+    length(data.dists) != max(score.cache$children)) {
+    stop("The score cache should contain the named list data.dists of all its variables, ",
+      "as built by abn::buildScoreCache().")
   }
 
   max.parents <- .maxParentsCheck(max.parents, score.cache, data.dists)
+  ## a smaller max.parents than in the cache restricts the cache to these parent sets
+  score.cache <- .restrictCache(score.cache, max.parents, data.dists)
 
   if (is.matrix(start.dag) && any(dim(start.dag) != length(data.dists))) {
     stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
@@ -107,8 +102,10 @@
     stop("heating parameter should be a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps over which the temperature is decreased linearly to one.")
   }
 
-  ## per-node maximal number of parents and the user matrices in the order of data.dists
-  return(invisible(list(max.parents = max.parents, start.dag = start.dag, prior.dag = prior.dag)))
+  ## per-node maximal number of parents, the user matrices in the order of data.dists, the
+  ## node distributions and the (possibly restricted) cache
+  return(invisible(list(max.parents = max.parents, start.dag = start.dag, prior.dag = prior.dag,
+    data.dists = data.dists, score.cache = score.cache)))
 }
 
 ## -------------------------------------------------------------------------
@@ -140,10 +137,10 @@
 ## Internal: maximal number of parents per node.
 ## 'max.parents' may be NULL (take it from the cache), a single number, a vector with
 ## one value per node or a list (as in abn::buildScoreCache()); a named vector/list is
-## matched to names(data.dists). Returns an integer vector of length n.var that must
-## agree with the cache: MC3 adds arcs up to these limits, whereas REV and MBR draw
-## parent sets from the cache, so any mismatch either breaks the MC3 Hastings ratio or
-## proposes parent sets that are not in the cache.
+## matched to names(data.dists). Returns an integer vector of length n.var that must not
+## exceed the cache (the cache has no larger parent sets); smaller values restrict the
+## cache (.restrictCache()). MC3 adds arcs up to these limits, whereas REV and MBR draw
+## parent sets from the cache, so both must agree.
 ## -------------------------------------------------------------------------
 
 .maxParentsCheck <- function(max.parents, score.cache, data.dists) {
@@ -191,12 +188,40 @@
   }
 
   mp <- as.node.vector(max.parents, "max.parents")
-  if (any(mp != mp.cache)) {
-    stop("max.parents (", paste(mp, collapse = ", "), ") does not match the score cache (",
+  if (any(mp > mp.cache)) {
+    stop("max.parents (", paste(mp, collapse = ", "), ") exceeds the score cache (",
       paste(mp.cache, collapse = ", "),
-      "). It should be the one used in abn::buildScoreCache(), or NULL to take it from the cache.")
+      "): the cache has no larger parent sets. Use a smaller value, NULL to take it from the ",
+      "cache, or build the cache with a larger max.parents in abn::buildScoreCache().")
   }
   return(mp)
+}
+
+## -------------------------------------------------------------------------
+## Internal: restrict the cache to parent sets with at most max.parents[child] parents
+## (per-node vector from .maxParentsCheck()). The result is the cache that
+## abn::buildScoreCache() builds with this max.parents (same rows in the same order).
+## Only the components with one entry per parent set are subset.
+## -------------------------------------------------------------------------
+
+.restrictCache <- function(score.cache, max.parents, data.dists) {
+  keep <- rowSums(score.cache$node.defn) <= max.parents[score.cache$children]
+  if (all(keep)) {
+    return(score.cache)
+  }
+  n.row <- nrow(score.cache$node.defn)
+  score.cache$node.defn <- score.cache$node.defn[keep, , drop = FALSE]
+  for (k in c("children", "mlik", "aic", "bic", "mdl", "error.code", "hessian.accuracy", "used.INLA")) {
+    if (length(score.cache[[k]]) == n.row) score.cache[[k]] <- score.cache[[k]][keep]
+  }
+  score.cache$max.parents <- max.parents
+  ## retained arcs can require more parents than max.parents allows
+  empty <- setdiff(seq_along(data.dists), score.cache$children)
+  if (length(empty) > 0) {
+    stop("max.parents leaves no parent set in the score cache for node(s) ",
+      paste(names(data.dists)[empty], collapse = ", "), " (retained arcs need more parents).")
+  }
+  return(score.cache)
 }
 
 ## a single max.parents is used for all nodes (as in abn::buildScoreCache())

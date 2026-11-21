@@ -11,7 +11,6 @@
 \usage{
 mcmcabn(score.cache = NULL,
                  score = "mlik",
-                 data.dists = NULL,
                  max.parents = NULL,
                  mcmc.scheme = c(100,1000,1000),
                  seed = 42,
@@ -28,8 +27,7 @@ mcmcabn(score.cache = NULL,
 \arguments{
   \item{score.cache}{output from \link[abn:buildScoreCache]{buildScoreCache} from the \code{abn} R package.}
   \item{score}{character giving which network score should be used to sample the DAGs landscape: \code{"mlik"} (log marginal likelihood) or one of \code{"bic"}, \code{"aic"}, \code{"mdl"}. The latter are stored by \pkg{abn} on the deviance scale (\eqn{-2 \log L}{-2 log L} + penalty), so the sampler targets \eqn{\exp(-score/2)}{exp(-score/2)}; the returned \code{scores} are on the scale of the cache, as in \code{abn::searchHeuristic()} and \code{abn::fitAbn()}: the log marginal likelihood for \code{"mlik"} (larger is better), the score itself for \code{"bic"}, \code{"aic"}, \code{"mdl"} (smaller is better).}
-\item{data.dists}{a named list giving the distribution for each node in the network, see details.}
-  \item{max.parents}{maximum number of parents per node: a single number, a vector with one value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is matched to the names of \code{data.dists}). It must agree with the values used to build \code{score.cache}. The default \code{NULL} takes them from the cache.}
+  \item{max.parents}{maximum number of parents per node: a single number, a vector with one value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is matched to the names of \code{data.dists}). The default \code{NULL} takes them from the cache. Smaller values than in the cache restrict the sampler to parent sets of at most that size (the cache is reduced to them, which gives the cache \code{abn::buildScoreCache()} builds with this \code{max.parents}); larger values are an error.}
   \item{mcmc.scheme}{a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn-in phase.}
 \item{seed}{a non-negative integer which sets the seed.}
 \item{verbose}{extra output, see output for details.}
@@ -56,7 +54,7 @@ The parameter \code{prior.choice} determines the prior used within each node for
 
 MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn-in phase length (i.e. throwing away first MCMC iterations) should be adequately chosen.
 
-The argument \code{data.dists} must be a list with named arguments, one for each of the variables in \code{data.df}, in the order used to build \code{score.cache} (checked against the names stored in the cache), where each entry is either \code{"poisson"}, \code{"binomial"}, or \code{"gaussian"}.
+The distribution of each node (\code{data.dists}) and the variable names are taken from \code{score.cache}, as in \code{abn::mostProbable()}; the cache must therefore be built by \code{abn::buildScoreCache()}.
 
 The parameter \code{heating} could improve convergence. It should be a real positive number. If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. One is neutral. The smaller, the more probable to accept any move. If larger than one, it indicates the number of steps (burn-in iterations first, then returned samples) over which the temperature decreases linearly from \code{heating} to one, i.e. at step \eqn{t} the score is raised to the power \eqn{1/\max(1, heating - t + 1)}. After this number of steps, the \code{heating} parameter is set to one. The applied values are returned in the element \code{heating}.
 }
@@ -110,7 +108,6 @@ Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journ
 
 mcmc.out.asia.small <- mcmcabn(score.cache = abnCache.2par.asia,
                   score = "mlik",
-                  data.dists = dist.asia,
                   max.parents = 2,
                   mcmc.scheme = c(50,0,0),
                   seed = 321,
@@ -125,7 +122,6 @@ summary(mcmc.out.asia.small)
 # Soly with MC3 moves:
 mcmc.out.asia.small <- mcmcabn(score.cache = abnCache.2par.asia,
                   score = "mlik",
-                  data.dists = dist.asia,
                   max.parents = 2,
                   mcmc.scheme = c(50,0,0),
                   seed = 42,
@@ -152,7 +148,6 @@ colnames(startDag) <- rownames(startDag) <- names(dist.asia)
 # Additionally, let us use the non informative prior:
 mcmc.out.asia.small <- mcmcabn(score.cache = abnCache.2par.asia,
                   score = "mlik",
-                  data.dists = dist.asia,
                   max.parents = 2,
                   mcmc.scheme = c(50,0,0),
                   seed = 42,
@@ -176,7 +171,6 @@ priorDag["LungCancer","Smoking"] <- 1
 
 mcmc.out.asia.small <- mcmcabn(score.cache = abnCache.2par.asia,
                                score = "mlik",
-                               data.dists = dist.asia,
                                max.parents = 2,
                                mcmc.scheme = c(50,0,0),
                                seed = 42,
@@ -194,7 +188,6 @@ summary(mcmc.out.asia.small)
 
 mcmc.out.asia.small <- mcmcabn(score.cache = abnCache.2par.asia,
                   score = "mlik",
-                  data.dists = dist.asia,
                   max.parents = 2,
                   mcmc.scheme = c(100,0,0),
                   seed = 41242,

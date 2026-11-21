@@ -43,7 +43,7 @@ abnCache.4par.asia <- buildScoreCache(data.df = asia,
     data.dists = dist.asia, max.parents = 4)
 
 mcmc.4par.asia <- mcmcabn(score.cache = abnCache.4par.asia,
-    score = "mlik", data.dists = dist.asia, max.parents = 4,
+    score = "mlik", max.parents = 4,
     mcmc.scheme = c(1000, 99, 1000), seed = 42, verbose = FALSE,
     start.dag = "random", prob.rev = 0.03, prob.mbr = 0.03,
     prior.choice = 2)
@@ -54,7 +54,7 @@ abnCache.2par.asia <- buildScoreCache(data.df = asia,
     data.dists = dist.asia, max.parents = 2)
 
 mcmc.2par.asia <- mcmcabn(score.cache = abnCache.2par.asia,
-    score = "mlik", data.dists = dist.asia, max.parents = 2,
+    score = "mlik", max.parents = 2,
     mcmc.scheme = c(1000, 99, 1000), seed = 42, verbose = FALSE,
     start.dag = "random", prob.rev = 0.03, prob.mbr = 0.03,
     prior.choice = 2)
