@@ -113,6 +113,11 @@ start DAG is a square matrix of zeros and ones (or \code{FALSE}/\code{TRUE};
 \code{start.dag[child, parent] = 1}) with a zero diagonal whose row
 and column names are the variable names (in any order); it must be acyclic and its parent sets
 must be in the cache.
+
+The first element of \code{dags} is the state at the end of the burn-in, or the start DAG
+itself without burn-in; it is used by \code{query()} and \code{summary()} like the returned
+DAGs. A start DAG of high posterior probability (\code{"hc"} or a user-defined DAG) is not a
+draw from the posterior, so a burn-in (\code{mcmc.scheme[3] > 0}) is advisable.
 }
 
 \section{Structural priors}{

@@ -703,3 +703,11 @@ is unchanged; the search budget (100 restarts, at most 500 steps) is unchanged (
 `max.parents`, the three priors and three seeds (27 cases) and a synthetic 15-node cache. Time:
 15 nodes 8.6 s -> 1.6 s, the 27 asia cases 11.4 s -> 4.3 s; 25 nodes 7.1 s (1000 sampler steps
 0.6 s).
+
+### 10.e Burn-in advised for a chosen start DAG (CB8)
+
+**Issue.** The first element of `dags` (state after the burn-in) is used by `query()` and
+`summary()` (decision D3, kept); without burn-in it is the start DAG itself, e.g. the
+hill-climbing optimum, which is not a draw from the posterior.
+**Change.** Section "Start DAG" of `mcmcabn()` and `mcmcabnHeated()`: the first element is
+described, and a burn-in is advised for `"hc"` and user-defined start DAGs.
