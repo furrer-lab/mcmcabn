@@ -687,3 +687,19 @@ previous one plus the new column (0 unavailable moves in both runs). Help pages 
 **Checks.** Seeded DAGs, scores, `alpha`, `swap` and the proposed/accepted counts of both
 samplers are identical to the previous commit. New tests: REV from the empty DAG is counted as
 unavailable; unavailable <= proposed - accepted; column names of `summary()$AR`.
+
+### 10.d Faster hill climbing for `start.dag = "hc"` (CB5, GB3)
+
+**Issue.** `hillClimbDag()` (#38) evaluated every neighbour by building the whole DAG, updating
+the local scores and recomputing the full log posterior and structural prior: about 8 s on a
+15-node cache with at most two parents, against 0.3 s for 1000 sampler steps.
+**Change.** The log posterior is a sum of per-node terms (local log score + local log prior;
+this holds for all three priors), and a move changes one node's term (two for a reversal). The
+climber keeps the current terms and, per node, the term after adding or removing each arc
+(computed when first needed and recomputed only for the nodes whose parent sets change).
+Neighbours are visited in the same order and compared with the same arithmetic, so the result
+is unchanged; the search budget (100 restarts, at most 500 steps) is unchanged (decision D11).
+**Checks.** Start DAGs identical to the previous commit for both asia caches, a per-node
+`max.parents`, the three priors and three seeds (27 cases) and a synthetic 15-node cache. Time:
+15 nodes 8.6 s -> 1.6 s, the 27 asia cases 11.4 s -> 4.3 s; 25 nodes 7.1 s (1000 sampler steps
+0.6 s).

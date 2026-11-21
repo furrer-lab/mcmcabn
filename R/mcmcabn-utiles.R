@@ -583,35 +583,57 @@ randomTopoOrder <- function(amat) {
 ## neighbour as long as it improves; the best local optimum is returned.
 hillClimbDag <- function(n.var, retain, ban, max.parents, score.cache, sc, prior.choice,
                          prior.lambda, prior.dag, num.searches = 100, max.steps = 500) {
-  log.post <- function(dag, local) {
-    sumLocal(local) + logPriorDag(dag, prior.choice, prior.lambda, prior.dag)
+  ## the log posterior is a sum over nodes of local log score + local log prior: a move only
+  ## changes the terms of the nodes whose parent sets change (one node; two for a reversal)
+  node.val <- function(v, pa) {
+    localScoreOf(v, pa, score.cache, sc) + switch(as.character(prior.choice),
+      "1" = 0,
+      "2" = -lchoose(n.var - 1, sum(pa)),
+      "3" = -prior.lambda * sum(abs(pa - prior.dag[v, ])))
   }
   best.dag <- NULL
   best.val <- -Inf
   for (s in seq_len(num.searches)) {
     dag <- randomStartDag(n.var, max.parents, retain, ban)
     dimnames(dag) <- NULL
-    local <- localScores(dag, score.cache, sc)
-    val <- log.post(dag, local)
+    cur <- vapply(seq_len(n.var), function(v) node.val(v, dag[v, ]), numeric(1))
+    ## toggle[a, b]: term of node a if the arc b -> a is added or removed; computed when
+    ## first needed and reset for the nodes whose parent sets change
+    toggle <- matrix(NA_real_, n.var, n.var)
+    delta.of <- function(a, b) {
+      if (is.na(toggle[a, b])) {
+        pa <- dag[a, ]
+        pa[b] <- 1 - pa[b]
+        toggle[a, b] <<- node.val(a, pa)
+      }
+      toggle[a, b] - cur[a]
+    }
     for (step in seq_len(max.steps)) {
-      new.dag <- NULL
+      ## best neighbour (first one in case of ties), in the order addition, removal, reversal
+      best.delta <- 0
+      best.move <- NULL
       for (move in c("addition", "removal", "reversal")) {
         V <- which(mc3Moves(dag, move, retain, ban, max.parents), arr.ind = TRUE)
         for (i in seq_len(nrow(V))) {
-          g <- mc3Apply(dag, move, a = V[i, 1], b = V[i, 2])
-          l <- updateLocal(local, dag, g, score.cache, sc)
-          v <- log.post(g, l)
-          if (v > val) {
-            new.dag <- g
-            new.local <- l
-            val <- v
+          a <- V[i, 1]
+          b <- V[i, 2]
+          delta <- delta.of(a, b)
+          if (move == "reversal") delta <- delta + delta.of(b, a)
+          if (delta > best.delta) {
+            best.delta <- delta
+            best.move <- list(move = move, a = a, b = b)
           }
         }
       }
-      if (is.null(new.dag)) break
-      dag <- new.dag
-      local <- new.local
+      if (is.null(best.move)) break
+      a <- best.move$a
+      b <- best.move$b
+      changed <- if (best.move$move == "reversal") c(a, b) else a
+      cur[changed] <- toggle[cbind(changed, c(b, a)[seq_along(changed)])]
+      dag <- mc3Apply(dag, best.move$move, a, b)
+      toggle[changed, ] <- NA_real_
     }
+    val <- sum(cur)
     if (val > best.val) {
       best.dag <- dag
       best.val <- val
