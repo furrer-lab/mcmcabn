@@ -39,6 +39,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 33 | Non-finite scores in the cache (`R/mcmc.R`, `R/mcmc-heated.R`) | `NA`, `NaN` or `±Inf` local scores (e.g. failed fits) give `NA`/`±Inf` DAG scores in MC3 (reported silently) and crash REV/MBR ("NA in probability vector"). | Error at the start listing the number of non-finite scores and their nodes. |
 | 34 | Heating schedule after burn-in (`R/mcmc.R`) | For `heating > 1` the step counter advances once per returned DAG instead of once per step in the sampling phase: with thinning the temperature decreases `thinning + 1` times too slowly, tempered DAGs are returned without notice. | Count every step; warning if returned DAGs are tempered. |
 | 35 | Diagnostics after a swap (`R/mcmc-heated.R`) | `method` is exchanged with the states in a swap, `alpha`/`rejection` are not; a cold-chain DAG that changed by a swap is reported as a rejected move, without any indication. | Only states are exchanged; new output `swap` marks returned DAGs obtained by a swap. |
+| 36 | Move type per chain (`R/mcmc-heated.R`) | In burn-in each chain draws its move type, after burn-in all chains share one draw; undocumented, and inconsistent between the phases. | One draw per chain in both phases (to be confirmed). |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -783,4 +784,19 @@ move, i.e. the returned DAG comes from another chain. Help page updated. Samples
 the previous commit (DAGs, scores, alpha, method, rejection, coupled scores; 3 chains, REV and
 MBR, thinning 3). New test: every change with a rejected move is marked as swap. Test suite:
 2105/2105 pass.
+
+## 36. Move type drawn per chain in `mcmcabnHeated()` (C14) -- to be confirmed
+
+**Bug.** In the burn-in each chain draws its own move type (MC3, REV or MBR); after the burn-in
+one move type is drawn per step and used by all chains.
+
+**Why it is a bug.** Both variants leave the product of the tempered posteriors invariant, but
+the sampler behaves differently in the two phases for no reason, the help page describes
+neither, and the shared draw is what made the swapped move labels of #35 look consistent.
+
+**Fix.** The move type is drawn for each chain in both phases (as the review suggests); help
+page: "the move type is drawn independently for each chain". This changes the samples of
+`mcmcabnHeated()` for a given seed (`mcmcabn()` unchanged). Assumption made while the maintainer
+was away: if the shared draw is preferred, revert this commit and document the shared draw
+instead. Test suite: 2105/2105 pass.
 

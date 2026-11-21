@@ -283,17 +283,16 @@ mcmcabnHeated <- function(
 
 
     while (j <= mcmc.scheme[2]) {
-      method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1,
-        prob = c(prob.mc3, prob.rev, prob.mbr))
-      tmp.method[] <- method.choice
-
       for (c in 1:n.chains) {
         heating <- heating.para[c]
         dag.tmp <- tmp.dag[, , c]
         local <- tmp.local[, c]
         score <- tmp.scores[c]
 
-
+        ## move type drawn for each chain, as in the burn-in
+        method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1,
+          prob = c(prob.mc3, prob.rev, prob.mbr))
+        tmp.method[c] <- method.choice
 
         switch(method.choice, MC3 = {
           out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score,

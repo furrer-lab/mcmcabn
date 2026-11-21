@@ -68,7 +68,8 @@ Chain \eqn{j = 1, \dots, n.chains} targets the posterior raised to the power
 \eqn{\beta_j = 1/(1 + heating\,(j - 1))}{beta_j = 1/(1 + heating (j - 1))}. The first chain
 (\eqn{\beta_1 = 1}) is the cold chain, which samples the posterior; the hot chains see a
 flatter posterior and move more easily between regions of high posterior probability. Every
-step updates each chain with one move and then proposes to exchange the states of two randomly
+step updates each chain with one move (the move type is drawn independently for each chain)
+and then proposes to exchange the states of two randomly
 chosen chains; the exchange is accepted with the Metropolis probability of the tempered
 posteriors. Only the cold chain is returned in \code{dags} and \code{scores}.
 
