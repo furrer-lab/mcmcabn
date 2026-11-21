@@ -1,34 +1,44 @@
-title: mcmcabn
-url: https://www.math.uzh.ch/pages/mcmcabn/
+url: https://furrer-lab.github.io/mcmcabn/
+
+template:
+  bootstrap: 5
 
 authors:
-  Gilles Kratzer:
-    href: "https://gilleskratzer.netlify.com/"
   Reinhard Furrer:
-    href: "https://user.math.uzh.ch/furrer/"
+    href: https://www.math.uzh.ch/furrer
+  Gilles Kratzer:
+    href: https://gilleskratzer.netlify.app/
 
 navbar:
-  type: inverse
-  left:
-    - icon: fa-home
-      href: index.html
-    - text: "Vignette"
-      href: articles/mcmcabn.html
-    - text: "Articles"
+  structure:
+    left: [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    articles:
+      text: Articles
       menu:
-      - text: 'mcmcabn advanced methods'
+      - text: Advanced methods
         href: articles/mcmcabn-advanced.html
-    - icon: fa-newspaper-o
-      text: "news"
-      href: news/index.html
-    - icon: fa-file-code-o
-      text: "functions"
-      href: reference/index.html
-  right:
-    - icon: fa-gitlab fa-lg
-      text: "gitlab"
-      href: https://git.math.uzh.ch/gkratz/mcmcabn
-    - icon: fa-lg fa-twitter
-      text: "twitter"
-      href: http://twitter.com/GillesKratzer
+      - text: Validation against an exact posterior (PDF)
+        href: https://github.com/furrer-lab/mcmcabn/blob/master/vignettes/mcmcabn-validation.pdf
 
+reference:
+- title: Sampling
+  contents:
+  - mcmcabn
+  - mcmcabnHeated
+- title: Post-processing
+  contents:
+  - query
+  - summary.mcmcabn
+  - print.mcmcabn
+  - print.summary.mcmcabn
+  - plot.mcmcabn
+- title: Data
+  contents:
+  - asia
+  - abnCache.asia
+  - mcmc_asia
+- title: Package
+  contents:
+  - mcmcabn-package

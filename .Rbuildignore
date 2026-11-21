@@ -12,7 +12,6 @@
 ^tests/model.bug$
 ^vignettes/mcmcabn-advanced.rmd
 ^.*\.tar.gz$
-^index.md
 makedata
 paper
 ^CLAUDE\.md$
@@ -20,3 +19,5 @@ paper
 ^vignettes/src$
 ^Improvements\.md$
 ^tests/testthat/_problems$
+^\.github$
+^pkgdown$

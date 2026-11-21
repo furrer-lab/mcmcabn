@@ -434,3 +434,16 @@ README rewritten: what the package does, moves and priors, installation from Git
 link to the new site, directory `FCV-analysis`, https links, both authors. **Checks.** The README
 example runs (short chain).
 
+### 8.c pkgdown site, built by GitHub Actions
+
+**Issue.** The site in `docs/` (pkgdown 1.x, Bootstrap 3) was committed by hand and published by
+GitLab pages (`.gitlab-ci.yml`); it shows version 0.x and old function names.
+**Change.** `_pkgdown.yml`: url `https://furrer-lab.github.io/mcmcabn/`, Bootstrap 5, navbar with
+"Get started", reference, articles (advanced vignette, link to the validation PDF, which pkgdown
+does not render) and news, GitHub link; reference index grouped (sampling, post-processing,
+data, package). New workflow `.github/workflows/pkgdown.yaml` (r-lib/actions v2, INLA
+repository added) builds the site on each push to master and deploys it to the branch
+`gh-pages`. `docs/` is no longer tracked (`.gitignore`), `.gitlab-ci.yml` removed,
+`.Rbuildignore` updated (`.github`, `pkgdown`). On GitHub: Settings > Pages > branch `gh-pages`.
+**Checks.** `pkgdown::check_pkgdown()`: no problems; home, reference (with examples) and news
+build without errors; the articles are built after the data of stage 4 are regenerated.
