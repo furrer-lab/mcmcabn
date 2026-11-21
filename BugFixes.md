@@ -1056,3 +1056,24 @@ or 1 without `NA`, zero diagonal, row and column names (if any) equal to the var
 the order of `data.dists` (the matrices are used by position); no arc both banned and
 retained; retained arcs acyclic. `.checkCache()` checks that the retained arcs respect
 `max.parents`. New tests for each case. Caches built by abn pass unchanged.
+
+## 50. Overflow of the log target with extreme finite scores or `prior.lambda` (GB2)
+
+**Bug.** With `prior.dag` and `prior.lambda = 1e308` (finite, accepted by the input check),
+the user prior of a parent set is `-Inf` for all candidates: REV/MBR stop with "NA in
+probability vector" (`exp(w - max(w))` with `-Inf - -Inf`), and MC3 computes `NaN` acceptance
+probabilities, treated as 0, so the chain silently never moves (verified: 20 identical
+scores). The same happens with local scores close to the largest double.
+
+**Why it is a bug.** The proposal weights are already computed on the log scale with
+log-sum-exp, but the log target itself overflows. The sampler either fails with an obscure
+message or, worse, returns a constant chain without notice.
+
+**Fix.** `.checkLogTarget()`, called by both samplers once the local log targets are known,
+bounds the absolute log target of every DAG by the sum over nodes of the largest absolute local
+log score plus a bound on the log prior (`prior.lambda * n.var^2` for the user prior) and
+stops with an informative error unless four times that bound is finite (room for the
+differences and log-sum-exps in the moves). Real scores and `prior.lambda` are many orders of
+magnitude away from this limit; results are unchanged (no random numbers are used). New tests:
+`prior.lambda = 1e308` (both samplers), scores times 1e305, and a run with
+`prior.lambda = 1e300` and REV/MBR moves that still works.

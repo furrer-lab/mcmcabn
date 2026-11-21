@@ -113,6 +113,8 @@ mcmcabnHeated <- function(
   ## is -score/2. Scores are reported on the scale of the cache.
   sc <- cbind(score.cache$node.defn,
     if (score %in% c("bic", "aic", "mdl")) -score.cache[[score]] / 2 else score.cache[[score]])
+  ## the log target of every DAG and the differences of log targets must be finite
+  .checkLogTarget(sc[, n.var + 1], score.cache$children, n.var, prior.choice, prior.lambda)
   ## index of the cache for the moves (Improvements 5.a)
   score.cache$index.mcmcabn <- .cacheIndex(sc, score.cache$children, n.var)
 

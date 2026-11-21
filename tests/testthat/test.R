@@ -1075,6 +1075,14 @@ test_that("scalar arguments, start.dag entries and query object are checked", {
   expect_error(run(score = NA), "score should be")
   pr <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
   expect_error(run(prior.dag = pr, prior.lambda = Inf), "prior.lambda")
+  ## log targets that overflow (finite but extreme prior.lambda or scores)
+  expect_error(run(prior.dag = pr, prior.lambda = 1e308), "too large")
+  expect_error(mcmcabnHeated(cache, mcmc.scheme = c(2, 0, 0), prior.dag = pr,
+    prior.lambda = 1e308), "too large")
+  big <- cache
+  big$mlik <- big$mlik * 1e305
+  expect_error(mcmcabn(big, mcmc.scheme = c(2, 0, 0)), "too large")
+  expect_silent(run(prior.dag = pr, prior.lambda = 1e300, prob.rev = 0.3, prob.mbr = 0.3))
   expect_error(run(max.parents = Inf), "non-negative integers")
   expect_error(run(max.parents = c(Inf, rep(1, 7))), "non-negative integers")
   expect_error(run(max.parents = NA), "non-negative integers")

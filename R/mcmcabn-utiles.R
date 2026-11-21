@@ -691,6 +691,25 @@ revArcs <- function(dag, retain, ban) {
   which(dag == 1 & retain != 1 & t(ban) != 1, arr.ind = TRUE)
 }
 
+## The log target of a DAG is a sum of n.var local log scores and the log structural prior;
+## the moves compute such sums, their differences and log-sum-exps of local log weights. With
+## extreme (finite) local scores or prior.lambda these overflow to +-Inf, and Inf - Inf gives
+## NaN acceptance and proposal probabilities. B bounds the absolute log target of every DAG
+## (and of every local log weight); 4 B finite leaves room for the differences and sums.
+.checkLogTarget <- function(log.score, children, n.var, prior.choice, prior.lambda) {
+  b.score <- sum(vapply(split(abs(log.score), children), max, numeric(1)))
+  b.prior <- switch(as.character(prior.choice),
+    "1" = 0,
+    "2" = n.var * max(lchoose(n.var - 1, 0:(n.var - 1))),
+    "3" = prior.lambda * n.var^2)
+  if (!is.finite(4 * (b.score + b.prior))) {
+    stop("The log posterior of the DAGs is too large to be computed (|log score| up to ",
+      signif(b.score, 3), ", |log prior| up to ", signif(b.prior, 3), "): ",
+      "use a smaller prior.lambda or rescale the scores.")
+  }
+  invisible(TRUE)
+}
+
 logSumExp <- function(x) {
   m <- max(x)
   m + log(sum(exp(x - m)))
