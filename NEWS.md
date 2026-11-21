@@ -13,7 +13,8 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 * `max.parents` defaults to the value of the score cache (`NULL`) and can be given per node
   (vector or named list, as in abn). A smaller value restricts the cache (the result equals the
   cache that `abn::buildScoreCache()` builds with it); a larger value is an error.
-* `query(mcmcabn = )` is renamed `query(object = )`.
+* `query(mcmcabn = )` is renamed `query(object = )`; `query()` requires an object of class
+  `mcmcabn`.
 * The output component `data.dist` is renamed `data.dists`; the new component `score` records
   the name of the score.
 * `score = "bic"`, `"aic"` and `"mdl"`: the sampled log target is `-score/2` (before `-score`,
@@ -34,11 +35,23 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   swaps during burn-in copied a chain instead of exchanging the chains.
 * `max.parents` larger or smaller than the cache gave a chain stuck at score `Inf` or MC3 out of
   detailed balance (now restriction or error, see above).
-* The heating schedule for `heating > 1` could get stuck above one for non-integer values.
+* The heating schedule for `heating > 1` could get stuck above one for non-integer values, and
+  after the burn-in it advanced once per returned DAG instead of once per step (with thinning,
+  tempered DAGs were returned); a warning is given if returned DAGs are tempered.
+* `mcmcabnHeated()` draws the move type for each chain also after the burn-in (as in the
+  burn-in; all chains shared one draw).
 * `start.dag`: a cyclic start DAG was accepted (and cyclic graphs returned); the random start
   DAG could be cyclic or exceed `max.parents` with retained arcs; a start DAG with parent sets
   not in the cache left the chain at score `Inf` (now an error); `start.dag = "hc"` with `bic`,
-  `aic` or `mdl` started from the worst instead of the best hill-climbing result.
+  `aic` or `mdl` started from the worst instead of the best hill-climbing result, and failed
+  with banned or retained arcs or a per-node `max.parents` (`abn::searchHeuristic()` ignores
+  them): it is now an internal hill climber on the log posterior with the MC3 moves of the
+  sampler. A matrix `start.dag` must contain only zeros and ones and have a zero diagonal (it
+  was silently changed).
+* The score cache is checked at the start: every parent set allowed by `max.parents` and the
+  banned and retained arcs must be in it, exactly once, and no other (REV and MBR draw parent
+  sets from the cache, MC3 needs all of them).
+* A one-node cache works.
 * Named `start.dag`, `prior.dag` and query matrices are matched by their names (they were read by
   position).
 
@@ -48,19 +61,32 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   missing from the cache, an invalid `mcmc.scheme` (e.g. no returned DAG, non-integer values),
   an invalid `start.dag`, `n.chains`, `prob.rev`, `prob.mbr` and `heating`, and for the user
   prior (`prior.choice = 3` without `prior.dag`, wrong dimension or type, entries outside
-  [0, 1], negative `prior.lambda`).
+  [0, 1], negative `prior.lambda`); `seed`, `prob.rev`, `prob.mbr`, `heating`, `prior.choice`
+  and `prior.lambda` must be single finite numbers (`heating = Inf` sampled the prior),
+  `verbose` a single logical, `score` a single string.
+* Warning if `prob.rev + prob.mbr = 1` (no MC3 moves: REV alone is not irreducible, MBR alone
+  mixes very slowly).
 * Warnings when a given `prior.dag` overrides an explicit `prior.choice`, and when
   `prior.lambda` is given without `prior.dag`.
 * `mcmcabnHeated()` returns `swap.acceptance`, the proportion of accepted swaps per pair of
   chains; `alpha` is now the acceptance probability of the cold chain's move (it was the swap
   acceptance), consistent with `method` and `rejection`. `mcmcabn()` reports the correct
-  `heating` for the first returned DAG.
+  `heating` for the first returned DAG. After a swap, `method`, `alpha` and `rejection` still
+  describe the cold chain's own move; the new component `swap` marks returned DAGs that the cold
+  chain got from another chain.
+* The first element of `dags` and `scores` is the state at the end of the burn-in (documented
+  as the start DAG): its `method`, `alpha` and `rejection` are `NA` (they were a fake accepted
+  MC3 move, counted by `summary()`).
+* New output component `moves`: numbers of proposed and accepted moves per type over all steps
+  of the burn-in and the sampling phase (per chain for `mcmcabnHeated()`). `summary()` reports
+  these counts after the burn-in instead of the last move before each returned DAG.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs; variable
-  names were matched partially; terms that are not of the form `child|parent` were ignored and
+  names were matched partially, and names containing `.` were rewritten so that e.g. `x.1` and
+  `x_1` were confused; terms that are not of the form `child|parent` were ignored and
   formulas without any arc returned 0 or 1 (both now errors).
 * `summary()`: `lag.max` was ignored; the acceptance table broke when all moves were accepted.
 * `plot()`: deprecated `aes_string()` removed; with `bic`, `aic` or `mdl` the best score is the
-  minimum.
+  minimum; each move type has a fixed colour.
 
 ## Performance
 
@@ -78,6 +104,12 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 * New (precompiled PDF) vignette "Validating the mcmcabn sampler against an exact posterior":
   the sampling procedure, and how the sampler is tested on synthetic data (enumerated
   posterior, total variation distance, exact transition kernels) and the role of each move.
+  The exact transition kernels are also a unit test (with priors and heating).
+* Vignettes: the user prior and query matrices are `[child, parent]` (described transposed), the
+  priors of the package are described correctly. The help pages state that with `bic`, `aic`
+  and `mdl` the sample gives score-based weights, not posterior probabilities.
+* The tests run without the suggested package bnlearn. The FCV analysis script
+  (`inst/FCV-analysis`) is updated to abn 3 and marked as archival.
 * The vignette "Advances with mcmcabn" is built with the package again; the main vignette and
   the help pages are updated.
 * New maintainer Reinhard Furrer; new contributors; website
