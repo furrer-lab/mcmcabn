@@ -5,7 +5,11 @@ print.summary.mcmcabn <- function(x, ...) {
   cat("Number of MCMC steps: ", (x$object$iterations), "\n", sep = "")
   cat("Thinning: ", (x$object$thinning), "\n\n", sep = "")
 
-  cat("Maximum score: ", max(x$object$scores), "\n", sep = "")
+  if (.lowerIsBetter(x$object)) {
+    cat("Minimum score (", x$object[["score"]], ", smaller is better): ", min(x$object$scores), "\n", sep = "")
+  } else {
+    cat("Maximum score: ", max(x$object$scores), "\n", sep = "")
+  }
   cat("Empirical mean: ", mean(x$object$scores), "\n", sep = "")
   cat("Empirical standard deviation: ", format(sd(x$object$scores), ...), "\n", sep = "")
 

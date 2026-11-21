@@ -389,7 +389,27 @@ test_that("mcmcabn", {
   hc <- searchHeuristic(score.cache = bsc.mle, score = "bic", num.searches = 100, max.steps = 500, seed = 1)
   out <- mcmcabn(score.cache = bsc.mle, score = "bic", data.dists = dist, max.parents = 2,
     mcmc.scheme = c(1, 0, 0), seed = 1, start.dag = "hc", prior.choice = 1)
-  expect_equal(out$scores[1], -min(unlist(hc$scores)))
+  expect_equal(out$scores[1], min(unlist(hc$scores)))
+
+  ## scores on the abn scale (as searchHeuristic(), fitAbn()): for bic the bic of each sampled
+  ## DAG as stored in the cache (smaller is better), for both samplers; the score is recorded
+  bic.of <- function(d) {
+    sum(vapply(seq_len(nrow(d)), function(i) {
+      k <- which(bsc.mle$children == i & apply(bsc.mle$node.defn, 1, function(r) all(r == d[i, ])))
+      bsc.mle$bic[k]
+    }, 0))
+  }
+  out <- mcmcabn(score.cache = bsc.mle, score = "bic", data.dists = dist, max.parents = 2,
+    mcmc.scheme = c(20, 0, 0), seed = 2, prior.choice = 1)
+  expect_identical(out$score, "bic")
+  expect_equal(as.numeric(out$scores), apply(out$dags, 3, bic.of))
+  h <- mcmcabnHeated(score.cache = bsc.mle, score = "bic", data.dists = dist, max.parents = 2,
+    mcmc.scheme = c(10, 0, 0), seed = 2, n.chains = 2, prior.choice = 1)
+  expect_identical(h$score, "bic")
+  expect_equal(as.numeric(h$scores), apply(h$dags, 3, bic.of))
+  expect_equal(as.numeric(h$scores), unname(h$score.coupled[, 1]))
+  expect_identical(mcmcabn(score.cache = bsc.compute.0, score = "mlik", data.dists = dist,
+    max.parents = 2, mcmc.scheme = c(2, 0, 0), prior.choice = 1)$score, "mlik")
 
   ## user prior: prior.dag required for prior.choice = 3 and checked
   pd <- matrix(0.5, 5, 5)

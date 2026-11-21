@@ -1,12 +1,15 @@
 plot.mcmcabn <- function(x, max.score = FALSE, ...) {
-  dta <- data.frame(x[2:4])
+  dta <- data.frame(x[c("scores", "alpha", "method")])
   dta$X <- seq_along(x$scores)
-  max.score. <- max(x$scores)
+  ## best score: maximum for mlik, minimum for bic/aic/mdl (abn scale)
+  lower <- .lowerIsBetter(x)
+  max.score. <- if (lower) min(x$scores) else max(x$scores)
+  label.vjust <- if (lower) 1.5 else -0.5
 
   if (!max.score) {
     original_plot <- ggplot(data = dta, aes(x = .data$X, y = .data$scores)) + geom_line(alpha = 0.5) + geom_hline(yintercept = max.score.,
       linetype = "dashed", color = "red", alpha = 0.8) + annotate("text", x = 0, y = max.score., label = round(max.score.,
-      digits = 2), hjust = 0, vjust = -0.5, color = "red") + geom_point(data = dta[dta$method %in% c("REV", "MBR"), ], aes(color = factor(.data$method))) +
+      digits = 2), hjust = 0, vjust = label.vjust, color = "red") + geom_point(data = dta[dta$method %in% c("REV", "MBR"), ], aes(color = factor(.data$method))) +
       # geom_point(aes(color=as.factor(method)))+
       labs(x = "DAG index", y = "DAG scores", colour = "Methods", title = "Trace plot") + theme_pubr() + scale_color_manual(values = c("#F2C500",
         "#56B4E9"))
@@ -20,13 +23,19 @@ plot.mcmcabn <- function(x, max.score = FALSE, ...) {
     plot(g)
     invisible(g)
   } else {
-    dta$cummax <- cummax(dta$scores)
+    dta$cummax <- if (lower) cummin(dta$scores) else cummax(dta$scores)
     p <- ggplot(data = dta, aes(x = .data$X, y = .data$cummax)) + geom_line() + geom_hline(yintercept = max.score.,
       linetype = "dashed", color = "red", alpha = 0.8) + annotate("text", x = 0, y = max.score., label = round(max.score.,
-      digits = 2), hjust = 0, vjust = -0.5, color = "red") + geom_point(data = dta[dta$method %in% c("REV", "MBR"), ], aes(color = factor(.data$method))) +
+      digits = 2), hjust = 0, vjust = label.vjust, color = "red") + geom_point(data = dta[dta$method %in% c("REV", "MBR"), ], aes(color = factor(.data$method))) +
       theme_pubr() + scale_colour_manual(values = c("#F2C500", "#56B4E9")) + labs(x = "DAG index", y = "DAG scores",
         color = "Methods", title = "Trace plot")
     plot(p)
     invisible(p)
   }
 }  # EOF
+
+## TRUE if smaller scores are better (bic, aic, mdl on the abn scale); outputs without
+## a "score" component (earlier versions) are mlik; [[ ]] avoids partial matching of $scores
+.lowerIsBetter <- function(x) {
+  !is.null(x[["score"]]) && x[["score"]] %in% c("bic", "aic", "mdl")
+}

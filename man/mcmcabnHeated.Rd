@@ -28,7 +28,7 @@ mcmcabnHeated(score.cache = NULL,
 
 \arguments{
   \item{score.cache}{output from \link[abn:buildScoreCache]{buildScoreCache} from the \code{abn} R package.}
-  \item{score}{character giving which network score should be used to sample the DAGs landscape: \code{"mlik"} (log marginal likelihood) or one of \code{"bic"}, \code{"aic"}, \code{"mdl"}. The latter are stored by \pkg{abn} on the deviance scale (\eqn{-2 \log L}{-2 log L} + penalty), so the sampler targets \eqn{\exp(-score/2)}{exp(-score/2)}; the returned \code{scores} are \eqn{-}{-}\code{score}, as in the cache.}
+  \item{score}{character giving which network score should be used to sample the DAGs landscape: \code{"mlik"} (log marginal likelihood) or one of \code{"bic"}, \code{"aic"}, \code{"mdl"}. The latter are stored by \pkg{abn} on the deviance scale (\eqn{-2 \log L}{-2 log L} + penalty), so the sampler targets \eqn{\exp(-score/2)}{exp(-score/2)}; the returned \code{scores} are on the scale of the cache, as in \code{abn::searchHeuristic()} and \code{abn::fitAbn()}: the log marginal likelihood for \code{"mlik"} (larger is better), the score itself for \code{"bic"}, \code{"aic"}, \code{"mdl"} (smaller is better).}
   \item{data.dists}{a named list giving the distribution for each node in the network, see details.}
   \item{max.parents}{maximum number of parents per node: a single number, a vector with one value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is matched to the names of \code{data.dists}). It must agree with the values used to build \code{score.cache}. The default \code{NULL} takes them from the cache.}
   \item{mcmc.scheme}{a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn-in phase.}
@@ -67,7 +67,7 @@ The argument \code{data.dists} must be a list with named arguments, one for each
 The parameter \code{heating} could improve convergence. It should be a real positive number. One is neutral. The larger, the more probable to accept any move.
 }
 
-\value{A list with an entry for the list of sampled DAGs (cold chain), the list of scores, the acceptance probability, the method used and the rejection status of the last MCMC move of the cold chain before each returned DAG (the swap acceptance is not reported), the total number of iterations the thinning, the length of burn-in phase, the named list of distribution per node, the heating parameter for each chain, a data.frame with the score of all chains and a matrix \code{swap.acceptance} with the proportion of accepted swaps for each pair of chains after the burn-in phase (\code{NA} if a pair was never proposed). The returned object is of class mcmcabn.}
+\value{A list with an entry for the list of sampled DAGs (cold chain), the list of scores, the acceptance probability, the method used and the rejection status of the last MCMC move of the cold chain before each returned DAG (the swap acceptance is not reported), the total number of iterations the thinning, the length of burn-in phase, the named list of distribution per node (\code{data.dists}), the score used (\code{score}), the heating parameter for each chain, a data.frame with the score of all chains and a matrix \code{swap.acceptance} with the proportion of accepted swaps for each pair of chains after the burn-in phase (\code{NA} if a pair was never proposed). The returned object is of class mcmcabn.}
 
 \author{Gilles Kratzer}
 

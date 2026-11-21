@@ -14,7 +14,7 @@
 
 \arguments{
   \item{x}{object of class mcmcabn.}
-  \item{max.score}{logical to plot the cumulative maximum network score.}
+  \item{max.score}{logical to plot the cumulative best network score: the cumulative maximum for \code{"mlik"}, the cumulative minimum for \code{"bic"}, \code{"aic"} and \code{"mdl"} (smaller is better).}
   \item{\dots}{arguments to be passed to methods.}
   }
 

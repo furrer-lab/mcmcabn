@@ -135,7 +135,7 @@ mcmcabnHeated <- function(score.cache = NULL, score = "mlik", data.dists = NULL,
     colnames(tmp) <- as.numeric(colnames(dag.tmp))
 
     ## abn stores bic, aic and mdl on the deviance scale (-2 log L + penalty): the
-    ## log target is -score/2. Scores are reported on the original (-score) scale.
+    ## log target is -score/2. Scores are reported on the scale of the cache.
     sc <- cbind(tmp, -score.cache[[score]] / 2)
   }
   if (score == "mlik") {
@@ -362,12 +362,13 @@ mcmcabnHeated <- function(score.cache = NULL, score = "mlik", data.dists = NULL,
   swap.acceptance <- ifelse(swap.proposed > 0, swap.accepted / swap.proposed, NA)
   dimnames(swap.acceptance) <- list(1:n.chains, 1:n.chains)
   names(out.scores.coupled) <- 1:n.chains
-  ## report bic/aic/mdl on the scale of the cache (-score), as in earlier versions
-  score.scale <- if (score.name %in% c("bic", "aic", "mdl")) 2 else 1
+  ## report scores on the scale of the cache, as abn::searchHeuristic() and abn::fitAbn():
+  ## mlik as is, bic/aic/mdl as the score itself (-2 times the log target, smaller is better)
+  score.scale <- if (score.name %in% c("bic", "aic", "mdl")) -2 else 1
   out.scores <- score.scale * out.scores
   out.scores.coupled <- score.scale * out.scores.coupled
   out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method, rejection = out.rejection,
-    iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, heating = heating.para, score.coupled = out.scores.coupled,
+    iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name, heating = heating.para, score.coupled = out.scores.coupled,
     swap.acceptance = swap.acceptance)
 
   class(out) <- "mcmcabn"
