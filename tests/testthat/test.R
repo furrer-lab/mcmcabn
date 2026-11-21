@@ -890,6 +890,14 @@ test_that("reported alpha, rejection and heating", {
     heating = 5, prob.rev = 0.1, prob.mbr = 0.1)
   expect_true(all(h$alpha[-1][h$rejection[-1] == 0] > 0))
   expect_true(all(h$alpha[-1][h$rejection[-1] == 1] < 1))
+  ## a returned DAG that differs from the previous one although the cold chain's move was
+  ## rejected must come from a swap
+  h3 <- mcmcabnHeated(abnCache.2par.asia, mcmc.scheme = c(200, 0, 10), heating = 0.5,
+    n.chains = 3, seed = 1)
+  changed <- vapply(2:201, function(i) any(h3$dags[, , i] != h3$dags[, , i - 1]), logical(1))
+  expect_true(is.na(h3$swap[1]) && is.logical(h3$swap))
+  expect_true(any(h3$swap[-1]))
+  expect_true(all(h3$swap[-1][changed & h3$rejection[-1] == 1]))
   ## swap acceptance per pair of chains
   expect_equal(dim(h$swap.acceptance), c(4, 4))
   expect_equal(h$swap.acceptance, t(h$swap.acceptance))

@@ -83,6 +83,7 @@ mcmcabnHeated <- function(
   out.alpha <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
   out.method <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
   out.rejection <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
+  out.swap <- rep(NA, mcmc.scheme[1] + 1)
   heating.para <- array(data = NA, dim = c(n.chains))
   ## proposed and accepted swaps per pair of chains (after burn-in)
   swap.proposed <- swap.accepted <- matrix(0, n.chains, n.chains)
@@ -336,23 +337,25 @@ mcmcabnHeated <- function(
 
       swap.proposed[rand.chains[1], rand.chains[2]] <-
         swap.proposed[rand.chains[1], rand.chains[2]] + 1
+      ## only the states are exchanged: method, alpha and rejection describe the local move
+      ## made at each temperature; 'swap.cold' records whether the cold chain got its state
+      ## from another chain
+      swap.cold <- FALSE
       if (runif(1) < (alpha)) {
         swap.accepted[rand.chains[1], rand.chains[2]] <-
           swap.accepted[rand.chains[1], rand.chains[2]] + 1
         storage.tmp1 <- tmp.dag[, , rand.chains[1]]
         storage.tmp2 <- tmp.scores[rand.chains[1]]
-        storage.tmp3 <- tmp.method[rand.chains[1]]
         storage.tmp4 <- tmp.local[, rand.chains[1]]
 
         tmp.dag[, , rand.chains[1]] <- tmp.dag[, , rand.chains[2]]
         tmp.scores[rand.chains[1]] <- tmp.scores[rand.chains[2]]
-        tmp.method[rand.chains[1]] <- tmp.method[rand.chains[2]]
         tmp.local[, rand.chains[1]] <- tmp.local[, rand.chains[2]]
 
         tmp.dag[, , rand.chains[2]] <- storage.tmp1
         tmp.scores[rand.chains[2]] <- storage.tmp2
-        tmp.method[rand.chains[2]] <- storage.tmp3
         tmp.local[, rand.chains[2]] <- storage.tmp4
+        swap.cold <- 1 %in% rand.chains
       }
 
       j <- j + 1
@@ -363,13 +366,15 @@ mcmcabnHeated <- function(
 
     out.scores[mcmc.search + 1] <- tmp.scores[1]
 
-    ## acceptance probability and rejection of the last move of the cold chain
-    ## (as in mcmcabn()); the swap acceptance is not reported here
+    ## type, acceptance probability and rejection of the last local move of the cold chain
+    ## (as in mcmcabn()), and whether a swap then gave the cold chain another state
     out.alpha[mcmc.search + 1] <- tmp.alpha[1]
 
     out.method[mcmc.search + 1] <- tmp.method[1]
 
     out.rejection[mcmc.search + 1] <- tmp.rejection[1]
+
+    out.swap[mcmc.search + 1] <- swap.cold
 
     out.scores.coupled[mcmc.search + 1, ] <- tmp.scores
   }  # EOF mcmc search
@@ -389,7 +394,8 @@ mcmcabnHeated <- function(
   out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method,
     rejection = out.rejection, iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1),
     thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name,
-    heating = heating.para, score.coupled = out.scores.coupled, swap.acceptance = swap.acceptance)
+    heating = heating.para, score.coupled = out.scores.coupled, swap = out.swap,
+    swap.acceptance = swap.acceptance)
 
   class(out) <- "mcmcabn"
 

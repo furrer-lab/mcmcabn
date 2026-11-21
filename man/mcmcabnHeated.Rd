@@ -119,10 +119,11 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
   \item{dags}{array of the sampled DAGs (adjacency matrices \code{dag[child, parent]}), the
     start DAG followed by the returned DAGs.}
   \item{scores}{scores of the sampled DAGs, see \code{score}.}
-  \item{alpha}{acceptance probability of the last move before each returned DAG.}
-  \item{method}{type of the last move before each returned DAG: \code{"MC3"}, \code{"REV"}
-    or \code{"MBR"}.}
-  \item{rejection}{whether this move was rejected (1) or accepted (0).}
+  \item{alpha}{acceptance probability of the last local move of the cold chain before each
+    returned DAG.}
+  \item{method}{type of this move: \code{"MC3"}, \code{"REV"} or \code{"MBR"}.}
+  \item{rejection}{whether this move was rejected (1) or accepted (0). The returned DAG can
+    still differ from the previous state of the cold chain through a swap, see \code{swap}.}
   \item{iterations}{total number of steps after the burn-in.}
   \item{thinning, burnin}{the number of thinned and of burn-in steps.}
   \item{data.dists}{the distributions, from the cache.}
@@ -130,6 +131,8 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
   \item{heating}{the powers \eqn{\beta_j}{beta_j} of the chains.}
   \item{score.coupled}{data frame of the scores of all chains (columns \code{1}, ...,
     \code{n.chains}; rows: start and returned DAGs).}
+  \item{swap}{logical: whether the cold chain took part in an accepted swap after this move,
+    i.e. the returned DAG comes from another chain (\code{NA} for the first element).}
   \item{swap.acceptance}{matrix of the proportions of accepted exchanges for each pair of
     chains after the burn-in (\code{NA} if a pair was never proposed).}
 }

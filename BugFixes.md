@@ -38,6 +38,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 32 | `score.dag()`, `n.chains` (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | A parent set missing from the cache still gets score `+Inf` (absorbing state) if the cache is incomplete; `n.chains` only checked with `< 2` (2.5, `NA`, vectors pass). | Error for a missing parent set; `n.chains` must be a single whole number >= 2. |
 | 33 | Non-finite scores in the cache (`R/mcmc.R`, `R/mcmc-heated.R`) | `NA`, `NaN` or `±Inf` local scores (e.g. failed fits) give `NA`/`±Inf` DAG scores in MC3 (reported silently) and crash REV/MBR ("NA in probability vector"). | Error at the start listing the number of non-finite scores and their nodes. |
 | 34 | Heating schedule after burn-in (`R/mcmc.R`) | For `heating > 1` the step counter advances once per returned DAG instead of once per step in the sampling phase: with thinning the temperature decreases `thinning + 1` times too slowly, tempered DAGs are returned without notice. | Count every step; warning if returned DAGs are tempered. |
+| 35 | Diagnostics after a swap (`R/mcmc-heated.R`) | `method` is exchanged with the states in a swap, `alpha`/`rejection` are not; a cold-chain DAG that changed by a swap is reported as a rejected move, without any indication. | Only states are exchanged; new output `swap` marks returned DAGs obtained by a swap. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -762,4 +763,24 @@ nothing changes. A warning is given when returned DAGs are sampled before the po
 steps, `heating` component is the power of the step before each returned DAG. Example above now
 gives `heating` 1/6, 1, ..., 1. New tests (thinning 1; warning and its absence). Test suite:
 2102/2102 pass.
+
+## 35. Diagnostics of `mcmcabnHeated()` after a swap (G8, C8)
+
+**Bug.** After an accepted swap the DAGs, scores, local scores and move types (`tmp.method`) of
+the two chains are exchanged, but not `tmp.alpha` and `tmp.rejection`. Nothing records that the
+cold chain got its state from another chain.
+
+**Why it is a bug.** `method`, `alpha` and `rejection` of a returned DAG could refer to moves of
+different chains (inconsistent by construction; only harmless because after burn-in all chains
+draw the same move type). More visibly, a returned DAG can differ from the previous one while
+the reported move was rejected: in a run with 3 chains (`heating = 0.5`, 200 returned DAGs,
+seed 1) 14 of 58 changes are reported as "rejected", and the user cannot tell why.
+
+**Fix.** A swap exchanges only the states (DAG, score, local scores); `method`, `alpha` and
+`rejection` always describe the last local move of the cold chain. New output component `swap`
+(logical; `NA` for the first element): the cold chain took part in an accepted swap after this
+move, i.e. the returned DAG comes from another chain. Help page updated. Samples identical to
+the previous commit (DAGs, scores, alpha, method, rejection, coupled scores; 3 chains, REV and
+MBR, thinning 3). New test: every change with a rejected move is marked as swap. Test suite:
+2105/2105 pass.
 
