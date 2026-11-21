@@ -71,6 +71,21 @@ MC3 at 80 000: 0.040 (i.i.d. 0.009), i.e. TV keeps decreasing (slow mixing, no p
 equal scores and prior choices 1-3, `.swap.alpha(.chain.log.post(...))` equals
 `min(1, exp((beta1 - beta2)(lpost2 - lpost1)))`. Test suite: 115/115 pass.
 
+**Update after the vignette rework (8a00f02).** The script takes its problem from the vignette
+source, and the rework changed it (n = 75 instead of 150, local scores `mlik` of
+`abn::buildScoreCache()` instead of hand-coded glm/lm scores), so the numbers above are not
+comparable any more. The script also stopped running (the extracted chunks now draw a figure
+with `draw.dag()`, and abn was loaded only in the vignette's setup chunk); it now loads abn and
+stubs `draw.dag()`. Results on the reworked problem (code of stage 3, seed-identical samples as
+tag `stage1-bugfixes`): exact kernels, retained A -> B, banned C -> A, B -> D (96 admissible
+DAGs): stationarity and detailed balance to about 1e-16 for MC3, REV, MBR and the mixtures, no
+inadmissible proposal; relaxation times MC3 21.5, MBR 23 600 (slow MBR-only mixing on this
+score-equivalent problem), 0.8 MC3 + 0.1 REV + 0.1 MBR 12.4, 0.5 MC3 + 0.5 MBR 15.8. Exact
+posterior on the 5-node problem (2 932 admissible DAGs, effective number 8.3), TV at N = 5 000 /
+20 000 (i.i.d. reference 0.039 / 0.020): MC3 0.159 / 0.065, MC3 + REV 0.142 / 0.056, MC3 + MBR
+0.083 / 0.051, all moves 0.104 / 0.088, all moves with user prior 0.136 / 0.084, coupled
+(3 chains) 0.055 / 0.025; all samples satisfy the constraints.
+
 ## 4. Scalar `max.parents` in the internal helpers
 
 **Issue.** Since BugFixes #22 the samplers pass `max.parents` as a vector with one value per

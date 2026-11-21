@@ -12,6 +12,7 @@
 ## (about 5 s for part 1 and 15 min for part 2).
 
 library(mcmcabn)
+library(abn)
 ns <- asNamespace("mcmcabn")
 
 ## data, score cache and enumeration helpers of the validation vignette
@@ -21,6 +22,7 @@ invisible(knitr::purl("vignettes/src/mcmcabn-validation.Rmd", output = vig, quie
 code <- readLines(vig)
 from <- grep("^## ----data-", code)
 to <- grep("^## ----topdags", code) - 1
+draw.dag <- function(...) invisible(NULL)   # figures of the vignette are not needed here
 eval(parse(text = code[from:to]))   # defines dat, dists, p, cache, codes, logscore, ...
 
 ##-------------------------------------------------------------------------
