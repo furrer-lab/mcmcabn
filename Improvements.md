@@ -13,7 +13,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 | 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette; 8.f version 1.0.0, NEWS, CITATION; 8.g help pages. |
-| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; further items below. |
+| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; further items below. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -579,4 +579,14 @@ posterior"); not an error, as MBR alone is a valid (if slow) sampler and is used
 validation. Help pages mention the warning. The two tests that run REV or MBR alone expect it
 (were `expect_silent()`); the validation vignette hides warnings.
 **Checks.** Test suite: 3719/3719 pass.
+
+### 9.d Target distribution with bic, aic and mdl documented (G14)
+
+**Issue.** With `score = "bic"`, `"aic"` or `"mdl"` the sampler targets
+`exp(-score/2)` times the structural prior (#19). This is a score-based weighting of the DAGs
+(for bic a large-sample approximation of the posterior), not the posterior distribution, but
+the help pages of the samplers and of `query()` spoke of posterior probabilities throughout.
+**Change.** `score` in `?mcmcabn` and `?mcmcabnHeated`: only `"mlik"` gives the posterior, the
+other scores a score-based weighting, which `query()` estimates; `?query` says the same. No
+code change. **Checks.** Help pages parse (`R CMD Rd2txt`).
 

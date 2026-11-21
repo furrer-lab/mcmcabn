@@ -36,7 +36,11 @@ mcmcabn(
     scale (\eqn{-2 \log L}{-2 log L} plus penalty), so the sampler targets
     \eqn{\exp(-score/2)}{exp(-score/2)}. The returned \code{scores} are on the scale of the
     cache, as in \code{abn::searchHeuristic()} and \code{abn::fitAbn()}: larger is better for
-    \code{"mlik"}, smaller is better for \code{"bic"}, \code{"aic"} and \code{"mdl"}.}
+    \code{"mlik"}, smaller is better for \code{"bic"}, \code{"aic"} and \code{"mdl"}. Only
+    \code{"mlik"} gives the posterior distribution of the DAGs; with the other scores the
+    target \eqn{\exp(-score/2)}{exp(-score/2)} times the structural prior is a score-based
+    weighting of the DAGs (for \code{"bic"} an approximation of the posterior for large
+    samples), and so are the probabilities estimated from the sample with \code{query()}.}
   \item{max.parents}{maximum number of parents per node: a single number, a vector with one
     value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is
     matched to the variable names). The default \code{NULL} takes the values of the cache.

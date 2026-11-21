@@ -31,6 +31,10 @@ Alternatively, the feature is given by a square matrix with one row and column p
 the query). A matrix with row and column names (the variable names, in any order) is matched
 by name; otherwise the order of the variables in the score cache is assumed.
 
+For samples drawn with \code{score = "bic"}, \code{"aic"} or \code{"mdl"} the estimate is a
+score-based weight of the feature rather than a posterior probability (see \code{score} in
+\code{\link{mcmcabn}}).
+
 The estimate is the proportion of the DAGs in \code{object$dags} (the state at the end of the
 burn-in followed by the returned DAGs) that have the feature.
 }
