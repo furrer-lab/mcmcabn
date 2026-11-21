@@ -138,6 +138,9 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
   \item{data.dists}{the distributions, from the cache.}
   \item{score}{the name of the score.}
   \item{heating}{the power applied to the posterior at the step before each returned DAG.}
+  \item{moves}{array of the numbers of proposed and accepted moves of each type, over all
+    steps of the burn-in and of the sampling phase
+    (\code{[type, c("proposed", "accepted"), c("burnin", "sampling")]}).}
 }
 
 \references{

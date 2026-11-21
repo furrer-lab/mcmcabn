@@ -18,8 +18,12 @@ print.summary.mcmcabn <- function(x, ...) {
 
   print(x$quant, ...)
 
-  cat("\n\nGlobal acceptance rate: ", format(1 - mean(x$object$rejection, na.rm = TRUE), ...),
+  cat("\n\nGlobal acceptance rate: ", format(sum(x$AR[, "Accepted"]) / sum(x$AR), ...),
     "\n", sep = "")
+  if (!is.null(x$object$moves)) {
+    cat("Moves after the burn-in (all steps",
+      if (length(dim(x$object$moves)) == 4) ", cold chain", "):\n", sep = "")
+  }
 
   print(x$AR, ...)
 

@@ -77,6 +77,9 @@ mcmcabn <- function(
   out.method <- rep(NA, length = mcmc.scheme[1] + 1)
   out.rejection <- rep(NA, length = mcmc.scheme[1] + 1)
   out.heating <- rep(NA, length = mcmc.scheme[1] + 1)
+  ## proposed and accepted moves per type, in the burn-in and the sampling phase (all steps)
+  moves <- array(0, dim = c(3, 2, 2), dimnames = list(c("MC3", "REV", "MBR"),
+    c("proposed", "accepted"), c("burnin", "sampling")))
 
   ## seeding
   set.seed(seed = seed)
@@ -212,6 +215,7 @@ mcmcabn <- function(
       local <- out$local
       score <- out$score
     })
+    moves[method.choice, , "burnin"] <- moves[method.choice, , "burnin"] + c(1, 1 - out$rejection)
 
     j <- j + 1
   }  # EOF Burn in
@@ -273,6 +277,8 @@ mcmcabn <- function(
         alpha <- out$alpha
         rejection <- out$rejection
       })
+      moves[method.choice, , "sampling"] <- moves[method.choice, , "sampling"] +
+        c(1, 1 - rejection)
 
       j <- j + 1
     }  # EOF mcmc search
@@ -296,7 +302,7 @@ mcmcabn <- function(
   out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method,
     rejection = out.rejection, iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1),
     thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name,
-    heating = out.heating)
+    heating = out.heating, moves = moves)
 
   class(out) <- "mcmcabn"
 

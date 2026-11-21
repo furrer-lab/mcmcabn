@@ -13,7 +13,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 | 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette; 8.f version 1.0.0, NEWS, CITATION; 8.g help pages. |
-| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; further items below. |
+| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; further items below. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -549,4 +549,21 @@ acceptance probability of the kernel for that transition (> 100 such moves).
 **Checks.** Passes in about 3 s. Mutations are caught: prior term dropped from the REV
 acceptance (290 failures), from the MBR acceptance (8), proposal ratio of MBR multiplied by the
 heating (49). Test suite: 3711/3711 pass.
+
+### 9.b Acceptance statistics over all steps (G10, G2.2)
+
+**Issue.** `alpha`, `method` and `rejection` describe only the last move before each returned
+DAG; with thinning `k` the moves of the other `k` steps (and of the burn-in) are not recorded,
+and `summary()` tabulated this subsample as "accepted/rejected" per move type and as global
+acceptance rate. With the default thinning of 1000, 99.9% of the moves are not counted.
+**Change.** New output component `moves`: numbers of proposed and accepted moves per type
+(MC3, REV, MBR), counted at every step of the burn-in and of the sampling phase
+(`[type, c("proposed", "accepted"), c("burnin", "sampling")]`; `mcmcabnHeated()` with a fourth
+dimension for the chains). `summary()` reports in `AR` the moves of the sampling phase (of the
+cold chain), the types used only; the print method computes the global acceptance rate from
+them and says so. Objects of earlier versions (without `moves`) are summarised as before.
+`alpha`, `method`, `rejection` unchanged. Help pages (`mcmcabn`, `mcmcabnHeated`, `summary`).
+**Checks.** Samples of `mcmcabn()` identical to the previous commit. New tests: counts add up to
+the number of steps per phase (and chain), accepted <= proposed, `summary()` uses them, a
+single move type keeps its name. Test suite: 3719/3719 pass.
 

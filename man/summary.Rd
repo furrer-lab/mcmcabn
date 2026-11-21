@@ -19,7 +19,9 @@
 
 \value{An object of class \code{summary.mcmcabn}: a list with the \code{mcmcabn} object
   (\code{object}), the quantiles of the scores (\code{quant}), the numbers of accepted and
-  rejected moves of each type (\code{AR}) and the autocorrelations of the scores (\code{acf}).
+  rejected moves of each type after the burn-in (\code{AR}; all steps, thinned ones included,
+  of the cold chain for \code{mcmcabnHeated()}; for objects of earlier versions only the last
+  move before each returned DAG) and the autocorrelations of the scores (\code{acf}).
   Its print method (\code{\link{print.summary.mcmcabn}}) adds the numbers of burn-in, returned
   and thinned steps, the best score (the maximum for \code{"mlik"}, the minimum for
   \code{"bic"}, \code{"aic"} and \code{"mdl"}), the mean and standard deviation of the scores,

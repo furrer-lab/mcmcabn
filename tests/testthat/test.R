@@ -992,6 +992,19 @@ test_that("reported alpha, rejection and heating", {
   expect_true(is.na(m$alpha[1]) && is.na(m$method[1]) && is.na(m$rejection[1]))
   expect_false(anyNA(m$rejection[-1]))
   expect_equal(sum(summary(m)$AR), 3)
+  ## moves counted over all steps (thinning 4: 5 per returned DAG), per phase and chain
+  m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), prob.rev = 0.2, prob.mbr = 0.2)
+  expect_equal(colSums(m$moves[, "proposed", ]), c(burnin = 7, sampling = 30))
+  expect_true(all(m$moves[, "accepted", ] <= m$moves[, "proposed", ]))
+  expect_equal(sum(summary(m)$AR), 30)
+  expect_equal(unname(summary(m)$AR[, "Accepted"]),
+    unname(m$moves[rownames(summary(m)$AR), "accepted", "sampling"]))
+  m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), prob.rev = 0, prob.mbr = 0)
+  expect_equal(rownames(summary(m)$AR), "MC3")
+  h2 <- mcmcabnHeated(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), n.chains = 3)
+  expect_equal(dim(h2$moves), c(3, 2, 2, 3))
+  expect_true(all(apply(h2$moves[, "proposed", , ], 2:3, sum) == c(7, 30)))
+  expect_equal(sum(summary(h2)$AR), 30)
   expect_true(is.na(h$alpha[1]) && is.na(h$method[1]) && is.na(h$rejection[1]))
   ## heating schedule: the first returned DAG is the state after the burn-in
   expect_warning(m <- mcmcabn(abnCache.2par.asia, "mlik", 2, c(5, 0, 10), seed = 3,
