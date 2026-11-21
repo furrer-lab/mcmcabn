@@ -2,6 +2,11 @@
 title: "Advances with mcmcabn: A Structural MCMC Sampler for Dags Learned from Observed Systemic Datasets"
 author: "Gilles Kratzer, Reinhard Furrer"
 date: "2019-11-06"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Advances with mcmcabn}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include = FALSE, cache = FALSE}
@@ -95,7 +100,7 @@ out1 <- mcmcabn(score.cache = abnCache.2par.asia,
 summary(out1)
 ```
 
-As one can see, the acceptance rate approximately doubles. As the landscape of visited DAGs growth, the chance to find a better scoring structure improve. But this introduces a bias in the computed posterior distribution. 
+As one can see, the acceptance rate increases from `r round(mean(out$rejection == 0), 2)` to `r round(mean(out1$rejection == 0), 2)`. As the landscape of visited DAGs growth, the chance to find a better scoring structure improve. But this introduces a bias in the computed posterior distribution. 
 
 ## Heating-up scheme
 
@@ -160,6 +165,9 @@ tab <- apply(X = u.list.dag, MARGIN = 3, FUN = function(x){
   }))
 })
 
+# node names, as required by abn::compareDag()
+dimnames(u.list.dag)[1:2] <- list(names(dist.asia), names(dist.asia))
+
 # scoring the DAGs
 nb.dag <- 10
 scores.dags <- vector(length = nb.dag)
@@ -168,9 +176,9 @@ shd <- vector(length = nb.dag)
 
 for(i in 1:nb.dag){
   dag <- u.list.dag[,,order(tab,decreasing = TRUE)[i]]
-  colnames(dag) <- rownames(dag) <- names(dist.asia)
-  colnames(asia) <- colnames(dag)
-  fabn <- fitAbn(dag= dag, data.df = asia, data.dists = dist.asia, method = "bayes")
+  # the data of the cache: a subsample of 1000 observations of asia
+  fabn <- fitAbn(dag = dag, data.df = abnCache.2par.asia$data.df, data.dists = dist.asia,
+                 method = "bayes")
   scores.dags[i] <- fabn$mlik
   num.arcs[i] <- sum(dag)
   shd[i] <- compareDag(ref = u.list.dag[,,order(tab, decreasing = TRUE)[1]], 
@@ -183,18 +191,20 @@ Let us plot the MCMC run
 plot(out)
 ```
 
-Let us plot the diversity plot, where the x1-axis is the number of arcs of each structure, the x2-axis is the structural Hamming distance (a proxy for how different two DAGs are), the y1-axis is the occurrence of the structures, and the y2-axis is the scores. As one can see, half of the posterior distribution is represented by one DAG. 
+Let us plot the diversity plot, where the x1-axis is the number of arcs of each structure, the x2-axis is the structural Hamming distance (a proxy for how different two DAGs are), the y1-axis is the occurrence of the structures, and the y2-axis is the scores. As one can see, the most frequent DAG represents only `r round(100 * max(tab) / sum(tab), 1)`% of the sample, and the ten most frequent DAGs `r round(100 * sum(sort(tab, decreasing = TRUE)[1:nb.dag]) / sum(tab), 1)`%. 
 
 ```{r}
+par(mar = c(5, 4, 4, 5))
 plot(1:nb.dag, sort(tab,decreasing = TRUE)[1:nb.dag], type = 'n', ylab = "",
-     xlab = "Number of arcs",xaxt="n",yaxt="n", ylim = c(0,2000))
-axis(2,at = c(0, 1000, 2000), labels = c("0.0%","50%","100%"), col.axis = "#4393C3")
+     xlab = "Number of arcs",xaxt="n",yaxt="n", ylim = c(0, max(tab)))
+at <- pretty(c(0, max(tab)))
+axis(2, at = at, labels = paste0(round(100 * at / sum(tab), 1), "%"), col.axis = "#4393C3")
 mtext("Occurence of DAGs", side=2, line=2, col="#4393C3")
 rect(1:nb.dag - .4, 0, 1:nb.dag + .4, sort(tab,decreasing = TRUE)[1:nb.dag], col = '#4393C3')
 par(new = TRUE)
 plot(x = 1:nb.dag,y = scores.dags,col="red", type = 'b', lwd=2, axes = FALSE, xlab = "",ylab="")
 axis(4, col.axis = 'red')
-mtext("DAGs scores", side=4, line=1.5, col="red")
+mtext("DAGs scores", side=4, line=3, col="red")
 axis(1, col.axis = 'black',at = 1:nb.dag,labels = num.arcs)
 axis(3, col.axis = 'orange',at = 1:nb.dag,labels = shd)
 mtext("Structural Hamming distances", side=3, line=2, col="orange")

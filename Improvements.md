@@ -477,3 +477,17 @@ posterior is unchanged; checks `identical(dat, sim5)`; re-rendered.
 **Checks.** Tests pass (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2098 ]`); the README example and the
 `sim5` example run; vignettes rendered; `R CMD check`: see the commit.
 
+### 8.e Advanced vignette built and working again
+
+**Issue.** `vignettes/mcmcabn-advanced.Rmd` had no vignette header, so it was never built by
+`R CMD build` (the `.Rbuildignore` entry `mcmcabn-advanced.rmd` did not even match the file
+name) and its last chunk failed: `abn::compareDag()` requires named adjacency matrices. Its text
+claimed that heating 0.5 "approximately doubles" the acceptance rate and that "half of the
+posterior distribution is represented by one DAG"; the y-axis of the diversity plot was fixed to
+0-100%. `vignettes/mcmcabn.html` was a stale rendering under version control.
+**Change.** Vignette header added (`html_vignette`, index entry "Advances with mcmcabn"),
+`.Rbuildignore` entry removed; DAGs named after counting them; scores of the top DAGs refitted
+on the data of the cache (`abnCache.2par.asia$data.df`) instead of the full `asia`; numbers
+inline (acceptance rate 0.34 -> 0.44; most frequent DAG 2.4%, ten most frequent 17%); y-axis
+scaled to the data, right margin widened; `vignettes/mcmcabn.html` removed.
+**Checks.** Vignette renders; `R CMD build` builds it.
