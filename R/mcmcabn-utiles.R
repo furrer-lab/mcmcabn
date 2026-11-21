@@ -17,17 +17,28 @@
       "made of non negative integers, with at least one returned DAG.")
   }
 
+  ## single finite number
+  is.scalar <- function(x) is.numeric(x) && length(x) == 1 && is.finite(x)
+
+  if (!is.scalar(seed)) {
+    stop("seed should be a single number.")
+  }
+
+  if (!is.logical(verbose) || length(verbose) != 1 || is.na(verbose)) {
+    stop("verbose should be TRUE or FALSE.")
+  }
+
   if (!is.null(start.dag) &&
     !(is.matrix(start.dag) && (is.numeric(start.dag) || is.logical(start.dag))) &&
     !(is.character(start.dag) && length(start.dag) == 1 && start.dag %in% c("random", "hc"))) {
     stop("start.dag should be \"random\", \"hc\" or a named adjacency matrix.")
   }
 
-  if (!is.numeric(prob.rev) || length(prob.rev) != 1 || prob.rev > 1 || prob.rev < 0) {
+  if (!is.scalar(prob.rev) || prob.rev > 1 || prob.rev < 0) {
     stop("prob.rev should be a probability.")
   }
 
-  if (!is.numeric(prob.mbr) || length(prob.mbr) != 1 || prob.mbr > 1 || prob.mbr < 0) {
+  if (!is.scalar(prob.mbr) || prob.mbr > 1 || prob.mbr < 0) {
     stop("prob.mbr should be a probability.")
   }
 
@@ -52,6 +63,15 @@
     stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
   }
 
+  ## a user DAG is taken as given: zeros and ones (or FALSE/TRUE), no arc from a node to itself
+  if (is.matrix(start.dag) && (anyNA(start.dag) || !all(start.dag %in% c(0, 1)))) {
+    stop("start.dag should contain only zeros and ones (no NA).")
+  }
+
+  if (is.matrix(start.dag) && any(diag(start.dag) != 0)) {
+    stop("start.dag should have a zero diagonal (no arc from a node to itself).")
+  }
+
   if (is.matrix(start.dag) && is.null(colnames(start.dag)) && is.null(rownames(start.dag))) {
     stop("start.dag should be a named DAG.")
   }
@@ -67,7 +87,7 @@
     stop("start.dag should not have more parents than max.parents allows.")
   }
 
-  if (prior.choice %!in% 1:3) {
+  if (!is.scalar(prior.choice) || prior.choice %!in% 1:3) {
     stop("prior.choice should be either 1,2 or 3.")
   }
 
@@ -88,14 +108,13 @@
     stop("prior.choice = 3 (user prior) requires prior.dag.")
   }
 
-  if (!is.null(prior.lambda) && (!is.numeric(prior.lambda) || length(prior.lambda) != 1 ||
-    is.na(prior.lambda) || prior.lambda < 0)) {
+  if (!is.null(prior.lambda) && (!is.scalar(prior.lambda) || prior.lambda < 0)) {
     stop("prior.lambda should be a single non-negative number.")
   }
 
 
-  if (!is.numeric(heating) || length(heating) != 1) {
-    stop("heating parameter should be a single number.")
+  if (!is.scalar(heating)) {
+    stop("heating parameter should be a single finite number.")
   }
 
   ## mcmcabnHeated(): chain c has inverse temperature 1/(1 + heating * (c - 1)), so

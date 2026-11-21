@@ -43,6 +43,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 37 | First element of the output (`R/mcmc.R`, `R/mcmc-heated.R`, `R/summary-mcmcabn.R`) | The state after burn-in gets placeholder diagnostics `"MC3"`, `alpha = 0`, accepted: `summary()` counts a move that never happened; help pages call it the start DAG. | Diagnostics `NA` for this element, not counted; docs describe it correctly. |
 | 38 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | `abn::searchHeuristic()` ignores the banned/retained arcs and per-node `max.parents` (the `dag.retained = NULL`, `dag.banned = NULL` arguments are swallowed by `...`): its DAG is outside the cache and the run stops. | Internal hill climber with the MC3 moves of the sampler (to be confirmed). |
 | 39 | `query()` formula parser (`R/mcmcabn-utiles.R`) | Names containing `.`, `+`, `\|` or `:` are rewritten with `_` in names and formula: `x.1` and `x_1` clash, `~ y\|x.1` returns the support of `y\|x_1`. | Formula split into tokens matched exactly to the names. |
+| 40 | Input checks (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | `heating = Inf` accepted (power 0: the prior is sampled); `NA` in `heating`, `prob.rev`, `prob.mbr`, `verbose`, vectors for `prior.choice`/`score`, a character `seed`, `query(NULL)` give internal errors; a `start.dag` with entries 2 or a self-loop is silently changed. | Single finite numbers required; `start.dag` must be 0/1 with zero diagonal; `query()` needs an `mcmcabn` object. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -866,4 +867,26 @@ use a query matrix if names contain `+`, `|` or `:`). The local copy of abn's `s
 longer needed. All 16 formulas of the help pages, vignettes and tests give the same matrices
 (and the same errors) as before, for three sets of variable names. New tests (clashing names,
 `.`, `:`, excluded arcs, unknown variable). Test suite: 2121/2121 pass.
+
+## 40. Input checks: scalars, `start.dag` entries, `query()` object (G11, G12, C9)
+
+**Bug.** (a) `heating`, `prob.rev`, `prob.mbr`, `prior.lambda` were checked as numbers of
+length one, but not for `NA`, `NaN` or `Inf`; `verbose`, `seed`, `prior.choice` and `score`
+were not checked for type and length. (b) A matrix `start.dag` was modified before use:
+`start.dag[start.dag != 0] <- 1; diag(start.dag) <- 0`. (c) `query()` did not check its object.
+
+**Why it is a bug.** (a) `heating = Inf` runs and samples the structural prior only
+(`heating` = 0 throughout), `prior.lambda = Inf` gives NaN acceptance ratios; `heating = NA`,
+`prob.rev = NA`, `verbose = NA` fail with "missing value where TRUE/FALSE needed",
+`prior.choice = c(1, 2)` and `score = c("mlik", "bic")` with "the condition has length > 1",
+`seed = "a"` with a coercion warning. (b) A matrix with an entry 2 or a self-loop (not a DAG as
+documented) is silently replaced by another graph; one with `NA` is reported as cyclic.
+(c) `query(NULL)` fails with "dim(X) must have a positive length".
+
+**Fix.** `.testsMcmcabn()`: `seed`, `prob.rev`, `prob.mbr`, `heating`, `prior.choice`,
+`prior.lambda` must be single finite numbers (then the existing range checks), `verbose` a
+single `TRUE`/`FALSE`; `start.dag` must contain only 0/1 (or `FALSE`/`TRUE`), no `NA`, and have
+a zero diagonal, and is used as given. Both samplers: `score` must be a single string. `query()`:
+`object` must have class `mcmcabn`. Help pages: zero diagonal. All examples, vignettes and
+tests use valid values. New tests. Test suite: 2141/2141 pass.
 

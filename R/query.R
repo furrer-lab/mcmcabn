@@ -3,6 +3,9 @@
 ## -------------------------------------------------------------------------
 
 query <- function(object = NULL, formula = NULL) {
+  if (!inherits(object, "mcmcabn")) {
+    stop("object should be the output of mcmcabn() or mcmcabnHeated() (class 'mcmcabn').")
+  }
   if (!is.null(formula) && !is.matrix(formula) && !inherits(formula, "formula")) {
     stop("Formula statment should be given using either a matrix or a formula. Alternativelly, ",
       "the argument could be null to return all individual arc support")

@@ -971,6 +971,42 @@ test_that("reported alpha, rejection and heating", {
   expect_silent(mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 5))
 })
 
+test_that("scalar arguments, start.dag entries and query object are checked", {
+  cache <- mcmcabn::abnCache.2par.asia
+  run <- function(...) mcmcabn(cache, mcmc.scheme = c(2, 0, 0), ...)
+  expect_error(run(heating = Inf), "heating")
+  expect_error(run(heating = NA_real_), "heating")
+  expect_error(mcmcabnHeated(cache, mcmc.scheme = c(2, 0, 0), heating = Inf), "heating")
+  expect_error(run(prob.rev = NA_real_), "prob.rev")
+  expect_error(run(prob.mbr = NaN), "prob.mbr")
+  expect_error(run(verbose = NA), "verbose")
+  expect_error(run(verbose = "yes"), "verbose")
+  expect_error(run(seed = "a"), "seed")
+  expect_error(run(seed = c(1, 2)), "seed")
+  expect_error(run(prior.choice = c(1, 2)), "prior.choice")
+  expect_error(run(prior.choice = NA), "prior.choice")
+  expect_error(run(score = c("mlik", "bic")), "score should be")
+  expect_error(run(score = NA), "score should be")
+  pr <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
+  expect_error(run(prior.dag = pr, prior.lambda = Inf), "prior.lambda")
+  ## a start DAG is not modified silently
+  st <- matrix(0, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
+  s2 <- st
+  s2["LungCancer", "Smoking"] <- 2
+  expect_error(run(start.dag = s2), "zeros and ones")
+  s2["LungCancer", "Smoking"] <- NA
+  expect_error(run(start.dag = s2), "zeros and ones")
+  s2 <- st
+  s2["Asia", "Asia"] <- 1
+  expect_error(run(start.dag = s2), "zero diagonal")
+  s2 <- st == 1
+  s2["LungCancer", "Smoking"] <- TRUE
+  expect_equal(run(start.dag = s2, prob.rev = 0, prob.mbr = 0)$dags[4, 2, 1], 1)
+  ## query() needs an mcmcabn object
+  expect_error(query(NULL), "class 'mcmcabn'")
+  expect_error(query(list(dags = 1)), "class 'mcmcabn'")
+})
+
 # delete file temporary file
 if (file.exists("model.bug")) {
   file.remove("model.bug")

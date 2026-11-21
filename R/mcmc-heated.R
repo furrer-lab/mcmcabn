@@ -35,10 +35,10 @@ mcmcabnHeated <- function(
   ## end of tests
 
   ## format
-  if (is.character(score)) {
-    score <- tolower(score)
+  if (!is.character(score) || length(score) != 1) {
+    stop("score should be one of: bic, aic, mdl or mlik.")
   }
-  score <- c("bic", "aic", "mdl", "mlik")[pmatch(score, c("bic", "aic", "mdl", "mlik"))]
+  score <- c("bic", "aic", "mdl", "mlik")[pmatch(tolower(score), c("bic", "aic", "mdl", "mlik"))]
   if (score %!in% c("bic", "aic", "mdl", "mlik")) {
     stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
   }
@@ -130,9 +130,7 @@ mcmcabnHeated <- function(
   }
 
   if (is.matrix(start.dag)) {
-    start.dag[start.dag != 0] <- 1
-    diag(start.dag) <- 0
-    dag.tmp <- start.dag
+    dag.tmp <- 1 * start.dag
     colnames(dag.tmp) <- rownames(dag.tmp) <- 1:n.var
   }
 
