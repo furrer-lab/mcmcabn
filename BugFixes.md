@@ -47,6 +47,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 41 | Single node (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | `1:(n.var - 1)` is `c(1, 0)` and 1 x 1 matrices drop to scalars: a one-node cache fails in the random start and in the coupled sampler. | `seq_len()`, `drop = FALSE`, explicit matrices. |
 | 42 | Consistency of the score cache (`R/mcmcabn-utiles.R`) | MC3 needs every admissible parent set in the cache, REV/MBR draw from the cache rows without checking them: a cache with missing, duplicated or inadmissible parent sets (banned arc, self-parent, too many parents) gives an error mid-run, a different model space per move, or an arbitrary one of two scores. | Checked at the start: format, admissibility, uniqueness and completeness of the parent sets. |
 | 43 | Tests without bnlearn (`tests/testthat/test.R`) | `data(asia, package = "bnlearn")` etc. at the top level, although bnlearn is only suggested: `R CMD check` without suggested packages fails. | Data loaded only if available; tests using them skipped otherwise. |
+| 44 | Colours in `plot()` (`R/plot-mcmcabn.R`) | Unnamed manual colours are assigned to the move types present, in alphabetical order: REV is yellow without MBR moves and blue with them. | Named colours per move type; points only drawn if there are REV/MBR moves. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -948,4 +949,21 @@ blocks with `skip_if_not_installed("bnlearn")`: the asia/marks/gaussian.test par
 "mcmcabn" block is now its own block, the name-clash tests of #39 are moved out of the "query"
 block, the "mcmcabnHeated" block is skipped as a whole. No test changed. With bnlearn hidden:
 `[ FAIL 0 | WARN 0 | SKIP 3 | PASS 2134 ]`; with bnlearn: 2150/2150 pass.
+
+## 44. Colours of the move types in `plot()` (C13)
+
+**Bug.** `plot.mcmcabn()` used `scale_color_manual(values = c("#F2C500", "#56B4E9"))` for the
+REV/MBR points and three unnamed colours for the score densities per move type; ggplot assigns
+unnamed values to the levels present, in alphabetical order.
+
+**Why it is a bug.** The colour of a move type depends on which types occur: REV points are
+yellow (`#F2C500`, otherwise MBR) in a run without MBR moves and blue with them, so plots of
+different runs cannot be compared and a reader can mistake REV for MBR.
+
+**Fix.** Named colours `c(MBR = "#F2C500", MC3 = "#37454B", REV = "#56B4E9")` for points and
+densities (the colours of runs with all three types are unchanged). The REV/MBR point layer, its
+scale and the legend title are added only if such moves occur (otherwise ggplot warned about the
+named scale without data). Checked: REV is `#56B4E9` with and without MBR moves; MC3-only runs,
+`max.score = TRUE` and the shipped `mcmc.2par.asia` plot without warnings. Test suite: 2150/2150
+pass.
 

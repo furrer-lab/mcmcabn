@@ -5,6 +5,16 @@ plot.mcmcabn <- function(x, max.score = FALSE, ...) {
   lower <- .lowerIsBetter(x)
   max.score. <- if (lower) min(x$scores) else max(x$scores)
   label.vjust <- if (lower) 1.5 else -0.5
+  ## one colour per move type, whichever types occur in the run
+  move.col <- c(MBR = "#F2C500", MC3 = "#37454B", REV = "#56B4E9")
+  ## REV and MBR moves are marked by points (if there are any)
+  large.points <- function(d) {
+    large <- d[d$method %in% c("REV", "MBR"), ]
+    if (nrow(large) > 0) {
+      list(geom_point(data = large, aes(color = factor(.data$method))),
+        scale_color_manual(values = move.col), labs(colour = "Methods"))
+    }
+  }
 
   if (!max.score) {
     original_plot <- ggplot(data = dta, aes(x = .data$X, y = .data$scores)) +
@@ -12,15 +22,14 @@ plot.mcmcabn <- function(x, max.score = FALSE, ...) {
       geom_hline(yintercept = max.score., linetype = "dashed", color = "red", alpha = 0.8) +
       annotate("text", x = 0, y = max.score., label = round(max.score., digits = 2), hjust = 0,
         vjust = label.vjust, color = "red") +
-      geom_point(data = dta[dta$method %in% c("REV", "MBR"), ], aes(color = factor(.data$method))) +
-      labs(x = "DAG index", y = "DAG scores", colour = "Methods", title = "Trace plot") +
-      theme_pubr() +
-      scale_color_manual(values = c("#F2C500", "#56B4E9"))
+      large.points(dta) +
+      labs(x = "DAG index", y = "DAG scores", title = "Trace plot") +
+      theme_pubr()
 
     y_density <- axis_canvas(original_plot, axis = "y", coord_flip = TRUE) +
       geom_density(data = dta[!is.na(dta$method), ],
         aes(x = .data$scores, fill = factor(.data$method)), color = NA, alpha = 0.3) +
-      scale_fill_manual(values = c("#F2C500", "#37454B", "#56B4E9")) +
+      scale_fill_manual(values = move.col) +
       coord_flip()
 
     # create the combined plot
@@ -34,10 +43,9 @@ plot.mcmcabn <- function(x, max.score = FALSE, ...) {
       geom_hline(yintercept = max.score., linetype = "dashed", color = "red", alpha = 0.8) +
       annotate("text", x = 0, y = max.score., label = round(max.score., digits = 2), hjust = 0,
         vjust = label.vjust, color = "red") +
-      geom_point(data = dta[dta$method %in% c("REV", "MBR"), ], aes(color = factor(.data$method))) +
+      large.points(dta) +
       theme_pubr() +
-      scale_colour_manual(values = c("#F2C500", "#56B4E9")) +
-      labs(x = "DAG index", y = "DAG scores", color = "Methods", title = "Trace plot")
+      labs(x = "DAG index", y = "DAG scores", title = "Trace plot")
     plot(p)
     invisible(p)
   }
