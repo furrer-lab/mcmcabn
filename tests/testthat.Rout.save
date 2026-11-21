@@ -40,8 +40,8 @@ Step1. completed max alpha_i(S) for all i and S
 Total sets g(S) to be evaluated over: 256
 Step1. completed max alpha_i(S) for all i and S
 Total sets g(S) to be evaluated over: 32
-[ FAIL 0 | WARN 0 | SKIP 0 | PASS 3719 ]
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 3747 ]
 > 
 > proc.time()
    user  system elapsed 
- 28.619   0.269  28.952 
+ 26.888   0.275  27.185 
