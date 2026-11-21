@@ -1054,6 +1054,182 @@ test_that("a single node", {
   expect_equal(unname(query(o)), matrix(0, 1, 1))
 })
 
+test_that("exact transition kernels leave the (tempered) posterior invariant", {
+  ## 3 nodes, all 25 DAGs, complete cache with random local scores; the kernels of MC3, REV
+  ## and MBR are built from all random choices of the moves (as in the validation vignette)
+  ## and must satisfy detailed balance w.r.t. (score x prior)^heating; the acceptance
+  ## probabilities reported by REV() and MBR() must be those of the kernel
+  ns <- asNamespace("mcmcabn")
+  p <- 3
+  nd <- as.matrix(expand.grid(0:1, 0:1, 0:1))
+  ch <- rep(1:p, each = 8)
+  nd <- nd[rep(1:8, p), ]
+  ok <- nd[cbind(seq_along(ch), ch)] == 0
+  set.seed(11)
+  cache <- list(children = ch[ok], node.defn = unname(nd[ok, ]),
+    mlik = round(rnorm(sum(ok), sd = 2), 3))
+  sc <- cbind(cache$node.defn, cache$mlik)
+  Z <- matrix(0, p, p)
+  ## all DAGs on 3 nodes
+  all.g <- lapply(0:63, function(k) {
+    d <- matrix(0, p, p)
+    d[row(d) != col(d)] <- (k %/% 2^(0:5)) %% 2
+    d
+  })
+  dags <- all.g[vapply(all.g, ns$isAcyclic, logical(1))]
+  expect_equal(length(dags), 25)
+  key <- function(d) paste(d, collapse = "")
+  keys <- vapply(dags, key, "")
+  idx <- function(d) match(key(d), keys)
+  M <- length(dags)
+  lscore <- vapply(dags, function(d) ns$scoreDag(d, cache, sc), numeric(1))
+  pd <- matrix(c(0.5, 0.9, 0.2, 0.1, 0.5, 0.7, 0.5, 0.3, 0.5), p, p)
+  settings <- list(list(pc = 2, lam = NULL, pd = NULL, h = 1),
+    list(pc = 3, lam = 2, pd = pd, h = 1),
+    list(pc = 2, lam = NULL, pd = NULL, h = 0.5))
+  for (st in settings) {
+    lprior <- vapply(dags, ns$logPriorDag, numeric(1), st$pc, st$lam, st$pd)
+    lp <- st$h * (lscore + lprior)
+    post <- exp(lp - max(lp))
+    post <- post / sum(post)
+    draws <- function(v, dag, include = NULL) {
+      cand <- ns$localCandidates(v, sc, cache, p, include = include,
+        exclude = ns$dagDescendants(dag, v))
+      w <- ns$localLogWeights(cand, v, st$h, st$pc, st$lam, st$pd)
+      list(parents = cand$parents, logq = w - ns$logSumExp(w))
+    }
+    acc.of <- new.env()   # acceptance probabilities of the transitions a -> b
+    add <- function(K, a, b, lq.f, lq.r) {
+      acc <- exp(min(0, lp[b] - lp[a] + lq.r - lq.f))
+      ab <- paste(a, b)
+      acc.of[[ab]] <- c(acc.of[[ab]], acc)
+      K[a, b] <- K[a, b] + exp(lq.f) * acc
+      K[a, a] <- K[a, a] + exp(lq.f) * (1 - acc)
+      K
+    }
+    ## MC3
+    rev.type <- c(removal = "addition", addition = "removal", reversal = "reversal")
+    K.mc3 <- matrix(0, M, M)
+    for (a in 1:M) {
+      types <- ns$mc3MoveTypes(dags[[a]], p, 2)
+      for (t in types) {
+        nbs <- ns$mc3Neighbours(dags[[a]], t, Z, Z, 2)
+        if (!length(nbs)) {
+          K.mc3[a, a] <- K.mc3[a, a] + 1 / length(types)
+          next
+        }
+        for (g in nbs) {
+          K.mc3 <- add(K.mc3, a, idx(g), -log(length(types)) - log(length(nbs)),
+            -log(length(ns$mc3MoveTypes(g, p, 2))) -
+              log(length(ns$mc3Neighbours(g, rev.type[[t]], Z, Z, 2))))
+        }
+      }
+    }
+    ## REV
+    K.rev <- matrix(0, M, M)
+    for (a in 1:M) {
+      G <- dags[[a]]
+      E <- ns$revArcs(G, Z, Z)
+      if (!nrow(E)) {
+        K.rev[a, a] <- 1
+        next
+      }
+      for (e in 1:nrow(E)) {
+        j <- E[e, 1]
+        i <- E[e, 2]
+        M.dot <- G
+        M.dot[c(i, j), ] <- 0
+        d.i <- draws(i, M.dot, include = j)
+        for (m in seq_len(nrow(d.i$parents))) {
+          M.cross <- M.dot
+          M.cross[i, ] <- d.i$parents[m, ]
+          d.j <- draws(j, M.cross)
+          for (k in seq_len(nrow(d.j$parents))) {
+            G.new <- M.cross
+            G.new[j, ] <- d.j$parents[k, ]
+            r.j <- draws(j, M.dot, include = i)
+            back <- M.dot
+            back[j, ] <- G[j, ]
+            r.i <- draws(i, back)
+            K.rev <- add(K.rev, a, idx(G.new), -log(nrow(E)) + d.i$logq[m] + d.j$logq[k],
+              -log(nrow(ns$revArcs(G.new, Z, Z))) +
+                r.j$logq[ns$rowMatch(r.j$parents, G[j, ])] +
+                r.i$logq[ns$rowMatch(r.i$parents, G[i, ])])
+          }
+        }
+      }
+    }
+    ## MBR
+    perms <- function(v) {
+      if (length(v) <= 1) return(list(v))
+      do.call(c, lapply(seq_along(v), function(k) lapply(perms(v[-k]), function(r) c(v[k], r))))
+    }
+    complete <- function(i, dag, sigma, logq) {
+      if (!length(sigma)) return(list(list(dag = dag, logq = logq)))
+      d <- draws(sigma[1], dag, include = i)
+      do.call(c, lapply(seq_len(nrow(d$parents)), function(m) {
+        dag2 <- dag
+        dag2[sigma[1], ] <- d$parents[m, ]
+        complete(i, dag2, sigma[-1], logq + d$logq[m])
+      }))
+    }
+    logq.of <- function(i, G0, sigma, target) {
+      dag <- G0
+      lq <- 0
+      for (v in c(i, sigma)) {
+        d <- draws(v, dag, include = if (v == i) NULL else i)
+        lq <- lq + d$logq[ns$rowMatch(d$parents, target[v, ])]
+        dag[v, ] <- target[v, ]
+      }
+      lq
+    }
+    K.mbr <- matrix(0, M, M)
+    for (a in 1:M) {
+      G <- dags[[a]]
+      for (i in 1:p) {
+        chl <- which(G[, i] == 1)
+        G0 <- G
+        G0[i, ] <- 0
+        G0[chl, -i] <- 0
+        orders <- perms(chl)
+        for (sigma in orders) {
+          d <- draws(i, G0)
+          for (m in seq_len(nrow(d$parents))) {
+            G1 <- G0
+            G1[i, ] <- d$parents[m, ]
+            for (prop in complete(i, G1, sigma, d$logq[m])) {
+              K.mbr <- add(K.mbr, a, idx(prop$dag), -log(p) - log(length(orders)) + prop$logq,
+                -log(p) - log(length(orders)) + logq.of(i, G0, sigma, G))
+            }
+          }
+        }
+      }
+    }
+    for (K in list(K.mc3, K.rev, K.mbr)) {
+      expect_equal(rowSums(K), rep(1, M), tolerance = 1e-12)
+      flow <- post * K
+      expect_lt(max(abs(flow - t(flow))), 1e-14)
+    }
+    ## the moves of the package: accepted proposals have the acceptance of the kernel
+    n.checked <- 0
+    for (move in c("REV", "MBR")) {
+      for (a in 1:M) {
+        for (s in 1:15) {
+          set.seed(s)
+          out <- ns[[move]](p, dags[[a]], Z, Z, 2, sc, cache, "mlik", FALSE, st$h, st$pc,
+            st$lam, st$pd)
+          b <- idx(out$dag.tmp)
+          if (out$rejection == 0 && b != a) {
+            expect_true(any(abs(acc.of[[paste(a, b)]] - out$alpha) < 1e-10))
+            n.checked <- n.checked + 1
+          }
+        }
+      }
+    }
+    expect_gt(n.checked, 100)
+  }
+})
+
 # delete file temporary file
 if (file.exists("model.bug")) {
   file.remove("model.bug")
