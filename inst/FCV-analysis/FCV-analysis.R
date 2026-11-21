@@ -7,7 +7,8 @@
 ##
 ## NOTE (mcmcabn 1.0.0): archival script. The article used mcmcabn 0.x. The calls are updated
 ## to abn >= 3.0 (plotAbn(), toGraphviz(), fitAbn(dag = )) and to mcmcabn 1.0.0, but the
-## script has not been rerun (more than 40 hours). Since 1.0.0 the scores
+## script has not been rerun (more than 40 hours); only the data loading, the first score
+## cache and the DAGs of the stepwise models (toGraphviz()) were checked. Since 1.0.0 the scores
 ## of mcmcabn() for score = "bic" are on the abn scale (the bic itself, smaller is better;
 ## 0.x reported -bic), and the bic target is exp(-bic/2) (0.x used exp(-bic)), so numbers such
 ## as 'max.score' below and the results differ from the article.
@@ -44,7 +45,10 @@ out.save <- c("../Output/")
 ############################## LOADING DATA ##############################
 ##########################################################################
 
-dta <- data("FCV", package = "abn")
+## data of the article as shipped with abn (300 cats, 15 variables, no missing values);
+## data() only returns the name of the data set, the data are the object FCV
+data("FCV", package = "abn")
+dta <- mice_output <- FCV
 
 ##########################################################################
 ############################## ABN analysis ##############################
@@ -376,7 +380,8 @@ model.FCV <- glm(formula = FCV~FHV_1+C_felis+M_felis+GroupSize+Sex+Pedigree+Age+
 mod.prunned <- stepAIC(model.FCV,direction = "both")
 mod.prunned$anova
 
-dag.aic <- plotAbn(dag = ~FCV|Gingivostomatitis:M_felis:GroupSize:Sex:Outdoor:FIV:Vaccinated,data.dists = dists_shame,plot = FALSE)
+## adjacency matrix of the selected model (plotAbn(plot = FALSE) returns a graph object)
+dag.aic <- createAbnDag(dag = ~FCV|Gingivostomatitis:M_felis:GroupSize:Sex:Outdoor:FIV:Vaccinated,data.df = mice_output,data.dists = dists_shame)$dag
 
 #BIC
 null <- glm(formula = FCV ~ 1, family = binomial(),data = mice_output)
@@ -385,7 +390,7 @@ step(null, scope = list(lower=null,upper=full),
      direction="both", criterion = "BIC",k = log(300))
 
 
-dag.bic <- plotAbn(dag = ~FCV|Gingivostomatitis:M_felis:Vaccinated,data.dists = dists_shame, plot = FALSE)
+dag.bic <- createAbnDag(dag = ~FCV|Gingivostomatitis:M_felis:Vaccinated,data.df = mice_output,data.dists = dists_shame)$dag
 
 #############################################################################################################
 ######################################### Reporting of results ##############################################

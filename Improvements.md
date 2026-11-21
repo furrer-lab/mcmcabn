@@ -720,3 +720,18 @@ described `dags`, `alpha`, `method` and `rejection` imprecisely (e.g. "list of s
 nothing on the first element).
 **Change.** List updated in line with the help pages, plus a paragraph on the components of
 `mcmcabnHeated()`. **Checks.** The vignette renders.
+
+### 10.g FCV script: data loading and DAGs of the stepwise models (CB4)
+
+**Issue.** `inst/FCV-analysis/FCV-analysis.R` (archival, 9.e): (a) `dta <- data("FCV",
+package = "abn")` assigns the *name* of the data set (`data()` returns it), so `dists[names(dta)]`
+is empty, and `mice_output`, used by all later calls, is never defined (left over from an
+imputation step that is not in the script); (b) `plotAbn(..., plot = FALSE)` returns a
+`graphNEL` object in abn 3, which `toGraphviz()` rejects ("The DAG definition 'dag' must be in
+a matrix").
+**Change.** (a) `data("FCV", package = "abn"); dta <- mice_output <- FCV` (the abn data have no
+missing values); (b) `createAbnDag(dag = ~..., data.df = mice_output, data.dists =
+dists_shame)$dag`. Header note updated. Whether to keep the script is still decision D8.
+**Checks.** With abn 3.1.13: the data block gives 15 distributions matching the data, both
+DAGs (7 and 3 arcs) are written by `toGraphviz()`, and the first score cache of the loop
+(`max.parents = 1`) builds. The rest is not run (more than 40 hours).
