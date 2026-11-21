@@ -735,3 +735,7 @@ dists_shame)$dag`. Header note updated. Whether to keep the script is still deci
 **Checks.** With abn 3.1.13: the data block gives 15 distributions matching the data, both
 DAGs (7 and 3 arcs) are written by `toGraphviz()`, and the first score cache of the loop
 (`max.parents = 1`) builds. The rest is not run (more than 40 hours).
+
+### 10.h NEWS
+
+**Change.** The 1.0.0 entry of `NEWS.md` covers BugFixes #46-#50 and Improvements 10.a-10.g.

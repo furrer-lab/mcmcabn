@@ -47,10 +47,15 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   with banned or retained arcs or a per-node `max.parents` (`abn::searchHeuristic()` ignores
   them): it is now an internal hill climber on the log posterior with the MC3 moves of the
   sampler. A matrix `start.dag` must contain only zeros and ones and have a zero diagonal (it
-  was silently changed).
+  was silently changed). A burn-in is advised with `"hc"` or a user-defined start DAG.
 * The score cache is checked at the start: every parent set allowed by `max.parents` and the
   banned and retained arcs must be in it, exactly once, and no other (REV and MBR draw parent
-  sets from the cache, MC3 needs all of them).
+  sets from the cache, MC3 needs all of them). The banned and retained arcs of the cache must be
+  0/1 matrices of the right size with a zero diagonal, not contradictory, with acyclic retained
+  arcs within `max.parents` (non-binary entries were read differently by the cache check and
+  the moves).
+* An error instead of `NaN` probabilities (REV, MBR) or a silently frozen chain (MC3) when
+  extreme but finite scores or `prior.lambda` make the log posterior overflow.
 * A one-node cache works.
 * Named `start.dag`, `prior.dag` and query matrices are matched by their names (they were read by
   position).
@@ -63,7 +68,7 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   prior (`prior.choice = 3` without `prior.dag`, wrong dimension or type, entries outside
   [0, 1], negative `prior.lambda`); `seed`, `prob.rev`, `prob.mbr`, `heating`, `prior.choice`
   and `prior.lambda` must be single finite numbers (`heating = Inf` sampled the prior),
-  `verbose` a single logical, `score` a single string.
+  `verbose` a single logical, `score` a single string, `max.parents` finite.
 * Warning if `prob.rev + prob.mbr = 1` (no MC3 moves: REV alone is not irreducible, MBR alone
   mixes very slowly).
 * Warnings when a given `prior.dag` overrides an explicit `prior.choice`, and when
@@ -77,13 +82,16 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 * The first element of `dags` and `scores` is the state at the end of the burn-in (documented
   as the start DAG): its `method`, `alpha` and `rejection` are `NA` (they were a fake accepted
   MC3 move, counted by `summary()`).
-* New output component `moves`: numbers of proposed and accepted moves per type over all steps
-  of the burn-in and the sampling phase (per chain for `mcmcabnHeated()`). `summary()` reports
-  these counts after the burn-in instead of the last move before each returned DAG.
+* New output component `moves`: numbers of proposed, accepted and unavailable moves (no valid
+  proposal) per type over all steps of the burn-in and the sampling phase (per chain for
+  `mcmcabnHeated()`). `summary()` reports these counts after the burn-in (accepted,
+  Metropolis-Hastings rejections, unavailable) instead of the last move before each returned
+  DAG; for objects of earlier versions it no longer counts the fake first move.
 * `query()`: adjacency-matrix queries failed; `-` terms were counted as present arcs; variable
   names were matched partially, and names containing `.` were rewritten so that e.g. `x.1` and
   `x_1` were confused; terms that are not of the form `child|parent` were ignored and
-  formulas without any arc returned 0 or 1 (both now errors).
+  formulas without any arc returned 0 or 1 (both now errors). Names with `-`, `+`, `|`, `:` or
+  spaces can be given in backticks.
 * `summary()`: `lag.max` was ignored; the acceptance table broke when all moves were accepted.
 * `plot()`: deprecated `aes_string()` removed; with `bic`, `aic` or `mdl` the best score is the
   minimum; each move type has a fixed colour.
@@ -93,6 +101,8 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 * Local scores are looked up through an index of the cache and updated incrementally; MC3
   counts the neighbours without building them. About 2.5-3.5 times faster on asia, 10-25 times
   for networks with 15-20 nodes; identical samples for the same seed.
+* The hill climber of `start.dag = "hc"` rescores only the nodes a move changes (about 5 times
+  faster on 15 nodes, same result).
 
 ## Data and documentation
 
@@ -106,10 +116,12 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   posterior, total variation distance, exact transition kernels) and the role of each move.
   The exact transition kernels are also a unit test (with priors and heating).
 * Vignettes: the user prior and query matrices are `[child, parent]` (described transposed), the
-  priors of the package are described correctly. The help pages state that with `bic`, `aic`
+  priors of the package are described correctly; the returned components are listed completely.
+  The help pages state that with `bic`, `aic`
   and `mdl` the sample gives score-based weights, not posterior probabilities.
 * The tests run without the suggested package bnlearn. The FCV analysis script
-  (`inst/FCV-analysis`) is updated to abn 3 and marked as archival.
+  (`inst/FCV-analysis`) is updated to abn 3 and marked as archival; it loads its data again.
+* `NEWS.md` is included in the package.
 * The vignette "Advances with mcmcabn" is built with the package again; the main vignette and
   the help pages are updated.
 * New maintainer Reinhard Furrer; new contributors; website
