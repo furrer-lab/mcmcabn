@@ -77,10 +77,10 @@ summary(out)
 
 To speed-up convergence, one could use the argument `heating` from *mcmcabn()*. It should be a real positive number, where one is neutral. There are two possible uses of this tuning parameter:
 
-1. **Flate heating-up scheme** If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. It increases the acceptance rate of score-worsening moves and changes nothing to the acceptance rate of score-increasing moves. The smaller, the more probable to accept any move.
+1. **Flat heating-up scheme** If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. It increases the acceptance rate of score-worsening moves and changes nothing to the acceptance rate of score-increasing moves. The smaller, the more probable to accept any move.
 2. **Heating-up scheme** If larger than one, it indicates the number of steps (burn-in iterations first, then returned samples) over which the temperature decreases linearly from `heating` to one: at step $t$ the score is raised to the power $1/\max(1, \text{heating} - t + 1)$. After the given number of steps, the heating parameter is set to one.
 
-## Flate heating up
+## Flat heating up
 
 Same example as before with heating parameter set up to 0.5
 
@@ -131,7 +131,7 @@ ggplot(data = p.data, aes(x = x, y = heating)) +
   geom_line(lwd = 2)
 
 ```
-Then, at least, the first 500 steps should be considered as the burn-in phase (hence the warning: here the burn-in is deliberately set to zero to show the tempered steps). As one can see below, the MCMC chain moves more easily within structures during this phase. 
+Then, at least, the first 500 steps should be considered as the burn-in phase (`mcmcabn()` warns when returned DAGs are tempered; here the burn-in is deliberately set to zero to show the tempered steps). As one can see below, the MCMC chain moves more easily within structures during this phase. 
 
 ```{r}
 plot(out2)

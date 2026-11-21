@@ -48,6 +48,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 42 | Consistency of the score cache (`R/mcmcabn-utiles.R`) | MC3 needs every admissible parent set in the cache, REV/MBR draw from the cache rows without checking them: a cache with missing, duplicated or inadmissible parent sets (banned arc, self-parent, too many parents) gives an error mid-run, a different model space per move, or an arbitrary one of two scores. | Checked at the start: format, admissibility, uniqueness and completeness of the parent sets. |
 | 43 | Tests without bnlearn (`tests/testthat/test.R`) | `data(asia, package = "bnlearn")` etc. at the top level, although bnlearn is only suggested: `R CMD check` without suggested packages fails. | Data loaded only if available; tests using them skipped otherwise. |
 | 44 | Colours in `plot()` (`R/plot-mcmcabn.R`) | Unnamed manual colours are assigned to the move types present, in alphabetical order: REV is yellow without MBR moves and blue with them. | Named colours per move type; points only drawn if there are REV/MBR moves. |
+| 45 | Vignettes (`vignettes/mcmcabn.Rmd`, `vignettes/mcmcabn-advanced.Rmd`) | The user prior matrix is described transposed (rows parents, columns children), as is the query matrix; an "Ellis prior" that does not exist; `prior.choice = 1` described as "all cardinalities equally likely"; query matrix "should not be named"; Markov blanket queries claimed; typo "Flate". | Text aligned with the code and help pages; example of a user prior. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -966,4 +967,29 @@ scale and the legend title are added only if such moves occur (otherwise ggplot 
 named scale without data). Checked: REV is `#56B4E9` with and without MBR moves; MC3-only runs,
 `max.score = TRUE` and the shipped `mcmc.2par.asia` plot without warnings. Test suite: 2150/2150
 pass.
+
+## 45. Vignette text contradicts the code (C3, C10)
+
+**Bug.** `vignettes/mcmcabn.Rmd`: (a) the user prior matrix $B$ has "rows ... the parents set and
+the columns ... the children", and the query matrix "rows indicate the set of parents"; the
+code and the help pages use `[child, parent]`; (b) the package is said to offer an "Ellis prior
+(a modular flat prior)", which is not implemented, and the Koivisto prior is called
+"uninformative"; (c) `prior.choice = 1` is described as "parent combinations of all
+cardinalities are equally likely", which describes the Koivisto prior, not the uniform prior on
+DAGs that is implemented; (d) the query matrix "should not be named", whereas named matrices
+are matched by name (#29); (e) `query()` is said to answer whether "one node [is] in the Markov
+blanket of another", which a single conjunction of arcs cannot express.
+`vignettes/mcmcabn-advanced.Rmd`: "Flate heating" (twice).
+
+**Why it is a bug.** (a) A user who follows the vignette enters the prior transposed and
+silently gets a prior on the reversed arcs, i.e. the wrong target distribution; the same for
+query matrices. (b)-(e) describe features or behaviour the package does not have.
+
+**Fix.** (a) Rows are children, columns parents; $B_{ij}$ refers to the arc $j \to i$; a short
+example (`prior["LungCancer", "Smoking"] <- 1  # [child, parent]`); the same convention for the
+query matrix. (b) The three priors of the package. (c) Uniform prior on DAGs, with the remark
+that this is not the same as equally likely cardinalities. (d) Named matrices matched by name,
+unnamed ones in the order of the cache. (e) Replaced by joint arcs. "Flat heating". In addition
+the advanced vignette no longer claims that a warning is shown (warnings are hidden there; see
+#34). Both vignettes render.
 

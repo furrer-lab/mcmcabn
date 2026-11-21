@@ -38,11 +38,11 @@ Note: in this vignette *structural* MCMC means that the MCMC moves are performed
 
 **How does it work?**
 
-The `mcmcabn` R package takes a cache of pre-computed network scores as input (possibly computed using  `buildScoreCache()` function from `abn` R package). Then, the `mcmcabn()` function generates MCMC samples from the posterior distribution of the most supported DAGs. To do so the user should choose a structural prior and a learning scheme. `mcmcabn` is equipped with multiple structural priors: the so-called Koivisto prior (an uninformative prior), the Ellis prior (a modular flat prior) and a possibly user define prior and three algorithms for inferring the structure of Bayesian networks: the classical Monte Carlo Markov Chain Model Choice ((MC)$^3$), the new edge reversal (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016).
+The `mcmcabn` R package takes a cache of pre-computed network scores as input (possibly computed using  `buildScoreCache()` function from `abn` R package). Then, the `mcmcabn()` function generates MCMC samples from the posterior distribution of the most supported DAGs. To do so the user should choose a structural prior and a learning scheme. `mcmcabn` is equipped with three structural priors: the so-called Koivisto prior (all parent sets of the same size are equally probable), the uniform prior on DAGs and a user-defined prior; and with three algorithms for inferring the structure of Bayesian networks: the classical Monte Carlo Markov Chain Model Choice ((MC)$^3$), the new edge reversal (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016).
 
 **What are the R package functionalities?**
 
-The workhorse of the R package is the `mcmcabn()` function. It generates MCMC samples from the posterior distribution of the DAGs. This object of class `mcmcabn` can be summarized with a comprehensive verbal description or a plot. From those samples, one can either compute the most probable structure and plot the cumulative maximum score achieved or analyze with the `query()` R function that recognizes the formula statement. For example, what is the probability of having an arc between two nodes, one node being in the Markov blanket of another, or what is the probability to **not** have an arc between two nodes? Alternatively, one can query the frequency of an arc in one direction relative to the opposite direction.
+The workhorse of the R package is the `mcmcabn()` function. It generates MCMC samples from the posterior distribution of the DAGs. This object of class `mcmcabn` can be summarized with a comprehensive verbal description or a plot. From those samples, one can either compute the most probable structure and plot the cumulative maximum score achieved or analyze with the `query()` R function that recognizes the formula statement. For example, what is the probability of having an arc between two nodes, of having several arcs jointly, or what is the probability to **not** have an arc between two nodes? Alternatively, one can query the frequency of an arc in one direction relative to the opposite direction.
 
 **Alternative R packages**
 
@@ -208,7 +208,7 @@ The **formula** statement has been designed to ease querying over the MCMC sampl
 node2 and node3 have the same parent3. The parents' names have to match 
 those given in `data.dists` exactly. `:` is the separator between either children or parents, 
 `|` separates children (left side), and parents (right side), `+` separates terms, `.` replaces all the variables in name. Then, the arrows go from the left to the right side of the formula. Additionally, when one wants to exclude an arc put `-` in front of that statement. Then a formula like:
-`~ -node1|parent1` excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. The rows indicate the set of parents of the index nodes. The order of rows and columns should be the same as the ones used in the `mcmcabn()` function in the `data.dists` argument. The matrix should not be named, but it should be squared.
+`~ -node1|parent1` excludes all DAGs that have an arc between parent1 and node1. Alternatively, one can query using an adjacency matrix. This matrix should have only: 0,1 and -1. The 1 indicates the requested arcs, the -1 the excluded, and the 0 all other entries that are not subject to constraints. As everywhere in the package, rows are children and columns are parents: an entry in row `child` and column `parent` refers to the arc `parent -> child`. A matrix with row and column names (the variable names) is matched by name; an unnamed square matrix is taken in the order of the variables in the score cache.
 
 ## Technical foundations
 
@@ -273,13 +273,21 @@ where $N$ is the total number of nodes and $|G_n|$ is the cardinality of the $n$
 
 Note that this prior favors parent combinations with either very low or very high cardinalities, which may not be appropriate. This prior is used when `prior.choice = 2`. 
 
-When `prior.choice = 1`, an uninformative prior is used where parent combinations of all cardinalities are equally likely. 
+When `prior.choice = 1`, the uniform prior is used: all DAGs are equally likely a priori. (This is not the same as all cardinalities being equally likely: there are many more large parent sets than small ones.) 
 
-When `prior.choice = 3` a user-defined prior is used, defined by `prior.dag`. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyperparameter defining the global user belief in the prior is given by `prior.lambda`. In the vein of Werhli and Husmeier (2007) we defined the biological prior knowledge matrix $B$ where the rows are the parents set and the columns are the children, each entry $B_{ij} \in [0,1]$ is such that:
+When `prior.choice = 3` a user-defined prior is used, defined by `prior.dag`. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyperparameter defining the global user belief in the prior is given by `prior.lambda`. In the vein of Werhli and Husmeier (2007) we defined the biological prior knowledge matrix $B$ where the rows are the children and the columns are the parents (as for all adjacency matrices of the package, `prior.dag[child, parent]`), so that $B_{ij}$ refers to the arc from node $j$ to node $i$; each entry $B_{ij} \in [0,1]$ is such that:
 
-- $B_{ij}$ = 0.5, indicates no prior knowledge about the presence or absence of an arc between nodes i and j.
-- $B_{ij} \in [0,0.5[$ indicates a prior belief that there is no arc between node i and j. The belief gets stronger as $B_{ij}$ gets closer to 0.
-- $B_{ij} \in ]0.5,1]$ indicates a prior belief that there is an arc between nodes i and j. The belief gets stronger as $B_{ij}$ gets closer to 1.
+- $B_{ij}$ = 0.5, indicates no prior knowledge about the presence or absence of the arc $j \to i$.
+- $B_{ij} \in [0,0.5[$ indicates a prior belief that there is no arc $j \to i$. The belief gets stronger as $B_{ij}$ gets closer to 0.
+- $B_{ij} \in ]0.5,1]$ indicates a prior belief that there is an arc $j \to i$. The belief gets stronger as $B_{ij}$ gets closer to 1.
+
+For example, the belief that Smoking causes LungCancer (the arc Smoking $\to$ LungCancer) is entered as
+
+```{r, eval = FALSE}
+prior <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
+prior["LungCancer", "Smoking"] <- 1   # [child, parent]
+mcmcabn(score.cache = abnCache.2par.asia, prior.dag = prior, prior.lambda = 1)
+```
 
 Such a matrix is still not a prior as we need to introduce a proper normalization procedure. To do so, let us define the energy of a structure as
 
