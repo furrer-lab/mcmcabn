@@ -394,12 +394,12 @@ randomStartDag <- function(n.var, max.parents, retain, ban) {
   dag <- matrix(data = 0, nrow = n.var, ncol = n.var)
   mp <- max(max.parents)
   vec.tmp <- c(rep(1, mp), rep(0, 2 * n.var - mp))
-  for (lines in 1:(n.var - 1)) {
+  for (lines in seq_len(n.var - 1)) {
     dag[1 + lines, 1:lines] <- sample(vec.tmp)[1:lines]
   }
   name.dag <- if (any(retain != 0)) randomTopoOrder(retain) else sample(1:n.var)
   colnames(dag) <- rownames(dag) <- name.dag
-  dag <- dag[order(name.dag), order(name.dag)]
+  dag <- dag[order(name.dag), order(name.dag), drop = FALSE]
   ## constraints of the cache
   dag[retain != 0] <- 1
   dag[ban != 0] <- 0

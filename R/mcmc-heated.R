@@ -184,7 +184,7 @@ mcmcabnHeated <- function(
 
     for (c in 1:n.chains) {
       heating <- heating.para[c]
-      dag.tmp <- tmp.dag[, , c]
+      dag.tmp <- matrix(tmp.dag[, , c], n.var, n.var)
       local <- tmp.local[, c]
       score <- tmp.scores[c]
 
@@ -256,7 +256,7 @@ mcmcabnHeated <- function(
     while (j <= mcmc.scheme[2]) {
       for (c in 1:n.chains) {
         heating <- heating.para[c]
-        dag.tmp <- tmp.dag[, , c]
+        dag.tmp <- matrix(tmp.dag[, , c], n.var, n.var)
         local <- tmp.local[, c]
         score <- tmp.scores[c]
 
@@ -391,6 +391,6 @@ mcmcabnHeated <- function(
 ## unnormalised log posterior (log score + log structural prior) of the state of each chain
 .chainLogPost <- function(dags, scores, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
   scores + vapply(seq_along(scores), function(k) {
-    logPriorDag(dags[, , k], prior.choice, prior.lambda, prior.dag)
+    logPriorDag(matrix(dags[, , k], dim(dags)[1]), prior.choice, prior.lambda, prior.dag)
   }, numeric(1))
 }

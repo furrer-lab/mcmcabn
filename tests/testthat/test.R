@@ -1007,6 +1007,19 @@ test_that("scalar arguments, start.dag entries and query object are checked", {
   expect_error(query(list(dags = 1)), "class 'mcmcabn'")
 })
 
+test_that("a single node", {
+  ## abn cannot build such a cache, but a hand-built one must work
+  c1 <- list(children = 1L, node.defn = matrix(0, 1, 1, dimnames = list(NULL, "A")), mlik = -10,
+    data.dists = list(A = "binomial"), max.parents = 0)
+  for (st in list("random", "hc")) {
+    o <- mcmcabn(c1, mcmc.scheme = c(5, 1, 2), start.dag = st, prob.rev = 0.3, prob.mbr = 0.3)
+    expect_equal(o$scores, rep(-10, 6))
+  }
+  o <- mcmcabnHeated(c1, mcmc.scheme = c(5, 1, 2), prob.rev = 0.3, prob.mbr = 0.3)
+  expect_equal(dim(o$dags), c(1, 1, 6))
+  expect_equal(unname(query(o)), matrix(0, 1, 1))
+})
+
 # delete file temporary file
 if (file.exists("model.bug")) {
   file.remove("model.bug")

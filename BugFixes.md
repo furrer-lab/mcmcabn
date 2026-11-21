@@ -44,6 +44,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 38 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | `abn::searchHeuristic()` ignores the banned/retained arcs and per-node `max.parents` (the `dag.retained = NULL`, `dag.banned = NULL` arguments are swallowed by `...`): its DAG is outside the cache and the run stops. | Internal hill climber with the MC3 moves of the sampler (to be confirmed). |
 | 39 | `query()` formula parser (`R/mcmcabn-utiles.R`) | Names containing `.`, `+`, `\|` or `:` are rewritten with `_` in names and formula: `x.1` and `x_1` clash, `~ y\|x.1` returns the support of `y\|x_1`. | Formula split into tokens matched exactly to the names. |
 | 40 | Input checks (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | `heating = Inf` accepted (power 0: the prior is sampled); `NA` in `heating`, `prob.rev`, `prob.mbr`, `verbose`, vectors for `prior.choice`/`score`, a character `seed`, `query(NULL)` give internal errors; a `start.dag` with entries 2 or a self-loop is silently changed. | Single finite numbers required; `start.dag` must be 0/1 with zero diagonal; `query()` needs an `mcmcabn` object. |
+| 41 | Single node (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | `1:(n.var - 1)` is `c(1, 0)` and 1 x 1 matrices drop to scalars: a one-node cache fails in the random start and in the coupled sampler. | `seq_len()`, `drop = FALSE`, explicit matrices. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -889,4 +890,19 @@ single `TRUE`/`FALSE`; `start.dag` must contain only 0/1 (or `FALSE`/`TRUE`), no
 a zero diagonal, and is used as given. Both samplers: `score` must be a single string. `query()`:
 `object` must have class `mcmcabn`. Help pages: zero diagonal. All examples, vignettes and
 tests use valid values. New tests. Test suite: 2141/2141 pass.
+
+## 41. One-node cache (G13, C16)
+
+**Bug.** `randomStartDag()` loops over `1:(n.var - 1)`, which is `c(1, 0)` for one node, and
+reorders the DAG with `dag[o, o]`, which drops a 1 x 1 matrix to a number; `mcmcabnHeated()` reads
+the chains' DAGs with `tmp.dag[, , c]`, also a number for one node.
+
+**Why it is a bug.** A legitimate (if trivial) boundary case fails: "only matrix diagonals can be
+replaced" (random start), "invalid 'times' argument" (coupled sampler). abn cannot build a
+one-node cache, but hand-built caches are accepted.
+
+**Fix.** `seq_len(n.var - 1)`, `drop = FALSE`, and `matrix(tmp.dag[, , c], n.var, n.var)` (also
+in `.chainLogPost()`). Samples unchanged (4 settings, both samplers, identical to the previous
+commit). New test with a hand-built one-node cache (random and `"hc"` start, REV and MBR,
+coupled sampler, `query()`). Test suite: 2145/2145 pass.
 
