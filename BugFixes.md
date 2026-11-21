@@ -42,6 +42,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 36 | Move type per chain (`R/mcmc-heated.R`) | In burn-in each chain draws its move type, after burn-in all chains share one draw; undocumented, and inconsistent between the phases. | One draw per chain in both phases (to be confirmed). |
 | 37 | First element of the output (`R/mcmc.R`, `R/mcmc-heated.R`, `R/summary-mcmcabn.R`) | The state after burn-in gets placeholder diagnostics `"MC3"`, `alpha = 0`, accepted: `summary()` counts a move that never happened; help pages call it the start DAG. | Diagnostics `NA` for this element, not counted; docs describe it correctly. |
 | 38 | `start.dag = "hc"` (`R/mcmc.R`, `R/mcmc-heated.R`, `R/mcmcabn-utiles.R`) | `abn::searchHeuristic()` ignores the banned/retained arcs and per-node `max.parents` (the `dag.retained = NULL`, `dag.banned = NULL` arguments are swallowed by `...`): its DAG is outside the cache and the run stops. | Internal hill climber with the MC3 moves of the sampler (to be confirmed). |
+| 39 | `query()` formula parser (`R/mcmcabn-utiles.R`) | Names containing `.`, `+`, `\|` or `:` are rewritten with `_` in names and formula: `x.1` and `x_1` clash, `~ y\|x.1` returns the support of `y\|x_1`. | Formula split into tokens matched exactly to the names. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -848,4 +849,21 @@ them (both samplers); the asia test that a run from `"hc"` reaches the exact opt
 **To be confirmed.** The `"hc"` start DAG differs from that of earlier versions (prior included,
 own search). Alternative: keep `searchHeuristic()` and fall back to `"random"` with a warning
 when its DAG is outside the cache; revert this commit for that.
+
+## 39. Query formulas with names containing `.` (C7)
+
+**Bug.** `formulaMcmcabn()` replaced `.`, `+`, `|` and `:` inside variable names by `_`, in the
+names and (by `gsub()`) in the formula text, so that `.` could then stand for all variables.
+
+**Why it is a bug.** Different variables can get the same name: with variables `x_1`, `x.1`, `y`,
+`query(object, ~ y|x.1)` returned the support of `y|x_1` (0.070 instead of 0.517 in a test run),
+silently. The text substitution could also hit parts of other names.
+
+**Fix.** The formula is split into terms (`+`), sides (`|`) and variables (`:`); each token
+(spaces and backticks removed) must be a variable name or `.` (all variables) and is matched
+exactly; names are never rewritten. Unknown variables are listed in the error (with a hint to
+use a query matrix if names contain `+`, `|` or `:`). The local copy of abn's `strsplits()` is no
+longer needed. All 16 formulas of the help pages, vignettes and tests give the same matrices
+(and the same errors) as before, for three sets of variable names. New tests (clashing names,
+`.`, `:`, excluded arcs, unknown variable). Test suite: 2121/2121 pass.
 

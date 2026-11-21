@@ -729,6 +729,22 @@ test_that("query", {
     "child|parent", fixed = TRUE)
   expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | A),
     "does not specify any arc")
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | Z), "variables not used")
+
+  ## names are matched exactly: x.1 and x_1 are different variables ('.' alone is all)
+  nm <- c("x_1", "x.1", "y")
+  dg <- array(0, c(3, 3, 4))
+  dg[3, 2, 1:3] <- 1   # y <- x.1 in 3 of 4 DAGs
+  dg[3, 1, 1] <- 1     # y <- x_1 in 1 of 4 DAGs
+  dg[1, 2, 2] <- 1     # x_1 <- x.1 in 1 of 4 DAGs
+  fake <- structure(list(dags = dg, scores = rep(0, 4),
+    data.dists = setNames(as.list(rep("binomial", 3)), nm)), class = "mcmcabn")
+  expect_equal(query(fake, ~ y | x.1), 0.75)
+  expect_equal(query(fake, ~ y | x_1), 0.25)
+  expect_equal(query(fake, ~ y | x.1 - y | x_1), 0.5)
+  expect_equal(query(fake, ~ y | .), 0.25)
+  expect_equal(query(fake, ~ x_1:y | x.1), 0.25)
+  expect_equal(query(fake, ~ .| x.1), 0.25)
 })
 
 test_that("mcmcabnHeated", {

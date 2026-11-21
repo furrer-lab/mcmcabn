@@ -241,116 +241,45 @@ nodeVector <- function(x, n.var) {
 
 ## -------------------------------------------------------------------------
 ## Internal function that produces a square {0,1} matrix of dimension length(name) from the
-## formula f, which has to start with ~. The terms are entries of name, separated by +;
-## term1 | term2 puts a 1 in row(term1), col(term2); term1 | term2:term3: ... uses : as
-## separator; . stands for all terms in name.
+## formula f, which has to start with ~. The terms are separated by +; each term is
+## children|parents, where children and parents are variable names separated by : and
+## . stands for all variables; it puts a 1 in rows(children), columns(parents).
+## The formula is split into tokens, which are matched exactly to the names: the names are
+## never rewritten, so e.g. x.1 and x_1 are different variables. Names that contain +, | or
+## : cannot be given in a formula (use a query matrix).
 ## -------------------------------------------------------------------------
 
 formulaMcmcabn <- function(f, name) {
-  name_orignial <- name
-
   f <- as.character(f)
+  rhs <- f[[length(f)]]
+  ## tokens: without surrounding spaces and backticks (non-syntactic names)
+  tokens <- function(x) gsub("^`|`$", "", trimws(x))
 
-  ## tests for consistence ----------------------------------------------------------------------
-
-  ## transformation name + or | or : or . or name to name_name
-  if (sum((c("+", "|", ":", ".") %in% unlist(strsplit(name, split = c(""))))) != 0) {
-    for (i in seq_along(name)) {
-      if (sum(unlist(strsplit(name[i], split = c(""))) %in% c("+")) != 0) {
-        f[[2]] <- gsub(name[i], gsub("+", "_", name[i], fixed = TRUE), f[[2]], fixed = TRUE)
-        name[i] <- gsub("+", "_", name[i], fixed = TRUE)
-      }
-      if (sum(unlist(strsplit(name[i], split = c(""))) %in% c("|")) != 0) {
-        f[[2]] <- gsub(name[i], gsub("|", "_", name[i], fixed = TRUE), f[[2]], fixed = TRUE)
-        name[i] <- gsub("|", "_", name[i], fixed = TRUE)
-      }
-      if (sum(unlist(strsplit(name[i], split = c(""))) %in% c(":")) != 0) {
-        f[[2]] <- gsub(name[i], gsub(":", "_", name[i], fixed = TRUE), f[[2]], fixed = TRUE)
-        name[i] <- gsub(":", "_", name[i], fixed = TRUE)
-      }
-      if (sum(unlist(strsplit(name[i], split = c(""))) %in% c(".")) != 0) {
-        f[[2]] <- gsub(name[i], gsub(".", "_", name[i], fixed = TRUE), f[[2]], fixed = TRUE)
-        name[i] <- gsub(".", "_", name[i], fixed = TRUE)
-      }
-    }
-  }
-
-  ## collapse name
-  name.c <- paste(name, collapse = ":")
-  ## Split by terms
-  f.p <- strsplit(x = f[[2]], split = "+", fixed = TRUE)
-
-  ## nothing more than name variable in the dag formula
-  tmp.test <- strsplits(x = f[[2]], splits = c("+", "|", ":", "."), fixed = TRUE)
-  if (sum(!(tmp.test %in% name)) != 0) {
-    stop("Formula contains some variables not used in the mcmcabn search")
-  }
-  ## End of tests for consistence ----------------------------------------------------------------
-
-  ## creat the void matrix
-  out <- matrix(data = 0, nrow = length(name), ncol = length(name))
-
-  ## delete all spaces
-  f.p <- gsub(" ", "", f.p[[1]], fixed = TRUE)
-
+  terms <- strsplit(rhs, split = "+", fixed = TRUE)[[1]]
+  sides <- lapply(terms, function(tt) strsplit(tt, split = "|", fixed = TRUE)[[1]])
   ## every term must be child(ren)|parent(s), otherwise it would be silently ignored
-  bad <- !grepl("^[^|]+[|][^|]+$", f.p)
+  bad <- vapply(sides, function(sd) length(sd) != 2 || any(trimws(sd) == ""), logical(1))
   if (any(bad)) {
     stop("Each term of the formula should have the form child|parent (not: ",
-      paste(f.p[bad], collapse = ", "), ").")
+      paste(trimws(terms[bad]), collapse = ", "), ").")
   }
 
-  ## replace '.' by all names
-  f.p.completed <- gsub(".", name.c, f.p, fixed = TRUE)
-
-  ## atomization of left term
-
-
-  ## contruction of the output matrix
-  for (i in seq_along(f.p)) {
-    tmp <- f.p.completed[i]
-
-    ## forget unique terms -> test for |
-    if (grepl("|", tmp, fixed = TRUE)) {
-      ## split wrt |
-      tmp.p <- strsplit(x = tmp, split = "|", fixed = TRUE)
-
-      ## test for multiple terms and contruction of the list first term
-      if (grepl(":", tmp.p[[1]][1])) {
-        tmp.p.p.1 <- strsplit(x = tmp.p[[1]][1], split = ":", fixed = TRUE)
-      }
-      if (!grepl(":", tmp.p[[1]][1])) {
-        tmp.p.p.1 <- tmp.p[[1]][1]
-      }
-
-      ## test for multiple terms and contruction of the list second term
-      if (grepl(":", tmp.p[[1]][2])) {
-        tmp.p.p.2 <- strsplit(x = tmp.p[[1]][2], split = ":", fixed = TRUE)
-      }
-      if (!grepl(":", tmp.p[[1]][2])) {
-        tmp.p.p.2 <- tmp.p[[1]][2]
-      }
-
-      ## loop over the
-      for (j in seq_along(tmp.p.p.1[[1]])) {
-        for (k in seq_along(tmp.p.p.2[[1]])) {
-          ## update of matrix
-          out[match(tmp.p.p.1[[1]][j], name), match(tmp.p.p.2[[1]][k], name)] <- 1
-        }
-      }
-    }
+  vars <- lapply(sides, function(sd) lapply(strsplit(sd, split = ":", fixed = TRUE), tokens))
+  unknown <- setdiff(unlist(vars), c(name, "."))
+  if (length(unknown) > 0) {
+    stop("Formula contains some variables not used in the mcmcabn search: ",
+      paste(unknown, collapse = ", "),
+      if (any(grepl("[+|:]", name))) " (names with +, | or : need a query matrix)", ".")
   }
 
-  ## avoid auto dependance
+  out <- matrix(data = 0, nrow = length(name), ncol = length(name))
+  index <- function(v) if (any(v == ".")) seq_along(name) else match(v, name)
+  for (v in vars) out[index(v[[1]]), index(v[[2]])] <- 1
+
+  ## no arc from a node to itself
   diag(out) <- 0
 
-  ## only 0 and 1
-  out[out > 1] <- 1
-
-  ## naming
-  colnames(out) <- name_orignial
-  rownames(out) <- name_orignial
-  ## output
+  colnames(out) <- rownames(out) <- name
   return(out)
 }
 
