@@ -287,6 +287,33 @@
     stop("The score cache is inconsistent: children should give the node (1, ..., ", n.var,
       ") of each row of node.defn.")
   }
+  ## banned and retained arcs: n.var x n.var 0/1 matrices [child, parent] in the order of the
+  ## variables, zero diagonal; no arc both banned and retained, retained arcs acyclic
+  cons <- list(dag.banned = score.cache$dag.banned, dag.retained = score.cache$dag.retained)
+  for (nm in names(cons)) {
+    m <- cons[[nm]]
+    if (is.null(m)) next
+    if (!is.matrix(m) || any(dim(m) != n.var) || anyNA(m) || !all(m %in% c(0, 1))) {
+      stop("The score cache is inconsistent: ", nm, " should be a ", n.var, " x ", n.var,
+        " matrix of zeros and ones.")
+    }
+    if (any(diag(m) != 0)) {
+      stop("The score cache is inconsistent: ", nm, " should have a zero diagonal.")
+    }
+    dn <- dimnames(m)
+    if ((!is.null(dn[[1]]) && !identical(dn[[1]], vars)) ||
+      (!is.null(dn[[2]]) && !identical(dn[[2]], vars))) {
+      stop("The score cache is inconsistent: the row and column names of ", nm,
+        " should be the variable names, in the order of data.dists.")
+    }
+  }
+  if (!is.null(cons$dag.banned) && !is.null(cons$dag.retained) &&
+    any(cons$dag.banned == 1 & cons$dag.retained == 1)) {
+    stop("The score cache is inconsistent: some arcs are both banned and retained.")
+  }
+  if (!is.null(cons$dag.retained) && !isAcyclic(cons$dag.retained)) {
+    stop("The score cache is inconsistent: the retained arcs contain a cycle.")
+  }
   invisible(TRUE)
 }
 
@@ -300,6 +327,11 @@
   if (is.null(ban)) ban <- matrix(0, n.var, n.var)
   retain <- unname(retain != 0)
   ban <- unname(ban != 0)
+  if (any(rowSums(retain) > max.parents)) {
+    stop("The retained arcs give node(s) ",
+      paste(vars[rowSums(retain) > max.parents], collapse = ", "),
+      " more parents than max.parents allows.")
+  }
 
   ## rows that are not admissible: self-parent, too many parents, banned or missing retained
   ## parents

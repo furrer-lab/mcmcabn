@@ -360,6 +360,25 @@ test_that("mcmcabn", {
   bsc.ch <- bsc.compute.0
   bsc.ch$children[1] <- 0
   expect_error(cache.err(bsc.ch), "children should give")
+  ## banned and retained arcs: 0/1 matrices of the right size, zero diagonal, named in the
+  ## order of the variables, not contradictory, retained arcs acyclic and within max.parents
+  cons.err <- function(banned = NULL, retained = NULL) {
+    cc <- bsc.compute.0
+    cc$dag.banned <- banned
+    cc$dag.retained <- retained
+    cache.err(cc)
+  }
+  z <- matrix(0, 5, 5)
+  expect_error(cons.err(banned = z + 2), "dag.banned should be a 5 x 5 matrix")
+  expect_error(cons.err(banned = matrix(0, 3, 3)), "dag.banned should be a 5 x 5 matrix")
+  expect_error(cons.err(retained = replace(z, 2, NA)), "dag.retained should be a 5 x 5")
+  expect_error(cons.err(banned = diag(5)), "zero diagonal")
+  expect_error(cons.err(banned = `dimnames<-`(z, list(rev(names(dist)), rev(names(dist))))),
+    "names of dag.banned")
+  expect_error(cons.err(banned = replace(z, 2, 1), retained = replace(z, 2, 1)),
+    "both banned and retained")
+  expect_error(cons.err(retained = replace(z, c(2, 6), 1)), "contain a cycle")
+  expect_error(cons.err(retained = replace(z, c(2, 12, 17), 1)), "more parents than") # 3 > 2
 
   ## data.dists is taken from the cache: it must be there and named
   bsc.nd <- bsc.compute.0

@@ -1036,3 +1036,23 @@ to say so did not catch `Inf`, and the error message that followed was misleadin
 **Fix.** `is.finite()` instead of `!is.na()` in the check: `Inf`, `-Inf` and `NA` (also
 in a per-node vector or list) give "max.parents should contain non-negative integers". New
 tests.
+
+## 49. Banned and retained arcs of the cache are not validated (GB1)
+
+**Bug.** `dag.banned` and `dag.retained` were used as found in the cache: `.checkCache()`
+compares them with `!= 0`, the moves with `== 1` (e.g. `revArcs()`, `mc3Moves()`), so an entry
+0.5 or 2 counted as banned in one place and not in the other; a matrix of the wrong size gave
+"subscript out of bounds"; a diagonal entry, an arc both banned and retained, retained arcs
+forming a cycle or more retained parents than `max.parents` were not detected (no DAG
+satisfies such constraints).
+
+**Why it is a bug.** These matrices come from the user (via `abn::buildScoreCache()` or by
+editing the cache). Inconsistent interpretations can make the moves propose DAGs the cache
+check considers inadmissible, and contradictory constraints leave no valid DAG, which the
+sampler only discovers later with an obscure error.
+
+**Fix.** `.checkCacheFormat()` checks each matrix that is present: `n.var x n.var`, entries 0
+or 1 without `NA`, zero diagonal, row and column names (if any) equal to the variable names in
+the order of `data.dists` (the matrices are used by position); no arc both banned and
+retained; retained arcs acyclic. `.checkCache()` checks that the retained arcs respect
+`max.parents`. New tests for each case. Caches built by abn pass unchanged.
