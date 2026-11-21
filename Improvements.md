@@ -739,3 +739,11 @@ DAGs (7 and 3 arcs) are written by `toGraphviz()`, and the first score cache of 
 ### 10.h NEWS
 
 **Change.** The 1.0.0 entry of `NEWS.md` covers BugFixes #46-#50 and Improvements 10.a-10.g.
+
+### 10.i Validation vignette re-rendered
+
+**Issue.** The static validation vignette shows `summary(out)$AR`, which has a third column
+since 10.c.
+**Change.** Re-rendered (`vignettes/src/mcmcabn-validation.pdf`, copied to `vignettes/`).
+**Checks.** The only text difference to the previous PDF is the new column `Unavailable` (all 0)
+of that table; all numbers are unchanged.
