@@ -7,9 +7,12 @@
 ## Purpose: Test the mcmcabn software
 
 Sys.setenv("R_TESTS" = "")
-data(asia, package = "bnlearn")
-data(marks, package = "bnlearn")
-data(gaussian.test, package = "bnlearn")
+## data sets of bnlearn (Suggests): the tests that use them are skipped without it
+if (requireNamespace("bnlearn", quietly = TRUE)) {
+  data(asia, package = "bnlearn")
+  data(marks, package = "bnlearn")
+  data(gaussian.test, package = "bnlearn")
+}
 
 
 patchSimulateAbn <- function(data.dists, data.param, data.param.var = NULL) {
@@ -586,6 +589,10 @@ test_that("mcmcabn", {
     prob.rev = -0.1,
     prob.mbr = 0,
     prior.choice = 1))
+})
+
+test_that("mcmcabn: asia, marks and gaussian.test (bnlearn data)", {
+  skip_if_not_installed("bnlearn")
 
   ## asia
 
@@ -702,6 +709,7 @@ test_that("mcmcabn", {
 })
 
 test_that("query", {
+  skip_if_not_installed("bnlearn")
   dist.gaussian.test <- list(A = "gaussian",
     B = "gaussian",
     C = "gaussian",
@@ -753,7 +761,9 @@ test_that("query", {
   expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | A),
     "does not specify any arc")
   expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | Z), "variables not used")
+})
 
+test_that("query: variable names", {
   ## names are matched exactly: x.1 and x_1 are different variables ('.' alone is all)
   nm <- c("x_1", "x.1", "y")
   dg <- array(0, c(3, 3, 4))
@@ -771,6 +781,7 @@ test_that("query", {
 })
 
 test_that("mcmcabnHeated", {
+  skip_if_not_installed("bnlearn")
   dist.asia <- list(Asia = "binomial",
     Smoking = "binomial",
     Tuberculosis = "binomial",

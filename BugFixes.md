@@ -46,6 +46,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 40 | Input checks (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | `heating = Inf` accepted (power 0: the prior is sampled); `NA` in `heating`, `prob.rev`, `prob.mbr`, `verbose`, vectors for `prior.choice`/`score`, a character `seed`, `query(NULL)` give internal errors; a `start.dag` with entries 2 or a self-loop is silently changed. | Single finite numbers required; `start.dag` must be 0/1 with zero diagonal; `query()` needs an `mcmcabn` object. |
 | 41 | Single node (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | `1:(n.var - 1)` is `c(1, 0)` and 1 x 1 matrices drop to scalars: a one-node cache fails in the random start and in the coupled sampler. | `seq_len()`, `drop = FALSE`, explicit matrices. |
 | 42 | Consistency of the score cache (`R/mcmcabn-utiles.R`) | MC3 needs every admissible parent set in the cache, REV/MBR draw from the cache rows without checking them: a cache with missing, duplicated or inadmissible parent sets (banned arc, self-parent, too many parents) gives an error mid-run, a different model space per move, or an arbitrary one of two scores. | Checked at the start: format, admissibility, uniqueness and completeness of the parent sets. |
+| 43 | Tests without bnlearn (`tests/testthat/test.R`) | `data(asia, package = "bnlearn")` etc. at the top level, although bnlearn is only suggested: `R CMD check` without suggested packages fails. | Data loaded only if available; tests using them skipped otherwise. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -932,4 +933,19 @@ as admissible parent sets (so none is missing; the error gives the counts). Cach
 caches of the tests and of `makedata/validation-constraints.R` pass. Help pages: the
 requirement. New tests (duplicate, self-parent, banned arc, entries, children); the missing
 parent set is now reported at the start. Test suite: 2150/2150 pass.
+
+## 43. Tests fail without the suggested package bnlearn (C5)
+
+**Bug.** `tests/testthat/test.R` loads `asia`, `marks` and `gaussian.test` with
+`data(..., package = "bnlearn")` at the top level; bnlearn is only in `Suggests`.
+
+**Why it is a bug.** Packages in `Suggests` must be used conditionally: `R CMD check` with
+`_R_CHECK_FORCE_SUGGESTS_=false` and without bnlearn fails (the review reproduced it), so all
+tests are lost, not just those that need the data.
+
+**Fix.** The data are loaded only if bnlearn is available; the tests that use them are in
+blocks with `skip_if_not_installed("bnlearn")`: the asia/marks/gaussian.test part of the
+"mcmcabn" block is now its own block, the name-clash tests of #39 are moved out of the "query"
+block, the "mcmcabnHeated" block is skipped as a whole. No test changed. With bnlearn hidden:
+`[ FAIL 0 | WARN 0 | SKIP 3 | PASS 2134 ]`; with bnlearn: 2150/2150 pass.
 
