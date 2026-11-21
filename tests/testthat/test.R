@@ -333,7 +333,30 @@ test_that("mcmcabn", {
   bsc.inc$mlik <- bsc.inc$mlik[-drop]
   expect_error(mcmcabn(score.cache = bsc.inc, score = "mlik", max.parents = 2,
     mcmc.scheme = c(200, 5, 0), seed = 1, prior.choice = 1, prob.rev = 0, prob.mbr = 0),
-  "the cache is incomplete")
+  "score cache is incomplete: parent sets of node\\(s\\) B are missing")
+  ## ... as are duplicated and inadmissible parent sets, and malformed components
+  cache.err <- function(cc) {
+    mcmcabn(score.cache = cc, mcmc.scheme = c(2, 0, 0), prior.choice = 1)
+  }
+  bsc.dup <- bsc.compute.0
+  bsc.dup$node.defn <- rbind(bsc.dup$node.defn, bsc.dup$node.defn[3, ])
+  bsc.dup$children <- c(bsc.dup$children, bsc.dup$children[3])
+  bsc.dup$mlik <- c(bsc.dup$mlik, bsc.dup$mlik[3])
+  expect_error(cache.err(bsc.dup), "appear more than once")
+  bsc.self <- bsc.compute.0
+  r <- which(bsc.self$children == 1 & rowSums(bsc.self$node.defn) == 0)
+  bsc.self$node.defn[r, 1] <- 1
+  expect_error(cache.err(bsc.self), "not admissible")
+  bsc.ban <- bsc.compute.0
+  bsc.ban$dag.banned <- matrix(0, 5, 5)
+  bsc.ban$dag.banned[2, 1] <- 1
+  expect_error(cache.err(bsc.ban), "node\\(s\\) B that are not admissible")
+  bsc.nd <- bsc.compute.0
+  bsc.nd$node.defn[1, 2] <- 2
+  expect_error(cache.err(bsc.nd), "0/1 matrix")
+  bsc.ch <- bsc.compute.0
+  bsc.ch$children[1] <- 0
+  expect_error(cache.err(bsc.ch), "children should give")
 
   ## data.dists is taken from the cache: it must be there and named
   bsc.nd <- bsc.compute.0

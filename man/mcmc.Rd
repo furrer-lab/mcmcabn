@@ -28,7 +28,9 @@ mcmcabn(
 \arguments{
   \item{score.cache}{score cache, the output of \link[abn:buildScoreCache]{buildScoreCache}
     from the \pkg{abn} package. The distributions (\code{data.dists}), the variable names, the
-    maximum number of parents and the banned and retained arcs are taken from it.}
+    maximum number of parents and the banned and retained arcs are taken from it. It must
+    contain every parent set allowed by these, each once, and no other (as built by
+    \code{buildScoreCache()}); this is checked.}
   \item{score}{the score to sample with: \code{"mlik"} (log marginal likelihood, the default),
     \code{"bic"}, \code{"aic"} or \code{"mdl"}. \pkg{abn} stores the latter on the deviance
     scale (\eqn{-2 \log L}{-2 log L} plus penalty), so the sampler targets

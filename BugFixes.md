@@ -45,6 +45,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 39 | `query()` formula parser (`R/mcmcabn-utiles.R`) | Names containing `.`, `+`, `\|` or `:` are rewritten with `_` in names and formula: `x.1` and `x_1` clash, `~ y\|x.1` returns the support of `y\|x_1`. | Formula split into tokens matched exactly to the names. |
 | 40 | Input checks (`R/mcmcabn-utiles.R`, `R/mcmc.R`, `R/mcmc-heated.R`, `R/query.R`) | `heating = Inf` accepted (power 0: the prior is sampled); `NA` in `heating`, `prob.rev`, `prob.mbr`, `verbose`, vectors for `prior.choice`/`score`, a character `seed`, `query(NULL)` give internal errors; a `start.dag` with entries 2 or a self-loop is silently changed. | Single finite numbers required; `start.dag` must be 0/1 with zero diagonal; `query()` needs an `mcmcabn` object. |
 | 41 | Single node (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | `1:(n.var - 1)` is `c(1, 0)` and 1 x 1 matrices drop to scalars: a one-node cache fails in the random start and in the coupled sampler. | `seq_len()`, `drop = FALSE`, explicit matrices. |
+| 42 | Consistency of the score cache (`R/mcmcabn-utiles.R`) | MC3 needs every admissible parent set in the cache, REV/MBR draw from the cache rows without checking them: a cache with missing, duplicated or inadmissible parent sets (banned arc, self-parent, too many parents) gives an error mid-run, a different model space per move, or an arbitrary one of two scores. | Checked at the start: format, admissibility, uniqueness and completeness of the parent sets. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
 
@@ -905,4 +906,30 @@ one-node cache, but hand-built caches are accepted.
 in `.chainLogPost()`). Samples unchanged (4 settings, both samplers, identical to the previous
 commit). New test with a hand-built one-node cache (random and `"hc"` start, REV and MBR,
 coupled sampler, `query()`). Test suite: 2145/2145 pass.
+
+## 42. Consistency of the score cache (G5, G2.6, G2.7)
+
+**Bug.** The samplers assume that the cache rows of each node are exactly the admissible parent
+sets (at most `max.parents`, without the node itself and banned parents, with all retained
+parents), each once: MC3 adds and removes arcs within these rules and looks the new parent set
+up, while REV and MBR draw parent sets from the cache rows (`localCandidates()`) without
+checking the rules. Only the start DAG (#24) and finite scores (#33) were checked; a missing
+parent set was caught only when proposed (#32).
+
+**Why it is a bug.** With a hand-made or edited cache: a missing parent set stops the run at a
+random iteration ("... is not in the score cache"); a row with a banned arc or the node itself
+as parent can be drawn by REV/MBR but never by MC3, so the moves sample different model spaces
+(and the reversibility of MC3 breaks on such states); a duplicated parent set has two scores
+and the lookup takes the first. `children` or `node.defn` with wrong values give subscript
+errors.
+
+**Fix.** `.checkCacheFormat()` (before the cache is used): `node.defn` is a 0/1 matrix with one
+column per variable, `children` are node indices, one per row. `.checkCache()` (after the
+restriction to `max.parents`): no row is inadmissible (self-parent, more than `max.parents`,
+banned arc, retained arc missing), no parent set appears twice, and each node has as many rows
+as admissible parent sets (so none is missing; the error gives the counts). Caches of
+`abn::buildScoreCache()` (with and without constraints, restricted or not) and the hand-built
+caches of the tests and of `makedata/validation-constraints.R` pass. Help pages: the
+requirement. New tests (duplicate, self-parent, banned arc, entries, children); the missing
+parent set is now reported at the start. Test suite: 2150/2150 pass.
 

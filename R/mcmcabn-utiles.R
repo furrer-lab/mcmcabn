@@ -55,9 +55,11 @@
       "as built by abn::buildScoreCache().")
   }
 
+  .checkCacheFormat(score.cache, names(data.dists))
   max.parents <- .maxParentsCheck(max.parents, score.cache, data.dists)
   ## a smaller max.parents than in the cache restricts the cache to these parent sets
   score.cache <- .restrictCache(score.cache, max.parents, data.dists)
+  .checkCache(score.cache, max.parents, names(data.dists))
 
   if (is.matrix(start.dag) && any(dim(start.dag) != length(data.dists))) {
     stop("start.dag should be a squared matrix with dimension equal to the number of variables.")
@@ -251,6 +253,81 @@
       paste(names(data.dists)[empty], collapse = ", "), " (retained arcs need more parents).")
   }
   return(score.cache)
+}
+
+## -------------------------------------------------------------------------
+## Internal: the parent sets of the cache must be exactly the admissible ones. MC3 adds and
+## removes arcs within max.parents and the banned/retained arcs and needs every such parent
+## set in the cache; REV and MBR draw parent sets from the cache rows and rely on them being
+## admissible; a parent set must have one row (one score). Checked: node.defn is a 0/1
+## matrix with one column per node, children are node indices, no node is its own parent,
+## every row respects max.parents (per-node vector) and the banned/retained arcs, no parent
+## set appears twice, and no admissible parent set is missing (the number of rows of each
+## node equals the number of admissible parent sets). .checkCacheFormat() checks the format
+## before the cache is used, .checkCache() the parent sets after the restriction to
+## max.parents.
+## -------------------------------------------------------------------------
+
+.checkCacheFormat <- function(score.cache, vars) {
+  n.var <- length(vars)
+  nd <- score.cache$node.defn
+  ch <- score.cache$children
+  if (!is.matrix(nd) || ncol(nd) != n.var || anyNA(nd) || !all(nd %in% c(0, 1))) {
+    stop("The score cache is inconsistent: node.defn should be a 0/1 matrix with one column ",
+      "per variable.")
+  }
+  if (length(ch) != nrow(nd) || anyNA(ch) || any(ch != round(ch)) || any(ch < 1 | ch > n.var)) {
+    stop("The score cache is inconsistent: children should give the node (1, ..., ", n.var,
+      ") of each row of node.defn.")
+  }
+  invisible(TRUE)
+}
+
+.checkCache <- function(score.cache, max.parents, vars) {
+  n.var <- length(vars)
+  nd <- score.cache$node.defn
+  ch <- score.cache$children
+  retain <- score.cache$dag.retained
+  ban <- score.cache$dag.banned
+  if (is.null(retain)) retain <- matrix(0, n.var, n.var)
+  if (is.null(ban)) ban <- matrix(0, n.var, n.var)
+  retain <- unname(retain != 0)
+  ban <- unname(ban != 0)
+
+  ## rows that are not admissible: self-parent, too many parents, banned or missing retained
+  ## parents
+  bad <- nd[cbind(seq_along(ch), ch)] == 1 | rowSums(nd) > max.parents[ch] |
+    rowSums(nd == 1 & ban[ch, , drop = FALSE]) > 0 |
+    rowSums(nd == 0 & retain[ch, , drop = FALSE]) > 0
+  if (any(bad)) {
+    stop("The score cache is inconsistent: it contains parent sets of node(s) ",
+      paste(vars[sort(unique(ch[bad]))], collapse = ", "), " that are not admissible ",
+      "(the node itself, more than max.parents, a banned arc or without a retained arc).")
+  }
+
+  ## each parent set once
+  dup <- duplicated(cbind(ch, nd))
+  if (any(dup)) {
+    stop("The score cache is inconsistent: parent sets of node(s) ",
+      paste(vars[sort(unique(ch[dup]))], collapse = ", "), " appear more than once.")
+  }
+
+  ## all admissible parent sets: free parents (not the node, not banned, not retained) and
+  ## at most max.parents - #retained of them
+  n.adm <- vapply(seq_len(n.var), function(v) {
+    n.free <- sum(!ban[v, -v] & !retain[v, -v])
+    k <- max.parents[v] - sum(retain[v, ])
+    if (k < 0) 0 else sum(choose(n.free, 0:min(k, n.free)))
+  }, numeric(1))
+  n.rows <- tabulate(ch, nbins = n.var)
+  missing <- n.rows < n.adm
+  if (any(missing)) {
+    stop("The score cache is incomplete: parent sets of node(s) ",
+      paste(vars[missing], collapse = ", "), " are missing (", paste(n.rows[missing],
+        collapse = ", "), " instead of ", paste(n.adm[missing], collapse = ", "), "). ",
+      "All parent sets allowed by max.parents and the banned/retained arcs are needed.")
+  }
+  invisible(TRUE)
 }
 
 ## a single max.parents is used for all nodes (as in abn::buildScoreCache())
