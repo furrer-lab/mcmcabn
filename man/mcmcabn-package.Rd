@@ -1,5 +1,5 @@
 
-\name{. mcmcabn .}
+\name{mcmcabn-package}
 \alias{overview}
 \alias{mcmcabn-package}
 \docType{package}
@@ -11,10 +11,11 @@
 
 Bayesian network modeling is a data analysis technique that is ideally suited to messy, highly correlated, and complex datasets. This methodology is somewhat distinct from other forms of statistical modeling in that its focus is on structure discovery - determining an optimal graphical model that describes the inter-relationships in the underlying processes which generated the data. It is a multivariate technique and can used for one or many dependent variables. This is a data-driven approach, as opposed to, rely only on subjective expert opinion to determine how variables of interest are inter-related (for example, structural equation modeling).
 
-The R package mcmcabn is a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It contains routines to compute, analyze, and report MCMC samples. This structural sampler supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <doi:10.1007/s10994-008-5057-7> and the Markov blanket resampling from Su and Borsuk (2016) <http://jmlr.org/papers/v17/su16a.html>. It supports three priors: a prior controlling for structure complexity from Koivisto and Sood (2004) <http://dl.acm.org/citation.cfm?id=1005332.1005352>, an uninformative prior and a user-defined prior.
+The R package mcmcabn is a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It contains routines to compute, analyze, and report MCMC samples. This structural sampler supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <doi:10.1007/s10994-008-5057-7> and the Markov blanket resampling from Su and Borsuk (2016) <https://jmlr.org/papers/v17/su16a.html>. It supports three priors: a prior controlling for structure complexity from Koivisto and Sood (2004) <https://dl.acm.org/doi/10.5555/1005332.1005352>, an uninformative prior and a user-defined prior.
 
-The web pages \url{https://www.math.uzh.ch/pages/mcmcabn/} provide further case studies. See also the files stored in the package directories
-\code{inst/FCV_code}.
+The web pages \url{https://furrer-lab.github.io/mcmcabn/} provide the vignettes and further
+material. The analysis of the feline calicivirus data (Kratzer et al. 2020) is in the package
+directory \code{FCV-analysis} (\code{system.file("FCV-analysis", package = "mcmcabn")}).
 
 }
 \references{
@@ -34,6 +35,6 @@ Kratzer, G. and Furrer, R. (2019). Is a single unique Bayesian network enough to
 ## Citations:
 citation('mcmcabn')
 }
-\author{Gilles Kratzer}
+\author{Gilles Kratzer, Reinhard Furrer}
 \keyword{documentation}
 \keyword{package}

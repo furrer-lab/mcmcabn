@@ -1,14 +1,73 @@
-# mcmcabn: An R Package for Sampling Dags Using Structural MCMC
+# mcmcabn: a structural MCMC sampler for DAGs
 
-mcmcabn is made of more than 15'000 lines of code which are not bug free! So use it with caution and awareness.
+`mcmcabn` samples directed acyclic graphs (DAGs) from their posterior distribution, given a
+cache of pre-computed network scores from the [abn](https://github.com/furrer-lab/abn) package.
+Instead of reporting a single best structure, it quantifies the uncertainty about the
+structure: posterior probabilities of arcs, paths or any other structural feature, averaged
+over all supported DAGs.
+
+The sampler combines three moves:
+
+- MC3, the classical Markov chain Monte Carlo model composition (single arc addition,
+  deletion and reversal);
+- REV, the new edge reversal move of Grzegorczyk and Husmeier (2008)
+  <doi:10.1007/s10994-008-5057-7>;
+- MBR, the Markov blanket resampling of Su and Borsuk (2016)
+  <https://jmlr.org/papers/v17/su16a.html>.
+
+Three structural priors are available: the prior of Koivisto and Sood (2004), a uniform prior
+and a user-defined prior. `mcmcabnHeated()` runs coupled heated chains (parallel tempering)
+for multimodal posteriors. Banned and retained arcs and the maximal number of parents are
+taken from the score cache.
 
 ## Installation
 
-CRAN: https://CRAN.R-project.org/package=mcmcabn
-Website: https://www.math.uzh.ch/pages/mcmcabn/
+`mcmcabn` depends on `abn`, which needs the Bioconductor packages `graph` and `Rgraphviz` and
+the [INLA](https://www.r-inla.org/) package:
 
-## Description
+``` r
+install.packages("BiocManager")
+BiocManager::install(c("graph", "Rgraphviz"))
+install.packages("INLA",
+  repos = c(getOption("repos"), INLA = "https://inla.r-inla-download.org/R/stable"))
 
-Flexible implementation of a structural MCMC sampler for Directed Acyclic Graphs (DAGs). It supports the new edge reversal move from Grzegorczyk and Husmeier (2008) <doi:10.1007/s10994-008-5057-7> and the Markov blanket resampling from Su and Borsuk (2016) <http://jmlr.org/papers/v17/su16a.html>. It supports three priors: a prior controlling for structure complexity from Koivisto and Sood (2004) <http://dl.acm.org/citation.cfm?id=1005332.1005352>, an uninformative prior and a user-defined prior. The three main problems that can be addressed by this R package are selecting the most probable structure based on a cache of pre-computed scores, controlling for overfitting, and sampling the landscape of high scoring structures. It allows us to quantify the marginal impact of relationships of interest by marginalizing out over structures or nuisance dependencies. Structural MCMC seems an elegant and natural way to estimate the true marginal impact, so one can determine if it's magnitude is big enough to consider as a worthwhile intervention.
+install.packages("remotes")
+remotes::install_github("furrer-lab/mcmcabn")
+```
 
-## Future implementations (ordered by urgency)
+## Example
+
+``` r
+library(mcmcabn)
+
+## score cache of the asia data (5000 observations), built with abn
+data("asia", package = "mcmcabn")   # data frame asia and distributions dist.asia
+cache <- abn::buildScoreCache(data.df = asia, data.dists = dist.asia, max.parents = 2)
+
+## 1000 DAGs, 99 thinned steps in between, burn-in 1000 steps
+out <- mcmcabn(score.cache = cache, score = "mlik",
+  mcmc.scheme = c(1000, 99, 1000), prob.rev = 0.03, prob.mbr = 0.03, prior.choice = 2)
+
+summary(out)
+plot(out)
+
+## posterior probability of the arc Smoking -> LungCancer
+query(out, formula = ~ LungCancer | Smoking)
+```
+
+See the [vignettes](https://furrer-lab.github.io/mcmcabn/articles/) for a detailed
+introduction, the coupled heated sampler and a validation of the sampler against an exactly
+enumerated posterior.
+
+## Documentation
+
+- Website: <https://furrer-lab.github.io/mcmcabn/>
+- Changes: [NEWS.md](NEWS.md)
+- Bug reports: <https://github.com/furrer-lab/mcmcabn/issues>
+
+## Citation
+
+Run `citation("mcmcabn")` in R.
+
+`mcmcabn` is developed by the [Applied Statistics Group](https://www.math.uzh.ch/as/) of the
+University of Zurich.

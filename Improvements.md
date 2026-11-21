@@ -12,7 +12,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
-| 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; further items below. |
+| 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -419,3 +419,18 @@ The package moves to <https://github.com/furrer-lab/mcmcabn>.
 stays `aut`; Annina Cincera becomes `ctb` (was `cre`); new contributors Georg R. Spinner and
 Lea Bühler (`ctb`, with email and ORCID). The `Maintainer:` field is dropped (derived from
 `Authors@R`). **Checks.** `Authors@R` parses (`utils::person`).
+
+### 8.b Links to GitHub, new README
+
+**Issue.** README, the package help page and `index.md` point to the archived CRAN page and to
+`www.math.uzh.ch/pages/mcmcabn`; the README still says "15'000 lines of code which are not bug
+free", installs Bioconductor 3.8 and ends with an empty "Future implementations" section; the
+help page has the garbled name `. mcmcabn .` and refers to the nonexistent `inst/FCV_code`.
+**Change.** `URL` and `BugReports` in `DESCRIPTION` point to GitHub (committed with 8.a).
+README rewritten: what the package does, moves and priors, installation from GitHub (with
+`graph`, `Rgraphviz` and INLA), a short example (cache, `mcmcabn()`, `summary()`, `plot()`,
+`query()`), links to the site, NEWS and issues. `index.md` (second home page with CRAN badges and
+0.x news) removed: pkgdown uses the README. `man/mcmcabn-package.Rd`: name `mcmcabn-package`,
+link to the new site, directory `FCV-analysis`, https links, both authors. **Checks.** The README
+example runs (short chain).
+
