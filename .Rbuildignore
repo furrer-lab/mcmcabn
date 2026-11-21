@@ -6,7 +6,6 @@
 ^\.Rproj\.user$
 ^README.Rmd$
 ^\.gitlab-ci\.yml$
-^NEWS.md$
 ^README.md$
 ^model.bug$
 ^tests/model.bug$

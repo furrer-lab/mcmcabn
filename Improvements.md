@@ -657,3 +657,11 @@ Items CB1-CB8 (Claude) and GB1-GB5 (ChatGPT) of the second iteration; triage in 
 but `R CMD build` from the working directory puts them into the tarball (NOTE on non-standard
 top-level files).
 **Change.** `.Rbuildignore`: `^ReviewTriage\.md$`, `^eval.*\.md$`.
+
+### 10.b NEWS.md in the package (CB3)
+
+**Issue.** `.Rbuildignore` contained `^NEWS.md$`, so the changelog (updated in 9.h) was not in
+the tarball and `news(package = "mcmcabn")` was empty, although 1.0.0 changes user-visible
+behaviour.
+**Change.** Line removed from `.Rbuildignore`. **Checks.** `NEWS.md` parses with R's NEWS.md
+reader (versions 1.0.0, 0.6, ..., 0.1).
