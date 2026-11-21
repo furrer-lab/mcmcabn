@@ -186,7 +186,7 @@ test_that("REV", {
   dag <- mostProbable(score.cache = bsc.compute.0, prior.choice = 1)
   expect_equal(max(mc3.out$scores), fitAbn(object = dag)$mlik)
 
-  expect_silent(a <- mcmcabn(score.cache = bsc.compute.0,
+  expect_warning(a <- mcmcabn(score.cache = bsc.compute.0,
     score = "mlik",
     max.parents = 3,
     mcmc.scheme = c(100, 0, 0),
@@ -195,7 +195,7 @@ test_that("REV", {
     start.dag = "random",
     prob.rev = 1,
     prob.mbr = 0,
-    prior.choice = 1))
+    prior.choice = 1), "no MC3 moves")
 
   ## test theoretical
 
@@ -274,7 +274,7 @@ test_that("MBR", {
   dag <- mostProbable(score.cache = bsc.compute.0, prior.choice = 1)
   expect_equal(max(mc3.out$scores), fitAbn(object = dag)$mlik)
 
-  expect_silent(mcmcabn(score.cache = bsc.compute.0,
+  expect_warning(mcmcabn(score.cache = bsc.compute.0,
     score = "mlik",
     max.parents = 3,
     mcmc.scheme = c(100, 0, 0),
@@ -283,7 +283,7 @@ test_that("MBR", {
     start.dag = "random",
     prob.rev = 0,
     prob.mbr = 1,
-    prior.choice = 1))
+    prior.choice = 1), "no MC3 moves")
 })
 
 test_that("mcmcabn", {

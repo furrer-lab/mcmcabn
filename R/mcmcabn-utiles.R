@@ -46,6 +46,13 @@
     stop("prob.rev + prob.mbr should not exceed one (the remainder is the MC3 probability).")
   }
 
+  ## no MC3 moves: REV alone is not irreducible, MBR alone mixes very slowly
+  if (prob.rev + prob.mbr > 1 - 1e-12) {
+    warning("prob.rev + prob.mbr = 1: no MC3 moves. REV alone cannot reach all DAGs (e.g. ",
+      "never leaves the empty DAG) and MBR alone mixes very slowly; the sample may not ",
+      "represent the posterior. Use them in addition to MC3 moves.")
+  }
+
   ## the node distributions are taken from the cache (as in abn::mostProbable()); nodes are
   ## identified by their position in the cache, data.dists names all output
   data.dists <- score.cache$data.dists

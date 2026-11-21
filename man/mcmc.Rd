@@ -93,7 +93,8 @@ resampling (MBR) of Su and Borsuk (2016) resamples the parent set of a node and 
 children. All three moves leave the posterior invariant (Metropolis-Hastings acceptance
 probabilities with the exact proposal probabilities of the reverse moves). REV and MBR are more
 expensive than MC3; REV alone is not irreducible, and MBR alone mixes slowly on
-score-equivalent problems, so low frequencies in addition to MC3 are recommended. The
+score-equivalent problems, so low frequencies in addition to MC3 are recommended (a warning is
+given if \code{prob.rev + prob.mbr = 1}). The
 validation vignette (\code{vignette("mcmcabn-validation", package = "mcmcabn")}) describes the
 moves and checks them against an exactly enumerated posterior.
 }

@@ -13,7 +13,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 | 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette; 8.f version 1.0.0, NEWS, CITATION; 8.g help pages. |
-| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; further items below. |
+| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; further items below. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -566,4 +566,17 @@ them and says so. Objects of earlier versions (without `moves`) are summarised a
 **Checks.** Samples of `mcmcabn()` identical to the previous commit. New tests: counts add up to
 the number of steps per phase (and chain), accepted <= proposed, `summary()` uses them, a
 single move type keeps its name. Test suite: 3719/3719 pass.
+
+### 9.c Warning when no MC3 moves are proposed (C6)
+
+**Issue.** `prob.rev + prob.mbr = 1` (MC3 probability zero) is accepted silently. REV alone is
+not irreducible (it never leaves the empty DAG), and MBR alone mixes extremely slowly on
+score-equivalent problems (exact kernels in `makedata/validation-constraints.R`: relaxation time
+about 23 600 iterations against 22 for MC3; the review found 55% of an MBR-only sample on a DAG with posterior probability
+0.7%). The help page only said that MBR "mixes slowly".
+**Change.** `.testsMcmcabn()` warns ("no MC3 moves ... the sample may not represent the
+posterior"); not an error, as MBR alone is a valid (if slow) sampler and is used for
+validation. Help pages mention the warning. The two tests that run REV or MBR alone expect it
+(were `expect_silent()`); the validation vignette hides warnings.
+**Checks.** Test suite: 3719/3719 pass.
 
