@@ -711,3 +711,12 @@ is unchanged; the search budget (100 restarts, at most 500 steps) is unchanged (
 hill-climbing optimum, which is not a draw from the posterior.
 **Change.** Section "Start DAG" of `mcmcabn()` and `mcmcabnHeated()`: the first element is
 described, and a burn-in is advised for `"hc"` and user-defined start DAGs.
+
+### 10.f Returned components in the vignette (CB6)
+
+**Issue.** The list of returned components in `vignettes/mcmcabn.Rmd` did not mention `moves`,
+nor the components of `mcmcabnHeated()` (`score.coupled`, `swap`, `swap.acceptance`), and
+described `dags`, `alpha`, `method` and `rejection` imprecisely (e.g. "list of sampled DAGs",
+nothing on the first element).
+**Change.** List updated in line with the help pages, plus a paragraph on the components of
+`mcmcabnHeated()`. **Checks.** The vignette renders.

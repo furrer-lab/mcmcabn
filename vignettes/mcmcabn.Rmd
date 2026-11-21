@@ -123,17 +123,20 @@ mcmc.2par.asia <- mcmcabn(score.cache = abnCache.2par.asia,
 
 The function `mcmcabn()` returns a list with multiple entries: 
 
-- *dags* is the list of sampled DAGs.
-- *scores* is the list of DAGs scores.
-- *alpha* is the acceptance probability of the Metropolis-Hasting sampler.
-- *method* is the algorithm chosen for the index MCMC step.
-- *rejection* if an MCMC jumps is rejected or not.
-- *iterations* is the total number of MCMC iterations.
-- *thinning* is the number of thinned steps for one returned MCMC jump
+- *dags* is the array of sampled DAGs: the state at the end of the burn-in, followed by the returned DAGs.
+- *scores* is the vector of their scores.
+- *alpha* is the acceptance probability of the last move before each returned DAG (`NA` for the first element, which no move belongs to; also for *method* and *rejection*).
+- *method* is the type of this move (MC3, REV or MBR).
+- *rejection* indicates whether this move was rejected (1) or accepted (0).
+- *iterations* is the total number of MCMC steps after the burn-in.
+- *thinning* is the number of thinned steps between two returned DAGs.
 - *burnin* is the length of the burn-in phase.
 - *data.dists* is the list giving the distribution for each node in the network.
 - *score* is the name of the score (`mlik` here).
 - *heating* is the heating parameter.
+- *moves* counts the proposed, accepted and unavailable moves of each type over all steps, in the burn-in and the sampling phase; `summary()` reports them.
+
+`mcmcabnHeated()` returns in addition *score.coupled* (the scores of all chains), *swap* (whether the cold chain took part in an accepted exchange of states before a returned DAG) and *swap.acceptance* (the acceptance rates of the exchanges between pairs of chains); its *moves* has one layer per chain.
 
 The object `mcmc.2par.asia` is of class `mcmcabn`. We can check that the sampler visits the highest scoring DAG. To do so we use an exact search from Koivisto 2004 implemented in `mostProbable()` from `abn`.
 
