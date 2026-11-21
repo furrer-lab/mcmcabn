@@ -417,7 +417,7 @@ The package moves to <https://github.com/furrer-lab/mcmcabn>.
 
 **Change.** `DESCRIPTION`: Reinhard Furrer is maintainer again (`aut`, `cre`); Gilles Kratzer
 stays `aut`; Annina Cincera becomes `ctb` (was `cre`); new contributors Georg R. Spinner and
-Lea Bühler (`ctb`, with email and ORCID). The `Maintainer:` field is dropped (derived from
+Lea Bührer (`ctb`, with email and ORCID). The `Maintainer:` field is dropped (derived from
 `Authors@R`). **Checks.** `Authors@R` parses (`utils::person`).
 
 ### 8.b Links to GitHub, new README
