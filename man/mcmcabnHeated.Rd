@@ -1,146 +1,182 @@
-% mcmcabn.Rd ---
-% Author           : Gilles Kratzer
-% Created on :       28.11.2019
-% Last modification :
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 \name{mcmcabnHeated}
 \alias{mcmcabnHeated}
-\title{Coupled Heated Structural MCMC sampler for DAGs}
-
-\usage{
-mcmcabnHeated(score.cache = NULL,
-              score = "mlik",
-              max.parents = NULL,
-              mcmc.scheme = c(100,1000,1000),
-              seed = 42,
-              verbose = FALSE,
-              start.dag = NULL,
-              prior.dag = NULL,
-              prior.lambda = NULL,
-              prob.rev = 0.05,
-              prob.mbr = 0.05,
-              heating = 1,
-              n.chains = 4,
-              prior.choice = 2)
-                 }
-
-\arguments{
-  \item{score.cache}{output from \link[abn:buildScoreCache]{buildScoreCache} from the \code{abn} R package.}
-  \item{score}{character giving which network score should be used to sample the DAGs landscape: \code{"mlik"} (log marginal likelihood) or one of \code{"bic"}, \code{"aic"}, \code{"mdl"}. The latter are stored by \pkg{abn} on the deviance scale (\eqn{-2 \log L}{-2 log L} + penalty), so the sampler targets \eqn{\exp(-score/2)}{exp(-score/2)}; the returned \code{scores} are on the scale of the cache, as in \code{abn::searchHeuristic()} and \code{abn::fitAbn()}: the log marginal likelihood for \code{"mlik"} (larger is better), the score itself for \code{"bic"}, \code{"aic"}, \code{"mdl"} (smaller is better).}
-  \item{max.parents}{maximum number of parents per node: a single number, a vector with one value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is matched to the names of \code{data.dists}). The default \code{NULL} takes them from the cache. Smaller values than in the cache restrict the sampler to parent sets of at most that size (the cache is reduced to them, which gives the cache \code{abn::buildScoreCache()} builds with this \code{max.parents}); larger values are an error.}
-  \item{mcmc.scheme}{a sampling scheme. It is vector giving in that order: the number of returned DAGS, the number of thinned steps and length of the burn-in phase.}
-  \item{seed}{a non-negative integer which sets the seed.}
-  \item{verbose}{extra output, see output for details.}
-  \item{start.dag}{a DAG given as a matrix, see details for format, which can be used to provide a starting point for the structural search explicitly. Alternatively, the character "random" will select a random DAG as a starting point. Character "hc" will call a hill-climber to select a DAG as a starting point.}
-  \item{prior.dag}{user defined prior. It should be given as a matrix where entries range from zero to one. 0.5 is non-informative for the given arc. If it has row and column names, they must be the variable names (any order); otherwise rows and columns are taken in the order of \code{data.dists}.}
-\item{prior.lambda}{hyper parameter representing the strength of belief in the user-defined prior.}
-\item{prob.rev}{probability of selecting a new edge reversal.}
-\item{prob.mbr}{probability of selecting a Markov blanket resampling move.}
-\item{heating}{a real positive number that heats the chains. The default is one. See details}
-\item{n.chains}{Number of chains to be run, see details.}
-  \item{prior.choice}{an integer, 1 or 2, where 1 is a uniform structural prior and 2 uses a weighted prior, see details.}
-  }
+\title{Coupled heated structural MCMC sampler for DAGs}
 
 \description{
-This function is a coupled heated structural Monte Carlo Markov Chain sampler that is equipped with two large scale MCMC moves and parallel tempering that are purposed to synergistically accelerate chain mixing.
+Samples DAGs from their posterior distribution given a cache of local scores from
+\pkg{abn}, with several coupled chains at different temperatures (parallel tempering, Geyer
+1991) and the moves MC3, REV and MBR of \code{\link{mcmcabn}}.
 }
 
-\details{The procedure runs a coupled heated structural Monte Carlo Markov Chain to find the most probable posterior network (DAG). The default algorithm is based on three MCMC moves in a parallel tempering scheme: edge addition, edge deletion, and edge reversal. This algorithm is known as the (MC)^3. It is known to mix slowly and getting stuck in low probability regions. Indeed, changing of Markov equivalence region often requires multiple MCMC moves. Then large scale MCMC moves are implemented. The user can set the relative frequencies. The new edge reversal move (REV) from Grzegorczyk and Husmeier (2008) and the Markov blanket resampling (MBR) from Su and Borsuk (2016). The classical reversal move depends on the global configuration of the parents and children and fails to propose MCMC jumps that produce valid but very different DAGs in a unique move. The REV move sample globally a new set of parents. The MBR workaround applies the same idea but to the entire Markov blanket of a randomly chosen node.
-
-The classical (MC)^3 is unbiased but inefficient in mixing. The two radical MCMC alternative moves are known to accelerate mixing without introducing biases. Those MCMC moves are computationally expensive. Then low frequencies are advised. The REV move is not necessarily ergotic. Then it should not be used alone.
-
-The parallel tempering scheme has been proposed by (Geyer, 1991). The idea is to run multiple MCMC chains at different temperatures. This will flatten the posterior probability distribution and then making jumps across low probability regions more probable. At each iteration, a swap between two randomly chosen chains is evaluated through a Metropolis like probability. The temperature is sequentially increased in the chains following
-
-
-
-The parameter \code{start.dag} can be: \code{"random"}, \code{"hc"} or user defined. If user select \code{"random"} then a random valid DAG is selected. The routine used favourise low density structure. If \code{"hc"} (for Hill-climber: \link[abn:searchHeuristic]{searchHeuristic} then a DAG is selected using 100 different searches with 500 optimization steps. A user defined DAG can be provided. It should be a named square matrix  containing only zeros and ones (\code{start.dag[child, parent] = 1}); the row and column names must be the variable names, in any order (the matrix is reordered as \code{data.dists}). The DAG should be valid (i.e. acyclic).
-
-The parameter \code{prior.choice} determines the prior used within each node for a given choice of parent combination. In Koivisto and Sood (2004) p.554, a form of prior is used, which assumes that the prior probability for parent combinations comprising of the same number of parents are all equal. Specifically, that the prior probability for parent set G with cardinality |G| is proportional to 1/[n-1 choose |G|] where there are n total nodes. Note that this favors parent combinations with either very low or very high cardinality, which may not be appropriate. This prior is used when \code{prior.choice=2}. When \code{prior.choice=1} an uninformative prior is used where parent combinations of all cardinalities are equally likely. When \code{prior.choice=3} a user-defined prior is used, defined by \code{prior.dag}. It is given by an adjacency matrix (squared and same size as number of nodes) where entries ranging from zero to one give the user prior belief. An hyperparameter defining the global user belief in the prior is given by \code{prior.lambda}. If \code{prior.dag} is given, the user prior is used (\code{prior.choice = 3}, with a warning if another \code{prior.choice} was given explicitly) and \code{prior.lambda} defaults to one; without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
-
-MCMC sampler comes with asymptotic statistical guarantees. Therefore it is highly advised to run multiple long enough chains. The burn-in phase length (i.e., throwing away first MCMC iterations) should be adequately chosen.
-
-The distribution of each node (\code{data.dists}) and the variable names are taken from \code{score.cache}, as in \code{abn::mostProbable()}; the cache must therefore be built by \code{abn::buildScoreCache()}.
-
-The parameter \code{heating} could improve convergence. It should be a real positive number. One is neutral. The larger, the more probable to accept any move.
+\usage{
+mcmcabnHeated(
+  score.cache = NULL,
+  score = "mlik",
+  max.parents = NULL,
+  mcmc.scheme = c(100, 1000, 1000),
+  seed = 42,
+  verbose = FALSE,
+  start.dag = NULL,
+  prior.dag = NULL,
+  prior.lambda = NULL,
+  prob.rev = 0.05,
+  prob.mbr = 0.05,
+  heating = 1,
+  n.chains = 4,
+  prior.choice = 2)
 }
 
-\value{A list with an entry for the list of sampled DAGs (cold chain), the list of scores, the acceptance probability, the method used and the rejection status of the last MCMC move of the cold chain before each returned DAG (the swap acceptance is not reported), the total number of iterations the thinning, the length of burn-in phase, the named list of distribution per node (\code{data.dists}), the score used (\code{score}), the heating parameter for each chain, a data.frame with the score of all chains and a matrix \code{swap.acceptance} with the proportion of accepted swaps for each pair of chains after the burn-in phase (\code{NA} if a pair was never proposed). The returned object is of class mcmcabn.}
+\arguments{
+  \item{score.cache}{score cache, the output of \link[abn:buildScoreCache]{buildScoreCache}
+    from the \pkg{abn} package. The distributions (\code{data.dists}), the variable names, the
+    maximum number of parents and the banned and retained arcs are taken from it.}
+  \item{score}{the score to sample with: \code{"mlik"} (log marginal likelihood, the default),
+    \code{"bic"}, \code{"aic"} or \code{"mdl"}. \pkg{abn} stores the latter on the deviance
+    scale (\eqn{-2 \log L}{-2 log L} plus penalty), so the sampler targets
+    \eqn{\exp(-score/2)}{exp(-score/2)}. The returned \code{scores} are on the scale of the
+    cache, as in \code{abn::searchHeuristic()} and \code{abn::fitAbn()}: larger is better for
+    \code{"mlik"}, smaller is better for \code{"bic"}, \code{"aic"} and \code{"mdl"}.}
+  \item{max.parents}{maximum number of parents per node: a single number, a vector with one
+    value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is
+    matched to the variable names). The default \code{NULL} takes the values of the cache.
+    Smaller values restrict the sampler to parent sets of at most that size (the cache is
+    reduced to the one \code{abn::buildScoreCache()} builds with this \code{max.parents});
+    larger values are an error.}
+  \item{mcmc.scheme}{a vector of three integers: the number of returned DAGs, the number of
+    thinned steps between two returned DAGs and the number of burn-in steps.}
+  \item{seed}{a non-negative integer, the seed of the random number generator.}
+  \item{verbose}{logical; if \code{TRUE}, progress messages are printed.}
+  \item{start.dag}{the starting DAG: \code{"random"}, \code{"hc"} or an adjacency matrix, see
+    details. The default \code{NULL} is \code{"random"}.}
+  \item{prior.dag}{user-defined prior: a matrix of the prior beliefs in the arcs
+    (\code{prior.dag[child, parent]}), with entries between zero and one; 0.5 is
+    non-informative. If it has row and column names, they must be the variable names (in any
+    order); otherwise rows and columns are taken in the order of the cache. See details.}
+  \item{prior.lambda}{the strength of belief in the user-defined prior (default one).}
+  \item{prob.rev}{probability of a new edge reversal (REV) move.}
+  \item{prob.mbr}{probability of a Markov blanket resampling (MBR) move. With probability
+    \code{1 - prob.rev - prob.mbr} an MC3 move is proposed.}
+  \item{heating}{a non-negative number that sets the temperatures of the chains, see details.
+    Zero gives \code{n.chains} chains that all sample the posterior.}
+  \item{n.chains}{the number of chains, at least two.}
+  \item{prior.choice}{structural prior: 1 (uniform), 2 (Koivisto and Sood, the default) or 3
+    (user-defined, \code{prior.dag}), see details.}
+}
 
-\author{Gilles Kratzer}
+\details{
+Chain \eqn{j = 1, \dots, n.chains} targets the posterior raised to the power
+\eqn{\beta_j = 1/(1 + heating\,(j - 1))}{beta_j = 1/(1 + heating (j - 1))}. The first chain
+(\eqn{\beta_1 = 1}) is the cold chain, which samples the posterior; the hot chains see a
+flatter posterior and move more easily between regions of high posterior probability. Every
+step updates each chain with one move and then proposes to exchange the states of two randomly
+chosen chains; the exchange is accepted with the Metropolis probability of the tempered
+posteriors. Only the cold chain is returned in \code{dags} and \code{scores}.
+
+The sampler runs \code{mcmc.scheme[3]} burn-in steps, then returns a DAG every
+\code{mcmc.scheme[2] + 1} steps until \code{mcmc.scheme[1]} DAGs are returned. The element
+\code{swap.acceptance} is the main diagnostic of the temperatures: if exchanges between
+neighbouring chains are rarely accepted, \code{heating} should be decreased.
+}
+
+\section{Moves}{
+The classical structural MCMC sampler, MC3 (Madigan and York, 1995), proposes the addition,
+the removal or the reversal of a single arc. It is known to mix slowly: moving between Markov
+equivalence classes often needs several moves through low-probability DAGs. Two moves that
+change larger parts of the DAG are therefore available, with frequencies set by
+\code{prob.rev} and \code{prob.mbr}. The new edge reversal (REV) of Grzegorczyk and Husmeier
+(2008) reverses an arc and resamples the parent sets of both of its nodes. The Markov blanket
+resampling (MBR) of Su and Borsuk (2016) resamples the parent set of a node and of its
+children. All three moves leave the posterior invariant (Metropolis-Hastings acceptance
+probabilities with the exact proposal probabilities of the reverse moves). REV and MBR are more
+expensive than MC3; REV alone is not irreducible, and MBR alone mixes slowly on
+score-equivalent problems, so low frequencies in addition to MC3 are recommended. The
+validation vignette (\code{vignette("mcmcabn-validation", package = "mcmcabn")}) describes the
+moves and checks them against an exactly enumerated posterior.
+}
+
+\section{Start DAG}{
+With \code{start.dag = "random"} a random DAG that respects \code{max.parents}, the banned and
+the retained arcs is drawn (sparse DAGs are favoured). With \code{"hc"} the best of 100
+hill-climbing searches with \link[abn:searchHeuristic]{searchHeuristic} is used. A user-defined
+start DAG is a square matrix of zeros and ones (\code{start.dag[child, parent] = 1}) whose row
+and column names are the variable names (in any order); it must be acyclic and its parent sets
+must be in the cache.
+}
+
+\section{Structural priors}{
+\code{prior.choice = 1} is the uniform prior on DAGs. \code{prior.choice = 2} is the prior of
+Koivisto and Sood (2004, p. 554): all parent sets with the same number of parents are equally
+probable, i.e. the prior of a parent set \eqn{P} of a node is proportional to
+\eqn{1/\binom{n-1}{|P|}}{1/choose(n - 1, |P|)}, where \eqn{n} is the number of nodes. This
+favours parent sets with very few or very many parents. \code{prior.choice = 3} is the
+user-defined prior of Werhli and Husmeier (2007) given by \code{prior.dag} and
+\code{prior.lambda}. If \code{prior.dag} is given, the user prior is used (with a warning if
+another \code{prior.choice} was given explicitly) and \code{prior.lambda} defaults to one;
+without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
+}
+
+\value{An object of class \code{mcmcabn}, a list with the elements
+  \item{dags}{array of the sampled DAGs (adjacency matrices \code{dag[child, parent]}), the
+    start DAG followed by the returned DAGs.}
+  \item{scores}{scores of the sampled DAGs, see \code{score}.}
+  \item{alpha}{acceptance probability of the last move before each returned DAG.}
+  \item{method}{type of the last move before each returned DAG: \code{"MC3"}, \code{"REV"}
+    or \code{"MBR"}.}
+  \item{rejection}{whether this move was rejected (1) or accepted (0).}
+  \item{iterations}{total number of steps after the burn-in.}
+  \item{thinning, burnin}{the number of thinned and of burn-in steps.}
+  \item{data.dists}{the distributions, from the cache.}
+  \item{score}{the name of the score.}
+  \item{heating}{the powers \eqn{\beta_j}{beta_j} of the chains.}
+  \item{score.coupled}{data frame of the scores of all chains (columns \code{1}, ...,
+    \code{n.chains}; rows: start and returned DAGs).}
+  \item{swap.acceptance}{matrix of the proportions of accepted exchanges for each pair of
+    chains after the burn-in (\code{NA} if a pair was never proposed).}
+}
 
 \references{
-For the general methodology:
+Geyer, C. J. (1991). Markov chain Monte Carlo maximum likelihood. In Computing Science and
+Statistics: Proceedings of the 23rd Symposium on the Interface, 156-163.
 
-Kratzer G, Lewis FI, Willi B, Meli ML, Boretti FS, Hofmann-Lehmann R, Torgerson P, Furrer R and Hartnack S (2020) Bayesian Network Modeling Applied to Feline Calicivirus Infection Among Cats in Switzerland. Front. Vet. Sci. 7:73. doi: 10.3389/fvets.2020.00073.
+Madigan, D. and York, J. (1995). Bayesian graphical models for discrete data. International
+Statistical Review, 63(2), 215-232. \doi{10.2307/1403615}.
 
-For the new edge reversal:
+Grzegorczyk, M. and Husmeier, D. (2008). Improving the structure MCMC sampler for Bayesian
+networks by introducing a new edge reversal move. Machine Learning, 71(2-3), 265-305.
+\doi{10.1007/s10994-008-5057-7}.
 
-Grzegorczyk, M., Husmeier, D. (2008). "Improving the structure MCMC sampler for Bayesian networks by introducing a new edge reversal move", Machine Learning, vol. 71(2-3), 265.
+Su, C. and Borsuk, M. E. (2016). Improving structure MCMC for Bayesian networks through Markov
+blanket resampling. Journal of Machine Learning Research, 17(118), 1-20.
+\url{https://jmlr.org/papers/v17/su16a.html}.
 
-For the Markov Blanket resampling move:
+Koivisto, M. and Sood, K. (2004). Exact Bayesian structure discovery in Bayesian networks.
+Journal of Machine Learning Research, 5, 549-573.
 
-Su, C., Borsuk, M. E. (2016). "Improving structure MCMC for Bayesian networks through Markov blanket resampling", The Journal of Machine Learning Research, vol. 17(1), 4042-4061.
+Werhli, A. V. and Husmeier, D. (2007). Reconstructing gene regulatory networks with Bayesian
+networks by combining expression data with multiple sources of prior knowledge. Statistical
+Applications in Genetics and Molecular Biology, 6(1), Article 15. \doi{10.2202/1544-6115.1282}.
 
-For the Coupled Heated MCMC algorithm:
-
-Geyer, C. J. (1991). Markov chain Monte Carlo maximum likelihood.
-
-For the Koivisto prior:
-
-Koivisto, M. V. (2004). Exact Structure Discovery in Bayesian Networks, Journal of Machine Learning Research, vol 5, 549-573.
-
-For the user-defined prior:
-
-Werhli, A. V.,  Husmeier, D. (2007). "Reconstructing gene regulatory networks with Bayesian networks by combining expression data with multiple sources of prior knowledge". Statistical Applications in Genetics and Molecular Biology, 6 (Article 15).
-
-Imoto, S., Higuchi, T., Goto, T., Tashiro, K., Kuhara, S., Miyano, S. (2003). Using Bayesian networks for estimating gene networks from microarrays and biological knowledge. In Proceedings of the European Conference on Computational Biology.
-
-For the asia dataset:
-
-Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1-22. doi:http://dx.doi.org/10.18637/jss.v035.i03.
+Kratzer, G., Lewis, F. I., Willi, B., Meli, M. L., Boretti, F. S., Hofmann-Lehmann, R.,
+Torgerson, P., Furrer, R. and Hartnack, S. (2020). Bayesian network modeling applied to feline
+calicivirus infection among cats in Switzerland. Frontiers in Veterinary Science, 7, 73.
+\doi{10.3389/fvets.2020.00073}.
 }
 
+\author{Gilles Kratzer, Reinhard Furrer}
+
+\seealso{\code{\link{mcmcabn}}; \code{\link{query}}, \code{\link{summary.mcmcabn}},
+  \code{\link{plot.mcmcabn}}.}
 
 \examples{
-## Example from the asia dataset from Lauritzen and Spiegelhalter (1988)
-## provided by Scutari (2010)
+## Score cache of a subsample of the asia data, at most two parents per node.
+## The chains are deliberately short (computing time).
 
-# The number of MCMC run is deliberately chosen too short (computing time)
-# no thinning (usually not recommended)
-# no burn-in (usually not recommended,
-# even if not supported by any theoretical arguments)
-
-
-# run: 0.03 REV, 0.03 MBR, 0.94 MC3 MCMC jumps and 3 chains
-# with a random DAG as starting point
-
-mcmc.2par.asia.small1 <- mcmcabnHeated(score.cache = abnCache.2par.asia,
-                         score = "mlik",
-                         max.parents = 2,
-                         mcmc.scheme = c(100,0,0),
-                         seed = 5416,
-                         verbose = FALSE,
-                         start.dag = "random",
-                         prob.rev = 0.03,
-                         prob.mbr = 0.03,
-                         prior.choice = 2,heating = 0.,n.chains = 3)
-
-summary(mcmc.2par.asia.small1)
-
-# compared to the mcmcabn() function
-
-mcmc.2par.asia.small2 <- mcmcabn(score.cache = abnCache.2par.asia,
-                         score = "mlik",
-                         max.parents = 2,
-                         mcmc.scheme = c(100,0,0),
-                         seed = 5416,
-                         verbose = FALSE,
-                         start.dag = "random",
-                         prob.rev = 0.03,
-                         prob.mbr = 0.03,
-                         prior.choice = 2,heating = 0.25)
-
-summary(mcmc.2par.asia.small2)
-
+## three chains with powers 1, 0.8 and 0.67
+out <- mcmcabnHeated(score.cache = abnCache.2par.asia, mcmc.scheme = c(100, 9, 100),
+  seed = 5416, prob.rev = 0.03, prob.mbr = 0.03, heating = 0.25, n.chains = 3)
+summary(out)
+out$heating
+round(out$swap.acceptance, 2)
 }
+
+\keyword{models}

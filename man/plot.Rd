@@ -1,51 +1,40 @@
-% plot.mcmcabn.Rd ---
-% Author           : Gilles Kratzer
-% Created on :       18.02.2019
-% Last modification :
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 \name{plot.mcmcabn}
 \alias{plot.mcmcabn}
-\title{Function to plot mcmcabn class objects}
+\title{Plot an mcmcabn object}
+
+\description{Trace plot of the scores of the DAGs sampled by \code{\link{mcmcabn}} or
+  \code{\link{mcmcabnHeated}}.
+}
 
 \usage{
 \method{plot}{mcmcabn}(x, max.score = FALSE, \dots)
-     }
+}
 
 \arguments{
-  \item{x}{object of class mcmcabn.}
-  \item{max.score}{logical to plot the cumulative best network score: the cumulative maximum for \code{"mlik"}, the cumulative minimum for \code{"bic"}, \code{"aic"} and \code{"mdl"} (smaller is better).}
-  \item{\dots}{arguments to be passed to methods.}
-  }
-
-\description{Generic function to plot \code{mcmcabn} objects.
+  \item{x}{an object of class \code{mcmcabn}.}
+  \item{max.score}{logical; if \code{TRUE}, the cumulative best score is plotted instead: the
+    cumulative maximum for \code{"mlik"}, the cumulative minimum for \code{"bic"},
+    \code{"aic"} and \code{"mdl"} (smaller is better).}
+  \item{\dots}{not used.}
 }
 
-\details{The plot function for mcmcabn objects is based on \pkg{ggplot2}, \pkg{ggpubr} and \pkg{cowplot} packages. By default, it returns a trace plot with coloured points when MBR and REV methods have been used. It displays histograms on the right of the densities of (MC)^3, MBR and REV MCMC jumps respectively.}
+\details{The plot is built with \pkg{ggplot2}, \pkg{ggpubr} and \pkg{cowplot}. The trace plot
+  marks the returned DAGs whose last move was REV or MBR in colour, and the dashed line is the
+  best score. The densities of the scores, by type of the last move, are shown on the right
+  (not with \code{max.score = TRUE}).}
 
-\author{Gilles Kratzer}
+\value{The plot is drawn; the \code{ggplot} object is returned invisibly.}
 
-\references{
+\author{Gilles Kratzer, Reinhard Furrer}
 
-Plotting ability:
-H. Wickham. ggplot2: Elegant Graphics for Data Analysis. Springer-Verlag New York, 2016.
-
-Alboukadel Kassambara (2018). ggpubr: 'ggplot2' Based Publication Ready Plots. R package version 0.2. https://CRAN.R-project.org/package=ggpubr
-
-Claus O. Wilke (2019). cowplot: Streamlined Plot Theme and Plot Annotations for 'ggplot2'. R package version 0.9.4. https://CRAN.R-project.org/package=cowplot
-
-Data:
-Scutari, M. (2010). Learning Bayesian Networks with the bnlearn R Package. Journal of Statistical Software, 35(3), 1-22. doi:http://dx.doi.org/10.18637/jss.v035.i03.
-}
-
+\seealso{\code{\link{mcmcabn}}, \code{\link{summary.mcmcabn}}.}
 
 \examples{
-## Example from the asia dataset from Lauritzen and Spiegelhalter (1988)
-## provided by Scutari (2010)
-
-# plot the mcmc run
+## Trace plot of the scores
 plot(mcmc.2par.asia)
 
-# plot cumulative max score
+## Cumulative best score
 plot(mcmc.2par.asia, max.score = TRUE)
 }
+
+\keyword{hplot}

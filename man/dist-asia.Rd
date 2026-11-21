@@ -3,16 +3,19 @@
 \alias{dist.asia}
 \alias{asia}
 
-\title{The \code{asia} dataset}
-\description{The \code{asia} dataset and named list of distribution to analyze asia dataset.
+\title{The asia data}
+\description{The \code{asia} data of Lauritzen and Spiegelhalter (1988) and the distributions of
+  its variables for \pkg{abn}.
 }
 
 \usage{
 asia
 dist.asia}
 \details{
-The data is a synthetic dataset from Lauritzen and Spiegelhalter (1988) provided by Scutari (2010).
-Renamed for convenience, similar to the use in the package \pkg{abn}.
+Synthetic data about lung diseases (tuberculosis, lung cancer, bronchitis) and visits to Asia
+from Lauritzen and Spiegelhalter (1988), as provided by the package \pkg{bnlearn} (Scutari,
+2010), with the variables renamed as in \pkg{abn}. The score caches \code{\link{abnCache.2par.asia}}
+and \code{\link{abnCache.4par.asia}} are built from a subsample of 1000 observations.
 }
 \format{
      \itemize{
@@ -20,6 +23,15 @@ Renamed for convenience, similar to the use in the package \pkg{abn}.
      Each variable is encoded as a factor with levels \code{"no"} and \code{"yes"}.
      \item \code{dist.asia}: a named list giving the distribution for each node in the network (here \code{"binomial"} for all).
 }}
+
+\references{
+Lauritzen, S. L. and Spiegelhalter, D. J. (1988). Local computations with probabilities on
+graphical structures and their application to expert systems (with discussion). Journal of the
+Royal Statistical Society, Series B, 50(2), 157-224.
+
+Scutari, M. (2010). Learning Bayesian networks with the bnlearn R package. Journal of
+Statistical Software, 35(3), 1-22. \doi{10.18637/jss.v035.i03}.
+}
 
 \examples{
 \dontrun{

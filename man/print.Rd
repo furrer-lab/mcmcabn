@@ -1,18 +1,9 @@
-% print-mcmcabn.Rd ---
-% Author           : Gilles Kratzer
-% Created on :       28.02.2019
-% Last modification :
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 \name{print.mcmcabn}
 \alias{print.mcmcabn}
-\title{Methods for mcmcabn objects}
+\title{Print an mcmcabn object}
 
-\description{
-
-  Method for computing on \code{mcmcabn} objects.
-
-}
+\description{Prints a short description of a sample from \code{\link{mcmcabn}} or
+  \code{\link{mcmcabnHeated}}.}
 
 \usage{
 \method{print}{mcmcabn}(x, \dots)
@@ -20,18 +11,17 @@
 
 \arguments{
   \item{x}{an object of class \code{mcmcabn}.}
-  \item{\dots}{additional arguments passed to \code{print}.}
-  }
-
-\details{
-There exists a \code{\link{summary}} S3 function that displays more details.
+  \item{\dots}{not used.}
 }
 
-\author{Gilles Kratzer}
+\value{\code{x}, invisibly.}
+
+\author{Gilles Kratzer, Reinhard Furrer}
+
+\seealso{\code{\link{summary.mcmcabn}} for more details.}
 
 \examples{
-## Example from the asia dataset from Lauritzen and Spiegelhalter (1988)
-## provided by Scutari (2010)
-
 print(mcmc.2par.asia)
 }
+
+\keyword{print}

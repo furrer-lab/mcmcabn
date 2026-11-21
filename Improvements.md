@@ -503,3 +503,25 @@ the package entry cites version 1.0.0, 2026, the GitHub URL, maintainer first (w
 and 2019 in the text version, CRAN URL, stray `}`).
 **Checks.** `readCitationFile()` parses; NEWS renders with `pkgdown::build_news()`.
 
+### 8.g Help pages
+
+**Issue.** The help pages had leftover file headers (`% Author ... Last modification`), usage
+indented like an old signature, typos ("Soly", "ergotic", "favourise", "DAGS"), wrong or
+incomplete statements (`prior.choice` "1 or 2"; `start.dag = NULL` undocumented; `verbose`
+"see output"; the heated sampler's temperature formula cut off mid-sentence ("following"); its
+`heating` described as "the larger, the more probable to accept any move"; `query()` "the rows
+indicated the set of parents" (rows are children); `summary()` "prints" (it returns an object);
+`plot()` return value), unstructured `\value` sections, references with wrong authors (Koivisto
+2004 without Sood) or old DOI formats, and long repetitive examples (`max.parents = 2` repeated,
+which now restricts the cache).
+**Change.** `mcmcabn.Rd` and `mcmcabnHeated.Rd` rewritten with common argument texts, sections
+"Moves", "Start DAG" and "Structural priors", `\value` as `\item` list of all components,
+the temperatures of the heated chains (`beta_j = 1/(1 + heating (j - 1))`), references with
+`\doi{}` (Madigan and York 1995 added for MC3), short examples (start DAG, user prior,
+restricted `max.parents`, heating; bic with an `mle` cache in `\dontrun`). `query.Rd`: formula
+and matrix syntax, `[child, parent]`, an example with a matrix and one with both directions.
+`plot.Rd`, `summary.Rd`, `print.Rd`, `print-summary.Rd`: what is plotted, returned and printed.
+`mcmcabn-package.Rd`: overview with the vignettes and the website. `dist-asia.Rd`: description
+and references. Authors: Gilles Kratzer, Reinhard Furrer. File headers removed.
+**Checks.** All pages parse (`R CMD Rd2txt`); `R CMD check` (with the PDF manual): Status OK;
+the `\dontrun` bic example runs.
