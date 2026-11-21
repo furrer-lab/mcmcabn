@@ -193,7 +193,7 @@
       mp <- unlist(mp, use.names = FALSE)
       names(mp) <- nm
     }
-    if (!is.numeric(mp) || anyNA(mp) || any(mp < 0) || any(mp != round(mp))) {
+    if (!is.numeric(mp) || any(!is.finite(mp)) || any(mp < 0) || any(mp != round(mp))) {
       stop(what, " should contain non-negative integers.")
     }
     if (length(mp) == 1) mp <- rep(mp, n.var)

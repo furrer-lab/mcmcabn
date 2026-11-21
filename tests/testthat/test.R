@@ -1056,6 +1056,9 @@ test_that("scalar arguments, start.dag entries and query object are checked", {
   expect_error(run(score = NA), "score should be")
   pr <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
   expect_error(run(prior.dag = pr, prior.lambda = Inf), "prior.lambda")
+  expect_error(run(max.parents = Inf), "non-negative integers")
+  expect_error(run(max.parents = c(Inf, rep(1, 7))), "non-negative integers")
+  expect_error(run(max.parents = NA), "non-negative integers")
   ## a start DAG is not modified silently
   st <- matrix(0, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
   s2 <- st

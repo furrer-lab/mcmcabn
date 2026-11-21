@@ -1023,3 +1023,16 @@ before 1.0.0, contrary to the comment and to #37.
 
 **Fix.** The legacy branch tabulates `method[-1]` and `rejection[-1]`. Checked: 162 accepted
 MC3 moves on the old `mcmc.2par.asia`; new test with an object without `moves`.
+
+## 48. Infinite `max.parents` (GB5)
+
+**Bug.** `.maxParentsCheck()` accepted `Inf` (`Inf == round(Inf)`), capped it at `n.var - 1`
+and then reported e.g. "max.parents (7, 7, ...) exceeds the score cache (2, 2, ...)", a value
+the user never gave.
+
+**Why it is a bug.** `max.parents` must be a non-negative integer (as in abn); the check meant
+to say so did not catch `Inf`, and the error message that followed was misleading.
+
+**Fix.** `is.finite()` instead of `!is.na()` in the check: `Inf`, `-Inf` and `NA` (also
+in a per-node vector or list) give "max.parents should contain non-negative integers". New
+tests.
