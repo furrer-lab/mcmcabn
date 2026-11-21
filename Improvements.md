@@ -12,7 +12,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
-| 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages. |
+| 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -447,3 +447,33 @@ repository added) builds the site on each push to master and deploys it to the b
 `.Rbuildignore` updated (`.github`, `pkgdown`). On GitHub: Settings > Pages > branch `gh-pages`.
 **Checks.** `pkgdown::check_pkgdown()`: no problems; home, reference (with examples) and news
 build without errors; the articles are built after the data of stage 4 are regenerated.
+
+### 8.d Data regenerated: asia subsample, new data set `sim5`
+
+**Issue.** The shipped caches and samples use all 5000 observations of `asia`. The posterior is
+then concentrated on a few DAGs that differ only in the direction of some arcs (Markov
+equivalence), so the examples show hardly any of the structural uncertainty that `mcmcabn`
+quantifies; the main vignette ends a query with "So essentially zero!". `mcmc_asia.rda` still
+held objects of the 0.x sampler (only `data.dist` renamed in 7.e). The synthetic data of the
+validation vignette, whose exact posterior is known, were not available to users.
+**Change.** `makedata/makedata.R` rewritten (styled, no exploratory code): `asia` and
+`dist.asia` unchanged (`data/asia.rda` not rewritten); `abnCache.2par.asia`,
+`abnCache.4par.asia` built on a random subsample of 1000 observations (`set.seed(1)`, all
+factor levels present), `mcmc.2par.asia`, `mcmc.4par.asia` sampled with the current sampler
+(same settings as before). Size chosen after comparing n = 200, 300, 500, 1000: with 1000 the
+strong arcs stay certain (Bronchitis - Smoking, Either - Tuberculosis/LungCancer, Dyspnea -
+Bronchitis/Either, XRay - Either: probability of the arc in either direction > 0.9) while e.g.
+Smoking - LungCancer (0.47), Tuberculosis - LungCancer (0.38), Asia - Tuberculosis (0.14) are
+uncertain; the most frequent DAG has 7% of the sample (370 distinct DAGs in 1001; before
+23% and 116). New `data/sim5.rda`: `sim5` (75 observations, A, C, D binary, B, E Gaussian),
+`dist.sim5`, `dag.sim5`, identical to the data of the validation vignette. Help pages
+`abnCache.asia`, `mcmc_asia` (examples now show the arc probabilities), `asia` (5000, not 500,
+observations) rewritten, new `sim5`; pkgdown reference index updated. README example uses the
+shipped cache (runs without INLA). Main vignette: subsample code, burn-in 1000 (not 10000),
+output components `score` and `heating`, numbers inline instead of -11151, text of the last
+query. Validation vignette: builds its own cache and sample from all 5000 observations (same
+settings and seed as the former shipped objects), so the section on the peaked real-data
+posterior is unchanged; checks `identical(dat, sim5)`; re-rendered.
+**Checks.** Tests pass (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2098 ]`); the README example and the
+`sim5` example run; vignettes rendered; `R CMD check`: see the commit.
+

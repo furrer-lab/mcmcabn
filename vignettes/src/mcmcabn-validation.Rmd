@@ -1,7 +1,7 @@
 ---
 title: "Validating the mcmcabn sampler against an exact posterior"
 author: "Reinhard Furrer with the help of Claude"
-date: "2026-11-20"
+date: "2026-11-21"
 output:
   pdf_document:
     number_sections: true
@@ -211,11 +211,17 @@ of chains, the main diagnostic of the temperatures.
 # Why a real data set cannot validate the sampler
 
 The `asia` example shipped with the package [@Lauritzen1988; data from @Scutari2010] has
-$n = 5000$ observations. Log scores of
+$n = 5000$ observations. (The score caches and samples shipped with the package use a random
+subsample of 1000 observations, see `?abnCache.asia`; here we use all 5000 and sample as for
+the shipped `mcmc.2par.asia`.) Log scores of
 neighbouring DAGs then differ by tens or hundreds of units, e.g. for the parent sets of
 `LungCancer`:
 
 ```{r}
+abnCache.2par.asia <- buildScoreCache(data.df = asia, data.dists = dist.asia, max.parents = 2)
+mcmc.2par.asia <- mcmcabn(score.cache = abnCache.2par.asia, score = "mlik",
+                          mcmc.scheme = c(1000, 99, 1000), seed = 42, start.dag = "random",
+                          prob.rev = 0.03, prob.mbr = 0.03, prior.choice = 2)
 summary(mcmc.2par.asia$scores)
 range(abnCache.2par.asia$mlik[abnCache.2par.asia$children == 4])
 ```
@@ -248,6 +254,7 @@ sim.data <- function(n, seed = 11) {
   data.frame(A = factor(A), B, C = factor(C), D = factor(D), E)
 }
 dat <- sim.data(75)
+identical(dat, sim5)   # shipped with the package as sim5 (with dist.sim5 and dag.sim5)
 dists <- list(A = "binomial", B = "gaussian", C = "binomial", D = "binomial", E = "gaussian")
 p <- ncol(dat)
 G.true <- matrix(0, p, p, dimnames = list(names(dat), names(dat)))
@@ -809,8 +816,8 @@ improvements require reversing an arc into a node that already has two parents, 
 moves cannot do in one step. REV alone moves fast at first but cannot change the network
 enough. MBR alone gets close to the optimum but, as above, hardly changes arc orientations. The
 default mixture gets within `r round(best - max(asia[["default mixture"]]$scores), 1)` log units
-of the optimum in these 2000 iterations; longer runs reach it (the shipped sample
-`mcmc.2par.asia`, about $10^5$ iterations, has the maximum score
+of the optimum in these 2000 iterations; longer runs reach it (the sample `mcmc.2par.asia`
+above, about $10^5$ iterations, has the maximum score
 `r sprintf("%.2f", max(mcmc.2par.asia$scores))`). Figure \ref{fig:asiadags} compares the best DAGs
 visited by MC3 alone, MBR alone and the default mixture with the optimal DAG.
 

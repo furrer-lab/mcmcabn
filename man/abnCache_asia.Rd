@@ -1,12 +1,12 @@
 \name{abnCache.asia}
 \docType{data}
-\alias{bsc.compute.asia}
 \alias{abnCache.asia}
 \alias{abnCache.2par.asia}
 \alias{abnCache.4par.asia}
 
-\title{Cache of pre-computed scores related to the asia dataset}
-\description{This list contains a cache of pre-computed scores with a maximum of two/four parents per node for the asia dataset.
+\title{Caches of pre-computed scores for the asia data}
+\description{Caches of local scores for a random subsample of 1000 of the 5000 observations of
+  the \code{\link{asia}} data, with at most two and at most four parents per node.
 }
 
 \usage{
@@ -15,22 +15,29 @@ abnCache.4par.asia
 }
 
 \format{
-     The lists are objects of class \code{abnCache} and contain a cache of pre-computed scores with a maximum of two parents (of four parents) per node using \link[abn:buildScoreCache]{buildScoreCache} from the \code{abn} R package.
-     \itemize{
-     \item \code{abnCache.2par.asia}: list of 14 containing a cache of score with a maximum of two parents per node.
-     \item \code{abnCache.4par.asia}: list of 14 containing a cache of score with a maximum of four parents per node.
- }}
+  Objects of class \code{abnCache} computed with \link[abn:buildScoreCache]{buildScoreCache}
+  from the package \pkg{abn} (method \code{"bayes"}, default priors); they contain, among others,
+  the scores \code{mlik}, \code{aic}, \code{bic}, \code{mdl}, the distributions
+  \code{data.dists} and the data \code{data.df} (the subsample).
+  \itemize{
+    \item \code{abnCache.2par.asia}: at most two parents per node (232 parent sets).
+    \item \code{abnCache.4par.asia}: at most four parents per node (792 parent sets).
+  }
+  With all 5000 observations the posterior is concentrated on a few DAGs that differ only in
+  the direction of some arcs; with the subsample several arcs have posterior probabilities
+  between 0.1 and 0.9.
+}
 
-\seealso{\code{\link{mcmc.2par.asia}},\code{\link{asia}}}
+\seealso{\code{\link{mcmc.2par.asia}}, \code{\link{asia}}}
 \examples{
-## The object was generated using the following code:
 \dontrun{
-require("abn")
-abnCache.2par.asia <- buildScoreCache(data.df = asia,
-    data.dists = dist.asia, max.parents = 2)
-
-abnCache.4par.asia <- buildScoreCache(data.df = asia,
-    data.dists = dist.asia, max.parents = 4)
+## The objects were generated with the following code (makedata/makedata.R):
+set.seed(1)
+asia.sub <- asia[sample(nrow(asia), 1000), ]
+abnCache.2par.asia <- abn::buildScoreCache(data.df = asia.sub, data.dists = dist.asia,
+  max.parents = 2)
+abnCache.4par.asia <- abn::buildScoreCache(data.df = asia.sub, data.dists = dist.asia,
+  max.parents = 4)
 }}
 
 \keyword{datasets}

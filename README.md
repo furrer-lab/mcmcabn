@@ -40,9 +40,10 @@ remotes::install_github("furrer-lab/mcmcabn")
 ``` r
 library(mcmcabn)
 
-## score cache of the asia data (5000 observations), built with abn
-data("asia", package = "mcmcabn")   # data frame asia and distributions dist.asia
-cache <- abn::buildScoreCache(data.df = asia, data.dists = dist.asia, max.parents = 2)
+## score cache shipped with the package: a subsample of 1000 observations of the asia
+## data, at most two parents per node, built with abn::buildScoreCache() (see ?abnCache.asia);
+## for your data: cache <- abn::buildScoreCache(data.df, data.dists, max.parents = ...)
+cache <- abnCache.2par.asia
 
 ## 1000 DAGs, 99 thinned steps in between, burn-in 1000 steps
 out <- mcmcabn(score.cache = cache, score = "mlik",

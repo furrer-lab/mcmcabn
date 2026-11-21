@@ -71,7 +71,7 @@ Once installed, the `mcmcabn` R package can be loaded using:
 library(mcmcabn)
 ```
 
-Let us start with an example from the `bnlearn` R package from Scutari (2010). It is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer, or bronchitis) and visits to Asia (8 nodes and 8 arcs). The dataset is include in as `asia`.
+Let us start with an example from the `bnlearn` R package from Scutari (2010). It is about a small synthetic dataset from Lauritzen and Spiegelhalter (1988) about lung diseases (tuberculosis, lung cancer, or bronchitis) and visits to Asia (8 nodes and 8 arcs). The dataset is included as `asia` (5000 observations), together with the list of distributions `dist.asia`. With all 5000 observations the posterior is concentrated on a few DAGs that differ only in the direction of some arcs. To show the uncertainty about the structure that structural MCMC quantifies, the score caches and samples shipped with the package use a random subsample of 1000 observations.
 
 ```{r, warning = FALSE, message = FALSE}
 library(abn) # to pre-compute the scores 
@@ -98,19 +98,21 @@ One needs to pre-compute a cache of scores. We use the R package `abn` to do it.
 For the first search, it is advised to limit the number of parents per node to 2, which is the maximum number of parents of the network.
 
 ```{r, eval=FALSE}
-#loglikelihood scores
-abnCache.2par.asia <- buildScoreCache(data.df = asia,
-                                    data.dists = dist.asia,
-                                    max.parents = 2)
+# random subsample of 1000 observations
+set.seed(1)
+asia.sub <- asia[sample(nrow(asia), 1000), ]
+# log marginal likelihood scores
+abnCache.2par.asia <- buildScoreCache(data.df = asia.sub,
+                                      data.dists = dist.asia,
+                                      max.parents = 2)
 ```
 
-We use the `mcmcabn()` function on the cache of pre-computed networks scores. One needs to define the type of score used (here is the marginal likelihood `mlik` other choice are: `bic`, `aic` or `mdl`). The maximum number of parents per node (by default the one used in `buildScoreCache()`, taken from the cache; a smaller value restricts the search). The distribution of each node is taken from the cache. The MCMC learning scheme: number of MCMC samples, number of thinned sampled (to avoid autocorrelation), and the length of the burn-in phase. Here we choose: 1000 returned MCMC steps and 99 thinned steps in between. It means that for each returned MCMC move, 99 have been thinned. The burn-in phase is set to 10000 steps. We decide to initiate the algorithm with a random DAG `start.dag = "random"`, which means that the function randomly selects a valid DAG. In this context, valid means no cycle and an appropriate maximum number of parents. The frequencies of selecting a REV or the MBR jumps are set to 3%. It is usually a good idea to keep those frequencies low. Indeed, REV and MBR are efficient in producing high scoring structure but computationally costly compared to classical MCMC jumps. We select the Koivisto prior `prior.choice = 2`.
+We use the `mcmcabn()` function on the cache of pre-computed networks scores. One needs to define the type of score used (here is the marginal likelihood `mlik` other choice are: `bic`, `aic` or `mdl`). The maximum number of parents per node (by default the one used in `buildScoreCache()`, taken from the cache; a smaller value restricts the search). The distribution of each node is taken from the cache. The MCMC learning scheme: number of MCMC samples, number of thinned sampled (to avoid autocorrelation), and the length of the burn-in phase. Here we choose: 1000 returned MCMC steps and 99 thinned steps in between. It means that for each returned MCMC move, 99 have been thinned. The burn-in phase is set to 1000 steps. We decide to initiate the algorithm with a random DAG `start.dag = "random"`, which means that the function randomly selects a valid DAG. In this context, valid means no cycle and an appropriate maximum number of parents. The frequencies of selecting a REV or the MBR jumps are set to 3%. It is usually a good idea to keep those frequencies low. Indeed, REV and MBR are efficient in producing high scoring structure but computationally costly compared to classical MCMC jumps. We select the Koivisto prior `prior.choice = 2`.
 
 ```{r, eval=FALSE}
 mcmc.2par.asia <- mcmcabn(score.cache = abnCache.2par.asia,
                          score = "mlik",
-                         max.parents = 2,
-                         mcmc.scheme = c(1000,99,1000),
+                         mcmc.scheme = c(1000, 99, 1000),
                          seed = 42,
                          verbose = FALSE,
                          start.dag = "random",
@@ -130,8 +132,10 @@ The function `mcmcabn()` returns a list with multiple entries:
 - *thinning* is the number of thinned steps for one returned MCMC jump
 - *burnin* is the length of the burn-in phase.
 - *data.dists* is the list giving the distribution for each node in the network.
+- *score* is the name of the score (`mlik` here).
+- *heating* is the heating parameter.
 
-The object `mcmc.out` is of class `mcmcabn`. We can check that we reach the maximum possible posterior DAG score even with a small number of MCMC steps. To do so we use an exact search from Koivisto 2004 implemented in `mostProbable()` from `abn`.
+The object `mcmc.2par.asia` is of class `mcmcabn`. We can check that the sampler visits the highest scoring DAG. To do so we use an exact search from Koivisto 2004 implemented in `mostProbable()` from `abn`.
 
 ```{r, echo=FALSE}
 ##to speed up building of the vignette, we store the output
@@ -147,13 +151,13 @@ dag <- mostProbable(score.cache = abnCache.2par.asia)
 fitAbn(object = dag)$mlik
 ```
 
-One can plot the output using the *plot()*. On the graph below, one can see the trace plot of the posterior structure score. The dashed red line is the maximum reached score (as expected = -11151). The colored dots on the trace plot indicate when different methods have been used. The densities on the left represent the relative occurring frequencies of the methods. 
+One can plot the output using the *plot()*. On the graph below, one can see the trace plot of the posterior structure score. The dashed red line is the maximum reached score (`r round(max(mcmc.2par.asia$scores), 2)`). The colored dots on the trace plot indicate when different methods have been used. The densities on the left represent the relative occurring frequencies of the methods. 
 
 ```{r}
 plot(mcmc.2par.asia)
 ```
 
-One can also plot the cumulative best score over the MCMC steps. On this graph, one can see the cumulated maximum posterior structure's score (as expected = -11151). The dashed red line is the maximum reached score. The colored dots on the trace plot indicate when different methods have been used.
+One can also plot the cumulative best score over the MCMC steps. On this graph, one can see the cumulated maximum posterior structure's score (`r round(max(mcmc.2par.asia$scores), 2)`). The dashed red line is the maximum reached score. The colored dots on the trace plot indicate when different methods have been used.
 
 ```{r}
 plot(mcmc.2par.asia, max.score = TRUE)
@@ -178,7 +182,7 @@ The `query()` function takes formula statements. So it is possible to explicitly
 query(object = mcmc.2par.asia, formula = ~ LungCancer|Smoking)
 ```
 
-This means that an arrow from Smoking to LungCancer appears in `r query(object = mcmc.2par.asia, formula = ~LungCancer|Smoking)*100`% of the sampled DAGs. 
+This means that an arrow from Smoking to LungCancer appears in `r round(query(object = mcmc.2par.asia, formula = ~LungCancer|Smoking)*100, 1)`% of the sampled DAGs. The arc can also point the other way, LungCancer to Smoking: both directions give similar scores, and the arc is present in either direction in `r round((query(object = mcmc.2par.asia, formula = ~LungCancer|Smoking) + query(object = mcmc.2par.asia, formula = ~Smoking|LungCancer))*100, 1)`% of the sampled DAGs. 
 
 One can also ask more complicated structural requests. If we want to know **what is the probability of Smoking node being parent of both LungCancer and Bronchitis node?**
 
@@ -186,15 +190,15 @@ One can also ask more complicated structural requests. If we want to know **what
 query(object = mcmc.2par.asia, formula = ~ LungCancer|Smoking + Bronchitis|Smoking)
 ```
 
-It means that an arrow from Smoking to LungCancer **and** an arrow from Smoking to Bronchitis appears in `r query(object = mcmc.2par.asia, formula = ~ LungCancer|Smoking+Bronchitis|Smoking)*100`% of the sampled DAGs. This probability cannot be read from the matrix above. Indeed, it is a structural statement. 
+It means that an arrow from Smoking to LungCancer **and** an arrow from Smoking to Bronchitis appears in `r round(query(object = mcmc.2par.asia, formula = ~ LungCancer|Smoking+Bronchitis|Smoking)*100, 1)`% of the sampled DAGs. This probability cannot be read from the matrix above. Indeed, it is a structural statement. 
 
 If one wants to query positive and negative statements such as **What is the probability of the previous statement when there is no arc from Smoking to Tuberculosis and no arc from Bronchitis to XRay?**
 
 ```{r}
-query(object = mcmc.2par.asia ,formula = ~LungCancer|Smoking + Bronchitis|Smoking - Tuberculosis|Smoking - XRay|Bronchitis)
+query(object = mcmc.2par.asia, formula = ~LungCancer|Smoking + Bronchitis|Smoking - Tuberculosis|Smoking - XRay|Bronchitis)
 ```
 
-So essentially zero! 
+The two excluded arcs are rare, so the probability is almost the same as before.
 
 ### Formula statement for DAG specifications
 

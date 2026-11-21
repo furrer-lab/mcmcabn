@@ -39,6 +39,7 @@ reference:
   - asia
   - abnCache.asia
   - mcmc_asia
+  - sim5
 - title: Package
   contents:
   - mcmcabn-package
