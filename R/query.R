@@ -4,13 +4,15 @@
 
 query <- function(object = NULL, formula = NULL) {
   if (!is.null(formula) && !is.matrix(formula) && !inherits(formula, "formula")) {
-    stop("Formula statment should be given using either a matrix or a formula. Alternativelly, the argument could be null to return all individual arc support")
+    stop("Formula statment should be given using either a matrix or a formula. Alternativelly, ",
+      "the argument could be null to return all individual arc support")
   }
 
   if (is.matrix(formula)) {
     n.var <- length(object$data.dists)
     if (!all(dim(formula) == c(n.var, n.var))) {
-      stop("The query matrix should be a square matrix with dimension equal to the number of variables.")
+      stop("The query matrix should be a square matrix with dimension equal to the number of ",
+        "variables.")
     }
     if (!all(formula %in% c(-1, 0, 1))) {
       stop("The query matrix entries should be 1 (requested arc), -1 (excluded arc) or 0.")

@@ -66,13 +66,20 @@ test_that("mc3", {
     D = "binomial",
     E = "binomial")
 
-  data.param <- matrix(data = c(0, 0, 0.9, 0, 0, 0.9, 0, 0.9, 0, 0.9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0.9, 0, 0.9), nrow = 5L, ncol = 5L, byrow = T)
+  data.param <- matrix(data = c(
+    0, 0, 0.9, 0, 0,
+    0.9, 0, 0.9, 0, 0.9,
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0.9,
+    0, 0, 0.9, 0, 0.9
+  ), nrow = 5L, ncol = 5L, byrow = T)
 
   diag(data.param) <- 0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
   object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
-  out.sim.0 <- simulateAbn(object = object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L)
+  out.sim.0 <- simulateAbn(object = object, n.chains = 1L,
+    n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L)
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 3)
 
@@ -145,13 +152,20 @@ test_that("REV", {
     D = "binomial",
     E = "binomial")
 
-  data.param <- matrix(data = c(0, 0.9, 0, 0.9, 0, 0, 0, 0, 0, 0, 0.9, 0.9, 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0.9, 0), nrow = 5L, ncol = 5L, byrow = T)
+  data.param <- matrix(data = c(
+    0, 0.9, 0, 0.9, 0,
+    0, 0, 0, 0, 0,
+    0.9, 0.9, 0, 0, 0,
+    0, 0, 0, 0.9, 0,
+    0, 0, 0, 0.9, 0
+  ), nrow = 5L, ncol = 5L, byrow = T)
 
   diag(data.param) <- 0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
   object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
-  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L,
+    n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 3)
 
@@ -192,7 +206,8 @@ test_that("REV", {
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
   object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
-  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 10L, seed = 132L))
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L,
+    n.adapt = 1000L, n.thin = 1L, n.iter = 10L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2)
 
@@ -209,11 +224,13 @@ test_that("REV", {
   colnames(tmp) <- 1:3
   sc <- cbind(tmp, bsc.compute.0[["mlik"]])
 
-  mcmcabn:::REV(n.var = 3L, dag.tmp = start.m, retain = retain.m, ban = ban.m, max.parents = 3, sc = sc, score.cache = bsc.compute.0, score = -10, verbose = TRUE, heating = 1)
+  mcmcabn:::REV(n.var = 3L, dag.tmp = start.m, retain = retain.m, ban = ban.m, max.parents = 3,
+    sc = sc, score.cache = bsc.compute.0, score = -10, verbose = TRUE, heating = 1)
 
   start.m <- matrix(data = c(0, 1, 0, 1, 0, 1, 0, 0, 0), nrow = 3L, ncol = 3L, byrow = TRUE)
 
-  mcmcabn:::REV(n.var = 3L, dag.tmp = start.m, retain = retain.m, ban = ban.m, max.parents = 3, sc = sc, score.cache = bsc.compute.0, score = -10, verbose = TRUE, heating = 1)
+  mcmcabn:::REV(n.var = 3L, dag.tmp = start.m, retain = retain.m, ban = ban.m, max.parents = 3,
+    sc = sc, score.cache = bsc.compute.0, score = -10, verbose = TRUE, heating = 1)
 })
 
 test_that("MBR", {
@@ -223,13 +240,20 @@ test_that("MBR", {
     D = "binomial",
     E = "binomial")
 
-  data.param <- matrix(data = c(0, 0, 0.9, 0.9, 0, 0, 0.9, 0, 0, 0.9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0, 0, 0, 0, 0), nrow = 5L, ncol = 5L, byrow = T)
+  data.param <- matrix(data = c(
+    0, 0, 0.9, 0.9, 0,
+    0, 0.9, 0, 0, 0.9,
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0.9,
+    0, 0, 0, 0, 0
+  ), nrow = 5L, ncol = 5L, byrow = T)
 
   diag(data.param) <- 0.5
   colnames(data.param) <- rownames(data.param) <- names(dist)
 
   object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
-  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L,
+    n.adapt = 1000L, n.thin = 1L, n.iter = 1000L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 3)
 
@@ -266,11 +290,18 @@ test_that("mcmcabn", {
     D = "binomial",
     E = "binomial")
 
-  data.param.0 <- matrix(data = c(0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1), nrow = 5L, ncol = 5L, byrow = T)
+  data.param.0 <- matrix(data = c(
+    0, 0, 1, 0, 0,
+    1, 1, 0, 0, 1,
+    0, 0, 0, 0, 0,
+    0, 0, 0, 0, 1,
+    0, 0, 1, 0, 1
+  ), nrow = 5L, ncol = 5L, byrow = T)
   colnames(data.param.0) <- rownames(data.param.0) <- names(dist)
 
   object <- patchSimulateAbn(data.dists = dist, data.param = data.param.0)
-  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L, n.adapt = 20L, n.thin = 1L, n.iter = 100L, seed = 132L))
+  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L,
+    n.adapt = 20L, n.thin = 1L, n.iter = 100L, seed = 132L))
 
   bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2)
 
@@ -295,7 +326,8 @@ test_that("mcmcabn", {
 
   ## a parent set missing from the cache is an error (it used to get score +Inf)
   bsc.inc <- bsc.compute.0
-  drop <- which(bsc.inc$children == 2 & rowSums(bsc.inc$node.defn) == 1 & bsc.inc$node.defn[, 1] == 1)
+  drop <- which(bsc.inc$children == 2 & rowSums(bsc.inc$node.defn) == 1 &
+    bsc.inc$node.defn[, 1] == 1)
   bsc.inc$node.defn <- bsc.inc$node.defn[-drop, ]
   bsc.inc$children <- bsc.inc$children[-drop]
   bsc.inc$mlik <- bsc.inc$mlik[-drop]
@@ -342,7 +374,8 @@ test_that("mcmcabn", {
   out.vec <- mcmcabn(score.cache = bsc.compute.0, score = "mlik",
     max.parents = rep(2, 5), mcmc.scheme = c(5, 0, 0), prior.choice = 1)
   out.list <- mcmcabn(score.cache = bsc.compute.0, score = "mlik",
-    max.parents = list(A = 2, B = 2, C = 2, D = 2, E = 2), mcmc.scheme = c(5, 0, 0), prior.choice = 1)
+    max.parents = list(A = 2, B = 2, C = 2, D = 2, E = 2), mcmc.scheme = c(5, 0, 0),
+    prior.choice = 1)
   expect_identical(out.null$dags, out.vec$dags)
   expect_identical(out.null$dags, out.list$dags)
 
@@ -394,8 +427,10 @@ test_that("mcmcabn", {
   "not in the score cache")
 
   ## start.dag = "hc" with bic: the best hill-climbing result (smallest bic) is used
-  bsc.mle <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2, method = "mle")
-  hc <- searchHeuristic(score.cache = bsc.mle, score = "bic", num.searches = 100, max.steps = 500, seed = 1)
+  bsc.mle <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2,
+    method = "mle")
+  hc <- searchHeuristic(score.cache = bsc.mle, score = "bic", num.searches = 100, max.steps = 500,
+    seed = 1)
   out <- mcmcabn(score.cache = bsc.mle, score = "bic", max.parents = 2,
     mcmc.scheme = c(1, 0, 0), seed = 1, start.dag = "hc", prior.choice = 1)
   expect_equal(out$scores[1], min(unlist(hc$scores)))
@@ -507,7 +542,8 @@ test_that("mcmcabn", {
     XRay = "binomial",
     Dyspnea = "binomial")
 
-  colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+  colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either",
+    "XRay", "Dyspnea")
 
 
   bsc.compute.asia <- buildScoreCache(data.df = asia,
@@ -638,9 +674,12 @@ test_that("query", {
 
   expect_true(is.matrix(query(object = mcmc.out.gaussian.test)))
 
-  expect_equal(query(object = mcmc.out.gaussian.test)[1, 2], query(object = mcmc.out.gaussian.test, formula = ~ A | B))
-  expect_equal(query(object = mcmc.out.gaussian.test)[2, 3], query(object = mcmc.out.gaussian.test, formula = ~ B | C))
-  expect_equal(query(object = mcmc.out.gaussian.test)[6, 1], query(object = mcmc.out.gaussian.test, formula = ~ G | A))
+  expect_equal(query(object = mcmc.out.gaussian.test)[1, 2],
+    query(object = mcmc.out.gaussian.test, formula = ~ A | B))
+  expect_equal(query(object = mcmc.out.gaussian.test)[2, 3],
+    query(object = mcmc.out.gaussian.test, formula = ~ B | C))
+  expect_equal(query(object = mcmc.out.gaussian.test)[6, 1],
+    query(object = mcmc.out.gaussian.test, formula = ~ G | A))
 
   ## named query matrix is matched by names
   vv <- names(dist.gaussian.test)
@@ -651,9 +690,12 @@ test_that("query", {
 
   ## malformed formulas are errors, not silently ignored terms
   expect_error(query(object = mcmc.out.gaussian.test, formula = ~A), "child|parent", fixed = TRUE)
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B + C), "child|parent", fixed = TRUE)
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B - C), "child|parent", fixed = TRUE)
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | A), "does not specify any arc")
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B + C),
+    "child|parent", fixed = TRUE)
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B - C),
+    "child|parent", fixed = TRUE)
+  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | A),
+    "does not specify any arc")
 })
 
 test_that("mcmcabnHeated", {
@@ -666,7 +708,8 @@ test_that("mcmcabnHeated", {
     XRay = "binomial",
     Dyspnea = "binomial")
 
-  colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either", "XRay", "Dyspnea")
+  colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either",
+    "XRay", "Dyspnea")
 
 
   bsc.compute.asia <- buildScoreCache(data.df = asia,
@@ -733,8 +776,10 @@ test_that("swap acceptance includes the structural prior", {
     lp <- sapply(1:2, function(k) mcmcabn:::logPriorDag(dags[, , k], pc, 2, pd))
     lpost <- mcmcabn:::.chainLogPost(dags, scores, pc, 2, pd)
     expect_equal(lpost, scores + lp)
-    expect_equal(mcmcabn:::.swapAlpha(lpost, beta, c(1, 2)), min(1, exp((beta[1] - beta[2]) * (lp[2] - lp[1]))))
-    expect_equal(mcmcabn:::.swapAlpha(lpost, beta, c(2, 1)), min(1, exp((beta[2] - beta[1]) * (lp[1] - lp[2]))))
+    expect_equal(mcmcabn:::.swapAlpha(lpost, beta, c(1, 2)),
+      min(1, exp((beta[1] - beta[2]) * (lp[2] - lp[1]))))
+    expect_equal(mcmcabn:::.swapAlpha(lpost, beta, c(2, 1)),
+      min(1, exp((beta[2] - beta[1]) * (lp[1] - lp[2]))))
   }
   ## user prior favouring g2: moving g2 into the cold chain is always accepted, the reverse is not
   lpost <- mcmcabn:::.chainLogPost(dags, scores, 3, 2, pd)
@@ -747,7 +792,8 @@ test_that("scalar max.parents in internal helpers", {
   d[2, 1] <- d[3, 1] <- 1
   Z <- matrix(0, 4, 4)
   for (mv in c("addition", "removal", "reversal")) {
-    expect_identical(mcmcabn:::mc3Neighbours(d, mv, Z, Z, 2), mcmcabn:::mc3Neighbours(d, mv, Z, Z, rep(2, 4)))
+    expect_identical(mcmcabn:::mc3Neighbours(d, mv, Z, Z, 2),
+      mcmcabn:::mc3Neighbours(d, mv, Z, Z, rep(2, 4)))
   }
   expect_identical(mcmcabn:::mc3MoveTypes(d, 4, 2), mcmcabn:::mc3MoveTypes(d, 4, rep(2, 4)))
   set.seed(1)
@@ -786,7 +832,8 @@ test_that("local scores kept by the moves equal a full rescoring", {
   for (s in 1:60) {
     mv <- c("MC3", "REV", "MBR")[s %% 3 + 1]
     out <- switch(mv,
-      MC3 = mcmcabn:::MC3(8, dag, Z, Z, rep(4, 8), sc, C, score, 2, NULL, NULL, FALSE, 0.5, local = local),
+      MC3 = mcmcabn:::MC3(8, dag, Z, Z, rep(4, 8), sc, C, score, 2, NULL, NULL, FALSE, 0.5,
+        local = local),
       REV = mcmcabn:::REV(8, dag, Z, Z, rep(4, 8), sc, C, score, FALSE, 0.5, 2, local = local),
       MBR = mcmcabn:::MBR(8, dag, Z, Z, rep(4, 8), sc, C, score, FALSE, 0.5, 2, local = local))
     dag <- out$dag.tmp
@@ -820,7 +867,9 @@ test_that("MC3 move counting equals the reference neighbourhoods", {
       for (cn in list(list(Z, Z, 3), list(R1, B1, c(1, 3, 2, 1)))) {
         if (any(d[cn[[1]] == 1] != 1) || any(d[cn[[2]] == 1] == 1)) next
         V <- which(t(mcmcabn:::mc3Moves(d, mv, cn[[1]], cn[[2]], cn[[3]])), arr.ind = TRUE)
-        new <- lapply(seq_len(nrow(V)), function(k) mcmcabn:::mc3Apply(d, mv, a = V[k, 2], b = V[k, 1]))
+        new <- lapply(seq_len(nrow(V)), function(k) {
+          mcmcabn:::mc3Apply(d, mv, a = V[k, 2], b = V[k, 1])
+        })
         expect_identical(new, mcmcabn:::mc3Neighbours(d, mv, cn[[1]], cn[[2]], cn[[3]]))
       }
     }
@@ -829,8 +878,6 @@ test_that("MC3 move counting equals the reference neighbourhoods", {
 
 test_that("n.chains", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
-  dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
-    Bronchitis = "binomial", Either = "binomial", XRay = "binomial", Dyspnea = "binomial")
   for (n in list(2.5, NA, c(2, 3), 1)) {
     expect_error(mcmcabnHeated(abnCache.2par.asia, "mlik", 2, c(2, 0, 0), n.chains = n), "n.chains")
   }
@@ -838,8 +885,6 @@ test_that("n.chains", {
 
 test_that("reported alpha, rejection and heating", {
   abnCache.2par.asia <- mcmcabn::abnCache.2par.asia
-  dists <- list(Asia = "binomial", Smoking = "binomial", Tuberculosis = "binomial", LungCancer = "binomial",
-    Bronchitis = "binomial", Either = "binomial", XRay = "binomial", Dyspnea = "binomial")
   ## coupled sampler: alpha and rejection refer to the same (cold chain) move
   h <- mcmcabnHeated(abnCache.2par.asia, "mlik", 2, c(100, 5, 20), seed = 3,
     heating = 5, prob.rev = 0.1, prob.mbr = 0.1)

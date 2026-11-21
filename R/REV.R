@@ -36,7 +36,8 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     cand.i <- localCandidates(i, sc, score.cache, n.var, include = j,
       exclude = dagDescendants(dag.M.dot, i))
     if (nrow(cand.i$parents) == 0) {
-      return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+      return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection,
+        local = local))
     }
     w.i <- localLogWeights(cand.i, i, heating, prior.choice, prior.lambda, prior.dag)
     k.i <- sample.int(length(w.i), 1, prob = exp(w.i - max(w.i)))
@@ -47,7 +48,8 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     ## new parent set of j: no descendant of j in M.cross
     cand.j <- localCandidates(j, sc, score.cache, n.var, exclude = dagDescendants(dag.M.cross, j))
     if (nrow(cand.j$parents) == 0) {
-      return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+      return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection,
+        local = local))
     }
     w.j <- localLogWeights(cand.j, j, heating, prior.choice, prior.lambda, prior.dag)
     k.j <- sample.int(length(w.j), 1, prob = exp(w.j - max(w.j)))
@@ -89,5 +91,6 @@ REV <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     }
   }
 
-  return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection, local = local))
+  return(list(dag.tmp = dag.tmp, score = score, alpha = A, rejection = rejection,
+    local = local))
 }  # EOF

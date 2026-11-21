@@ -11,7 +11,7 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
 | 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
-| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache. |
+| 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -392,3 +392,18 @@ PASS 2098 ]`, `tests/testthat.Rout.save` updated); `R CMD build` (with vignettes
 probabilities, scores) as tag `stage1-bugfixes` for 9 settings (MC3, REV, MBR, mixtures, user
 and uniform prior with heating, hill-climbing start, coupled sampler, bic up to the sign of
 7.f): stages 2 and 3 do not change the sampler.
+
+### 7.h Line length 100; rewrapped signatures
+
+**Change.** All lines of `R/` (78) and `tests/testthat/test.R` (32) are at most 100 characters.
+`mcmcabn()` and `mcmcabnHeated()` list one argument per line (the signature had been split inside
+`mcmc.scheme = c(100, 1000,\n 1000)`); long calls (moves, `.testsMcmcabn()`, output list) are
+broken after commas; `plot()` builds the ggplot objects one layer per line; long `stop()` /
+`warning()` messages are split into several strings with the same text; the 5 x 5 parameter
+matrices of the tests are written one row per line (`byrow = T`). Removed: the commented-out
+`## start zero matrix ...` line (both samplers) and a commented-out ggplot layer, and in the
+tests two `dists <- list(...)` definitions unused since 7.g. **Checks.** Same tokens as before
+(adjacent string pieces counted as one string; tests: apart from the two removed definitions);
+lintr `line_length_linter(100)`: no lint in `R/` and `tests/`; the styler rules of 6.a-6.f change
+nothing; tests pass (`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2098 ]`); `R CMD build` (with vignettes)
+and `R CMD check`: Status OK.

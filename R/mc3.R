@@ -1,4 +1,5 @@
-MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag, verbose, heating, local = NULL) {
+MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score, prior.choice,
+                prior.lambda, prior.dag, verbose, heating, local = NULL) {
   ## local scores of the current DAG (kept by the samplers, Improvements 5.b)
   if (is.null(local)) local <- localScores(dag.tmp, score.cache, sc)
 
@@ -52,7 +53,8 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     }
   }
 
-  return(list(dag.tmp = dag.tmp, score = score, alpha = alpha, rejection = rejection, local = local))
+  return(list(dag.tmp = dag.tmp, score = score, alpha = alpha, rejection = rejection,
+    local = local))
 }  # EOF
 
 ## -------------------------------------------------------------------------
@@ -138,18 +140,21 @@ mc3Neighbours <- function(dag, move, retain, ban, max.parents) {
           tmp[a, b] <- 0
         }
       } else if (move == "addition") {
-        if (dag[a, b] == 0 && dag[b, a] == 0 && sum(dag[a, ]) <= (max.parents[a] - 1) && ban[a, b] != 1) {
+        if (dag[a, b] == 0 && dag[b, a] == 0 && sum(dag[a, ]) <= (max.parents[a] - 1) &&
+          ban[a, b] != 1) {
           tmp <- dag
           tmp[a, b] <- 1
         }
       } else if (move == "reversal") {
-        if (dag[a, b] == 1 && sum(dag[b, ]) <= (max.parents[b] - 1) && retain[a, b] != 1 && ban[b, a] != 1) {
+        if (dag[a, b] == 1 && sum(dag[b, ]) <= (max.parents[b] - 1) && retain[a, b] != 1 &&
+          ban[b, a] != 1) {
           tmp <- dag
           tmp[a, b] <- 0
           tmp[b, a] <- 1
         }
       }
-      if (!is.null(tmp) && (move == "removal" || !identical(topoSortMAT(amat = tmp, index = FALSE), character(0)))) {
+      if (!is.null(tmp) &&
+        (move == "removal" || !identical(topoSortMAT(amat = tmp, index = FALSE), character(0)))) {
         out[[length(out) + 1]] <- tmp
       }
     }

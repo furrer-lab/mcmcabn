@@ -42,19 +42,28 @@ MBR <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
       return(NULL)
     }
     w <- localLogWeights(cand, i, heating, prior.choice, prior.lambda, prior.dag)
-    k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else rowMatch(cand$parents, target[i, ])
+    k <- if (is.null(target)) {
+      sample.int(length(w), 1, prob = exp(w - max(w)))
+    } else {
+      rowMatch(cand$parents, target[i, ])
+    }
     if (is.na(k)) {
       return(NULL)
     }
     log.q <- log.q + w[k] - logSumExp(w)
     dag[i, ] <- cand$parents[k, ]
     for (c in children) {
-      cand <- localCandidates(c, sc, score.cache, n.var, include = i, exclude = dagDescendants(dag, c))
+      cand <- localCandidates(c, sc, score.cache, n.var,
+        include = i, exclude = dagDescendants(dag, c))
       if (nrow(cand$parents) == 0) {
         return(NULL)
       }
       w <- localLogWeights(cand, c, heating, prior.choice, prior.lambda, prior.dag)
-      k <- if (is.null(target)) sample.int(length(w), 1, prob = exp(w - max(w))) else rowMatch(cand$parents, target[c, ])
+      k <- if (is.null(target)) {
+        sample.int(length(w), 1, prob = exp(w - max(w)))
+      } else {
+        rowMatch(cand$parents, target[c, ])
+      }
       if (is.na(k)) {
         return(NULL)
       }

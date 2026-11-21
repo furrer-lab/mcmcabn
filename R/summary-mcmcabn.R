@@ -1,4 +1,5 @@
-summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975), lag.max = 10, ...) {
+summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975), lag.max = 10,
+                            ...) {
   out1 <- matrix(data = quantile(x = object$scores, probs = quantiles), nrow = 1,
     ncol = length(quantiles), dimnames = list("BN score", quantiles))
 

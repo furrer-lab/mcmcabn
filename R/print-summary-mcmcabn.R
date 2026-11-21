@@ -6,7 +6,8 @@ print.summary.mcmcabn <- function(x, ...) {
   cat("Thinning: ", (x$object$thinning), "\n\n", sep = "")
 
   if (.lowerIsBetter(x$object)) {
-    cat("Minimum score (", x$object[["score"]], ", smaller is better): ", min(x$object$scores), "\n", sep = "")
+    cat("Minimum score (", x$object[["score"]], ", smaller is better): ", min(x$object$scores),
+      "\n", sep = "")
   } else {
     cat("Maximum score: ", max(x$object$scores), "\n", sep = "")
   }

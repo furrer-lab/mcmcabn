@@ -2,8 +2,9 @@
 ## Internal function to test input of mcmcabn()
 ## -------------------------------------------------------------------------
 
-.testsMcmcabn <- function(score.cache, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-  prob.rev, prob.mbr, prior.choice, heating, coupled = FALSE) {
+.testsMcmcabn <- function(score.cache, max.parents, mcmc.scheme, seed, verbose, start.dag,
+                          prior.dag, prior.lambda, prob.rev, prob.mbr, prior.choice, heating,
+                          coupled = FALSE) {
   # start tests
   if (is.null(score.cache)) {
     stop("A cache of score should be provided. You can produce it using the R package abn.")
@@ -12,10 +13,12 @@
   ## c(returned, thinned, burned): whole numbers, at least one returned DAG
   if (!is.numeric(mcmc.scheme) || length(mcmc.scheme) != 3 || any(!is.finite(mcmc.scheme)) ||
     any(mcmc.scheme != round(mcmc.scheme)) || any(mcmc.scheme < 0) || mcmc.scheme[1] < 1) {
-    stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) made of non negative integers, with at least one returned DAG.")
+    stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) ",
+      "made of non negative integers, with at least one returned DAG.")
   }
 
-  if (!is.null(start.dag) && !(is.matrix(start.dag) && (is.numeric(start.dag) || is.logical(start.dag))) &&
+  if (!is.null(start.dag) &&
+    !(is.matrix(start.dag) && (is.numeric(start.dag) || is.logical(start.dag))) &&
     !(is.character(start.dag) && length(start.dag) == 1 && start.dag %in% c("random", "hc"))) {
     stop("start.dag should be \"random\", \"hc\" or a named adjacency matrix.")
   }
@@ -70,8 +73,10 @@
 
   ## user prior (prior.choice = 3; a given prior.dag sets prior.choice to 3)
   if (!is.null(prior.dag)) {
-    if (!is.matrix(prior.dag) || !is.numeric(prior.dag) || any(dim(prior.dag) != length(data.dists))) {
-      stop("prior.dag should be a squared numeric matrix with dimension equal to the number of variables.")
+    if (!is.matrix(prior.dag) || !is.numeric(prior.dag) ||
+      any(dim(prior.dag) != length(data.dists))) {
+      stop("prior.dag should be a squared numeric matrix with dimension equal to the number of ",
+        "variables.")
     }
     if (anyNA(prior.dag) || any(prior.dag < 0 | prior.dag > 1)) {
       stop("prior.dag entries should range from zero to one (0.5 is non-informative).")
@@ -96,10 +101,13 @@
   ## mcmcabnHeated(): chain c has inverse temperature 1/(1 + heating * (c - 1)), so
   ## heating = 0 (no tempering) is valid; mcmcabn(): heating is the inverse temperature itself
   if (coupled && heating < 0) {
-    stop("heating parameter should be a non-negative real number. Zero means no tempering; the larger, the hotter the auxiliary chains.")
+    stop("heating parameter should be a non-negative real number. Zero means no tempering; ",
+      "the larger, the hotter the auxiliary chains.")
   }
   if (!coupled && heating <= 0) {
-    stop("heating parameter should be a positive real number. One is neutral. Smaller than one is heating up. Larger than one indicates the number of steps over which the temperature is decreased linearly to one.")
+    stop("heating parameter should be a positive real number. One is neutral. Smaller than one ",
+      "is heating up. Larger than one indicates the number of steps over which the temperature ",
+      "is decreased linearly to one.")
   }
 
   ## per-node maximal number of parents, the user matrices in the order of data.dists, the
@@ -126,7 +134,8 @@
   if (is.null(cn)) cn <- rn
   ok <- function(x) length(x) == length(vars) && !anyDuplicated(x) && setequal(x, vars)
   if (!ok(rn) || !ok(cn)) {
-    stop("The row and column names of ", what, " should be the names of the variables (data.dists).")
+    stop("The row and column names of ", what,
+      " should be the names of the variables (data.dists).")
   }
   m <- m[match(vars, rn), match(vars, cn), drop = FALSE]
   dimnames(m) <- list(vars, vars)
@@ -211,7 +220,8 @@
   }
   n.row <- nrow(score.cache$node.defn)
   score.cache$node.defn <- score.cache$node.defn[keep, , drop = FALSE]
-  for (k in c("children", "mlik", "aic", "bic", "mdl", "error.code", "hessian.accuracy", "used.INLA")) {
+  for (k in c("children", "mlik", "aic", "bic", "mdl", "error.code", "hessian.accuracy",
+    "used.INLA")) {
     if (length(score.cache[[k]]) == n.row) score.cache[[k]] <- score.cache[[k]][keep]
   }
   score.cache$max.parents <- max.parents
@@ -230,9 +240,10 @@ nodeVector <- function(x, n.var) {
 }
 
 ## -------------------------------------------------------------------------
-## Internal function that produce a square matrix length(name) with {0,1} depending on f. f have to start with ~
-## terms are entries of name terms are separated by + term1 | term2 indicates col(term1) row(term2) puts a 1 term1 |
-## term2:term3: ... : is used as a sep . = all terms in name
+## Internal function that produces a square {0,1} matrix of dimension length(name) from the
+## formula f, which has to start with ~. The terms are entries of name, separated by +;
+## term1 | term2 puts a 1 in row(term1), col(term2); term1 | term2:term3: ... uses : as
+## separator; . stands for all terms in name.
 ## -------------------------------------------------------------------------
 
 formulaMcmcabn <- function(f, name) {
@@ -400,7 +411,9 @@ sumLocal <- function(local) {
 ## local scores of 'dag.new' from those of 'dag.old': only nodes whose parent set changed
 ## are looked up (Improvements 5.b)
 updateLocal <- function(local, dag.old, dag.new, bsc.score, sc) {
-  for (a in which(rowSums(dag.old != dag.new) > 0)) local[a] <- localScoreOf(a, dag.new[a, ], bsc.score, sc)
+  for (a in which(rowSums(dag.old != dag.new) > 0)) {
+    local[a] <- localScoreOf(a, dag.new[a, ], bsc.score, sc)
+  }
   return(local)
 }
 
@@ -529,8 +542,12 @@ localCandidates <- function(v, sc, score.cache, n.var, include = NULL, exclude =
   rows <- sc[if (is.null(idx)) score.cache$children == v else idx$rows[[v]], , drop = FALSE]
   pa <- rows[, 1:n.var, drop = FALSE]
   keep <- rep(TRUE, nrow(pa))
-  if (length(include) > 0) keep <- keep & rowSums(pa[, include, drop = FALSE] == 1) == length(include)
-  if (length(exclude) > 0) keep <- keep & rowSums(pa[, exclude, drop = FALSE] == 0) == length(exclude)
+  if (length(include) > 0) {
+    keep <- keep & rowSums(pa[, include, drop = FALSE] == 1) == length(include)
+  }
+  if (length(exclude) > 0) {
+    keep <- keep & rowSums(pa[, exclude, drop = FALSE] == 0) == length(exclude)
+  }
   return(list(parents = unname(pa[keep, , drop = FALSE]), score = unname(rows[keep, n.var + 1])))
 }
 

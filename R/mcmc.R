@@ -2,13 +2,24 @@
 ## MCMC procedure
 ## -------------------------------------------------------------------------
 
-mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc.scheme = c(100, 1000,
-    1000), seed = 42, verbose = FALSE, start.dag = NULL, prior.dag = NULL, prior.lambda = NULL, prob.rev = 0.05, prob.mbr = 0.05, heating = 1,
+mcmcabn <- function(
+  score.cache = NULL,
+  score = "mlik",
+  max.parents = NULL,
+  mcmc.scheme = c(100, 1000, 1000),
+  seed = 42,
+  verbose = FALSE,
+  start.dag = NULL,
+  prior.dag = NULL,
+  prior.lambda = NULL,
+  prob.rev = 0.05,
+  prob.mbr = 0.05,
+  heating = 1,
   prior.choice = 2) {
-  #################################################### Tests
+  ## input checks
 
-  checked <- .testsMcmcabn(score.cache, max.parents, mcmc.scheme, seed, verbose, start.dag, prior.dag, prior.lambda,
-    prob.rev, prob.mbr, prior.choice, heating)
+  checked <- .testsMcmcabn(score.cache, max.parents, mcmc.scheme, seed, verbose, start.dag,
+    prior.dag, prior.lambda, prob.rev, prob.mbr, prior.choice, heating)
   max.parents <- checked$max.parents
   data.dists <- checked$data.dists
   score.cache <- checked$score.cache
@@ -26,21 +37,23 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
     stop("A method should be provided and be one of: bic, aic, mdl or mlik.")
   }
   if (length(score.cache[[score]]) != nrow(score.cache$node.defn)) {
-    stop("The score cache does not contain '", score, "' scores (see 'method' in abn::buildScoreCache()).")
+    stop("The score cache does not contain '", score, "' scores ",
+      "(see 'method' in abn::buildScoreCache()).")
   }
   ## all local scores must be finite: NA/NaN/Inf give NA/Inf DAG scores (MC3) and NA
   ## proposal weights (REV, MBR)
   bad <- !is.finite(score.cache[[score]])
   if (any(bad)) {
-    stop("The score cache contains ", sum(bad), " non-finite '", score, "' score(s) (NA, NaN or Inf), for node(s) ",
+    stop("The score cache contains ", sum(bad), " non-finite '", score,
+      "' score(s) (NA, NaN or Inf), for node(s) ",
       paste(unique(names(data.dists)[score.cache$children[bad]]), collapse = ", "),
       ". These parent sets have to be (re)computed.")
   }
   score.name <- score
   if (is.matrix(prior.dag)) {
     if (!missing(prior.choice) && prior.choice != 3) {
-      warning("prior.dag is given: the user prior (prior.choice = 3) is used instead of prior.choice = ",
-        prior.choice, ".")
+      warning("prior.dag is given: the user prior (prior.choice = 3) is used instead of ",
+        "prior.choice = ", prior.choice, ".")
     }
     prior.choice <- 3
   }
@@ -84,8 +97,6 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
 
   ## Initializing matrix
   dag.tmp <- matrix(data = 0, nrow = n.var, ncol = n.var)
-
-  ## start zero matrix if(!is.null(start.dag)){ colnames(dag.tmp) <- rownames(dag.tmp)<-name.dag<-sample(1:n.var) }
 
   ## start random matrix
   if (is.null(start.dag)) {
@@ -190,14 +201,15 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
   while (j <= mcmc.scheme[3]) {
     ## method choice:
 
-    method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
+    method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1,
+      prob = c(prob.mc3, prob.rev, prob.mbr))
 
     heating <- heating.at(j)
 
 
     switch(method.choice, MC3 = {
-      out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
-        verbose, heating, local = local)
+      out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score,
+        prior.choice, prior.lambda, prior.dag, verbose, heating, local = local)
       dag.tmp <- out$dag.tmp
       local <- out$local
       score <- out$score
@@ -205,8 +217,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
       if (verbose) {
         print("REV move")
       }
-      out <- REV(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-        prior.choice, prior.lambda, prior.dag, local = local)
+      out <- REV(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score,
+        verbose, heating, prior.choice, prior.lambda, prior.dag, local = local)
       dag.tmp <- out$dag.tmp
       local <- out$local
       score <- out$score
@@ -214,8 +226,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
       if (verbose) {
         print("MBR move")
       }
-      out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-        prior.choice, prior.lambda, prior.dag, local = local)
+      out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score,
+        verbose, heating, prior.choice, prior.lambda, prior.dag, local = local)
       dag.tmp <- out$dag.tmp
       local <- out$local
       score <- out$score
@@ -245,11 +257,12 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
     heating <- heating.at(mcmc.scheme[3] + mcmc.search)
 
     while (j <= mcmc.scheme[2]) {
-      method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1, prob = c(prob.mc3, prob.rev, prob.mbr))
+      method.choice <- sample(x = c("MC3", "REV", "MBR"), size = 1,
+        prob = c(prob.mc3, prob.rev, prob.mbr))
 
       switch(method.choice, MC3 = {
-        out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, prior.choice, prior.lambda, prior.dag,
-          verbose, heating, local = local)
+        out <- MC3(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score,
+          prior.choice, prior.lambda, prior.dag, verbose, heating, local = local)
         dag.tmp <- out$dag.tmp
         local <- out$local
         score <- out$score
@@ -259,8 +272,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
         if (verbose) {
           print("REV move")
         }
-        out <- REV(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-          prior.choice, prior.lambda, prior.dag, local = local)
+        out <- REV(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score,
+          verbose, heating, prior.choice, prior.lambda, prior.dag, local = local)
         dag.tmp <- out$dag.tmp
         local <- out$local
         score <- out$score
@@ -270,8 +283,8 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
         if (verbose) {
           print("MBR move")
         }
-        out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score, verbose, heating,
-          prior.choice, prior.lambda, prior.dag, local = local)
+        out <- MBR(n.var, (dag.tmp), retain, ban, max.parents, sc, score.cache, score,
+          verbose, heating, prior.choice, prior.lambda, prior.dag, local = local)
         dag.tmp <- out$dag.tmp
         local <- out$local
         score <- out$score
@@ -298,8 +311,10 @@ mcmcabn <- function(score.cache = NULL, score = "mlik", max.parents = NULL, mcmc
   ## mlik as is, bic/aic/mdl as the score itself (-2 times the log target, smaller is better)
   score.scale <- if (score.name %in% c("bic", "aic", "mdl")) -2 else 1
   out.scores <- score.scale * out.scores
-  out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method, rejection = out.rejection,
-    iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1), thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name, heating = out.heating)
+  out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method,
+    rejection = out.rejection, iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1),
+    thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name,
+    heating = out.heating)
 
   class(out) <- "mcmcabn"
 
