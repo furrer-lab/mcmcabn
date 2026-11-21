@@ -1011,3 +1011,15 @@ valid variables (only the query matrix did).
 tokens afterwards. Results for syntactic names are unchanged. `man/query.Rd` documents the
 backticks; the error for an unknown name hints at them. New tests: names `a-b`, `c+d|e:f`,
 `g h`, with `+`, `-`, `:`, a leading `-` and the equivalent query matrix.
+
+## 47. `summary()` of objects of earlier versions counts the placeholder move (CB7)
+
+**Bug.** For objects without `moves` (earlier versions), `summary()` tabulates `method` and
+`rejection` of all elements; the comment says the first element is `NA` and not counted, but
+earlier versions stored a placeholder accepted MC3 move there (#37).
+
+**Why it is a bug.** One accepted MC3 move too many: 163 instead of 162 on the sample shipped
+before 1.0.0, contrary to the comment and to #37.
+
+**Fix.** The legacy branch tabulates `method[-1]` and `rejection[-1]`. Checked: 162 accepted
+MC3 moves on the old `mcmc.2par.asia`; new test with an object without `moves`.

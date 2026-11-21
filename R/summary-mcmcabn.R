@@ -14,8 +14,9 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
   } else {
     ## objects of earlier versions: the last move before each returned DAG
     ## rejection = 0 (accepted) / 1 (rejected); keep both columns even if one level is absent;
-    ## the first element (state after the burn-in, no move) is NA and not counted
-    tab <- table(factor(object$method), factor(object$rejection, levels = c(0, 1)))
+    ## the first element (state after the burn-in) belongs to no move and is not counted
+    ## (earlier versions stored a placeholder accepted MC3 move there)
+    tab <- table(factor(object$method[-1]), factor(object$rejection[-1], levels = c(0, 1)))
     out2 <- matrix(data = tab, ncol = 2,
       dimnames = list(rownames(tab), c("Accepted", "Rejected")))
   }

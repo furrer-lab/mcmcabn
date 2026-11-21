@@ -1018,6 +1018,13 @@ test_that("reported alpha, rejection and heating", {
   expect_equal(dim(h2$moves), c(3, 2, 2, 3))
   expect_true(all(apply(h2$moves[, "proposed", , ], 2:3, sum) == c(7, 30)))
   expect_equal(sum(summary(h2)$AR), 30)
+  ## objects of earlier versions (no 'moves', placeholder MC3 move at element 1)
+  old <- m
+  old$moves <- NULL
+  old$method[1] <- "MC3"
+  old$rejection[1] <- 0
+  expect_equal(sum(summary(old)$AR), 6)
+  expect_equal(unname(summary(old)$AR["MC3", "Rejected"]), sum(m$rejection[-1]))
   expect_true(is.na(h$alpha[1]) && is.na(h$method[1]) && is.na(h$rejection[1]))
   ## heating schedule: the first returned DAG is the state after the burn-in
   expect_warning(m <- mcmcabn(abnCache.2par.asia, "mlik", 2, c(5, 0, 10), seed = 3,
