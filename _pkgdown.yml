@@ -17,7 +17,7 @@ navbar:
     articles:
       text: Articles
       menu:
-      - text: Advanced methods
+      - text: Advanced use
         href: articles/mcmcabn-advanced.html
       - text: Validation against an exact posterior (PDF)
         href: https://github.com/furrer-lab/mcmcabn/blob/master/vignettes/mcmcabn-validation.pdf

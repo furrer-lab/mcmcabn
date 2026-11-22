@@ -26,8 +26,8 @@ and the maximum number of parents are taken from the score cache. \code{\link{mc
 runs coupled heated chains (parallel tempering) for multimodal posteriors. The samples are
 analysed with \code{\link{query}}, \code{\link{summary.mcmcabn}} and \code{\link{plot.mcmcabn}}.
 
-The vignettes give an introduction (\code{vignette("mcmcabn")}), more advanced uses
-(\code{vignette("mcmcabn-advanced")}) and a validation of the sampler against exactly
+The vignettes give an introduction (\code{vignette("mcmcabn")}), the choices of the model and
+the sampler, heating and parallel tempering (\code{vignette("mcmcabn-advanced")}) and a validation of the sampler against exactly
 enumerated posteriors (\code{vignette("mcmcabn-validation")}). The website
 \url{https://furrer-lab.github.io/mcmcabn/} shows them online. The analysis of the feline
 calicivirus data (Kratzer et al., 2020) is in the package directory \code{FCV-analysis}

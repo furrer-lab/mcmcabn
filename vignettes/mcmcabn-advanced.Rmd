@@ -1,211 +1,301 @@
 ---
-title: "Advances with mcmcabn: A Structural MCMC Sampler for Dags Learned from Observed Systemic Datasets"
+title: "Advanced use of mcmcabn"
 author: "Gilles Kratzer, Reinhard Furrer"
-date: "2019-11-06"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Advances with mcmcabn}
+  %\VignetteIndexEntry{Advanced use of mcmcabn}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
 
 ```{r setup, include = FALSE, cache = FALSE}
 knitr::opts_chunk$set(
-  collapse = TRUE, 
+  collapse = TRUE,
   comment = "#>",
-  fig.width = 7, 
-  fig.height = 5,  
-  fig.dpi = 200, 
+  fig.width = 7,
+  fig.height = 5,
+  fig.dpi = 200,
   fig.align = "center",
-  warning = FALSE,
   message = FALSE
 )
-options(digits = 5)
-
+options(digits = 3)
 ```
 
-**This article purposed to present advanced methods in structural MCMC modeling using mcmcabn**
+This vignette assumes the workflow of the introduction (`vignette("mcmcabn")`) and goes through
+the choices behind it: the model (score, prior, constraints), the sampler (moves, start DAG,
+heating, parallel tempering), how to check a run, and queries in detail. All examples use the
+asia score caches shipped with the package. As a reference, the run of the introduction:
 
-* improving convergence rate by heating-up the MCMC chain
-* visualizing the DAGs diversity landscape
-
-# Heating-up MCMC chain
-
-Let us examine a first MCMC search (1000 MCMC steps). 
-
-```{r, eval=TRUE}
-
-# loading libraries
+```{r}
 library(mcmcabn)
-library(abn)
-library(ggplot2)
-
-# MCMC search
-out <- mcmcabn(score.cache = abnCache.2par.asia,
-                         score = "mlik",
-                         max.parents = 2,
-                         mcmc.scheme = c(1000,0,0),
-                         seed = 42,
-                         verbose = FALSE,
-                         start.dag = "random",
-                         prob.rev = 0.03,
-                         prob.mbr = 0.03, 
-                         prior.choice = 1)
+base <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000))
 ```
 
-Here the optimal learned score and the maximum possible computed with an exact method. 
-```{r}
-#maximum score get from the MCMC sampler
-max(out$scores)
+# The model
 
-#maximum scoring network using exact search (not MCMC based) 
-dag <- mostProbable(score.cache = abnCache.2par.asia)
-fitAbn(object = dag)$mlik
-```
+The sampler targets the posterior distribution of the DAGs $G$ given the data $D$,
+$$p(G \mid D) \propto p(D \mid G)\, p(G),$$
+where $p(D \mid G)$ is the product of the local scores of the score cache and $p(G)$ is the
+structural prior. A feature $f$ of the DAGs (an arc, several arcs, ...) has the posterior
+probability $E[f \mid D]$, which `query()` estimates by the proportion of sampled DAGs with the
+feature.
 
-Plot of the MCMC run:
+## Score
 
-```{r}
-plot(out)
-```
+`score = "mlik"` (the default) uses the log marginal likelihood and gives the posterior above.
+A cache built with `buildScoreCache(..., method = "mle")` also contains `"bic"`, `"aic"` and
+`"mdl"`. abn stores them on the deviance scale (smaller is better), so the sampler targets
+$\exp(-\text{score}/2)\, p(G)$ and reports the scores as in the cache. This is a score-based
+weighting of the DAGs (for `"bic"` an approximation of the posterior for large samples), and so
+are the probabilities returned by `query()`.
 
-Below is the summary of the MCMC run:
+## Structural prior
 
-```{r}
-summary(out)
-```
+Three priors are available (`prior.choice`):
 
-To speed-up convergence, one could use the argument `heating` from *mcmcabn()*. It should be a real positive number, where one is neutral. There are two possible uses of this tuning parameter:
+1. the uniform prior: all DAGs are equally probable;
+2. the prior of Koivisto and Sood (2004), the default: all parent sets of a node with the same
+   number of parents are equally probable, $p(G) \propto \prod_{i} \binom{n-1}{|G_i|}^{-1}$
+   with $n$ nodes and $|G_i|$ parents of node $i$. It favours parent sets with very few or very
+   many parents;
+3. a user-defined prior (Werhli and Husmeier, 2007), see below.
 
-1. **Flat heating-up scheme** If smaller than one, it is a tuning parameter which transforms the score by raising it to this power. It increases the acceptance rate of score-worsening moves and changes nothing to the acceptance rate of score-increasing moves. The smaller, the more probable to accept any move.
-2. **Heating-up scheme** If larger than one, it indicates the number of steps (burn-in iterations first, then returned samples) over which the temperature decreases linearly from `heating` to one: at step $t$ the score is raised to the power $1/\max(1, \text{heating} - t + 1)$. After the given number of steps, the heating parameter is set to one.
-
-## Flat heating up
-
-Same example as before with heating parameter set up to 0.5
-
-```{r, eval=TRUE}
-# MCMC search with heating = 0.5 for all moves
-out1 <- mcmcabn(score.cache = abnCache.2par.asia,
-                         score = "mlik",
-                         max.parents = 2,
-                         mcmc.scheme = c(1000,0,0),
-                         seed = 42,
-                         verbose = FALSE,
-                         start.dag = "random",
-                         prob.rev = 0.03,
-                         prob.mbr = 0.03, 
-                         prior.choice = 1, heating = 0.5)
-
-summary(out1)
-```
-
-As one can see, the acceptance rate increases from `r round(mean(out$rejection == 0, na.rm = TRUE), 2)` to `r round(mean(out1$rejection == 0, na.rm = TRUE), 2)`. As the landscape of visited DAGs growth, the chance to find a better scoring structure improve. But this introduces a bias in the computed posterior distribution. 
-
-## Heating-up scheme
-
-Another implemented heating-up scheme is by deciding the number of steps during which the temperature is decreased linearly to one. However, being more computationally demanding, this is the recommended approach to improve convergence.
-
-```{r, eval=TRUE}
-# MCMC search with a heating scheme of 500 steps
-out2 <- mcmcabn(score.cache = abnCache.2par.asia,
-                         score = "mlik",
-                         max.parents = 2,
-                         mcmc.scheme = c(1500,0,0),
-                         seed = 42,
-                         verbose = FALSE,
-                         start.dag = "random",
-                         prob.rev = 0.03,
-                         prob.mbr = 0.03, 
-                         prior.choice = 1, heating = 500)
-
-summary(out2)
-```
-
-The heating parameter in function of the number of steps is:
-
-```{r, eval=TRUE}
-
-p.data <- data.frame(x = 1:1501, heating = out2$heating)
-ggplot(data = p.data, aes(x = x, y = heating)) +
-  geom_line(lwd = 2)
-
-```
-Then, at least, the first 500 steps should be considered as the burn-in phase (`mcmcabn()` warns when returned DAGs are tempered; here the burn-in is deliberately set to zero to show the tempered steps). As one can see below, the MCMC chain moves more easily within structures during this phase. 
+The two first priors differ in how many arcs they favour:
 
 ```{r}
-plot(out2)
+unif <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
+  prior.choice = 1)
+## mean number of arcs of the sampled DAGs
+c(uniform = mean(apply(unif$dags, 3, sum)), Koivisto = mean(apply(base$dags, 3, sum)))
 ```
 
-
-# Visualizing DAGs diversity landscape
-
-The main incentive to perform structural MCMC is the belief that presenting a single best scoring DAG is rudimentary, taking into account the number of possible quasi-equally scoring DAGs at the top of the posterior distribution. The code below allows us to display this diversity.
+The user prior is a matrix `prior.dag[child, parent]` of beliefs between zero and one: 0.5 means
+no prior knowledge about the arc, values towards 1 a belief in the arc, values towards 0 a belief
+in its absence. With $B$ this matrix, the prior is
+$p(G) \propto \exp(-\lambda \sum_{i,j} |B_{ij} - G_{ij}|)$, where $\lambda$ (`prior.lambda`,
+default one) sets the strength of the belief. Giving `prior.dag` selects this prior. For
+example, the belief that smoking causes lung cancer:
 
 ```{r}
-# MCMC search
-out <- mcmcabn(score.cache = abnCache.2par.asia,
-                         score = "mlik",
-                         max.parents = 2,
-                         mcmc.scheme = c(2000,0,2000),
-                         seed = 231,
-                         verbose = FALSE,
-                         start.dag = "random",
-                         prob.rev = 0.03,
-                         prob.mbr = 0.03, 
-                         prior.choice = 1, heating = 200)
-
-# unique list of structure
-u.list.dag <- unique.array(x = out$dags, MARGIN = 3)
-
-# counting occurence of structures
-tab <- apply(X = u.list.dag, MARGIN = 3, FUN = function(x){
-  sum(apply(X = out$dags,MARGIN = 3, FUN = function(y){
-    if(identical(x,y)){1}else{0}
-  }))
-})
-
-# node names, as required by abn::compareDag()
-dimnames(u.list.dag)[1:2] <- list(names(dist.asia), names(dist.asia))
-
-# scoring the DAGs
-nb.dag <- 10
-scores.dags <- vector(length = nb.dag)
-num.arcs <- vector(length = nb.dag)
-shd <- vector(length = nb.dag)
-
-for(i in 1:nb.dag){
-  dag <- u.list.dag[,,order(tab,decreasing = TRUE)[i]]
-  # the data of the cache: a subsample of 1000 observations of asia
-  fabn <- fitAbn(dag = dag, data.df = abnCache.2par.asia$data.df, data.dists = dist.asia,
-                 method = "bayes")
-  scores.dags[i] <- fabn$mlik
-  num.arcs[i] <- sum(dag)
-  shd[i] <- compareDag(ref = u.list.dag[,,order(tab, decreasing = TRUE)[1]], 
-            u.list.dag[,,order(tab,decreasing = TRUE)[i]])$`Hamming-distance`
-}
-
-```
-Let us plot the MCMC run
-```{r}
-plot(out)
+prior <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
+prior["LungCancer", "Smoking"] <- 1
+user <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
+  prior.dag = prior, prior.lambda = 2)
+c(Koivisto = query(base, ~ LungCancer|Smoking), user = query(user, ~ LungCancer|Smoking))
 ```
 
-Let us plot the diversity plot, where the x1-axis is the number of arcs of each structure, the x2-axis is the structural Hamming distance (a proxy for how different two DAGs are), the y1-axis is the occurrence of the structures, and the y2-axis is the scores. As one can see, the most frequent DAG represents only `r round(100 * max(tab) / sum(tab), 1)`% of the sample, and the ten most frequent DAGs `r round(100 * sum(sort(tab, decreasing = TRUE)[1:nb.dag]) / sum(tab), 1)`%. 
+## Maximum number of parents and constraints
+
+The cache fixes which parent sets exist: `max.parents` and arcs that are banned or retained are
+given to `buildScoreCache()` (e.g. `dag.banned = ~ Asia|.` bans all parents of `Asia`) and are
+taken from the cache by the sampler. A smaller `max.parents` restricts the cache; with the
+four-parent cache and `max.parents = 2` the sampler gives the same DAGs as with the two-parent
+cache:
 
 ```{r}
-par(mar = c(5, 4, 4, 5))
-plot(1:nb.dag, sort(tab,decreasing = TRUE)[1:nb.dag], type = 'n', ylab = "",
-     xlab = "Number of arcs",xaxt="n",yaxt="n", ylim = c(0, max(tab)))
-at <- pretty(c(0, max(tab)))
-axis(2, at = at, labels = paste0(round(100 * at / sum(tab), 1), "%"), col.axis = "#4393C3")
-mtext("Occurence of DAGs", side=2, line=2, col="#4393C3")
-rect(1:nb.dag - .4, 0, 1:nb.dag + .4, sort(tab,decreasing = TRUE)[1:nb.dag], col = '#4393C3')
-par(new = TRUE)
-plot(x = 1:nb.dag,y = scores.dags,col="red", type = 'b', lwd=2, axes = FALSE, xlab = "",ylab="")
-axis(4, col.axis = 'red')
-mtext("DAGs scores", side=4, line=3, col="red")
-axis(1, col.axis = 'black',at = 1:nb.dag,labels = num.arcs)
-axis(3, col.axis = 'orange',at = 1:nb.dag,labels = shd)
-mtext("Structural Hamming distances", side=3, line=2, col="orange")
+restr <- mcmcabn(score.cache = abnCache.4par.asia, max.parents = 2,
+  mcmc.scheme = c(1000, 19, 1000))
+identical(restr$dags, base$dags)
 ```
+
+# The sampler
+
+## Moves
+
+Each step proposes a change of the current DAG and accepts it with the Metropolis-Hastings
+probability, which keeps the posterior invariant. Three types of moves are used:
+
+- **MC3** (Madigan and York, 1995) adds, removes or reverses one arc. It is cheap, but moving
+  between DAGs that are far apart needs many steps through improbable DAGs.
+- **REV**, the new edge reversal of Grzegorczyk and Husmeier (2008), reverses an arc and draws new
+  parent sets for its two nodes.
+- **MBR**, the Markov blanket resampling of Su and Borsuk (2016), draws new parent sets for a node
+  and its children.
+
+`prob.rev` and `prob.mbr` (default 0.05 each) are the probabilities of REV and MBR; MC3 is used
+otherwise. REV and MBR change larger parts of the DAG but are more expensive, REV alone cannot
+reach all DAGs, and MBR alone mixes slowly, so they should be used at low frequency together
+with MC3 (a warning is given if `prob.rev + prob.mbr = 1`). The moves of the run are counted:
+
+```{r}
+summary(base)$AR
+```
+
+`Rejected` counts the Metropolis-Hastings rejections; `Unavailable` counts the moves that could
+not be proposed (e.g. REV in a DAG without reversible arc). The complete counts, also for the
+burn-in, are in `base$moves`.
+
+## Start DAG
+
+`start.dag = "random"` (the default) draws a random DAG that respects the cache. `"hc"` starts
+from the best of 100 greedy hill-climbing searches on the log posterior, i.e. score plus
+structural prior (abn's searches, e.g. `abn::searchHeuristic()`, use the score alone). Any DAG
+can be given as an adjacency matrix with the variable names, for instance the most probable DAG:
+
+```{r, results = "hide"}
+best <- abn::mostProbable(abnCache.2par.asia)$dag
+```
+
+```{r}
+from.best <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
+  start.dag = best)
+```
+
+The first element of the output is the state at the end of the burn-in (the start DAG itself
+without burn-in) and is part of the sample. A good start DAG is not a draw from the posterior,
+so a burn-in remains advisable.
+
+## Checking a run
+
+A trace plot without trend (`plot()`), the acceptance of the moves and the effective sample
+size (`summary()`) are first checks. The effective sample size is computed from the scores of
+the DAGs; the arcs can mix more slowly than the score. A more direct check is a second run with
+another seed and start, comparing the arc probabilities:
+
+```{r}
+second <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
+  seed = 7)
+## largest difference of the arc probabilities between the two runs
+max(abs(query(base) - query(second)))
+```
+
+The two runs return `r length(base$scores)` DAGs each, worth about
+`r round(coda::effectiveSize(base$scores))` independent ones (effective sample size of the
+scores). For an arc probability around 0.5 the Monte Carlo standard error is then about
+`r round(sqrt(0.25 / coda::effectiveSize(base$scores)), 2)`, and the largest of the 56
+differences is typically two to three times that. Halving the error needs four times as many
+(effective) DAGs: more returned DAGs or more thinning.
+
+# Heating and parallel tempering
+
+The argument `heating` raises the posterior to a power $\beta \le 1$ (a "temperature"
+$1/\beta \ge 1$): a tempered posterior is flatter, so the chain moves more easily between
+regions of high probability.
+
+## Annealing during the burn-in
+
+`heating` larger than one is the length of a schedule: at step $t$ the posterior is raised to the
+power $1/\max(1, \text{heating} - t + 1)$, so the chain starts hot and is cooled down linearly
+in temperature until it samples the posterior after `heating` steps:
+
+```{r, fig.height = 3.5}
+t <- 1:1500
+plot(t, 1 / pmax(1, 1000 - t + 1), type = "l", log = "y", xlab = "step",
+  ylab = "power of the posterior")
+```
+
+The schedule should end within the burn-in, here with `heating` equal to the burn-in length;
+`mcmcabn()` warns if returned DAGs are still tempered.
+
+```{r}
+anneal <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
+  heating = 1000)
+range(anneal$heating)
+```
+
+## Constant heating
+
+`heating` between zero and one tempers all steps with this power. The chain then samples the
+tempered posterior, not the posterior: the arc probabilities are flattened (e.g. for an arc that
+is clearly supported):
+
+```{r}
+flat <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
+  heating = 0.5)
+c(posterior = query(base, ~ Dyspnea|Bronchitis), tempered = query(flat, ~ Dyspnea|Bronchitis))
+```
+
+This is useful to explore the space of DAGs, not to estimate probabilities.
+
+## Parallel tempering
+
+`mcmcabnHeated()` runs `n.chains` chains with powers $\beta_j = 1/(1 + \text{heating}\,(j - 1))$
+(Geyer, 1991). Each step updates every chain and proposes to exchange the states of two chains;
+the first chain ($\beta_1 = 1$) samples the posterior and is returned. The hot chains explore,
+and their DAGs reach the cold chain through the exchanges.
+
+```{r}
+pt <- mcmcabnHeated(score.cache = abnCache.2par.asia, mcmc.scheme = c(500, 9, 500),
+  heating = 0.5, n.chains = 4)
+pt$heating
+round(pt$swap.acceptance, 2)
+```
+
+The main diagnostic is the acceptance of the exchanges between neighbouring chains: if it is
+low, the temperatures are too far apart and `heating` should be smaller. `pt$swap` marks the
+returned DAGs that came from an exchange (here `r round(100 * mean(pt$swap[-1]))`%). The cold
+chain estimates the same probabilities as `mcmcabn()`, up to Monte Carlo error (the run is
+short: `r length(pt$scores)` DAGs):
+
+```{r}
+max(abs(query(base) - query(pt)))
+```
+
+Each step costs `n.chains` steps of `mcmcabn()`; parallel tempering pays off for posteriors with
+several separated modes, which a single chain leaves rarely.
+
+# Queries in detail
+
+A formula `~ child|parent` requests the arc `parent -> child`. On each side, `:` separates
+several nodes (`~ Dyspnea|Either:Bronchitis` requests two arcs) and `.` stands for all
+variables; `+` joins terms and `-` in front of a term excludes its arcs. Names that are not
+syntactic in R (with `-`, spaces, ...) are written in backticks, e.g. `` ~ `lung-cancer`|Smoking ``.
+
+```{r}
+query(base, ~ Dyspnea|Either:Bronchitis)
+query(base, ~ Dyspnea|Either:Bronchitis - XRay|Bronchitis)
+```
+
+The same feature can be given as a matrix `[child, parent]` with 1 (arc required), -1 (arc
+excluded) and 0; a matrix with names is matched by name:
+
+```{r}
+m <- matrix(0, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
+m["Dyspnea", c("Either", "Bronchitis")] <- 1
+m["XRay", "Bronchitis"] <- -1
+query(base, m)
+```
+
+# The landscape of sampled DAGs
+
+How many different DAGs does the sample contain, and how are the most frequent ones related?
+
+```{r}
+key <- apply(base$dags, 3, paste, collapse = "")
+freq <- sort(table(key), decreasing = TRUE)
+length(freq)   # number of different DAGs
+top <- names(freq)[1:10]
+first <- match(top, key)   # one occurrence of each
+data.frame(proportion = as.vector(freq[top]) / length(key),
+  score = base$scores[first],
+  arcs = apply(base$dags[, , first], 3, sum),
+  diff.to.most.frequent = apply(base$dags[, , first], 3,
+    function(d) sum(d != base$dags[, , first[1]])))
+```
+
+The most frequent DAG accounts for `r round(100 * freq[[1]] / length(key))`% of the sample, the
+ten most frequent ones for `r round(100 * sum(freq[1:10]) / length(key))`%. Many DAGs with
+almost the same score and few different arcs share the posterior: a single DAG summarises the
+data poorly.
+
+# Correctness
+
+The validation vignette (`vignette("mcmcabn-validation")`) describes the moves in detail and
+checks the sampler, with and without priors and heating, against posteriors that are computed
+exactly by enumerating all DAGs.
+
+# References
+
+* Geyer, C. J. (1991). Markov chain Monte Carlo maximum likelihood. In Computing Science and
+  Statistics: Proceedings of the 23rd Symposium on the Interface, 156-163.
+* Grzegorczyk, M. and Husmeier, D. (2008). Improving the structure MCMC sampler for Bayesian
+  networks by introducing a new edge reversal move. Machine Learning, 71(2-3), 265-305.
+* Koivisto, M. and Sood, K. (2004). Exact Bayesian structure discovery in Bayesian networks.
+  Journal of Machine Learning Research, 5, 549-573.
+* Madigan, D. and York, J. (1995). Bayesian graphical models for discrete data. International
+  Statistical Review, 63(2), 215-232.
+* Su, C. and Borsuk, M. E. (2016). Improving structure MCMC for Bayesian networks through Markov
+  blanket resampling. Journal of Machine Learning Research, 17(118), 1-20.
+* Werhli, A. V. and Husmeier, D. (2007). Reconstructing gene regulatory networks with Bayesian
+  networks by combining expression data with multiple sources of prior knowledge. Statistical
+  Applications in Genetics and Molecular Biology, 6(1), Article 15.

@@ -124,8 +124,10 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   (`inst/FCV-analysis`) is kept as written for the article; it does not run with the current
   versions of abn and mcmcabn (see its README).
 * `NEWS.md` is included in the package.
-* The vignette "Advances with mcmcabn" is built with the package again; the main vignette and
-  the help pages are updated.
+* Vignettes rewritten: "Getting started with mcmcabn" (the basic workflow on asia with default
+  arguments) and "Advanced use of mcmcabn" (score, priors, constraints, moves, start DAG,
+  checking a run, heating and parallel tempering, queries, landscape of sampled DAGs); both are
+  built with the package. The help pages are updated.
 * New maintainer Reinhard Furrer; new contributors; website
   <https://furrer-lab.github.io/mcmcabn/> built with pkgdown.
 

@@ -772,3 +772,24 @@ are computed with abn and given as a matrix. NEWS says the same.
 `warning(...)`, saying that the script was written for mcmcabn 0.x and abn 2.x, does not run
 with the current versions, is unchanged and kept for archiving purposes. The README note says
 that only this line was added.
+
+### 10.m Vignettes rewritten (maintainer's request)
+
+**Issue.** The introduction was not basic (many arguments, technical foundations, priors,
+formula grammar, list of all returned components) and the advanced vignette covered only
+heating (not `mcmcabnHeated()`) and the diversity of sampled DAGs.
+**Change.** Content agreed with the maintainer. `vignettes/mcmcabn.Rmd`, "Getting started
+with mcmcabn": asia, the shipped cache (its construction shown, not run),
+`mcmcabn(abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000))` with all other arguments at
+their defaults, `plot()`, `summary()`, `query()` (all arcs, one arc and its direction, a
+clearly supported arc, joint arcs, an absent arc), how often the most probable DAG is visited,
+practical rules. `vignettes/mcmcabn-advanced.Rmd`, "Advanced use of mcmcabn": target and
+score (bic/aic/mdl caveat), the three priors (uniform vs Koivisto, user prior example),
+`max.parents` and constraints (restricted 4-parent cache gives the same DAGs as the 2-parent
+cache), the moves and the move counts, start DAG (`"hc"` on score + prior, a matrix such as
+the most probable DAG), checking a run (second seed, Monte Carlo error from the effective
+sample size), annealing within the burn-in, constant heating (tempered target), parallel
+tempering with `mcmcabnHeated()` (swap acceptance, `swap`), queries in detail (formula grammar,
+backticks, query matrix), landscape of sampled DAGs. Numbers in the text are inline R. The
+pkgdown menu, `mcmcabn-package.Rd`, README and NEWS refer to the new titles.
+**Checks.** Both vignettes render (about 10 s and 60 s).

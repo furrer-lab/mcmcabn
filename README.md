@@ -57,7 +57,8 @@ query(out, formula = ~ LungCancer | Smoking)
 ```
 
 See the [vignettes](https://furrer-lab.github.io/mcmcabn/articles/) for a detailed
-introduction, the coupled heated sampler and a validation of the sampler against an exactly
+introduction, advanced use (priors, moves, diagnostics, heating and parallel tempering) and a
+validation of the sampler against an exactly
 enumerated posterior.
 
 ## Documentation
