@@ -1,3 +1,4 @@
+warning("This script was written for mcmcabn 0.x and abn 2.x (Kratzer et al. 2020) and does not run with the current versions. Nothing has been changed or adapted. The file is for archiving purposes.")
 ##---------------------------------------------------------------------
 ## R code to reproduce the findings from the article entitled:
 ## "Bayesian Networks modeling applied to Feline Calicivirus infection among cats in Switzerland"

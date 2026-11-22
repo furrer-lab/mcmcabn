@@ -17,4 +17,6 @@ Contact: gilles.kratzer@math.uzh.ch
 The script is kept as it was written for the article (mcmcabn 0.x, abn 2.x) and is not
 maintained. It does not run with current versions of the software: several functions and
 arguments of abn and mcmcabn have been renamed or removed since, and the results of mcmcabn
-1.0.0 differ from those of 0.x (see `NEWS.md`).
+1.0.0 differ from those of 0.x (see `NEWS.md`). Only the very first line of the script, a
+`warning()` stating this, has been added; nothing else has been changed or adapted. The file is
+for archiving purposes.

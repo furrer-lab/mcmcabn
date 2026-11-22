@@ -765,3 +765,10 @@ does not run with the current versions of abn and mcmcabn. NEWS updated.
 objective, whereas abn's searches (e.g. `abn::searchHeuristic()`) use the score alone; the
 budget (100 restarts, at most 500 steps) is fixed; other start DAGs, e.g. from the score alone,
 are computed with abn and given as a matrix. NEWS says the same.
+
+### 10.l Warning in the first line of the FCV script (D8)
+
+**Change.** The only change to the original `FCV-analysis.R` is a new first line,
+`warning(...)`, saying that the script was written for mcmcabn 0.x and abn 2.x, does not run
+with the current versions, is unchanged and kept for archiving purposes. The README note says
+that only this line was added.
