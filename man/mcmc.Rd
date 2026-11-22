@@ -108,7 +108,11 @@ With \code{start.dag = "random"} a random DAG that respects \code{max.parents}, 
 the retained arcs is drawn (sparse DAGs are favoured). With \code{"hc"} the best of 100
 greedy hill-climbing searches, each from a random DAG, is used: they maximise the log posterior
 (log score plus log structural prior) with the MC3 moves of the sampler, so the result respects
-\code{max.parents} and the banned and retained arcs. A user-defined
+\code{max.parents} and the banned and retained arcs. Note that the structural prior is part of
+the objective, as in the target of the sampler, whereas the searches of \pkg{abn} (e.g.
+\code{abn::searchHeuristic()}) maximise the score alone; the search budget (100 restarts, at
+most 500 steps each) is fixed. For a start DAG from another search, e.g. on the score alone,
+compute it with \pkg{abn} and give it as a matrix. A user-defined
 start DAG is a square matrix of zeros and ones (or \code{FALSE}/\code{TRUE};
 \code{start.dag[child, parent] = 1}) with a zero diagonal whose row
 and column names are the variable names (in any order); it must be acyclic and its parent sets

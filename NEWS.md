@@ -46,8 +46,9 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   `aic` or `mdl` started from the worst instead of the best hill-climbing result, and failed
   with banned or retained arcs or a per-node `max.parents` (`abn::searchHeuristic()` ignores
   them): it is now an internal hill climber on the log posterior with the MC3 moves of the
-  sampler. A matrix `start.dag` must contain only zeros and ones and have a zero diagonal (it
-  was silently changed). A burn-in is advised with `"hc"` or a user-defined start DAG.
+  sampler. Unlike abn's searches, which use the score alone, it maximises score plus structural
+  prior (the target of the sampler). A matrix `start.dag` must contain only zeros and ones and
+  have a zero diagonal (it was silently changed). A burn-in is advised with `"hc"` or a user-defined start DAG.
 * The score cache is checked at the start: every parent set allowed by `max.parents` and the
   banned and retained arcs must be in it, exactly once, and no other (REV and MBR draw parent
   sets from the cache, MC3 needs all of them). The banned and retained arcs of the cache must be

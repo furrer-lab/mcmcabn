@@ -756,3 +756,12 @@ updating the script.
 (5af1e54^): this undoes 9.e, 10.g and the renames of stage 3 (7.d, 7.e, 7.g) in the script.
 The original README text is unchanged; a note below it says that the script is kept as is and
 does not run with the current versions of abn and mcmcabn. NEWS updated.
+
+### 10.k Objective and budget of `start.dag = "hc"` documented (decisions D2, D9, D11)
+
+**Decision.** The maintainer keeps the internal hill climber on score plus structural prior
+(D2, D9) and its fixed budget (D11): a different start DAG can be computed with abn.
+**Change.** Section "Start DAG" of `mcmcabn()` and `mcmcabnHeated()`: the prior is part of the
+objective, whereas abn's searches (e.g. `abn::searchHeuristic()`) use the score alone; the
+budget (100 restarts, at most 500 steps) is fixed; other start DAGs, e.g. from the score alone,
+are computed with abn and given as a matrix. NEWS says the same.
