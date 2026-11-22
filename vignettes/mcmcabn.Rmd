@@ -71,14 +71,11 @@ library(mcmcabn)
 samp <- mcmcabn(score.cache = abnCache.2par.asia)
 ```
 
-Only the score cache is given; everything else has a default. The most important default is the
-MCMC scheme, `mcmc.scheme = c(1000, 15, 4000)`: the sampler returns **1000 DAGs**, discarding
-**15 steps** between two returned DAGs (consecutive DAGs of a Markov chain are very similar),
-after **4000 steps of burn-in** (discarded, to forget the random start). The first returned DAG
-is the state at the end of the burn-in, so the run has 4000 + 999 x 16 = 19984 steps. The score is the log marginal likelihood (`mlik`), the maximum number of
-parents is taken from the cache, the start is a random DAG, the seed is 42 (the run is
-reproducible), and the structural prior gives all parent sets of the same size the same prior
-probability. See the advanced vignette for these choices.
+Only the score cache needs to be given; everything else has a default. The MCMC scheme returns
+1000 dags (after a burn-in of 4000 steps and discarding 15 steps between them).
+The score is the log marginal likelihood (`mlik`), the maximum number of parents is taken 
+from the cache, the start is a random DAG,  and the structural prior gives all parent sets 
+of the same size the same prior probability. See the advanced vignette for these choices.
 
 A quick check that the chain has settled: the score of the sampled DAGs should fluctuate around a
 stable level, without trend.
