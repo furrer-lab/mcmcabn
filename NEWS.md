@@ -100,7 +100,10 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   spaces can be given in backticks.
 * `summary()`: `lag.max` was ignored; the acceptance table broke when all moves were accepted.
 * `plot()`: deprecated `aes_string()` removed; with `bic`, `aic` or `mdl` the best score is the
-  minimum; each move type has a fixed colour.
+  minimum; the label of the best score is no longer cut; the density of the scores is no longer
+  split by the type of the last move; REV and MBR are no longer marked by default: the new
+  argument `mark.moves = TRUE` marks the last move before each returned DAG, all three types,
+  accepted (filled) and rejected (open); `max.score = TRUE` is titled "Best score so far".
 
 ## Performance
 

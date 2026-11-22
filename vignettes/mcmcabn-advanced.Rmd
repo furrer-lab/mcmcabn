@@ -121,6 +121,9 @@ with MC3 (a warning is given if `prob.rev + prob.mbr = 1`). The moves of the run
 summary(base)$AR
 ```
 
+`plot(base, mark.moves = TRUE)` marks each returned DAG with the type of the last move before it
+(filled if accepted, open if rejected); with thinning, this is only one of the moves in between.
+
 `Rejected` counts the Metropolis-Hastings rejections; `Unavailable` counts the moves that could
 not be proposed (e.g. REV in a DAG without reversible arc). The complete counts, also for the
 burn-in, are in `base$moves`.

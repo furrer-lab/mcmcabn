@@ -877,3 +877,19 @@ state after the burn-in, and plots `0:2000` iterations); with 10.q its render fa
 burn-in are compared; one sentence explains this. Re-rendered and copied to `vignettes/`.
 **Checks.** Text differences to the previous PDF: only these calls and the sentence; all numbers
 are identical.
+
+### 10.t `plot()`: optional marks of all moves, title, label of the best score (maintainer's request)
+
+**Issue.** The trace plot always marked the returned DAGs whose last move was REV or MBR,
+rejected moves included, and split the score density by this last move. With thinning the last
+move is one of `thinning + 1` and the split density is essentially arbitrary; MC3 was never
+marked. Both plots were titled "Trace plot", and the label of the best score was placed outside
+the panel for `mlik` (cut at the top).
+**Change.** New argument `mark.moves = FALSE`; with `TRUE` every returned DAG is marked by the
+type of its last move (colour: MC3, REV, MBR), filled if accepted and open if rejected; only in
+the trace plot. The density on the right is that of all scores. `max.score = TRUE` is titled
+"Best score so far" (y axis likewise); x axis "Returned DAG". The label of the best score is
+placed inside the panel. Help page, vignettes, NEWS. New tests (all variants, an object of an
+earlier version, invalid `mark.moves`).
+**Checks.** Plots inspected: default, `mark.moves = TRUE`, MC3 only, `max.score = TRUE`, old
+`mcmc.2par.asia`.

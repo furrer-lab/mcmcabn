@@ -1075,6 +1075,18 @@ test_that("reported alpha, rejection and heating", {
   expect_silent(mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 3))
 })
 
+test_that("plot", {
+  pdf(NULL)
+  on.exit(dev.off())
+  s <- mcmcabn(mcmcabn::abnCache.2par.asia, mcmc.scheme = c(50, 1, 20), prob.rev = 0.2,
+    prob.mbr = 0.2)
+  expect_s3_class(plot(s), "ggplot")
+  expect_s3_class(plot(s, mark.moves = TRUE), "ggplot")
+  expect_s3_class(plot(s, max.score = TRUE), "ggplot")
+  expect_s3_class(plot(mcmcabn::mcmc.2par.asia, mark.moves = TRUE), "ggplot")
+  expect_error(plot(s, mark.moves = NA), "mark.moves")
+})
+
 test_that("default mcmc.scheme gives a moderate number of steps", {
   for (f in list(mcmcabn, mcmcabnHeated)) {
     ms <- eval(formals(f)$mcmc.scheme)

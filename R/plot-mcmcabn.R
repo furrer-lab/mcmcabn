@@ -1,35 +1,45 @@
-plot.mcmcabn <- function(x, max.score = FALSE, ...) {
-  dta <- data.frame(x[c("scores", "alpha", "method")])
+plot.mcmcabn <- function(x, max.score = FALSE, mark.moves = FALSE, ...) {
+  if (!is.logical(mark.moves) || length(mark.moves) != 1 || is.na(mark.moves)) {
+    stop("mark.moves should be TRUE or FALSE.")
+  }
+  dta <- data.frame(x[c("scores", "alpha", "method", "rejection")])
   dta$X <- seq_along(x$scores)
   ## best score: maximum for mlik, minimum for bic/aic/mdl (abn scale)
   lower <- .lowerIsBetter(x)
   max.score. <- if (lower) min(x$scores) else max(x$scores)
-  label.vjust <- if (lower) 1.5 else -0.5
-  ## one colour per move type, whichever types occur in the run
-  move.col <- c(MBR = "#F2C500", MC3 = "#37454B", REV = "#56B4E9")
-  ## REV and MBR moves are marked by points (if there are any)
-  large.points <- function(d) {
-    large <- d[d$method %in% c("REV", "MBR"), ]
-    if (nrow(large) > 0) {
-      list(geom_point(data = large, aes(color = factor(.data$method))),
-        scale_color_manual(values = move.col), labs(colour = "Methods"))
-    }
-  }
+  ## the label of the best score lies on the inner side of the dashed line (the best score is
+  ## at the edge of the panel), so that it is not cut
+  label.vjust <- if (lower) -0.5 else 1.5
+  best.line <- list(
+    geom_hline(yintercept = max.score., linetype = "dashed", color = "red", alpha = 0.8),
+    annotate("text", x = 1, y = max.score., label = round(max.score., digits = 2), hjust = 0,
+      vjust = label.vjust, color = "red"))
 
   if (!max.score) {
+    ## one colour per move type, whichever types occur; filled: accepted, open: rejected
+    move.points <- NULL
+    if (mark.moves) {
+      mv <- dta[!is.na(dta$method), ]
+      mv$move <- factor(mv$method, levels = c("MC3", "REV", "MBR"))
+      mv$outcome <- factor(ifelse(mv$rejection == 0, "accepted", "rejected"),
+        levels = c("accepted", "rejected"))
+      move.points <- list(
+        geom_point(data = mv, aes(color = .data$move, shape = .data$outcome), size = 1.2),
+        scale_color_manual(values = c(MC3 = "#37454B", REV = "#56B4E9", MBR = "#F2C500"),
+          drop = TRUE),
+        scale_shape_manual(values = c(accepted = 16, rejected = 1), drop = TRUE),
+        labs(color = "Last move", shape = NULL))
+    }
     original_plot <- ggplot(data = dta, aes(x = .data$X, y = .data$scores)) +
       geom_line(alpha = 0.5) +
-      geom_hline(yintercept = max.score., linetype = "dashed", color = "red", alpha = 0.8) +
-      annotate("text", x = 0, y = max.score., label = round(max.score., digits = 2), hjust = 0,
-        vjust = label.vjust, color = "red") +
-      large.points(dta) +
-      labs(x = "DAG index", y = "DAG scores", title = "Trace plot") +
+      best.line +
+      move.points +
+      labs(x = "Returned DAG", y = "Score", title = "Trace plot") +
       theme_pubr()
 
     y_density <- axis_canvas(original_plot, axis = "y", coord_flip = TRUE) +
-      geom_density(data = dta[!is.na(dta$method), ],
-        aes(x = .data$scores, fill = factor(.data$method)), color = NA, alpha = 0.3) +
-      scale_fill_manual(values = move.col) +
+      geom_density(data = dta, aes(x = .data$scores), fill = "grey50", color = NA,
+        alpha = 0.3) +
       coord_flip()
 
     # create the combined plot
@@ -40,12 +50,9 @@ plot.mcmcabn <- function(x, max.score = FALSE, ...) {
     dta$cummax <- if (lower) cummin(dta$scores) else cummax(dta$scores)
     p <- ggplot(data = dta, aes(x = .data$X, y = .data$cummax)) +
       geom_line() +
-      geom_hline(yintercept = max.score., linetype = "dashed", color = "red", alpha = 0.8) +
-      annotate("text", x = 0, y = max.score., label = round(max.score., digits = 2), hjust = 0,
-        vjust = label.vjust, color = "red") +
-      large.points(dta) +
+      best.line +
       theme_pubr() +
-      labs(x = "DAG index", y = "DAG scores", title = "Trace plot")
+      labs(x = "Returned DAG", y = "Best score so far", title = "Best score so far")
     plot(p)
     invisible(p)
   }

@@ -81,8 +81,7 @@ reproducible), and the structural prior gives all parent sets of the same size t
 probability. See the advanced vignette for these choices.
 
 A quick check that the chain has settled: the score of the sampled DAGs should fluctuate around a
-stable level, without trend. The coloured points mark the DAGs reached by the two larger moves
-of the sampler (REV and MBR, see the advanced vignette).
+stable level, without trend.
 
 ```{r}
 plot(samp)
