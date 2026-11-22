@@ -1066,6 +1066,13 @@ test_that("reported alpha, rejection and heating", {
   expect_silent(mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 5))
 })
 
+test_that("default mcmc.scheme gives a moderate number of steps", {
+  for (f in list(mcmcabn, mcmcabnHeated)) {
+    ms <- eval(formals(f)$mcmc.scheme)
+    expect_lte(ms[3] + ms[1] * (ms[2] + 1), 20000)
+  }
+})
+
 test_that("scalar arguments, start.dag entries and query object are checked", {
   cache <- mcmcabn::abnCache.2par.asia
   run <- function(...) mcmcabn(cache, mcmc.scheme = c(2, 0, 0), ...)

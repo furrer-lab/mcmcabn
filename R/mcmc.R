@@ -6,7 +6,7 @@ mcmcabn <- function(
   score.cache = NULL,
   score = "mlik",
   max.parents = NULL,
-  mcmc.scheme = c(100, 1000, 1000),
+  mcmc.scheme = c(1000, 9, 1000),
   seed = 42,
   verbose = FALSE,
   start.dag = NULL,

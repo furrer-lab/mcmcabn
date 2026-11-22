@@ -13,7 +13,7 @@ mcmcabn(
   score.cache = NULL,
   score = "mlik",
   max.parents = NULL,
-  mcmc.scheme = c(100, 1000, 1000),
+  mcmc.scheme = c(1000, 9, 1000),
   seed = 42,
   verbose = FALSE,
   start.dag = NULL,
@@ -48,7 +48,9 @@ mcmcabn(
     reduced to the one \code{abn::buildScoreCache()} builds with this \code{max.parents});
     larger values are an error.}
   \item{mcmc.scheme}{a vector of three integers: the number of returned DAGs, the number of
-    thinned steps between two returned DAGs and the number of burn-in steps.}
+    steps discarded between two returned DAGs (thinning) and the number of burn-in steps. The
+    total number of steps is \code{mcmc.scheme[3] + mcmc.scheme[1] * (mcmc.scheme[2] + 1)};
+    the default gives 1000 DAGs from 11000 steps.}
   \item{seed}{a non-negative integer, the seed of the random number generator.}
   \item{verbose}{logical; if \code{TRUE}, progress messages are printed.}
   \item{start.dag}{the starting DAG: \code{"random"}, \code{"hc"} or an adjacency matrix, see

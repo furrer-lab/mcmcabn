@@ -793,3 +793,14 @@ tempering with `mcmcabnHeated()` (swap acceptance, `swap`), queries in detail (f
 backticks, query matrix), landscape of sampled DAGs. Numbers in the text are inline R. The
 pkgdown menu, `mcmcabn-package.Rd`, README and NEWS refer to the new titles.
 **Checks.** Both vignettes render (about 10 s and 60 s).
+
+### 10.n Default `mcmc.scheme` (maintainer's request)
+
+**Issue.** The default `mcmc.scheme = c(100, 1000, 1000)` of `mcmcabn()` and `mcmcabnHeated()`
+runs 101100 steps (per chain) and returns only 100 DAGs; the maintainer asks for at most
+20000 steps in total.
+**Change.** Default `c(1000, 9, 1000)`: 1000 returned DAGs, 9 discarded steps between two of
+them, 1000 burn-in steps, 11000 steps in total. The help pages give the formula for the total
+number of steps and call the second entry the number of discarded steps (thinning). NEWS
+(breaking change). New test: the default of both samplers has at most 20000 steps.
+**To be confirmed.** The values (any default with at most 20000 steps would do).

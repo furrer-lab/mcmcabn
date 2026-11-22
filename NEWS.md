@@ -13,6 +13,8 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 * `max.parents` defaults to the value of the score cache (`NULL`) and can be given per node
   (vector or named list, as in abn). A smaller value restricts the cache (the result equals the
   cache that `abn::buildScoreCache()` builds with it); a larger value is an error.
+* The default `mcmc.scheme` is `c(1000, 9, 1000)`: 1000 DAGs from 11000 steps (it was
+  `c(100, 1000, 1000)`, i.e. 101100 steps for only 100 DAGs).
 * `query(mcmcabn = )` is renamed `query(object = )`; `query()` requires an object of class
   `mcmcabn`.
 * The output component `data.dist` is renamed `data.dists`; the new component `score` records
