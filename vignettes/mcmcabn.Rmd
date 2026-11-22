@@ -72,9 +72,9 @@ samp <- mcmcabn(score.cache = abnCache.2par.asia)
 ```
 
 Only the score cache needs to be given; everything else has a default. The MCMC scheme returns
-1000 dags (after a burn-in of 4000 steps and discarding 15 steps between them).
-The score is the log marginal likelihood (`mlik`), the maximum number of parents is taken 
-from the cache, the start is a random DAG,  and the structural prior gives all parent sets 
+1000 DAGs (after a burn-in of 4000 steps and discarding 15 steps between them).
+The score is the log marginal likelihood (`mlik`), the maximum number of parents is taken
+from the cache, the start is a random DAG, and the structural prior gives all parent sets
 of the same size the same prior probability. See the advanced vignette for these choices.
 
 A quick check that the chain has settled: the score of the sampled DAGs should fluctuate around a

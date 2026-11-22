@@ -26,9 +26,9 @@ This vignette assumes the workflow of the introduction (`vignette("mcmcabn")`) a
 the choices behind it: the model (score, prior, constraints), the sampler (moves, start DAG,
 heating, parallel tempering), how to check a run, and queries in detail. All examples use the
 asia score caches shipped with the package and, unless a call shows something else, the default
-MCMC scheme (1000 returned DAGs, 4000 burn-in, discarding 15 steps, i.e., a total of 19984 steps). 
-The numbers of maximal parents are taken from the cache, the start is a random DAG, the seed is 42 , 
-and the structural prior gives all parent sets of the same size the same prior-probability. 
+MCMC scheme (1000 returned DAGs, 4000 burn-in, discarding 15 steps, i.e., a total of 19984 steps).
+The maximum number of parents is taken from the cache, the start is a random DAG, the seed is 42,
+and the structural prior gives all parent sets of the same size the same prior probability.
 As a reference, the run of the introduction:
 
 ```{r}
