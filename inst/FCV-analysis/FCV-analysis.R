@@ -4,14 +4,6 @@
 ## author: gilles.kratzer@math.uzh.ch
 
 ## WARNING: this script takes more than 40 hours to be executed!!!
-##
-## NOTE (mcmcabn 1.0.0): archival script. The article used mcmcabn 0.x. The calls are updated
-## to abn >= 3.0 (plotAbn(), toGraphviz(), fitAbn(dag = )) and to mcmcabn 1.0.0, but the
-## script has not been rerun (more than 40 hours); only the data loading, the first score
-## cache and the DAGs of the stepwise models (toGraphviz()) were checked. Since 1.0.0 the scores
-## of mcmcabn() for score = "bic" are on the abn scale (the bic itself, smaller is better;
-## 0.x reported -bic), and the bic target is exp(-bic/2) (0.x used exp(-bic)), so numbers such
-## as 'max.score' below and the results differ from the article.
 
 
 ## ---------------
@@ -45,10 +37,7 @@ out.save <- c("../Output/")
 ############################## LOADING DATA ##############################
 ##########################################################################
 
-## data of the article as shipped with abn (300 cats, 15 variables, no missing values);
-## data() only returns the name of the data set, the data are the object FCV
-data("FCV", package = "abn")
-dta <- mice_output <- FCV
+dta <- data("FCV", package = "abn")
 
 ##########################################################################
 ############################## ABN analysis ##############################
@@ -164,7 +153,7 @@ mycache <- buildScoreCache(data.df = mice_output,
 
 dag <- mostProbable(score.cache = mycache,score = "bic")
 
-plotAbn(dag = dag$dag,data.dists = dists)
+plotabn(dag.m = dag$dag,data.dists = dists)
 
 save(mice_output, dists,mycache,dag,file = paste0(dat.save,"bootstrapping_input.Rdat"))
 
@@ -175,6 +164,7 @@ save(mice_output, dists,mycache,dag,file = paste0(dat.save,"bootstrapping_input.
 start.time <- Sys.time()
 mcmc.out.1 <- mcmcabn(score.cache = mycache,
                       score = "bic",
+                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 5637,
@@ -189,6 +179,7 @@ time.taken <- end.time - start.time
 start.time <- Sys.time()
 mcmc.out.2 <- mcmcabn(score.cache = mycache,
                       score = "bic",
+                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 4896,
@@ -203,6 +194,7 @@ time.taken <- end.time - start.time
 start.time <- Sys.time()
 mcmc.out.3 <- mcmcabn(score.cache = mycache,
                       score = "bic",
+                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 41894896,
@@ -217,6 +209,7 @@ time.taken <- end.time - start.time
 start.time <- Sys.time()
 mcmc.out.4 <- mcmcabn(score.cache = mycache,
                       score = "bic",
+                      data.dists = dists,
                       max.parents = 7,
                       mcmc.scheme = c(25000,0,0),
                       seed = 23146,
@@ -239,7 +232,7 @@ gelman.diag(x = list.mc,autoburnin = TRUE)
 gelman.plot(list.mc)
 
 ## traceplot
-fabn <-fitAbn(dag = dag,data.df = mice_output,data.dists = dists, method = "mle") #
+fabn <-fitAbn(dag.m = dag,data.df = mice_output,data.dists = dists, method = "mle") #
 
 max.score <- -6403.01 #-fabn$bic
 
@@ -300,9 +293,9 @@ dag.boot.50 <- dag.mcmc
 dag.boot.50[dag.mcmc>0.5]<-1
 dag.boot.50[dag.mcmc<=0.5]<-0
 
-plotAbn(dag = dag.boot.50,data.dists = dists)
+plotabn(dag.m = dag.boot.50,data.dists = dists)
 
-fabn <-fitAbn(dag = dag.boot.50,data.df = mice_output,data.dists = dists, method = "mle")
+fabn <-fitAbn(dag.m = dag.boot.50,data.df = mice_output,data.dists = dists, method = "mle")
 fabn$bic
 
 infoDag(dag.boot.50)
@@ -336,7 +329,7 @@ for(i in 1:22){
 
   dag <- u.list.dag[,,order(num_100,decreasing = TRUE)[i]]
   colnames(dag) <- rownames(dag) <- names(dists)
-  fabn <- fitAbn(dag = dag,data.df = mice_output,data.dists = dists,method = "mle")
+  fabn <- fitAbn(dag.m = dag,data.df = mice_output,data.dists = dists,method = "mle")
   scores.dags[i] <- -fabn$bic
   num.arcs[i] <- sum(dag)
   shd[i] <- compareDag(ref = u.list.dag[,,order(num_100,decreasing = TRUE)[1]],u.list.dag[,,order(num_100,decreasing = TRUE)[i]])$`Hamming-distance`
@@ -359,16 +352,15 @@ dev.off()
 
 
 options(digits=2)
-mcmc.out.query<- structure(list(dags=(mcmc.out),data.dists=dists,scores=mcmc.out.score),
-                            class = "mcmcabn")   # query() needs an mcmcabn object
+mcmc.out.query<- list(dags=(mcmc.out),data.dist=dists,scores=mcmc.out.score)
 
-1.0-query(object = mcmc.out.query,formula = ~URTD|FCV) -
-  query(object = mcmc.out.query,formula= ~FCV|URTD)
+1.0-query(mcmcabn = mcmc.out.query,formula = ~URTD|FCV) -
+  query(mcmcabn = mcmc.out.query,formula= ~FCV|URTD)
 
-query(object = mcmc.out.query,formula = ~FCV|Gingivostomatitis-FCV|Vaccinated) +
-  query(object = mcmc.out.query, formula = ~Gingivostomatitis|FCV-FCV|Vaccinated) +
-  query(object = mcmc.out.query, formula = ~Gingivostomatitis|FCV-Vaccinated|FCV) +
-  query(object = mcmc.out.query,formula = ~FCV|Gingivostomatitis-Vaccinated|FCV)
+query(mcmcabn = mcmc.out.query,formula = ~FCV|Gingivostomatitis-FCV|Vaccinated) +
+  query(mcmcabn = mcmc.out.query, formula = ~Gingivostomatitis|FCV-FCV|Vaccinated) +
+  query(mcmcabn = mcmc.out.query, formula = ~Gingivostomatitis|FCV-Vaccinated|FCV) +
+  query(mcmcabn = mcmc.out.query,formula = ~FCV|Gingivostomatitis-Vaccinated|FCV)
 
 query(mcmc.out.query)*100
 
@@ -380,8 +372,7 @@ model.FCV <- glm(formula = FCV~FHV_1+C_felis+M_felis+GroupSize+Sex+Pedigree+Age+
 mod.prunned <- stepAIC(model.FCV,direction = "both")
 mod.prunned$anova
 
-## adjacency matrix of the selected model (plotAbn(plot = FALSE) returns a graph object)
-dag.aic <- createAbnDag(dag = ~FCV|Gingivostomatitis:M_felis:GroupSize:Sex:Outdoor:FIV:Vaccinated,data.df = mice_output,data.dists = dists_shame)$dag
+dag.aic <- plotabn(dag.m = ~FCV|Gingivostomatitis:M_felis:GroupSize:Sex:Outdoor:FIV:Vaccinated,data.dists = dists_shame,plot = FALSE)
 
 #BIC
 null <- glm(formula = FCV ~ 1, family = binomial(),data = mice_output)
@@ -390,7 +381,7 @@ step(null, scope = list(lower=null,upper=full),
      direction="both", criterion = "BIC",k = log(300))
 
 
-dag.bic <- createAbnDag(dag = ~FCV|Gingivostomatitis:M_felis:Vaccinated,data.df = mice_output,data.dists = dists_shame)$dag
+dag.bic <- plotabn(dag.m = ~FCV|Gingivostomatitis:M_felis:Vaccinated,data.dists = dists_shame, plot = FALSE)
 
 #############################################################################################################
 ######################################### Reporting of results ##############################################
@@ -458,19 +449,19 @@ dev.off()
 
 ## dag final
 
-toGraphviz(dag = dag.boot.50,data.df = mice_output,data.dists = dists,outfile = "consensus_dag")
+tographviz(dag.m = dag.boot.50,data.df = mice_output,data.dists = dists,outfile = "consensus_dag")
 
-fabn <-fitAbn(dag = dag.boot.50,data.df = mice_output,data.dists = dists, method = "mle")
+fabn <-fitAbn(dag.m = dag.boot.50,data.df = mice_output,data.dists = dists, method = "mle")
 
-links <- query(object = mcmc.out.100000)
+links <- query(mcmcabn = mcmc.out.100000)
 links[links<=0.5]<-0
 
 ## DAGs AIC / BIC
 
 #stepwise
-toGraphviz(dag = dag.aic,data.df = mice_output,data.dists = dists_shame,outfile = "aic_dag")
+tographviz(dag.m = dag.aic,data.df = mice_output,data.dists = dists_shame,outfile = "aic_dag")
 
-toGraphviz(dag = dag.bic,data.df = mice_output,data.dists = dists_shame,outfile = "bic_dag")
+tographviz(dag.m = dag.bic,data.df = mice_output,data.dists = dists_shame,outfile = "bic_dag")
 
 ##aic 10 parents
 ##bic 7 parents
@@ -482,17 +473,17 @@ mycache <- buildScoreCache(data.df = mice_output,
 
 dag.aic.10parents <- mostProbable(score.cache = mycache,score = "aic")
 
-toGraphviz(dag = dag.aic.10parents$dag,data.df = mice_output,data.dists = dists_shame,outfile = "aic_dag_8parents")
+tographviz(dag.m = dag.aic.10parents$dag,data.df = mice_output,data.dists = dists_shame,outfile = "aic_dag_8parents")
 
 dag.bic.7parents <- mostProbable(score.cache = mycache,score = "bic")
 
-toGraphviz(dag = dag.bic.7parents$dag,data.df = mice_output,data.dists = dists_shame,outfile = "bic_dag_6parents")
+tographviz(dag.m = dag.bic.7parents$dag,data.df = mice_output,data.dists = dists_shame,outfile = "bic_dag_6parents")
 
 ##------
 ##scores
-fabn.aic <- fitAbn(dag = dag.aic.10parents$dag,data.df = mice_output,data.dists = dists,method = "mle")
-fabn.bic <- fitAbn(dag = dag.bic.7parents$dag,data.df = mice_output,data.dists = dists,method = "mle")
-plotAbn(dag = dag.bic.7parents$dag,data.dists = dists)
+fabn.aic <- fitAbn(dag.m = dag.aic.10parents$dag,data.df = mice_output,data.dists = dists,method = "mle")
+fabn.bic <- fitAbn(dag.m = dag.bic.7parents$dag,data.df = mice_output,data.dists = dists,method = "mle")
+plotabn(dag.m = dag.bic.7parents$dag,data.dists = dists)
 
 ##-------------
 ##save results:

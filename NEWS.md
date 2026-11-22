@@ -120,7 +120,8 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   The help pages state that with `bic`, `aic`
   and `mdl` the sample gives score-based weights, not posterior probabilities.
 * The tests run without the suggested package bnlearn. The FCV analysis script
-  (`inst/FCV-analysis`) is updated to abn 3 and marked as archival; it loads its data again.
+  (`inst/FCV-analysis`) is kept as written for the article; it does not run with the current
+  versions of abn and mcmcabn (see its README).
 * `NEWS.md` is included in the package.
 * The vignette "Advances with mcmcabn" is built with the package again; the main vignette and
   the help pages are updated.

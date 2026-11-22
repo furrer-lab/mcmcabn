@@ -747,3 +747,12 @@ since 10.c.
 **Change.** Re-rendered (`vignettes/src/mcmcabn-validation.pdf`, copied to `vignettes/`).
 **Checks.** The only text difference to the previous PDF is the new column `Unavailable` (all 0)
 of that table; all numbers are unchanged.
+
+### 10.j FCV script restored as written for the article (decision D8)
+
+**Decision.** The maintainer keeps `inst/FCV-analysis` as an archive of the article, without
+updating the script.
+**Change.** `FCV-analysis.R` and `README.md` restored to their state before the 1.0.0 work
+(5af1e54^): this undoes 9.e, 10.g and the renames of stage 3 (7.d, 7.e, 7.g) in the script.
+The original README text is unchanged; a note below it says that the script is kept as is and
+does not run with the current versions of abn and mcmcabn. NEWS updated.
