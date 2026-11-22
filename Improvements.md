@@ -858,3 +858,13 @@ lower their autocorrelation; the burn-in of 4000 (20%) is a margin for networks 
 asia. Help pages (formula for the total number of steps), `data/mcmc_asia.rda` (regenerated:
 1000 DAGs, identical to the first 1000 of before), NEWS, tests (lengths, move counts, heating
 warning, `n = 1`).
+
+### 10.r Vignettes with the new default scheme, three chains
+
+**Change.** The introduction explains `c(1000, 15, 4000)` (19984 steps); the advanced vignette
+uses the default except where a run only demonstrates a call (restricted cache, start from the
+most probable DAG: `c(100, 15, 400)`), anneals over the 4000 burn-in steps, and runs
+`mcmcabnHeated()` with three chains. The text on Monte Carlo error is adapted (largest
+differences now 0.07 between seeds and 0.09 to parallel tempering).
+**Checks.** Render times about 10 s and 60 s (`mcmcabnHeated()`, 3 x 19984 steps, about 15 s;
+six default runs of `mcmcabn()`, about 5 s each).
