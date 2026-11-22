@@ -821,3 +821,20 @@ the returned DAGs)" (for objects of earlier versions: "Last move before each ret
 "From the scores of the returned DAGs: effective sample size, autocorrelations". Help pages
 (`mcmcabn()`, `mcmcabnHeated()`, `summary()`, its print method, `mcmc_asia`) and the
 `mcmc.scheme` error message say "discarded" instead of "thinned".
+
+### 10.p Vignettes: default scheme, figure size, all former figures, heatmap (maintainer's request)
+
+**Change.** Both vignettes use the new default `mcmc.scheme` (the introduction calls
+`mcmcabn(score.cache = abnCache.2par.asia)` and explains the default scheme). Figures:
+`fig.width = 7`, `fig.height = 4.5`, `fig.retina = 2`, `out.width = "90%"` instead of a
+resolution of 200 dpi, which made them too large in the RStudio viewer. Figures of the former
+vignettes restored: the cumulative best score (`plot(samp, max.score = TRUE)`, introduction),
+the heating schedule and the trace plot of an annealed run (a run without burn-in, so that the
+tempered steps are returned), and the landscape plot of the ten most frequent DAGs (proportion,
+score, number of arcs, structural Hamming distance from `abn::compareDag()`). New: the arc
+probabilities of `query()` as a heatmap (introduction). The texts on Monte Carlo error give the
+ratio inline; the comparison of `mcmcabnHeated()` with `mcmcabn()` (largest difference 0.19 for
+the arc between Either and Smoking) is explained as Monte Carlo error: checked with runs of
+101000 steps (`mcmcabn()`, two seeds) and 51000 steps (`mcmcabnHeated()`), which agree to
+within 0.05 and 0.035.
+**Checks.** Both vignettes render (about 10 s and 80 s); figures inspected.

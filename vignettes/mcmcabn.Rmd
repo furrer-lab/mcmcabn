@@ -1,6 +1,6 @@
 ---
 title: "Getting started with mcmcabn"
-author: "Gilles Kratzer, Reinhard Furrer"
+author: "Reinhard Furrer, based on input from Gilles Kratzer and Claude"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting started with mcmcabn}
@@ -13,8 +13,9 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   fig.width = 7,
-  fig.height = 5,
-  fig.dpi = 200,
+  fig.height = 4.5,
+  fig.retina = 2,
+  out.width = "90%",
   fig.align = "center",
   message = FALSE
 )
@@ -67,27 +68,36 @@ abnCache.2par.asia <- buildScoreCache(data.df = asia.sub, data.dists = dist.asia
 
 ```{r}
 library(mcmcabn)
-samp <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000))
+samp <- mcmcabn(score.cache = abnCache.2par.asia)
 ```
 
-The only choice made here is `mcmc.scheme`: the sampler first runs 1000 steps of **burn-in**
-(discarded, to forget the random start), then returns **1000 DAGs**, discarding **19 steps**
-between two returned DAGs (consecutive DAGs of a Markov chain are very similar). Everything else
-has a default: the score is the log marginal likelihood (`mlik`), the maximum number of
-parents is taken from the cache, the start
-is a random DAG, the seed is 42 (the run is reproducible), and the structural prior gives all
-parent sets of the same size the same prior probability. See the advanced vignette for these
-choices.
+Only the score cache is given; everything else has a default. The most important default is the
+MCMC scheme, `mcmc.scheme = c(1000, 9, 1000)`: the sampler first runs 1000 steps of
+**burn-in** (discarded, to forget the random start), then returns **1000 DAGs**, discarding
+**9 steps** between two returned DAGs (consecutive DAGs of a Markov chain are very similar), in
+total 11000 steps. The score is the log marginal likelihood (`mlik`), the maximum number of
+parents is taken from the cache, the start is a random DAG, the seed is 42 (the run is
+reproducible), and the structural prior gives all parent sets of the same size the same prior
+probability. See the advanced vignette for these choices.
 
 A quick check that the chain has settled: the score of the sampled DAGs should fluctuate around a
-stable level, without trend.
+stable level, without trend. The coloured points mark the DAGs reached by the two larger moves
+of the sampler (REV and MBR, see the advanced vignette).
 
 ```{r}
 plot(samp)
 ```
 
-`summary()` gives the score distribution, how often the moves of the sampler were accepted, and
-the effective sample size, i.e. the number of independent DAGs the sample is worth:
+The best score found so far, along the sample, shows how quickly the sampler reached the region
+of high scores:
+
+```{r}
+plot(samp, max.score = TRUE)
+```
+
+`summary()` gives the score distribution of the returned DAGs, how often the moves of the
+sampler were accepted (over all steps after the burn-in), and the effective sample size, i.e.
+the number of independent DAGs the sample is worth:
 
 ```{r}
 summary(samp)
@@ -96,11 +106,22 @@ summary(samp)
 # Step 3: questions to the sample
 
 Each question is answered by the proportion of sampled DAGs that have the feature, an estimate
-of its posterior probability. Without a formula, `query()` gives the probability of every arc;
-rows are children, columns are parents:
+of its posterior probability. Without a formula, `query()` gives the probability of every arc as
+a matrix (rows are children, columns are parents), shown here as a heatmap:
 
-```{r}
-round(query(samp), 2)
+```{r, fig.height = 5.5}
+library(ggplot2)
+p <- query(samp)
+arcs <- data.frame(child = factor(rownames(p)[row(p)], levels = rev(rownames(p))),
+  parent = factor(colnames(p)[col(p)], levels = colnames(p)), prob = c(p))
+ggplot(arcs, aes(x = parent, y = child, fill = prob)) +
+  geom_tile(colour = "grey90") +
+  geom_text(aes(label = ifelse(prob >= 0.05, round(prob, 2), "")), size = 3) +
+  scale_fill_gradient(low = "white", high = "steelblue", limits = c(0, 1),
+    name = "probability") +
+  labs(x = "parent", y = "child") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
 **Is there an arc Smoking -> LungCancer?** A formula `~ child|parent` describes an arc:

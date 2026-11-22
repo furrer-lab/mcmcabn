@@ -13,8 +13,9 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   fig.width = 7,
-  fig.height = 5,
-  fig.dpi = 200,
+  fig.height = 4.5,
+  fig.retina = 2,
+  out.width = "90%",
   fig.align = "center",
   message = FALSE
 )
@@ -24,11 +25,12 @@ options(digits = 3)
 This vignette assumes the workflow of the introduction (`vignette("mcmcabn")`) and goes through
 the choices behind it: the model (score, prior, constraints), the sampler (moves, start DAG,
 heating, parallel tempering), how to check a run, and queries in detail. All examples use the
-asia score caches shipped with the package. As a reference, the run of the introduction:
+asia score caches shipped with the package and the default MCMC scheme (1000 returned DAGs,
+11000 steps). As a reference, the run of the introduction:
 
 ```{r}
 library(mcmcabn)
-base <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000))
+base <- mcmcabn(score.cache = abnCache.2par.asia)
 ```
 
 # The model
@@ -63,8 +65,7 @@ Three priors are available (`prior.choice`):
 The two first priors differ in how many arcs they favour:
 
 ```{r}
-unif <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
-  prior.choice = 1)
+unif <- mcmcabn(score.cache = abnCache.2par.asia, prior.choice = 1)
 ## mean number of arcs of the sampled DAGs
 c(uniform = mean(apply(unif$dags, 3, sum)), Koivisto = mean(apply(base$dags, 3, sum)))
 ```
@@ -79,8 +80,7 @@ example, the belief that smoking causes lung cancer:
 ```{r}
 prior <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
 prior["LungCancer", "Smoking"] <- 1
-user <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
-  prior.dag = prior, prior.lambda = 2)
+user <- mcmcabn(score.cache = abnCache.2par.asia, prior.dag = prior, prior.lambda = 2)
 c(Koivisto = query(base, ~ LungCancer|Smoking), user = query(user, ~ LungCancer|Smoking))
 ```
 
@@ -93,8 +93,7 @@ four-parent cache and `max.parents = 2` the sampler gives the same DAGs as with 
 cache:
 
 ```{r}
-restr <- mcmcabn(score.cache = abnCache.4par.asia, max.parents = 2,
-  mcmc.scheme = c(1000, 19, 1000))
+restr <- mcmcabn(score.cache = abnCache.4par.asia, max.parents = 2)
 identical(restr$dags, base$dags)
 ```
 
@@ -137,8 +136,7 @@ best <- abn::mostProbable(abnCache.2par.asia)$dag
 ```
 
 ```{r}
-from.best <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
-  start.dag = best)
+from.best <- mcmcabn(score.cache = abnCache.2par.asia, start.dag = best)
 ```
 
 The first element of the output is the state at the end of the burn-in (the start DAG itself
@@ -153,8 +151,7 @@ the DAGs; the arcs can mix more slowly than the score. A more direct check is a 
 another seed and start, comparing the arc probabilities:
 
 ```{r}
-second <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
-  seed = 7)
+second <- mcmcabn(score.cache = abnCache.2par.asia, seed = 7)
 ## largest difference of the arc probabilities between the two runs
 max(abs(query(base) - query(second)))
 ```
@@ -163,7 +160,9 @@ The two runs return `r length(base$scores)` DAGs each, worth about
 `r round(coda::effectiveSize(base$scores))` independent ones (effective sample size of the
 scores). For an arc probability around 0.5 the Monte Carlo standard error is then about
 `r round(sqrt(0.25 / coda::effectiveSize(base$scores)), 2)`, and the largest of the 56
-differences is typically two to three times that. Halving the error needs four times as many
+differences is a few times that (here
+`r round(max(abs(query(base) - query(second))) / sqrt(0.25 / coda::effectiveSize(base$scores)), 1)`
+times). Halving the error needs four times as many
 (effective) DAGs: more returned DAGs or more thinning.
 
 # Heating and parallel tempering
@@ -176,20 +175,31 @@ regions of high probability.
 
 `heating` larger than one is the length of a schedule: at step $t$ the posterior is raised to the
 power $1/\max(1, \text{heating} - t + 1)$, so the chain starts hot and is cooled down linearly
-in temperature until it samples the posterior after `heating` steps:
+in temperature until it samples the posterior after `heating` steps. To show the schedule, the
+following run has no burn-in and returns every step, so that the tempered DAGs are returned
+(`mcmcabn()` warns about this; the warning is not shown here):
 
-```{r, fig.height = 3.5}
-t <- 1:1500
-plot(t, 1 / pmax(1, 1000 - t + 1), type = "l", log = "y", xlab = "step",
-  ylab = "power of the posterior")
+```{r, warning = FALSE}
+demo <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1500, 0, 0), heating = 500)
 ```
 
-The schedule should end within the burn-in, here with `heating` equal to the burn-in length;
-`mcmcabn()` warns if returned DAGs are still tempered.
+```{r, fig.height = 3.5}
+plot(seq_along(demo$heating), demo$heating, type = "l", log = "y",
+  xlab = "step (returned DAG)", ylab = "power of the posterior")
+```
+
+While the chain is hot, the scores vary much more and worse DAGs are accepted; after step
+500 the chain samples the posterior:
 
 ```{r}
-anneal <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
-  heating = 1000)
+plot(demo)
+```
+
+In practice, the schedule should end within the burn-in, e.g. with `heating` equal to the
+burn-in length; then no returned DAG is tempered:
+
+```{r}
+anneal <- mcmcabn(score.cache = abnCache.2par.asia, heating = 1000)
 range(anneal$heating)
 ```
 
@@ -200,8 +210,7 @@ tempered posterior, not the posterior: the arc probabilities are flattened (e.g.
 is clearly supported):
 
 ```{r}
-flat <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(1000, 19, 1000),
-  heating = 0.5)
+flat <- mcmcabn(score.cache = abnCache.2par.asia, heating = 0.5)
 c(posterior = query(base, ~ Dyspnea|Bronchitis), tempered = query(flat, ~ Dyspnea|Bronchitis))
 ```
 
@@ -215,8 +224,7 @@ the first chain ($\beta_1 = 1$) samples the posterior and is returned. The hot c
 and their DAGs reach the cold chain through the exchanges.
 
 ```{r}
-pt <- mcmcabnHeated(score.cache = abnCache.2par.asia, mcmc.scheme = c(500, 9, 500),
-  heating = 0.5, n.chains = 4)
+pt <- mcmcabnHeated(score.cache = abnCache.2par.asia, heating = 0.5, n.chains = 4)
 pt$heating
 round(pt$swap.acceptance, 2)
 ```
@@ -224,12 +232,17 @@ round(pt$swap.acceptance, 2)
 The main diagnostic is the acceptance of the exchanges between neighbouring chains: if it is
 low, the temperatures are too far apart and `heating` should be smaller. `pt$swap` marks the
 returned DAGs that came from an exchange (here `r round(100 * mean(pt$swap[-1]))`%). The cold
-chain estimates the same probabilities as `mcmcabn()`, up to Monte Carlo error (the run is
-short: `r length(pt$scores)` DAGs):
+chain estimates the same probabilities as `mcmcabn()`, up to Monte Carlo error:
 
 ```{r}
 max(abs(query(base) - query(pt)))
 ```
+
+The difference is large for an arc whose probability mixes slowly (here mainly the arc between
+`Either` and `Smoking`), but it is Monte Carlo error: with runs five to ten times longer of
+both samplers (not run here) the arc probabilities agree to within 0.04. Probabilities of
+single arcs can mix more slowly than the score, so the effective sample size of the scores is
+only a rough guide.
 
 Each step costs `n.chains` steps of `mcmcabn()`; parallel tempering pays off for posteriors with
 several separated modes, which a single chain leaves rarely.
@@ -264,13 +277,39 @@ How many different DAGs does the sample contain, and how are the most frequent o
 key <- apply(base$dags, 3, paste, collapse = "")
 freq <- sort(table(key), decreasing = TRUE)
 length(freq)   # number of different DAGs
-top <- names(freq)[1:10]
-first <- match(top, key)   # one occurrence of each
-data.frame(proportion = as.vector(freq[top]) / length(key),
+nb.dag <- 10
+top <- names(freq)[1:nb.dag]
+first <- match(top, key)   # one occurrence of each of the most frequent DAGs
+dags <- base$dags[, , first]
+dimnames(dags)[1:2] <- list(names(dist.asia), names(dist.asia))
+landscape <- data.frame(proportion = as.vector(freq[top]) / length(key),
   score = base$scores[first],
-  arcs = apply(base$dags[, , first], 3, sum),
-  diff.to.most.frequent = apply(base$dags[, , first], 3,
-    function(d) sum(d != base$dags[, , first[1]])))
+  arcs = apply(dags, 3, sum),
+  hamming = apply(dags, 3, function(d)
+    abn::compareDag(ref = dags[, , 1], test = d)$`Hamming-distance`))
+landscape
+```
+
+The column `hamming` is the structural Hamming distance to the most frequent DAG (the number
+of arcs to add, remove or reverse). The same in a plot: bars for the proportions, the line for
+the scores, the number of arcs below and the Hamming distance above:
+
+```{r, fig.height = 5}
+par(mar = c(5, 4, 4, 5))
+plot(1:nb.dag, landscape$proportion, type = "n", xaxt = "n", xlab = "Number of arcs",
+  ylab = "", ylim = c(0, max(landscape$proportion)), yaxt = "n")
+at <- pretty(c(0, max(landscape$proportion)))
+axis(2, at = at, labels = paste0(100 * at, "%"), col.axis = "#4393C3")
+mtext("Proportion of the sample", side = 2, line = 2.5, col = "#4393C3")
+rect(1:nb.dag - 0.4, 0, 1:nb.dag + 0.4, landscape$proportion, col = "#4393C3")
+axis(1, at = 1:nb.dag, labels = landscape$arcs)
+axis(3, at = 1:nb.dag, labels = landscape$hamming, col.axis = "orange")
+mtext("Structural Hamming distance", side = 3, line = 2.5, col = "orange")
+par(new = TRUE)
+plot(1:nb.dag, landscape$score, type = "b", lwd = 2, col = "red", axes = FALSE, xlab = "",
+  ylab = "")
+axis(4, col.axis = "red")
+mtext("Score", side = 4, line = 3, col = "red")
 ```
 
 The most frequent DAG accounts for `r round(100 * freq[[1]] / length(key))`% of the sample, the
