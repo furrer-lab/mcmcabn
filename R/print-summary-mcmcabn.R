@@ -24,14 +24,18 @@ print.summary.mcmcabn <- function(x, ...) {
     ## objects of earlier versions
     cat("\nLast move before each returned DAG:\n")
   }
-  cat("Global acceptance rate: ", format(sum(x$AR[, "Accepted"]) / sum(x$AR), ...),
-    "\n", sep = "")
-
-  print(x$AR, ...)
+  if (sum(x$AR) == 0) {
+    cat("(no steps after the burn-in)\n")
+  } else {
+    cat("Global acceptance rate: ", format(sum(x$AR[, "Accepted"]) / sum(x$AR), ...),
+      "\n", sep = "")
+    print(x$AR, ...)
+  }
 
   cat("\nFrom the scores of the returned DAGs:\n")
   cat("Effective sample size (adjusted for autocorrelation): ",
-    format(unname(effectiveSize(x$object$scores)), ...), "\n", sep = "")
+    if (length(x$object$scores) > 1) format(unname(effectiveSize(x$object$scores)), ...) else
+      "NA (a single DAG)", "\n", sep = "")
 
   cat("Autocorrelations by lag (in returned DAGs):\n")
 

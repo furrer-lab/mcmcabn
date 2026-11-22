@@ -11,7 +11,7 @@ summary.mcmcabn <- function(object, quantiles = c(0.025, 0.25, 0.5, 0.75, 0.975)
     mv <- mv[mv[, "proposed"] > 0, , drop = FALSE]
     ## Rejected: Metropolis-Hastings rejections; Unavailable: no valid proposal
     out2 <- matrix(c(mv[, "accepted"], mv[, "proposed"] - mv[, "accepted"] - mv[, "unavailable"],
-      mv[, "unavailable"]), nrow = nrow(mv),
+      mv[, "unavailable"]), ncol = 3,
       dimnames = list(rownames(mv), c("Accepted", "Rejected", "Unavailable")))
   } else {
     ## objects of earlier versions: the last move before each returned DAG

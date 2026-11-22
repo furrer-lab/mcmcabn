@@ -838,3 +838,23 @@ the arc between Either and Smoking) is explained as Monte Carlo error: checked w
 101000 steps (`mcmcabn()`, two seeds) and 51000 steps (`mcmcabnHeated()`), which agree to
 within 0.05 and 0.035.
 **Checks.** Both vignettes render (about 10 s and 80 s); figures inspected.
+
+### 10.q `mcmc.scheme[1]` DAGs returned; default `c(1000, 15, 4000)` (maintainer's request)
+
+**Issue.** `mcmc.scheme = c(n, k, b)` returned `n + 1` DAGs: the state at the end of the burn-in
+(kept as part of the sample, decision D3) and `n` further DAGs. Asking for 1000 and getting
+1001 is confusing. The default of 10.n, `c(1000, 9, 1000)`, has two identical numbers (hard to
+tell which is which) and uses only 11000 of the 20000 steps the maintainer allows.
+**Change.** (a) Both samplers return exactly `n` DAGs: the state after the burn-in (D3 kept),
+then `n - 1` DAGs, each `k + 1` steps after the previous one; total `b + (n - 1)(k + 1)` steps
+(`iterations` = `(n - 1)(k + 1)`). For a given seed the returned DAGs are those of before
+without the last one (checked for both samplers, including `alpha`, `rejection`, `heating`,
+`swap`, `score.coupled`). The count of tempered DAGs in the heating warning now includes the
+first one (it was left out, although its power was below one). `n = 1` returns the state after
+the burn-in only; `summary()` then has no moves and no effective sample size (it failed).
+(b) Default `c(1000, 15, 4000)`: 19984 steps. With a fixed budget, steps beyond what the chain
+needs to forget its start are wasted as burn-in, while discarded steps between returned DAGs
+lower their autocorrelation; the burn-in of 4000 (20%) is a margin for networks larger than
+asia. Help pages (formula for the total number of steps), `data/mcmc_asia.rda` (regenerated:
+1000 DAGs, identical to the first 1000 of before), NEWS, tests (lengths, move counts, heating
+warning, `n = 1`).

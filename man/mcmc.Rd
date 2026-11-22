@@ -13,7 +13,7 @@ mcmcabn(
   score.cache = NULL,
   score = "mlik",
   max.parents = NULL,
-  mcmc.scheme = c(1000, 9, 1000),
+  mcmc.scheme = c(1000, 15, 4000),
   seed = 42,
   verbose = FALSE,
   start.dag = NULL,
@@ -49,8 +49,9 @@ mcmcabn(
     larger values are an error.}
   \item{mcmc.scheme}{a vector of three integers: the number of returned DAGs, the number of
     steps discarded between two returned DAGs (thinning) and the number of burn-in steps. The
-    total number of steps is \code{mcmc.scheme[3] + mcmc.scheme[1] * (mcmc.scheme[2] + 1)};
-    the default gives 1000 DAGs from 11000 steps.}
+    first returned DAG is the state at the end of the burn-in, so the total number of
+    steps is \code{mcmc.scheme[3] + (mcmc.scheme[1] - 1) * (mcmc.scheme[2] + 1)}. The
+    default gives 1000 DAGs from 19984 steps, 4000 of them burn-in.}
   \item{seed}{a non-negative integer, the seed of the random number generator.}
   \item{verbose}{logical; if \code{TRUE}, progress messages are printed.}
   \item{start.dag}{the starting DAG: \code{"random"}, \code{"hc"} or an adjacency matrix, see
@@ -71,8 +72,9 @@ mcmcabn(
 }
 
 \details{
-The sampler runs \code{mcmc.scheme[3]} burn-in steps, then returns a DAG every
-\code{mcmc.scheme[2] + 1} steps until \code{mcmc.scheme[1]} DAGs are returned. Markov chain
+The sampler runs \code{mcmc.scheme[3]} burn-in steps and returns the state at the end of the
+burn-in and then a DAG every \code{mcmc.scheme[2] + 1} steps, \code{mcmc.scheme[1]} DAGs in
+total. Markov chain
 Monte Carlo has asymptotic guarantees only: the burn-in and the number of steps should be
 chosen generously, and several chains (e.g. with different seeds and start DAGs) compared.
 
@@ -140,8 +142,8 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
 
 \value{An object of class \code{mcmcabn}, a list with the elements
   \item{dags}{array of the sampled DAGs (adjacency matrices \code{dag[child, parent]}): the
-    state at the end of the burn-in (the start DAG if there is no burn-in), followed by the
-    \code{mcmc.scheme[1]} returned DAGs.}
+    \code{mcmc.scheme[1]} returned DAGs, the first of which is the state at the end of the
+    burn-in (the start DAG if there is no burn-in).}
   \item{scores}{scores of the sampled DAGs, see \code{score}.}
   \item{alpha}{acceptance probability of the last move before each returned DAG (\code{NA}
     for the first element, which no move belongs to; also for \code{method} and

@@ -1009,7 +1009,7 @@ test_that("reported alpha, rejection and heating", {
   ## rejected must come from a swap
   h3 <- mcmcabnHeated(abnCache.2par.asia, mcmc.scheme = c(200, 0, 10), heating = 0.5,
     n.chains = 3, seed = 1)
-  changed <- vapply(2:201, function(i) any(h3$dags[, , i] != h3$dags[, , i - 1]), logical(1))
+  changed <- vapply(2:200, function(i) any(h3$dags[, , i] != h3$dags[, , i - 1]), logical(1))
   expect_true(is.na(h3$swap[1]) && is.logical(h3$swap))
   expect_true(any(h3$swap[-1]))
   expect_true(all(h3$swap[-1][changed & h3$rejection[-1] == 1]))
@@ -1023,23 +1023,32 @@ test_that("reported alpha, rejection and heating", {
   m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(3, 0, 10), prob.rev = 0, prob.mbr = 0)
   expect_true(is.na(m$alpha[1]) && is.na(m$method[1]) && is.na(m$rejection[1]))
   expect_false(anyNA(m$rejection[-1]))
-  expect_equal(sum(summary(m)$AR), 3)
-  ## moves counted over all steps (thinning 4: 5 per returned DAG), per phase and chain
+  expect_equal(length(m$scores), 3)   # mcmc.scheme[1] DAGs, the first after the burn-in
+  expect_equal(sum(summary(m)$AR), 2)
+  ## moves counted over all steps (thinning 4: 5 per returned DAG after the first), per phase
+  ## and chain
   m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), prob.rev = 0.2, prob.mbr = 0.2)
-  expect_equal(colSums(m$moves[, "proposed", ]), c(burnin = 7, sampling = 30))
+  expect_equal(colSums(m$moves[, "proposed", ]), c(burnin = 7, sampling = 25))
+  expect_equal(m$iterations, 25)
   expect_true(all(m$moves[, "accepted", ] <= m$moves[, "proposed", ]))
-  expect_equal(sum(summary(m)$AR), 30)
+  expect_equal(sum(summary(m)$AR), 25)
   expect_equal(unname(summary(m)$AR[, "Accepted"]),
     unname(m$moves[rownames(summary(m)$AR), "accepted", "sampling"]))
   m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), prob.rev = 0, prob.mbr = 0)
   expect_equal(rownames(summary(m)$AR), "MC3")
   h2 <- mcmcabnHeated(abnCache.2par.asia, mcmc.scheme = c(6, 4, 7), n.chains = 3)
   expect_equal(dim(h2$moves), c(3, 3, 2, 3))
-  expect_true(all(apply(h2$moves[, "proposed", , ], 2:3, sum) == c(7, 30)))
-  expect_equal(sum(summary(h2)$AR), 30)
+  expect_true(all(apply(h2$moves[, "proposed", , ], 2:3, sum) == c(7, 25)))
+  expect_equal(sum(summary(h2)$AR), 25)
+  expect_equal(c(length(h2$scores), nrow(h2$score.coupled), length(h2$swap)), c(6, 6, 6))
+  ## a single returned DAG: the state after the burn-in, no step after it
+  one <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(1, 3, 5))
+  expect_equal(c(length(one$scores), one$iterations), c(1, 0))
+  expect_equal(nrow(summary(one)$AR), 0)
+  expect_output(print(summary(one)), "no steps after the burn-in")
   ## unavailable moves: REV from the empty DAG has no arc to reverse
   st <- matrix(0, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
-  e <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(1, 0, 0), start.dag = st, prob.rev = 0.999,
+  e <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(2, 0, 0), start.dag = st, prob.rev = 0.999,
     prob.mbr = 0, seed = 1)
   expect_equal(e$moves["REV", , "sampling"], c(proposed = 1, accepted = 0, unavailable = 1))
   expect_equal(summary(e)$AR["REV", ], c(Accepted = 0, Rejected = 0, Unavailable = 1))
@@ -1051,7 +1060,7 @@ test_that("reported alpha, rejection and heating", {
   old$moves <- NULL
   old$method[1] <- "MC3"
   old$rejection[1] <- 0
-  expect_equal(sum(summary(old)$AR), 6)
+  expect_equal(sum(summary(old)$AR), 5)
   expect_equal(unname(summary(old)$AR["MC3", "Rejected"]), sum(m$rejection[-1]))
   expect_true(is.na(h$alpha[1]) && is.na(h$method[1]) && is.na(h$rejection[1]))
   ## heating schedule: the first returned DAG is the state after the burn-in
@@ -1059,17 +1068,17 @@ test_that("reported alpha, rejection and heating", {
     heating = 25), "5 of the 5 returned DAGs")
   expect_equal(m$heating[1:2], 1 / c(25 - 10 + 1, 25 - 11 + 1))
   ## steps are counted in the sampling phase too (thinning + 1 per returned DAG):
-  ## burn-in 3, returned DAGs after steps 5, 7, 9, 11, 13
+  ## burn-in 3, returned DAGs after steps 3, 5, 7, 9, 11
   expect_warning(m <- mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 10),
-    "3 of the 5 returned DAGs")
-  expect_equal(m$heating, 1 / c(8, 6, 4, 2, 1, 1))
-  expect_silent(mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 5))
+    "4 of the 5 returned DAGs")
+  expect_equal(m$heating, 1 / c(8, 6, 4, 2, 1))
+  expect_silent(mcmcabn(abnCache.2par.asia, mcmc.scheme = c(5, 1, 3), heating = 3))
 })
 
 test_that("default mcmc.scheme gives a moderate number of steps", {
   for (f in list(mcmcabn, mcmcabnHeated)) {
     ms <- eval(formals(f)$mcmc.scheme)
-    expect_lte(ms[3] + ms[1] * (ms[2] + 1), 20000)
+    expect_lte(ms[3] + (ms[1] - 1) * (ms[2] + 1), 20000)
   }
 })
 
@@ -1126,10 +1135,10 @@ test_that("a single node", {
     data.dists = list(A = "binomial"), max.parents = 0)
   for (st in list("random", "hc")) {
     o <- mcmcabn(c1, mcmc.scheme = c(5, 1, 2), start.dag = st, prob.rev = 0.3, prob.mbr = 0.3)
-    expect_equal(o$scores, rep(-10, 6))
+    expect_equal(o$scores, rep(-10, 5))
   }
   o <- mcmcabnHeated(c1, mcmc.scheme = c(5, 1, 2), prob.rev = 0.3, prob.mbr = 0.3)
-  expect_equal(dim(o$dags), c(1, 1, 6))
+  expect_equal(dim(o$dags), c(1, 1, 5))
   expect_equal(unname(query(o)), matrix(0, 1, 1))
 })
 

@@ -6,7 +6,7 @@ mcmcabn <- function(
   score.cache = NULL,
   score = "mlik",
   max.parents = NULL,
-  mcmc.scheme = c(1000, 9, 1000),
+  mcmc.scheme = c(1000, 15, 4000),
   seed = 42,
   verbose = FALSE,
   start.dag = NULL,
@@ -71,12 +71,12 @@ mcmcabn <- function(
   heating.orig <- NULL
 
   ## output
-  out.dags <- array(data = NA, dim = c(n.var, n.var, mcmc.scheme[1] + 1))
-  out.scores <- rep(NA, length = mcmc.scheme[1] + 1)
-  out.alpha <- rep(NA, length = mcmc.scheme[1] + 1)
-  out.method <- rep(NA, length = mcmc.scheme[1] + 1)
-  out.rejection <- rep(NA, length = mcmc.scheme[1] + 1)
-  out.heating <- rep(NA, length = mcmc.scheme[1] + 1)
+  out.dags <- array(data = NA, dim = c(n.var, n.var, mcmc.scheme[1]))
+  out.scores <- rep(NA, length = mcmc.scheme[1])
+  out.alpha <- rep(NA, length = mcmc.scheme[1])
+  out.method <- rep(NA, length = mcmc.scheme[1])
+  out.rejection <- rep(NA, length = mcmc.scheme[1])
+  out.heating <- rep(NA, length = mcmc.scheme[1])
   ## proposed, accepted and unavailable moves per type, in the burn-in and the sampling phase
   moves <- array(0, dim = c(3, 3, 2), dimnames = list(c("MC3", "REV", "MBR"),
     c("proposed", "accepted", "unavailable"), c("burnin", "sampling")))
@@ -143,9 +143,10 @@ mcmcabn <- function(
   ## (mcmc.scheme[2] + 1 per returned DAG).
   if (heating > 1) {
     heating.orig <- heating
-    ## returned DAG m follows step burn-in + m * (thinning + 1); the power is one from
-    ## step 'heating' on
-    n.tempered <- sum(mcmc.scheme[3] + seq_len(mcmc.scheme[1]) * (mcmc.scheme[2] + 1) < heating)
+    ## returned DAG m (m = 1: state after the burn-in) follows step
+    ## burn-in + (m - 1) * (thinning + 1); the power is one from step 'heating' on
+    n.tempered <- sum(mcmc.scheme[3] + (seq_len(mcmc.scheme[1]) - 1) * (mcmc.scheme[2] + 1) <
+      heating)
     if (n.tempered > 0) {
       warning("heating = ", heating, " exceeds the burn-in: ", n.tempered, " of the ",
         mcmc.scheme[1], " returned DAGs are sampled before the temperature has decreased to ",
@@ -233,7 +234,7 @@ mcmcabn <- function(
   if (verbose) {
     cat("Start MCMC search \n")
   }
-  for (mcmc.search in 1:mcmc.scheme[1]) {
+  for (mcmc.search in seq_len(mcmc.scheme[1] - 1)) {
     if (verbose) {
       cat("processing search ...", mcmc.search, "\n")
     }
@@ -303,7 +304,7 @@ mcmcabn <- function(
   score.scale <- if (score.name %in% c("bic", "aic", "mdl")) -2 else 1
   out.scores <- score.scale * out.scores
   out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method,
-    rejection = out.rejection, iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1),
+    rejection = out.rejection, iterations = (mcmc.scheme[1] - 1) * (mcmc.scheme[2] + 1),
     thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name,
     heating = out.heating, moves = moves)
 

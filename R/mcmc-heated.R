@@ -6,7 +6,7 @@ mcmcabnHeated <- function(
   score.cache = NULL,
   score = "mlik",
   max.parents = NULL,
-  mcmc.scheme = c(1000, 9, 1000),
+  mcmc.scheme = c(1000, 15, 4000),
   seed = 42,
   verbose = FALSE,
   start.dag = NULL,
@@ -75,15 +75,15 @@ mcmcabnHeated <- function(
   prob.mc3 <- 1 - (prob.rev + prob.mbr)
 
   ## output
-  out.dags <- array(data = NA, dim = c(n.var, n.var, mcmc.scheme[1] + 1))
-  out.scores <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
+  out.dags <- array(data = NA, dim = c(n.var, n.var, mcmc.scheme[1]))
+  out.scores <- array(data = NA, dim = c(mcmc.scheme[1]))
 
-  out.scores.coupled <- array(data = NA, dim = c(mcmc.scheme[1] + 1, n.chains))
+  out.scores.coupled <- array(data = NA, dim = c(mcmc.scheme[1], n.chains))
 
-  out.alpha <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
-  out.method <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
-  out.rejection <- array(data = NA, dim = c(mcmc.scheme[1] + 1))
-  out.swap <- rep(NA, mcmc.scheme[1] + 1)
+  out.alpha <- array(data = NA, dim = c(mcmc.scheme[1]))
+  out.method <- array(data = NA, dim = c(mcmc.scheme[1]))
+  out.rejection <- array(data = NA, dim = c(mcmc.scheme[1]))
+  out.swap <- rep(NA, mcmc.scheme[1])
   heating.para <- array(data = NA, dim = c(n.chains))
   ## proposed and accepted swaps per pair of chains (after burn-in)
   swap.proposed <- swap.accepted <- matrix(0, n.chains, n.chains)
@@ -251,7 +251,7 @@ mcmcabnHeated <- function(
   if (verbose) {
     cat("Start MCMC search \n")
   }
-  for (mcmc.search in 1:mcmc.scheme[1]) {
+  for (mcmc.search in seq_len(mcmc.scheme[1] - 1)) {
     if (verbose) {
       cat("processing search ...", mcmc.search, "\n")
     }
@@ -371,7 +371,7 @@ mcmcabnHeated <- function(
   out.scores <- score.scale * out.scores
   out.scores.coupled <- score.scale * out.scores.coupled
   out <- list(dags = out.dags, scores = out.scores, alpha = out.alpha, method = out.method,
-    rejection = out.rejection, iterations = mcmc.scheme[1] * (mcmc.scheme[2] + 1),
+    rejection = out.rejection, iterations = (mcmc.scheme[1] - 1) * (mcmc.scheme[2] + 1),
     thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name,
     heating = heating.para, score.coupled = out.scores.coupled, swap = out.swap,
     swap.acceptance = swap.acceptance, moves = moves)
