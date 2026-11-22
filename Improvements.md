@@ -868,3 +868,12 @@ most probable DAG: `c(100, 15, 400)`), anneals over the 4000 burn-in steps, and 
 differences now 0.07 between seeds and 0.09 to parallel tempering).
 **Checks.** Render times about 10 s and 60 s (`mcmcabnHeated()`, 3 x 19984 steps, about 15 s;
 six default runs of `mcmcabn()`, about 5 s each).
+
+### 10.s Validation vignette adapted to `mcmc.scheme[1]` returned DAGs
+
+**Issue.** The validation vignette assumed `n + 1` returned DAGs (it drops the first, the
+state after the burn-in, and plots `0:2000` iterations); with 10.q its render failed.
+**Change.** It asks for `N + 1` (`N2 + 1`, `2001`) DAGs, so that the same `N` DAGs after the
+burn-in are compared; one sentence explains this. Re-rendered and copied to `vignettes/`.
+**Checks.** Text differences to the previous PDF: only these calls and the sentence; all numbers
+are identical.

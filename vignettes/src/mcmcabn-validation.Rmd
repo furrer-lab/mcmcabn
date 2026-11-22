@@ -366,12 +366,13 @@ data.frame(DAG = sapply(top, function(k) arcs(code.to.dag(codes[k], p))),
 ```{r run}
 N <- 20000
 out <- mcmcabn(score.cache = cache, score = "mlik",
-               max.parents = p - 1, mcmc.scheme = c(N, 0, 500), seed = 1,
+               max.parents = p - 1, mcmc.scheme = c(N + 1, 0, 500), seed = 1,
                prior.choice = 1)          # default moves: prob.rev = prob.mbr = 0.05
 summary(out)$AR
 ```
 
-With no thinning (`mcmc.scheme = c(N, 0, 500)`) every iteration after the burn-in is returned.
+With no thinning (`mcmc.scheme = c(N + 1, 0, 500)`) the state at the end of the burn-in and
+every one of the $N$ iterations after it are returned; we use the $N$ DAGs after the burn-in.
 We map each sampled DAG to its index in the enumeration and compare relative frequencies with
 the exact probabilities (Figure \ref{fig:freq}); Figure \ref{fig:top3} shows the three most
 probable DAGs.
@@ -511,13 +512,13 @@ lp.user <- -lambda * rowSums(abs(bits - G.star.bits))
 
 run <- function(prior = 1, heating = 1, rev = 0.05, mbr = 0.05, N = N2)
   mcmcabn(score.cache = cache, score = "mlik", max.parents = p - 1,
-          mcmc.scheme = c(N, 0, 500), seed = 7, prob.rev = rev, prob.mbr = mbr,
+          mcmc.scheme = c(N + 1, 0, 500), seed = 7, prob.rev = rev, prob.mbr = mbr,
           prior.choice = prior, heating = heating,
           prior.dag = if (prior == 3) G.star else NULL,
           prior.lambda = if (prior == 3) lambda else NULL)
 coupled <- function(prior)
   mcmcabnHeated(score.cache = cache, score = "mlik",
-                       max.parents = p - 1, mcmc.scheme = c(N2, 0, 500), seed = 7,
+                       max.parents = p - 1, mcmc.scheme = c(N2 + 1, 0, 500), seed = 7,
                        prior.choice = prior,
                        heating = 1, n.chains = 4)
 targets <- list("Koivisto prior" = normalise(logscore + lp.koivisto),
@@ -792,7 +793,7 @@ exactly with `abn::mostProbable()` (Koivisto prior, at most two parents).
 ```{r asia, fig.cap = "asia data: log score of the current DAG during the first 2000 iterations of each move used alone and of the mixture. Dashed: score of the best DAG."}
 asia.run <- function(rev, mbr)
   mcmcabn(score.cache = abnCache.2par.asia, score = "mlik",
-          max.parents = 2, mcmc.scheme = c(2000, 0, 0), seed = 3,
+          max.parents = 2, mcmc.scheme = c(2001, 0, 0), seed = 3,
           prob.rev = rev, prob.mbr = mbr, prior.choice = 2)
 asia <- list("MC3 only" = asia.run(0, 0), "REV only" = asia.run(1, 0),
              "MBR only" = asia.run(0, 1), "default mixture" = asia.run(0.05, 0.05))
@@ -853,7 +854,7 @@ res.n <- lapply(ns.obs, function(n) {
   cache.n <- buildScoreCache(data.df = dat.n, data.dists = dists, max.parents = p - 1)
   post.n <- normalise(dag.logscores(codes, cache.n, p))
   out.n <- mcmcabn(score.cache = cache.n, score = "mlik",
-                   max.parents = p - 1, mcmc.scheme = c(N, 0, 500), seed = 1,
+                   max.parents = p - 1, mcmc.scheme = c(N + 1, 0, 500), seed = 1,
                    prior.choice = 1)
   list(post = post.n, freq = freq(sampled.index(out.n)))
 })
