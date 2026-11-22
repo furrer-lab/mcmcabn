@@ -149,7 +149,8 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
   \item{rejection}{whether this move was rejected (1) or accepted (0). The returned DAG can
     still differ from the previous state of the cold chain through a swap, see \code{swap}.}
   \item{iterations}{total number of steps after the burn-in.}
-  \item{thinning, burnin}{the number of thinned and of burn-in steps.}
+  \item{thinning, burnin}{the number of discarded steps between two returned DAGs and the
+    number of burn-in steps.}
   \item{data.dists}{the distributions, from the cache.}
   \item{score}{the name of the score.}
   \item{heating}{the powers \eqn{\beta_j}{beta_j} of the chains.}

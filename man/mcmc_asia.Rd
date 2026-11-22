@@ -7,7 +7,7 @@
 
 \description{Samples of 1001 DAGs from \code{\link{mcmcabn}} for the score caches
   \code{\link{abnCache.2par.asia}} and \code{\link{abnCache.4par.asia}}: burn-in of 1000
-  steps, then 1000 returned DAGs with 99 thinned steps in between (about \eqn{10^5} steps), MC3
+  steps, then 1000 returned DAGs with 99 discarded steps in between (about \eqn{10^5} steps), MC3
   with 3\% REV and 3\% MBR moves, Koivisto prior, random start DAG. Used in examples and
   vignettes.
 }

@@ -10,11 +10,11 @@
     stop("A cache of score should be provided. You can produce it using the R package abn.")
   }
 
-  ## c(returned, thinned, burned): whole numbers, at least one returned DAG
+  ## c(returned, discarded, burn-in): whole numbers, at least one returned DAG
   if (!is.numeric(mcmc.scheme) || length(mcmc.scheme) != 3 || any(!is.finite(mcmc.scheme)) ||
     any(mcmc.scheme != round(mcmc.scheme)) || any(mcmc.scheme < 0) || mcmc.scheme[1] < 1) {
-    stop("An MCMC scheme have to be provided. It should be such that c(returned,thinned,burned) ",
-      "made of non negative integers, with at least one returned DAG.")
+    stop("An MCMC scheme have to be provided. It should be such that c(returned, discarded, ",
+      "burn-in) made of non negative integers, with at least one returned DAG.")
   }
 
   ## single finite number

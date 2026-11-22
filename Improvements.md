@@ -804,3 +804,20 @@ them, 1000 burn-in steps, 11000 steps in total. The help pages give the formula 
 number of steps and call the second entry the number of discarded steps (thinning). NEWS
 (breaking change). New test: the default of both samplers has at most 20000 steps.
 **To be confirmed.** The values (any default with at most 20000 steps would do).
+
+### 10.o Output of `print()` and `summary()`: steps and what each number is based on (maintainer's request)
+
+**Issue.** The printout gave "Number of burn-in steps", "Number of MCMC steps" (after the
+burn-in) and "Thinning", but not the total number of steps, and it did not say which numbers come
+from the returned DAGs (scores, effective sample size, autocorrelations) and which from all
+steps after the burn-in (move counts, acceptance rate). "Thinning" did not say that these steps
+are discarded.
+**Change.** `print.mcmcabn()` and `print.summary.mcmcabn()` start with
+"Steps (total number of iterations): 11000 (1000 burn-in, 10000 after the burn-in)" and
+"Returned DAGs: 1001 (the state after the burn-in, then one every 10 steps: 9 discarded steps in
+between)" (per chain and cold chain for `mcmcabnHeated()`). The summary then labels its parts:
+"Scores of the 1001 returned DAGs", "Moves of all 10000 steps after the burn-in (not only of
+the returned DAGs)" (for objects of earlier versions: "Last move before each returned DAG"),
+"From the scores of the returned DAGs: effective sample size, autocorrelations". Help pages
+(`mcmcabn()`, `mcmcabnHeated()`, `summary()`, its print method, `mcmc_asia`) and the
+`mcmc.scheme` error message say "discarded" instead of "thinned".

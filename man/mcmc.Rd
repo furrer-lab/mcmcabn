@@ -82,7 +82,7 @@ this power), so moves to worse DAGs are accepted more often: the sample is then 
 the posterior. With a value larger than one the temperature decreases linearly: at step
 \eqn{t} the power is \eqn{1/\max(1, heating - t + 1)}{1/max(1, heating - t + 1)}, so from
 step \code{heating} on the posterior is sampled. Steps are counted over the burn-in and then over
-all steps of the sampling phase, the thinned ones included (\code{mcmc.scheme[2] + 1} per returned
+all steps of the sampling phase, the discarded ones included (\code{mcmc.scheme[2] + 1} per returned
 DAG). The power at the step before each returned DAG is returned in \code{heating}. The
 tempered steps should be part of the burn-in: a warning is given if returned DAGs are sampled
 before the power has reached one.
@@ -150,7 +150,8 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
     or \code{"MBR"}.}
   \item{rejection}{whether this move was rejected (1) or accepted (0).}
   \item{iterations}{total number of steps after the burn-in.}
-  \item{thinning, burnin}{the number of thinned and of burn-in steps.}
+  \item{thinning, burnin}{the number of discarded steps between two returned DAGs and the
+    number of burn-in steps.}
   \item{data.dists}{the distributions, from the cache.}
   \item{score}{the name of the score.}
   \item{heating}{the power applied to the posterior at the step before each returned DAG.}
