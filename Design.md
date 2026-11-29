@@ -113,6 +113,26 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   later, depending on the effort. The output of the samplers stores `max.parents` (P3).
 * Decided by the maintainer, 2026-11-29.
 
+## P8. `posteriorEdges()`: details
+
+* `type = "directed"`: matrix `[child, parent]`, `m[i, j]` the posterior probability that
+  `j -> i` is directed in the MPDAG of the sampled DAG (banned and retained arcs of the
+  sample). The probability of an undirected edge is `adjacency - m - t(m)` (shown in the help).
+  Decided by the maintainer, 2026-11-29.
+* `max.parents = "flag"` (only used for `type = "directed"`): if `max.parents` differs between
+  the nodes, the result has an attribute with the proportion of sampled DAGs whose class
+  contains DAGs with more parents than `max.parents` allows, and a warning says that some
+  edges reported as undirected may be directed by `max.parents`. With a common `max.parents`
+  nothing is reported (it cannot split a class, P7). Decided by the maintainer, 2026-11-29.
+  Implementation: the members of the class of an MPDAG are enumerated by orienting one
+  undirected edge after the other and closing under Meek's rules (every branch gives a DAG of
+  the class, Meek, 1995); the same enumeration will serve `"strict"`.
+* Details proposed with the implementation (review at the commit): `type = "arc"` equals
+  `query(x)` of 1.0.0; all returned DAGs are used (the state after the burn-in included, as
+  `query()`); `"adjacency"` and `"blanket"` are symmetric; the result has the dimnames of the
+  variables and an attribute `type`; the MPDAG is computed once per distinct DAG; objects of
+  1.0.0 (without `dag.banned`, `dag.retained`) give an error for `type = "directed"`.
+
 ## Verification (applies to all entries)
 
 * `mpdag()`: compared by enumeration with its definition (an edge is directed if and only if all
