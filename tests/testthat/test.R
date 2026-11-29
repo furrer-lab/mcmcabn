@@ -372,7 +372,10 @@ test_that("mcmcabn", {
   expect_error(cons.err(banned = z + 2), "dag.banned should be a 5 x 5 matrix")
   expect_error(cons.err(banned = matrix(0, 3, 3)), "dag.banned should be a 5 x 5 matrix")
   expect_error(cons.err(retained = replace(z, 2, NA)), "dag.retained should be a 5 x 5")
-  expect_error(cons.err(banned = diag(5)), "zero diagonal")
+  ## ones on the diagonal of the banned arcs are ignored (BugFixes #51), the retained arcs need
+  ## a zero diagonal
+  expect_identical(cons.err(banned = diag(5))$dags, cons.err(banned = z)$dags)
+  expect_error(cons.err(retained = diag(5)), "dag.retained should have a zero diagonal")
   expect_error(cons.err(banned = `dimnames<-`(z, list(rev(names(dist)), rev(names(dist))))),
     "names of dag.banned")
   expect_error(cons.err(banned = replace(z, 2, 1), retained = replace(z, 2, 1)),
@@ -1139,6 +1142,26 @@ test_that("scalar arguments, start.dag entries and query object are checked", {
   ## query() needs an mcmcabn object
   expect_error(query(NULL), "class 'mcmcabn'")
   expect_error(query(list(dags = 1)), "class 'mcmcabn'")
+})
+
+test_that("banned arcs built as 1 - allow matrix (ones on the diagonal)", {
+  ## abn accepts such a matrix and keeps its diagonal in the cache (BugFixes #51)
+  allow <- matrix(1, 5, 5, dimnames = list(names(sim5), names(sim5)))
+  diag(allow) <- 0
+  allow["A", ] <- 0                       # A has no parents
+  allow["E", c("A", "B", "C")] <- 0       # E has at most parent D
+  bsc <- buildScoreCache(data.df = sim5, data.dists = dist.sim5, method = "mle",
+    max.parents = 2, dag.banned = 1 - allow)
+  expect_equal(unname(diag(bsc$dag.banned)), rep(1, 5))
+  bsc0 <- bsc
+  diag(bsc0$dag.banned) <- 0
+  for (sampler in list(mcmcabn, mcmcabnHeated)) {
+    o <- sampler(score.cache = bsc, score = "bic", mcmc.scheme = c(100, 0, 10), prior.choice = 1)
+    o0 <- sampler(score.cache = bsc0, score = "bic", mcmc.scheme = c(100, 0, 10), prior.choice = 1)
+    expect_identical(o$dags, o0$dags)
+    expect_true(all(o$dags[1, , ] == 0))
+    expect_true(all(o$dags[5, 1:3, ] == 0))
+  }
 })
 
 test_that("a single node", {

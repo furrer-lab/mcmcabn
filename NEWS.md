@@ -1,3 +1,8 @@
+# mcmcabn (development version)
+
+* The diagonal of the banned arcs of the score cache is ignored: a cache built with
+  `abn::buildScoreCache(..., dag.banned = 1 - allow)` (ones on the diagonal) was rejected.
+
 # mcmcabn 1.0.0
 
 First release since 0.6 (the bug-fix version 0.7 was not released and is included here). The

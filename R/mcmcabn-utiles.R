@@ -62,6 +62,10 @@
       "as built by abn::buildScoreCache().")
   }
 
+  ## abn accepts banned arcs with ones on the diagonal (e.g. 1 - an allow matrix with zero
+  ## diagonal) and stores them as given; a node is never its own parent, so the diagonal carries
+  ## no information and is set to zero
+  if (is.matrix(score.cache$dag.banned)) diag(score.cache$dag.banned) <- 0
   .checkCacheFormat(score.cache, names(data.dists))
   max.parents <- .maxParentsCheck(max.parents, score.cache, data.dists)
   ## a smaller max.parents than in the cache restricts the cache to these parent sets
@@ -288,7 +292,8 @@
       ") of each row of node.defn.")
   }
   ## banned and retained arcs: n.var x n.var 0/1 matrices [child, parent] in the order of the
-  ## variables, zero diagonal; no arc both banned and retained, retained arcs acyclic
+  ## variables, zero diagonal of the retained arcs (that of the banned arcs is set to zero by
+  ## .testsMcmcabn()); no arc both banned and retained, retained arcs acyclic
   cons <- list(dag.banned = score.cache$dag.banned, dag.retained = score.cache$dag.retained)
   for (nm in names(cons)) {
     m <- cons[[nm]]
@@ -297,7 +302,7 @@
       stop("The score cache is inconsistent: ", nm, " should be a ", n.var, " x ", n.var,
         " matrix of zeros and ones.")
     }
-    if (any(diag(m) != 0)) {
+    if (nm == "dag.retained" && any(diag(m) != 0)) {
       stop("The score cache is inconsistent: ", nm, " should have a zero diagonal.")
     }
     dn <- dimnames(m)

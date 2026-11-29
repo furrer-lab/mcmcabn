@@ -1077,3 +1077,24 @@ differences and log-sum-exps in the moves). Real scores and `prior.lambda` are m
 magnitude away from this limit; results are unchanged (no random numbers are used). New tests:
 `prior.lambda = 1e308` (both samplers), scores times 1e305, and a run with
 `prior.lambda = 1e300` and REV/MBR moves that still works.
+
+## 51. Banned arcs with ones on the diagonal are rejected (third review, N1)
+
+**Bug.** Since #49, `.checkCacheFormat()` requires a zero diagonal for `dag.banned` as well as
+for `dag.retained`. A cache built with `abn::buildScoreCache(..., dag.banned = 1 - allow)`,
+where `allow` is a matrix of allowed arcs with zero diagonal, has ones on the diagonal of
+`dag.banned`: abn checks a banned-arc matrix without its diagonal and stores it unchanged
+(verified with abn 3.1.13). `mcmcabn()` and `mcmcabnHeated()` stop with "dag.banned should
+have a zero diagonal".
+
+**Why it is a bug.** Banning the arc from a node to itself is redundant but not contradictory,
+abn accepts it, and `1 - allow` is a natural way to write the constraints. A cache that abn
+builds and that is consistent has to be usable; #49 claimed "caches built by abn pass
+unchanged", which is not true for such a ban.
+
+**Fix.** `.testsMcmcabn()` sets the diagonal of `dag.banned` to zero before the checks (the
+checked cache is the one both samplers use); `.checkCacheFormat()` requires the zero diagonal
+only for `dag.retained` (abn rejects retained arcs on the diagonal as well). Results for caches
+with a zero diagonal are unchanged. Tests: a banned diagonal gives the same DAGs as a zero one,
+a retained diagonal is still an error, and a cache built by abn with `dag.banned = 1 - allow`
+runs with both samplers and gives the same DAGs as with the diagonal set to zero.
