@@ -133,6 +133,14 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   variables and an attribute `type`; the MPDAG is computed once per distinct DAG; objects of
   1.0.0 (without `dag.banned`, `dag.retained`) give an error for `type = "directed"`.
 
+## P9. `posteriorFeature()`: details
+
+* Proposed with the implementation (review at the commit): `feature` is a one-sided formula
+  or a matrix with the grammar of `query()` (one code path: arcs required and arcs excluded),
+  or a function of a DAG (matrix `[child, parent]` named by the variables) returning `TRUE` or
+  `FALSE`; the function is called once per distinct DAG and must depend on the DAG only; the
+  result is one number. Several features at once (a list) are not supported.
+
 ## Verification (applies to all entries)
 
 * `mpdag()`: compared by enumeration with its definition (an edge is directed if and only if all

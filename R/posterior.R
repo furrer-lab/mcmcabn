@@ -57,6 +57,72 @@ posteriorEdges <- function(x, type = c("arc", "directed", "adjacency", "blanket"
   return(out)
 }
 
+posteriorFeature <- function(x, feature) {
+  .checkSample(x)
+  vars <- names(x$data.dists)
+  s <- .distinctDags(x)
+  if (is.function(feature)) {
+    has <- vapply(s$dags, function(d) {
+      dimnames(d) <- list(vars, vars)
+      r <- feature(d)
+      if (!is.logical(r) || length(r) != 1 || is.na(r)) {
+        stop("The function feature should return TRUE or FALSE (one value, not NA) for a DAG.")
+      }
+      r
+    }, logical(1))
+  } else {
+    m <- .featureMasks(feature, vars)
+    has <- vapply(s$dags, function(d) all(d[m$present] == 1) && all(d[m$absent] == 0),
+      logical(1))
+  }
+  return(sum(s$weight[has]))
+}
+
+## arcs required (present) and excluded (absent) by a formula or a matrix (as query() of
+## version 1.0.0)
+.featureMasks <- function(feature, vars) {
+  n.var <- length(vars)
+  if (is.matrix(feature)) {
+    if (!all(dim(feature) == c(n.var, n.var))) {
+      stop("The feature matrix should be a square matrix with dimension equal to the number of ",
+        "variables.")
+    }
+    if (anyNA(feature) || !all(feature %in% c(-1, 0, 1))) {
+      stop("The feature matrix entries should be 1 (required arc), -1 (excluded arc) or 0.")
+    }
+    feature <- .matchNames(feature, vars, "the feature matrix")
+    return(list(present = feature == 1, absent = feature == -1))
+  }
+  if (!inherits(feature, "formula")) {
+    stop("feature should be a formula, a matrix or a function of a DAG.")
+  }
+  f <- as.character(feature)
+  if (length(f) != 2) {
+    stop("A feature formula should be one-sided: ~ child|parent + ...")
+  }
+  ## signed terms: '+term' required, '-term' excluded (+ and - outside backticks)
+  terms <- splitOutsideBackticks(f[2], c("+", "-"))
+  excluded <- attr(terms, "sep") == "-"
+  terms <- as.vector(terms)
+  ## a formula starting with a sign (~ -a|b) gives an empty first piece
+  if (length(terms) > 1 && trimws(terms[1]) == "") {
+    terms <- terms[-1]
+    excluded <- excluded[-1]
+  }
+  to.matrix <- function(tt) {
+    if (length(tt) == 0) {
+      return(matrix(0, n.var, n.var))
+    }
+    formulaTermsMatrix(tt, name = vars)
+  }
+  present <- to.matrix(terms[!excluded]) == 1
+  absent <- to.matrix(terms[excluded]) == 1
+  if (!any(present) && !any(absent)) {
+    stop("The formula does not specify any arc (child|parent with child and parent different).")
+  }
+  return(list(present = present, absent = absent))
+}
+
 ## an object of class mcmcabn
 .checkSample <- function(x) {
   if (!inherits(x, "mcmcabn")) {

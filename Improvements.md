@@ -979,3 +979,20 @@ directed by the definition of the MPDAG), `"arc"` equals `query()`; a run of 200
 proportion computed by enumeration for `max.parents = c(1, 1, 2, 2)` and is 0 (no warning) for
 a common `max.parents`; errors.
 
+### 12.e `posteriorFeature()` (P2, P9)
+
+**Issue.** `query(x, formula)` covers only sets of arcs required or excluded; questions such
+as "does A influence D (a directed path)?" or "is the arc directed in the MPDAG?" cannot be
+asked.
+**Change.** Exported `posteriorFeature(x, feature)` in `R/posterior.R`: `feature` a formula or
+a matrix (grammar and checks of `query()`, one code path `.featureMasks()` for both; the
+formula must be one-sided) or a function of a named DAG returning `TRUE` or `FALSE` (checked).
+Each distinct DAG is evaluated once. Help page with examples (arcs, matrix, directed path,
+arcs directed in the MPDAG); pkgdown, NEWS.
+**Checks.** New tests: equal to `query()` for formulas (several children/parents, `.`,
+excluded terms, starting with `-`) and matrices (also named in another order) on the shipped
+asia sample; on the sample of all 543 DAGs with four nodes, functions (directed path, spouses
+in the Markov blanket, arc directed in the CPDAG) equal the averages computed independently,
+a formula equals the corresponding function, repeated DAGs are weighted; errors (return values,
+type of `feature`, two-sided formula, no arc, matrix entries and size, object).
+

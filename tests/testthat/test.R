@@ -1452,6 +1452,60 @@ test_that("posteriorEdges(): max.parents flag and errors", {
   expect_equal(posteriorEdges(old, "adjacency"), posteriorEdges(x, "adjacency"))
 })
 
+test_that("posteriorFeature() with formulas and matrices equals query()", {
+  x <- mcmc.2par.asia   # an object of version 1.0.0: fine without constraints
+  v <- names(x$data.dists)
+  for (f in list(~ Dyspnea | Bronchitis, ~ Dyspnea | Either:Bronchitis,
+    ~ Dyspnea | Either:Bronchitis - XRay | Bronchitis, ~ -XRay | Either, ~ Smoking:Asia | .,
+    ~ . | Smoking, ~ Dyspnea | . - Tuberculosis | Asia, ~ Either | LungCancer + XRay | Either)) {
+    expect_equal(posteriorFeature(x, f), query(x, f))
+  }
+  m <- matrix(0, 8, 8, dimnames = list(v, v))
+  m["Dyspnea", c("Either", "Bronchitis")] <- 1
+  m["XRay", "Bronchitis"] <- -1
+  expect_equal(posteriorFeature(x, m), query(x, m))
+  expect_equal(posteriorFeature(x, m[8:1, 8:1]), query(x, m))
+  expect_equal(posteriorFeature(x, ~ Dyspnea | Either:Bronchitis - XRay | Bronchitis),
+    posteriorFeature(x, m))
+})
+
+test_that("posteriorFeature() with functions equals the exact averages (four nodes)", {
+  ## a sample of all DAGs with four nodes, each once
+  x <- sample4(dags4)
+  ## "A influences D": a directed path from A to D (A is an ancestor of D)
+  ancestor <- function(d, from, to)
+    match(to, rownames(d)) %in% mcmcabn:::dagDescendants(d, match(from, rownames(d)))
+  path.AD <- function(d) ancestor(d, "A", "D")
+  expect_equal(posteriorFeature(x, path.AD), mean(sapply(dags4, path.AD)))
+  ## B and C are in each other's Markov blanket but not adjacent (only spouses)
+  spouses <- function(d) moralGraph(d)["B", "C"] == 1 && d["B", "C"] + d["C", "B"] == 0
+  expect_equal(posteriorFeature(x, spouses),
+    mean(sapply(dags4, function(d) any(d[, "B"] == 1 & d[, "C"] == 1) &&   # a common child
+      d["B", "C"] + d["C", "B"] == 0)))
+  ## the arc A -> B is directed in the CPDAG
+  compelled <- function(d) cpdag(d)["B", "A"] == 1 && cpdag(d)["A", "B"] == 0
+  all.ok <- rep(TRUE, length(dags4))
+  expect_equal(posteriorFeature(x, compelled),
+    mean(sapply(seq_along(dags4), function(k) mpdag4(k, all.ok)["B", "A"] == 1 &&
+      mpdag4(k, all.ok)["A", "B"] == 0)))
+  ## a formula and the corresponding function agree
+  expect_equal(posteriorFeature(x, ~ D | B:C), posteriorFeature(x, function(d) d["D", "B"] == 1 &&
+    d["D", "C"] == 1))
+  ## weights: each distinct DAG counted as often as sampled
+  x2 <- sample4(dags4[c(1, 2, 2, 2)])
+  expect_equal(posteriorFeature(x2, function(d) identical(unname(d), unname(dags4[[2]]))), 0.75)
+  ## errors
+  expect_error(posteriorFeature(x, function(d) NA), "TRUE or FALSE")
+  expect_error(posteriorFeature(x, function(d) c(TRUE, FALSE)), "TRUE or FALSE")
+  expect_error(posteriorFeature(x, function(d) 1), "TRUE or FALSE")
+  expect_error(posteriorFeature(x, "D|B"), "formula, a matrix or a function")
+  expect_error(posteriorFeature(x, D ~ B), "one-sided")
+  expect_error(posteriorFeature(x, ~ A | A), "does not specify any arc")
+  expect_error(posteriorFeature(x, matrix(2, 4, 4)), "entries should be")
+  expect_error(posteriorFeature(x, matrix(0, 3, 3)), "square matrix")
+  expect_error(posteriorFeature(list(dags = x$dags), ~ D | B), "class 'mcmcabn'")
+})
+
 test_that("a single node", {
   ## abn cannot build such a cache, but a hand-built one must work
   c1 <- list(children = 1L, node.defn = matrix(0, 1, 1, dimnames = list(NULL, "A")), mlik = -10,

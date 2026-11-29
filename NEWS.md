@@ -12,6 +12,9 @@
   of an arc (`"arc"`, as `query(x)`), of an arc directed in the MPDAG of the sampled DAG
   (`"directed"`), of an arc in either direction (`"adjacency"`) and of Markov blanket membership
   (`"blanket"`).
+* New function `posteriorFeature(x, feature)`: the posterior probability of a feature given by a
+  formula or a matrix (as `query()`) or by any function of a DAG returning `TRUE` or `FALSE`
+  (e.g. a directed path, an arc directed in the MPDAG).
 
 # mcmcabn 1.0.0
 

@@ -30,6 +30,7 @@ reference:
 - title: Post-processing
   contents:
   - posteriorEdges
+  - posteriorFeature
   - query
   - summary.mcmcabn
   - print.mcmcabn
