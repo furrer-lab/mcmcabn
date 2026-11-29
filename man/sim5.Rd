@@ -3,18 +3,22 @@
 \alias{sim5}
 \alias{dist.sim5}
 \alias{dag.sim5}
+\alias{abnCache.sim4}
 
 \title{Synthetic data with five binary and Gaussian nodes}
 \description{75 observations simulated from the DAG \eqn{A \to B}, \eqn{A \to C},
   \eqn{B \to D}, \eqn{C \to D}, \eqn{D \to E}, with binary \eqn{A}, \eqn{C}, \eqn{D} and
   Gaussian \eqn{B}, \eqn{E}. The data of the validation vignette: with five nodes all 29 281
   DAGs can be enumerated, so the exact posterior is available to check the sampler.
+  \code{abnCache.sim4} is the score cache of the first four nodes, small enough to enumerate
+  all 543 DAGs (used by the tests of the post-processing functions).
 }
 
 \usage{
 sim5
 dist.sim5
 dag.sim5
+abnCache.sim4
 }
 
 \format{
@@ -25,6 +29,10 @@ dag.sim5
       \code{"gaussian"}).
     \item \code{dag.sim5}: adjacency matrix of the data-generating DAG
       (\code{dag[child, parent] = 1}).
+    \item \code{abnCache.sim4}: score cache (log marginal likelihoods \code{mlik}) of the nodes
+      \code{A}, \code{B}, \code{C}, \code{D} with all parent sets, built with
+      \code{abn::buildScoreCache(data.df = sim5[, 1:4], data.dists = dist.sim5[1:4],
+      max.parents = 3)}.
   }
 }
 
@@ -45,6 +53,10 @@ sim5 <- data.frame(A = factor(A), B, C = factor(C), D = factor(D), E)
 \seealso{\code{vignette("mcmcabn-validation", package = "mcmcabn")}}
 
 \examples{
+## four nodes: the shipped cache
+out4 <- mcmcabn(abnCache.sim4, mcmc.scheme = c(500, 9, 500))
+round(query(out4), 2)
+
 \dontrun{
 ## requires INLA for abn::buildScoreCache()
 cache <- abn::buildScoreCache(data.df = sim5, data.dists = dist.sim5, max.parents = 4)

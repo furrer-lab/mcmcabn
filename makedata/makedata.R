@@ -48,4 +48,8 @@ dist.sim5 <- list(A = "binomial", B = "gaussian", C = "binomial", D = "binomial"
 dag.sim5 <- matrix(0, 5, 5, dimnames = list(names(sim5), names(sim5)))
 dag.sim5["B", "A"] <- dag.sim5["C", "A"] <- dag.sim5["D", "B"] <- dag.sim5["D", "C"] <-
   dag.sim5["E", "D"] <- 1
-save("sim5", "dist.sim5", "dag.sim5", file = "data/sim5.rda", compress = "xz")
+## abnCache.sim4: score cache (mlik, all parent sets) of the first four nodes A, B, C, D of
+## sim5, used by the vignette with four nodes (built here: buildScoreCache() needs INLA)
+abnCache.sim4 <- buildScoreCache(data.df = sim5[, 1:4], data.dists = dist.sim5[1:4],
+  max.parents = 3)
+save("sim5", "dist.sim5", "dag.sim5", "abnCache.sim4", file = "data/sim5.rda", compress = "xz")

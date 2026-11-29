@@ -910,3 +910,19 @@ local scores in the cache (computed independently of the package), and the names
 ("object 'fit' not found"): the binomial fit of `D | F` with random intercept does not converge
 (complete separation) and abn does not catch it; the test uses a multinomial node without
 empty cells.
+
+## 12. Post-processing of the sample, version 1.1.0 (branch `postprocessing`)
+
+Decisions in `Design.md` (P1-P7). Each entry cites its decision.
+
+### 12.a Score cache with four nodes `abnCache.sim4` (P3, verification)
+
+**Issue.** The post-processing functions are to be checked against exact values from the
+enumeration of all DAGs; the shipped asia caches have eight nodes, the validation vignette
+builds its caches with abn (needs INLA).
+**Change.** New data `abnCache.sim4`: score cache (`mlik`, all parent sets) of the nodes A, B,
+C, D of `sim5`, built in `makedata/makedata.R` and saved in `data/sim5.rda`. Help page `sim5`
+with an example.
+**Checks.** Identical to the four-node sub-cache of the five-node cache of the validation
+vignette (32 rows, largest difference of `mlik` 0); `sim5`, `dist.sim5` and `dag.sim5` in
+`data/sim5.rda` unchanged (`identical()`).
