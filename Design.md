@@ -87,14 +87,31 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   and one on the queries: to be decided when they are written.
 * Decided by the maintainer, 2026-11-29.
 
-## P7. `max.parents` and MPDAGs (*open*)
+## P7. `max.parents` and MPDAGs
 
 * Banned and retained arcs are background knowledge about orientations, which Meek's rules
   propagate. `max.parents` is not: it excludes DAGs with too many parents, which can remove
   some members of a class (the remaining members need not form the class of an MPDAG).
-* Options: ignore it (document); report for each class whether all its members respect
-  `max.parents`; an argument to check or take it into account.
-* To be decided before `posteriorGraphs()` is written.
+* Finding (2026-11-29): all DAGs of a class are connected by reversals of covered arcs
+  X -> Y (Pa(Y) = Pa(X) + X; Chickering, 1995), and such a reversal only swaps the numbers of
+  parents of X and Y. Hence the multiset of the numbers of parents is the same for all DAGs of
+  a class. Consequences, verified by enumeration (all DAGs with four and five nodes):
+  * a common `max.parents` (the same for all nodes) never excludes only part of a class: it is
+    taken into account automatically;
+  * a per-node `max.parents` can (four nodes: 89 of the classes split for `c(0, 3, 3, 3)`, 21
+    for `c(1, 1, 2, 2)`): then the MPDAG may leave arcs undirected whose direction is fixed by
+    `max.parents`;
+  * the structural priors `prior.choice = 1` and `2` are constant within a class (not the user
+    prior, `prior.choice = 3`).
+* Options for a per-node `max.parents`: document only; a flag per class in `posteriorGraphs()`
+  whether all its members respect `max.parents`; take it into account (the remaining members
+  need not be the class of an MPDAG).
+* **Decision:** the functions that compute MPDAGs of the sample get an argument
+  `max.parents = c("ignore", "flag", "strict")`: `"ignore"` uses the MPDAG of the banned and
+  retained arcs only; `"flag"` also reports, per class, whether all its DAGs respect
+  `max.parents`; `"strict"` takes `max.parents` into account. `"strict"` may be implemented
+  later, depending on the effort. The output of the samplers stores `max.parents` (P3).
+* Decided by the maintainer, 2026-11-29.
 
 ## Verification (applies to all entries)
 
