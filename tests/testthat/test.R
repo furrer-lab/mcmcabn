@@ -1164,6 +1164,35 @@ test_that("banned arcs built as 1 - allow matrix (ones on the diagonal)", {
   }
 })
 
+test_that("cache of abn with mixed distributions and a grouping variable", {
+  ## gaussian, binomial and multinomial nodes, random intercept per group (group.var):
+  ## the grouping variable is no node, every sampled DAG respects the constraints and its
+  ## reported score is the sum of its local scores in the cache
+  d <- sim5[, c("A", "B", "D")]
+  set.seed(7)
+  x <- sim5$B + rnorm(75)    # no empty cells: abn fails on separated binomial fits with group.var
+  d$F <- cut(x, quantile(x, 0:3 / 3), include.lowest = TRUE, labels = c("low", "mid", "high"))
+  d$grp <- factor(rep(1:5, 15))
+  dists <- list(A = "binomial", B = "gaussian", D = "binomial", F = "multinomial")
+  ban <- matrix(0, 4, 4, dimnames = list(names(dists), names(dists)))
+  ban["A", "F"] <- 1
+  invisible(capture.output(suppressWarnings(suppressMessages(
+    bsc <- buildScoreCache(data.df = d, data.dists = dists, method = "mle", max.parents = 2,
+      group.var = "grp", dag.banned = ban)))))
+  expect_identical(names(bsc$data.dists), names(dists))
+  local.score <- function(dag) sum(sapply(1:4, function(v)
+    bsc$bic[bsc$children == v & apply(bsc$node.defn, 1, function(r) all(r == dag[v, ]))]))
+  for (sampler in list(mcmcabn, mcmcabnHeated)) {
+    o <- sampler(score.cache = bsc, score = "bic", mcmc.scheme = c(200, 2, 50),
+      prob.rev = 0.1, prob.mbr = 0.1)
+    expect_identical(names(o$data.dists), names(dists))
+    expect_true(all(o$dags[1, 4, ] == 0))
+    expect_true(all(apply(o$dags, 3, function(g) mcmcabn:::isAcyclic(g) && max(rowSums(g)) <= 2)))
+    expect_equal(as.vector(o$scores), apply(o$dags, 3, local.score))
+    expect_equal(dimnames(query(o)), list(names(dists), names(dists)))
+  }
+})
+
 test_that("a single node", {
   ## abn cannot build such a cache, but a hand-built one must work
   c1 <- list(children = 1L, node.defn = matrix(0, 1, 1, dimnames = list(NULL, "A")), mlik = -10,

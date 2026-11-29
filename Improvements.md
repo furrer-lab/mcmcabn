@@ -893,3 +893,20 @@ placed inside the panel. Help page, vignettes, NEWS. New tests (all variants, an
 earlier version, invalid `mark.moves`).
 **Checks.** Plots inspected: default, `mark.moves = TRUE`, MC3 only, `max.score = TRUE`, old
 `mcmc.2par.asia`.
+
+## 11. Third external review (technical final report on 1.0.0)
+
+### 11.a Test with an abn cache of mixed distributions and a grouping variable (N3)
+
+**Issue.** The tests use caches of binomial or Gaussian nodes without random effects; a cache
+that `abn::buildScoreCache()` builds with a multinomial node and `group.var` (random intercept)
+was never run through the samplers.
+**Change.** New test: nodes binomial, Gaussian, binomial and multinomial (from `sim5`), five
+groups, a banned arc, `method = "mle"`, score `bic`, both samplers with REV and MBR moves. It
+checks that the grouping variable is no node, that the banned arc and `max.parents` are
+respected, that every returned DAG is acyclic, that the reported scores are the sums of the
+local scores in the cache (computed independently of the package), and the names of `query()`.
+**Checks.** The test passes. With the multinomial node built from `sim5$E`, abn itself fails
+("object 'fit' not found"): the binomial fit of `D | F` with random intercept does not converge
+(complete separation) and abn does not catch it; the test uses a multinomial node without
+empty cells.
