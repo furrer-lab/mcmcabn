@@ -53,7 +53,7 @@ summary(out)
 plot(out)
 
 ## posterior probability of the arc Smoking -> LungCancer
-query(out, formula = ~ LungCancer | Smoking)
+posteriorFeature(out, ~ LungCancer | Smoking)
 ```
 
 See the [vignettes](https://furrer-lab.github.io/mcmcabn/articles/) for a detailed

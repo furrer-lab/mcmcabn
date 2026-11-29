@@ -40,7 +40,8 @@ mcmcabn(
     \code{"mlik"} gives the posterior distribution of the DAGs; with the other scores the
     target \eqn{\exp(-score/2)}{exp(-score/2)} times the structural prior is a score-based
     weighting of the DAGs (for \code{"bic"} an approximation of the posterior for large
-    samples), and so are the probabilities estimated from the sample with \code{query()}.}
+    samples), and so are the probabilities estimated from the sample with
+    \code{\link{posteriorEdges}}, \code{\link{posteriorFeature}} and \code{\link{posteriorGraphs}}.}
   \item{max.parents}{maximum number of parents per node: a single number, a vector with one
     value per node or a list (as in \code{abn::buildScoreCache()}; a named vector or list is
     matched to the variable names). The default \code{NULL} takes the values of the cache.
@@ -123,7 +124,7 @@ and column names are the variable names (in any order); it must be acyclic and i
 must be in the cache.
 
 The first element of \code{dags} is the state at the end of the burn-in, or the start DAG
-itself without burn-in; it is used by \code{query()} and \code{summary()} like the returned
+itself without burn-in; it is used by the \code{posterior*()} functions and \code{summary()} like the returned
 DAGs. A start DAG of high posterior probability (\code{"hc"} or a user-defined DAG) is not a
 draw from the posterior, so a burn-in (\code{mcmc.scheme[3] > 0}) is advisable.
 }
@@ -197,8 +198,9 @@ calicivirus infection among cats in Switzerland. Frontiers in Veterinary Science
 
 \author{Gilles Kratzer, Reinhard Furrer}
 
-\seealso{\code{\link{mcmcabnHeated}} for coupled heated chains; \code{\link{query}},
-  \code{\link{summary.mcmcabn}}, \code{\link{plot.mcmcabn}}.}
+\seealso{\code{\link{mcmcabnHeated}} for coupled heated chains; \code{\link{posteriorEdges}},
+  \code{\link{posteriorFeature}}, \code{\link{posteriorGraphs}}, \code{\link{summary.mcmcabn}},
+  \code{\link{plot.mcmcabn}}.}
 
 \examples{
 ## Score cache of a subsample of the asia data, at most two parents per node.
@@ -214,14 +216,14 @@ start <- matrix(0, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
 start["Tuberculosis", "Asia"] <- start["LungCancer", "Smoking"] <- 1
 out <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(100, 9, 100),
   start.dag = start, prob.rev = 0, prob.mbr = 0, prior.choice = 1)
-query(out, formula = ~ LungCancer|Smoking)
+posteriorFeature(out, ~ LungCancer|Smoking)
 
 ## User-defined prior: the arc Smoking -> LungCancer is believed to exist
 prior <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
 prior["LungCancer", "Smoking"] <- 1
 out <- mcmcabn(score.cache = abnCache.2par.asia, mcmc.scheme = c(100, 9, 100),
   prior.choice = 3, prior.dag = prior)
-query(out, formula = ~ LungCancer|Smoking)
+posteriorFeature(out, ~ LungCancer|Smoking)
 
 ## At most one parent per node: restricts the cache
 out <- mcmcabn(score.cache = abnCache.2par.asia, max.parents = 1,

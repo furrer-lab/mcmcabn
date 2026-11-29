@@ -32,7 +32,6 @@ reference:
   - posteriorEdges
   - posteriorFeature
   - posteriorGraphs
-  - query
   - summary.mcmcabn
   - print.mcmcabn
   - print.summary.mcmcabn

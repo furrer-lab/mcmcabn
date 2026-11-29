@@ -1,13 +1,13 @@
 # mcmcabn (development version)
 
-* The diagonal of the banned arcs of the score cache is ignored: a cache built with
-  `abn::buildScoreCache(..., dag.banned = 1 - allow)` (ones on the diagonal) was rejected.
-* The output of `mcmcabn()` and `mcmcabnHeated()` contains the banned and retained arcs
-  (`dag.banned`, `dag.retained`) and `max.parents` used for sampling.
-* New data `abnCache.sim4`: score cache of the first four nodes of `sim5`.
-* New functions `mpdag()` (alias `cpdag()`): the maximally oriented PDAG of a DAG given banned
-  and retained arcs (the CPDAG without them); `moralGraph()`: the moral graph (Markov
-  blankets) of a DAG.
+## Breaking changes
+
+* `query()` is removed (`?query` explains the replacement): `query(x, formula)` is
+  `posteriorFeature(x, formula)` with the same grammar (formulas must be one-sided), `query(x)`
+  is `posteriorEdges(x)`.
+
+## Post-processing of the sample
+
 * New function `posteriorEdges(x, type)`: the posterior probabilities, for all pairs of nodes,
   of an arc (`"arc"`, as `query(x)`), of an arc directed in the MPDAG of the sampled DAG
   (`"directed"`), of an arc in either direction (`"adjacency"`) and of Markov blanket membership
@@ -17,6 +17,17 @@
   (e.g. a directed path, an arc directed in the MPDAG).
 * New function `posteriorGraphs(x, type)`: the distinct DAGs (`"dag"`) or Markov equivalence
   classes (`"mpdag"`, as MPDAGs) of the sample with their frequencies and scores.
+* New functions `mpdag()` (alias `cpdag()`): the maximally oriented PDAG of a DAG given banned
+  and retained arcs (the CPDAG without them); `moralGraph()`: the moral graph (Markov
+  blankets) of a DAG.
+* The output of `mcmcabn()` and `mcmcabnHeated()` contains the banned and retained arcs
+  (`dag.banned`, `dag.retained`) and `max.parents` used for sampling.
+
+## Other changes
+
+* The diagonal of the banned arcs of the score cache is ignored: a cache built with
+  `abn::buildScoreCache(..., dag.banned = 1 - allow)` (ones on the diagonal) was rejected.
+* New data `abnCache.sim4`: score cache of the first four nodes of `sim5`.
 
 # mcmcabn 1.0.0
 

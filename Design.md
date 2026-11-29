@@ -36,6 +36,7 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
 * Decided by the maintainer, 2026-11-29.
 * Rationale: one name for two different outputs (a matrix or one number); no backward
   compatibility needed (only the maintainer's group uses the package).
+* Implemented: Improvements 12.g.
 
 ## P2. Names
 

@@ -42,8 +42,8 @@ The sampler targets the posterior distribution of the DAGs $G$ given the data $D
 $$p(G \mid D) \propto p(D \mid G)\, p(G),$$
 where $p(D \mid G)$ is the product of the local scores of the score cache and $p(G)$ is the
 structural prior. A feature $f$ of the DAGs (an arc, several arcs, ...) has the posterior
-probability $E[f \mid D]$, which `query()` estimates by the proportion of sampled DAGs with the
-feature.
+probability $E[f \mid D]$, which `posteriorFeature()` estimates by the proportion of sampled
+DAGs with the feature.
 
 ## Score
 
@@ -52,7 +52,7 @@ A cache built with `buildScoreCache(..., method = "mle")` also contains `"bic"`,
 `"mdl"`. abn stores them on the deviance scale (smaller is better), so the sampler targets
 $\exp(-\text{score}/2)\, p(G)$ and reports the scores as in the cache. This is a score-based
 weighting of the DAGs (for `"bic"` an approximation of the posterior for large samples), and so
-are the probabilities returned by `query()`.
+are the probabilities returned by `posteriorEdges()` and `posteriorFeature()`.
 
 ## Structural prior
 
@@ -84,7 +84,8 @@ example, the belief that smoking causes lung cancer:
 prior <- matrix(0.5, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
 prior["LungCancer", "Smoking"] <- 1
 user <- mcmcabn(score.cache = abnCache.2par.asia, prior.dag = prior, prior.lambda = 2)
-c(Koivisto = query(base, ~ LungCancer|Smoking), user = query(user, ~ LungCancer|Smoking))
+c(Koivisto = posteriorFeature(base, ~ LungCancer|Smoking),
+  user = posteriorFeature(user, ~ LungCancer|Smoking))
 ```
 
 ## Maximum number of parents and constraints
@@ -161,7 +162,11 @@ another seed and start, comparing the arc probabilities:
 ```{r}
 second <- mcmcabn(score.cache = abnCache.2par.asia, seed = 7)
 ## largest difference of the arc probabilities between the two runs
-max(abs(query(base) - query(second)))
+max(abs(posteriorEdges(base) - posteriorEdges(second)))
+```
+
+```{r, include = FALSE}
+max.diff <- max(abs(posteriorEdges(base) - posteriorEdges(second)))
 ```
 
 The two runs return `r length(base$scores)` DAGs each, worth about
@@ -169,7 +174,7 @@ The two runs return `r length(base$scores)` DAGs each, worth about
 scores). For an arc probability around 0.5 the Monte Carlo standard error is then about
 `r round(sqrt(0.25 / coda::effectiveSize(base$scores)), 2)`, and the largest of the 56
 differences is a few times that (here
-`r round(max(abs(query(base) - query(second))) / sqrt(0.25 / coda::effectiveSize(base$scores)), 1)`
+`r round(max.diff / sqrt(0.25 / coda::effectiveSize(base$scores)), 1)`
 times). Halving the error needs four times as many
 (effective) DAGs: more returned DAGs or more thinning.
 
@@ -219,7 +224,8 @@ is clearly supported):
 
 ```{r}
 flat <- mcmcabn(score.cache = abnCache.2par.asia, heating = 0.5)
-c(posterior = query(base, ~ Dyspnea|Bronchitis), tempered = query(flat, ~ Dyspnea|Bronchitis))
+c(posterior = posteriorFeature(base, ~ Dyspnea|Bronchitis),
+  tempered = posteriorFeature(flat, ~ Dyspnea|Bronchitis))
 ```
 
 This is useful to explore the space of DAGs, not to estimate probabilities.
@@ -243,7 +249,7 @@ returned DAGs that came from an exchange (here `r round(100 * mean(pt$swap[-1]))
 chain estimates the same probabilities as `mcmcabn()`, up to Monte Carlo error:
 
 ```{r}
-max(abs(query(base) - query(pt)))
+max(abs(posteriorEdges(base) - posteriorEdges(pt)))
 ```
 
 Single arcs can mix more slowly than the score, so the effective sample size of the scores is
@@ -262,8 +268,8 @@ variables; `+` joins terms and `-` in front of a term excludes its arcs. Names t
 syntactic in R (with `-`, spaces, ...) are written in backticks, e.g. `` ~ `lung-cancer`|Smoking ``.
 
 ```{r}
-query(base, ~ Dyspnea|Either:Bronchitis)
-query(base, ~ Dyspnea|Either:Bronchitis - XRay|Bronchitis)
+posteriorFeature(base, ~ Dyspnea|Either:Bronchitis)
+posteriorFeature(base, ~ Dyspnea|Either:Bronchitis - XRay|Bronchitis)
 ```
 
 The same feature can be given as a matrix `[child, parent]` with 1 (arc required), -1 (arc
@@ -273,7 +279,7 @@ excluded) and 0; a matrix with names is matched by name:
 m <- matrix(0, 8, 8, dimnames = list(names(dist.asia), names(dist.asia)))
 m["Dyspnea", c("Either", "Bronchitis")] <- 1
 m["XRay", "Bronchitis"] <- -1
-query(base, m)
+posteriorFeature(base, m)
 ```
 
 # The landscape of sampled DAGs

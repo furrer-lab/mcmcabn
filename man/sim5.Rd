@@ -55,13 +55,13 @@ sim5 <- data.frame(A = factor(A), B, C = factor(C), D = factor(D), E)
 \examples{
 ## four nodes: the shipped cache
 out4 <- mcmcabn(abnCache.sim4, mcmc.scheme = c(500, 9, 500))
-round(query(out4), 2)
+round(posteriorEdges(out4), 2)
 
 \dontrun{
 ## requires INLA for abn::buildScoreCache()
 cache <- abn::buildScoreCache(data.df = sim5, data.dists = dist.sim5, max.parents = 4)
 out <- mcmcabn(cache, mcmc.scheme = c(1000, 9, 1000), prior.choice = 1)
-round(query(out), 2)
+round(posteriorEdges(out), 2)
 }
 }
 

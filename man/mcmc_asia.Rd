@@ -30,7 +30,7 @@ plot(density(mcmc.4par.asia$scores), main = "")
 lines(density(mcmc.2par.asia$scores), col = 2)
 
 ## Posterior probabilities of the arcs (rows: children, columns: parents)
-round(query(mcmc.2par.asia), 2)
+round(posteriorEdges(mcmc.2par.asia), 2)
 
 \dontrun{
 ## The objects were generated with the following code (makedata/makedata.R):

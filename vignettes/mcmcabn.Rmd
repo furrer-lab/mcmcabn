@@ -32,7 +32,7 @@ The workflow has three steps:
 
 1. compute the scores of all parent sets with `abn::buildScoreCache()`,
 2. sample DAGs with `mcmcabn()`,
-3. ask questions to the sample with `query()`.
+3. ask questions to the sample with `posteriorEdges()` and `posteriorFeature()`.
 
 # The example: asia
 
@@ -102,12 +102,12 @@ summary(samp)
 # Step 3: questions to the sample
 
 Each question is answered by the proportion of sampled DAGs that have the feature, an estimate
-of its posterior probability. Without a formula, `query()` gives the probability of every arc as
+of its posterior probability. `posteriorEdges()` gives the probability of every arc as
 a matrix (rows are children, columns are parents), shown here as a heatmap:
 
 ```{r, fig.height = 5.5}
 library(ggplot2)
-p <- query(samp)
+p <- posteriorEdges(samp)
 arcs <- data.frame(child = factor(rownames(p)[row(p)], levels = rev(rownames(p))),
   parent = factor(colnames(p)[col(p)], levels = colnames(p)), prob = c(p))
 ggplot(arcs, aes(x = parent, y = child, fill = prob)) +
@@ -123,32 +123,37 @@ ggplot(arcs, aes(x = parent, y = child, fill = prob)) +
 **Is there an arc Smoking -> LungCancer?** A formula `~ child|parent` describes an arc:
 
 ```{r}
-query(samp, ~ LungCancer|Smoking)
-query(samp, ~ Smoking|LungCancer)
+posteriorFeature(samp, ~ LungCancer|Smoking)
+posteriorFeature(samp, ~ Smoking|LungCancer)
 ```
 
-The arc is supported in one direction in `r round(100 * query(samp, ~ LungCancer|Smoking))`%
-and in the other in `r round(100 * query(samp, ~ Smoking|LungCancer))`% of the DAGs. Data alone
+```{r, include = FALSE}
+sl <- posteriorFeature(samp, ~ LungCancer|Smoking)
+ls <- posteriorFeature(samp, ~ Smoking|LungCancer)
+```
+
+The arc is supported in one direction in `r round(100 * sl)`%
+and in the other in `r round(100 * ls)`% of the DAGs. Data alone
 often cannot tell the direction of an arc: several DAGs describe the same dependencies and fit
 the data equally well. The dependence itself, in either direction, is in
-`r round(100 * (query(samp, ~ LungCancer|Smoking) + query(samp, ~ Smoking|LungCancer)))`% of
+`r round(100 * (sl + ls))`% of
 the DAGs. Compare with an arc that the data support clearly, Bronchitis -> Dyspnea:
 
 ```{r}
-query(samp, ~ Dyspnea|Bronchitis)
+posteriorFeature(samp, ~ Dyspnea|Bronchitis)
 ```
 
 **Several arcs jointly**, here Smoking as a parent of both LungCancer and Bronchitis
 (`+` combines arcs):
 
 ```{r}
-query(samp, ~ LungCancer|Smoking + Bronchitis|Smoking)
+posteriorFeature(samp, ~ LungCancer|Smoking + Bronchitis|Smoking)
 ```
 
 **An arc that is absent** (`-` in front of a term):
 
 ```{r}
-query(samp, ~ -Tuberculosis|Asia)
+posteriorFeature(samp, ~ -Tuberculosis|Asia)
 ```
 
 # One best DAG or a sample?

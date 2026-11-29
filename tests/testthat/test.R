@@ -730,7 +730,7 @@ test_that("mcmcabn: asia, marks and gaussian.test (bnlearn data)", {
   expect_equal(max(mcmc.out.gaussian.test$scores), fitAbn(object = dag)$mlik, tol = 10)
 })
 
-test_that("query", {
+test_that("posteriorEdges() and posteriorFeature(): formulas and matrices", {
   skip_if_not_installed("bnlearn")
   dist.gaussian.test <- list(A = "gaussian",
     B = "gaussian",
@@ -758,34 +758,34 @@ test_that("query", {
     prob.mbr = 0.1,
     prior.choice = 2)
 
-  expect_true(is.matrix(query(object = mcmc.out.gaussian.test)))
+  expect_true(is.matrix(posteriorEdges(mcmc.out.gaussian.test)))
 
-  expect_equal(query(object = mcmc.out.gaussian.test)[1, 2],
-    query(object = mcmc.out.gaussian.test, formula = ~ A | B))
-  expect_equal(query(object = mcmc.out.gaussian.test)[2, 3],
-    query(object = mcmc.out.gaussian.test, formula = ~ B | C))
-  expect_equal(query(object = mcmc.out.gaussian.test)[6, 1],
-    query(object = mcmc.out.gaussian.test, formula = ~ G | A))
+  expect_equal(posteriorEdges(mcmc.out.gaussian.test)[1, 2],
+    posteriorFeature(mcmc.out.gaussian.test, ~ A | B))
+  expect_equal(posteriorEdges(mcmc.out.gaussian.test)[2, 3],
+    posteriorFeature(mcmc.out.gaussian.test, ~ B | C))
+  expect_equal(posteriorEdges(mcmc.out.gaussian.test)[6, 1],
+    posteriorFeature(mcmc.out.gaussian.test, ~ G | A))
 
-  ## named query matrix is matched by names
+  ## named feature matrix is matched by names
   vv <- names(dist.gaussian.test)
   qm <- matrix(0, 7, 7, dimnames = list(vv, vv))
   qm["A", "B"] <- 1
-  expect_equal(query(object = mcmc.out.gaussian.test, formula = qm[7:1, 7:1]),
-    query(object = mcmc.out.gaussian.test, formula = ~ A | B))
+  expect_equal(posteriorFeature(mcmc.out.gaussian.test, qm[7:1, 7:1]),
+    posteriorFeature(mcmc.out.gaussian.test, ~ A | B))
 
   ## malformed formulas are errors, not silently ignored terms
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~A), "child|parent", fixed = TRUE)
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B + C),
+  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~A), "child|parent", fixed = TRUE)
+  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | B + C),
     "child|parent", fixed = TRUE)
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | B - C),
+  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | B - C),
     "child|parent", fixed = TRUE)
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | A),
+  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | A),
     "does not specify any arc")
-  expect_error(query(object = mcmc.out.gaussian.test, formula = ~ A | Z), "variables not used")
+  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | Z), "variables not used")
 })
 
-test_that("query: variable names", {
+test_that("posteriorFeature(): variable names", {
   ## names are matched exactly: x.1 and x_1 are different variables ('.' alone is all)
   nm <- c("x_1", "x.1", "y")
   dg <- array(0, c(3, 3, 4))
@@ -794,25 +794,25 @@ test_that("query: variable names", {
   dg[1, 2, 2] <- 1     # x_1 <- x.1 in 1 of 4 DAGs
   fake <- structure(list(dags = dg, scores = rep(0, 4),
     data.dists = setNames(as.list(rep("binomial", 3)), nm)), class = "mcmcabn")
-  expect_equal(query(fake, ~ y | x.1), 0.75)
-  expect_equal(query(fake, ~ y | x_1), 0.25)
-  expect_equal(query(fake, ~ y | x.1 - y | x_1), 0.5)
-  expect_equal(query(fake, ~ y | .), 0.25)
-  expect_equal(query(fake, ~ x_1:y | x.1), 0.25)
-  expect_equal(query(fake, ~ .| x.1), 0.25)
+  expect_equal(posteriorFeature(fake, ~ y | x.1), 0.75)
+  expect_equal(posteriorFeature(fake, ~ y | x_1), 0.25)
+  expect_equal(posteriorFeature(fake, ~ y | x.1 - y | x_1), 0.5)
+  expect_equal(posteriorFeature(fake, ~ y | .), 0.25)
+  expect_equal(posteriorFeature(fake, ~ x_1:y | x.1), 0.25)
+  expect_equal(posteriorFeature(fake, ~ .| x.1), 0.25)
 
   ## non-syntactic names in backticks: +, -, |, : and spaces inside them are not operators
   names(fake$data.dists) <- c("a-b", "c+d|e:f", "g h")
-  expect_equal(query(fake, ~ `g h` | `c+d|e:f`), 0.75)
-  expect_equal(query(fake, ~ `g h` | `a-b`), 0.25)
-  expect_equal(query(fake, ~ `g h` | `c+d|e:f` - `g h` | `a-b`), 0.5)
-  expect_equal(query(fake, ~ `a-b`:`g h` | `c+d|e:f`), 0.25)
-  expect_equal(query(fake, ~ -`g h` | `a-b`), 0.75)
+  expect_equal(posteriorFeature(fake, ~ `g h` | `c+d|e:f`), 0.75)
+  expect_equal(posteriorFeature(fake, ~ `g h` | `a-b`), 0.25)
+  expect_equal(posteriorFeature(fake, ~ `g h` | `c+d|e:f` - `g h` | `a-b`), 0.5)
+  expect_equal(posteriorFeature(fake, ~ `a-b`:`g h` | `c+d|e:f`), 0.25)
+  expect_equal(posteriorFeature(fake, ~ -`g h` | `a-b`), 0.75)
   m <- matrix(0, 3, 3)
   m[3, 2] <- 1
   m[3, 1] <- -1
-  expect_equal(query(fake, ~ `g h` | `c+d|e:f` - `g h` | `a-b`), query(fake, m))
-  expect_error(query(fake, ~ `g h` | a), "need backticks")
+  expect_equal(posteriorFeature(fake, ~ `g h` | `c+d|e:f` - `g h` | `a-b`), posteriorFeature(fake, m))
+  expect_error(posteriorFeature(fake, ~ `g h` | a), "need backticks")
 })
 
 test_that("mcmcabnHeated", {
@@ -1097,7 +1097,7 @@ test_that("default mcmc.scheme gives a moderate number of steps", {
   }
 })
 
-test_that("scalar arguments, start.dag entries and query object are checked", {
+test_that("scalar arguments, start.dag entries and the sample object are checked", {
   cache <- mcmcabn::abnCache.2par.asia
   run <- function(...) mcmcabn(cache, mcmc.scheme = c(2, 0, 0), ...)
   expect_error(run(heating = Inf), "heating")
@@ -1139,9 +1139,9 @@ test_that("scalar arguments, start.dag entries and query object are checked", {
   s2 <- st == 1
   s2["LungCancer", "Smoking"] <- TRUE
   expect_equal(run(start.dag = s2, prob.rev = 0, prob.mbr = 0)$dags[4, 2, 1], 1)
-  ## query() needs an mcmcabn object
-  expect_error(query(NULL), "class 'mcmcabn'")
-  expect_error(query(list(dags = 1)), "class 'mcmcabn'")
+  ## posteriorFeature() and posteriorEdges() need an mcmcabn object
+  expect_error(posteriorFeature(NULL, ~ A | B), "class 'mcmcabn'")
+  expect_error(posteriorEdges(list(dags = 1)), "class 'mcmcabn'")
 })
 
 test_that("banned arcs built as 1 - allow matrix (ones on the diagonal)", {
@@ -1214,7 +1214,7 @@ test_that("cache of abn with mixed distributions and a grouping variable", {
     expect_true(all(o$dags[1, 4, ] == 0))
     expect_true(all(apply(o$dags, 3, function(g) mcmcabn:::isAcyclic(g) && max(rowSums(g)) <= 2)))
     expect_equal(as.vector(o$scores), apply(o$dags, 3, local.score))
-    expect_equal(dimnames(query(o)), list(names(dists), names(dists)))
+    expect_equal(dimnames(posteriorEdges(o)), list(names(dists), names(dists)))
   }
 })
 
@@ -1404,8 +1404,8 @@ test_that("posteriorEdges() equals the averages of the edge features", {
   expect_identical(attr(e, "type"), "adjacency")
   expect_identical(dimnames(e), list(c("A", "B", "C", "D"), c("A", "B", "C", "D")))
   expect_true(isSymmetric(unclass(posteriorEdges(x, "blanket")), check.attributes = FALSE))
-  ## type = "arc" is query() of version 1.0.0
-  expect_equal(c(posteriorEdges(x)), c(query(x)))
+  ## type = "arc" is the mean of the sampled DAGs (query(x) of version 1.0.0)
+  expect_equal(c(posteriorEdges(x)), c(apply(x$dags, 1:2, mean)))
 })
 
 test_that("posteriorEdges() reproduces the exact posterior (four nodes)", {
@@ -1455,19 +1455,37 @@ test_that("posteriorEdges(): max.parents flag and errors", {
   expect_equal(posteriorEdges(old, "adjacency"), posteriorEdges(x, "adjacency"))
 })
 
-test_that("posteriorFeature() with formulas and matrices equals query()", {
+test_that("posteriorFeature() with formulas and matrices equals the function features", {
   x <- mcmc.2par.asia   # an object of version 1.0.0: fine without constraints
   v <- names(x$data.dists)
-  for (f in list(~ Dyspnea | Bronchitis, ~ Dyspnea | Either:Bronchitis,
-    ~ Dyspnea | Either:Bronchitis - XRay | Bronchitis, ~ -XRay | Either, ~ Smoking:Asia | .,
-    ~ . | Smoking, ~ Dyspnea | . - Tuberculosis | Asia, ~ Either | LungCancer + XRay | Either)) {
-    expect_equal(posteriorFeature(x, f), query(x, f))
+  ## the feature as a function: arcs 'present' (child, parent pairs) and 'absent'
+  arcs <- function(present, absent = NULL) function(d)
+    all(d[present] == 1) && (is.null(absent) || all(d[absent] == 0))
+  pc <- function(...) matrix(c(...), ncol = 2, byrow = TRUE)
+  cases <- list(
+    list(~ Dyspnea | Bronchitis, arcs(pc("Dyspnea", "Bronchitis"))),
+    list(~ Dyspnea | Either:Bronchitis, arcs(pc("Dyspnea", "Either", "Dyspnea", "Bronchitis"))),
+    list(~ Dyspnea | Either:Bronchitis - XRay | Bronchitis,
+      arcs(pc("Dyspnea", "Either", "Dyspnea", "Bronchitis"), pc("XRay", "Bronchitis"))),
+    list(~ -XRay | Either, function(d) d["XRay", "Either"] == 0),
+    list(~ Smoking:Asia | ., function(d) all(d[c("Smoking", "Asia"), ][
+      cbind(c(rep("Smoking", 7), rep("Asia", 7)), c(setdiff(v, "Smoking"), setdiff(v, "Asia")))]
+      == 1)),
+    list(~ . | Smoking, function(d) all(d[setdiff(v, "Smoking"), "Smoking"] == 1)),
+    list(~ Dyspnea | . - Tuberculosis | Asia, function(d)
+      all(d["Dyspnea", setdiff(v, "Dyspnea")] == 1) && d["Tuberculosis", "Asia"] == 0),
+    list(~ Either | LungCancer + XRay | Either,
+      arcs(pc("Either", "LungCancer", "XRay", "Either"))))
+  for (cs in cases) {
+    expect_equal(posteriorFeature(x, cs[[1]]), posteriorFeature(x, cs[[2]]))
+    expect_equal(posteriorFeature(x, cs[[1]]),
+      mean(apply(x$dags, 3, function(d) { dimnames(d) <- list(v, v); cs[[2]](d) })))
   }
   m <- matrix(0, 8, 8, dimnames = list(v, v))
   m["Dyspnea", c("Either", "Bronchitis")] <- 1
   m["XRay", "Bronchitis"] <- -1
-  expect_equal(posteriorFeature(x, m), query(x, m))
-  expect_equal(posteriorFeature(x, m[8:1, 8:1]), query(x, m))
+  expect_equal(posteriorFeature(x, m), posteriorFeature(x, cases[[3]][[2]]))
+  expect_equal(posteriorFeature(x, m[8:1, 8:1]), posteriorFeature(x, m))
   expect_equal(posteriorFeature(x, ~ Dyspnea | Either:Bronchitis - XRay | Bronchitis),
     posteriorFeature(x, m))
 })
@@ -1600,7 +1618,7 @@ test_that("a single node", {
   }
   o <- mcmcabnHeated(c1, mcmc.scheme = c(5, 1, 2), prob.rev = 0.3, prob.mbr = 0.3)
   expect_equal(dim(o$dags), c(1, 1, 5))
-  expect_equal(unname(query(o)), matrix(0, 1, 1))
+  expect_equal(c(posteriorEdges(o)), 0)
 })
 
 test_that("exact transition kernels leave the (tempered) posterior invariant", {

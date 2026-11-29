@@ -1013,3 +1013,20 @@ numbers of DAGs, score ranges, MPDAGs, edges; a run of 20000 steps on `abnCache.
 0.03 of the exact class posterior; the flag equals the enumeration for
 `max.parents = c(1, 1, 2, 2)` and is `FALSE` for a common `max.parents`; objects of 1.0.0.
 
+### 12.g `query()` removed (P1)
+
+**Issue.** `query()` returned either a matrix or one number under a vague name; it is replaced
+by `posteriorEdges()` and `posteriorFeature()` (12.d, 12.e).
+**Change.** `R/query.R` and `man/query.Rd` deleted, `query` no longer exported; the internal
+`formulaMcmcabn()` (used only by `query()`) removed. `\alias{query}` on the help page of
+`posteriorFeature()`, with a section that says what replaces `query()`. Help pages
+(`mcmcabn`, `mcmcabnHeated`, package, `sim5`, `mcmc_asia`), README, pkgdown and the
+vignettes use the new functions (mechanical replacement; the vignettes are revised later, P6;
+inline expressions that became longer than 100 characters are computed in hidden chunks). The
+source of the static validation vignette uses the new functions as well; its PDF is re-rendered
+with the vignettes (P6). NEWS: section "Breaking changes", development section reordered.
+**Checks.** The `query()` tests are converted (`posteriorEdges()` for all arcs,
+`posteriorFeature()` for formulas and matrices); the comparison of `posteriorFeature()` with
+`query()` (12.e) is replaced by a comparison with the corresponding function features and with
+direct averages over the sampled DAGs. Vignettes rebuilt by `R CMD check`.
+

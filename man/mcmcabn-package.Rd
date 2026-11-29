@@ -24,7 +24,9 @@ reversal of an arc) with the new edge reversal (REV) of Grzegorczyk and Husmeier
 of Koivisto and Sood (2004), a uniform prior and a user-defined prior. Banned and retained arcs
 and the maximum number of parents are taken from the score cache. \code{\link{mcmcabnHeated}}
 runs coupled heated chains (parallel tempering) for multimodal posteriors. The samples are
-analysed with \code{\link{query}}, \code{\link{summary.mcmcabn}} and \code{\link{plot.mcmcabn}}.
+analysed with \code{\link{posteriorEdges}}, \code{\link{posteriorFeature}} and
+\code{\link{posteriorGraphs}} (edges, features and equivalence classes; graph functions
+\code{\link{mpdag}} and \code{\link{moralGraph}}), \code{\link{summary.mcmcabn}} and \code{\link{plot.mcmcabn}}.
 
 The vignettes give an introduction (\code{vignette("mcmcabn")}), the choices of the model and
 the sampler, heating and parallel tempering (\code{vignette("mcmcabn-advanced")}) and a validation of the sampler against exactly

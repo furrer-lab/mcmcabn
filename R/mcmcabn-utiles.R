@@ -149,7 +149,7 @@
 }
 
 ## -------------------------------------------------------------------------
-## Internal: a user-supplied n.var x n.var matrix (start.dag, prior.dag, query matrix)
+## Internal: a user-supplied n.var x n.var matrix (start.dag, prior.dag, feature matrix)
 ## with row/column names is reordered to the order of 'vars' (names of data.dists);
 ## the names must then be exactly these variables. Without names, the matrix is taken
 ## as is (rows and columns in the order of 'vars'). Only row or column names: the same
@@ -387,13 +387,8 @@ nodeVector <- function(x, n.var) {
 ## The formula is split into tokens, which are matched exactly to the names: the names are
 ## never rewritten, so e.g. x.1 and x_1 are different variables. The text is split only
 ## outside backticks, so names with +, -, |, : or spaces are given in backticks.
-## formulaMcmcabn() takes a formula, formulaTermsMatrix() the terms "child|parent" as text.
+## formulaTermsMatrix() takes the terms "child|parent" as text (used by posteriorFeature()).
 ## -------------------------------------------------------------------------
-
-formulaMcmcabn <- function(f, name) {
-  f <- as.character(f)
-  formulaTermsMatrix(splitOutsideBackticks(f[[length(f)]], "+"), name)
-}
 
 ## split the text x at the characters in 'sep' that are not between backticks; the attribute
 ## "sep" gives the separator before each piece ("" for the first)

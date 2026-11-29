@@ -1,5 +1,6 @@
 \name{posteriorFeature}
 \alias{posteriorFeature}
+\alias{query}
 
 \title{Posterior probability of a feature of the DAG}
 
@@ -48,6 +49,14 @@ probabilities of the edges between all pairs of nodes are given by \code{\link{p
 }
 
 \value{The estimated posterior probability of the feature, a number between 0 and 1.}
+
+\section{The function query() was removed}{
+\code{query()} of version 1.0.0 was removed in version 1.1.0. \code{query(x, formula)}
+(formula or matrix) is \code{posteriorFeature(x, formula)}, with the same grammar;
+\code{query(x)} (all arcs) is \code{\link{posteriorEdges}(x)}. The new functions also answer
+questions on equivalence classes, adjacencies and Markov blankets
+(\code{\link{posteriorEdges}}, \code{\link{posteriorGraphs}}).
+}
 
 \seealso{\code{\link{posteriorEdges}}, \code{\link{mpdag}}, \code{\link{moralGraph}}}
 
