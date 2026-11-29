@@ -23,3 +23,4 @@ paper
 ^.*\.Rcheck$
 ^ReviewTriage\.md$
 ^eval.*\.md$
+^Design\.md$

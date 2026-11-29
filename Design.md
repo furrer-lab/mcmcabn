@@ -1,0 +1,105 @@
+# Design decisions: post-processing of the sample (version 1.1.0)
+
+Each entry gives the question, the options considered, the decision, who decided and when, and
+the rationale. Code is written only for decided entries; every commit cites its entry (P*n*) and
+its Improvements number (section 12). Proposals that are not decided are marked *open*.
+
+## Background
+
+`query()` (1.0.0) returns either the matrix of arc probabilities (`formula = NULL`) or the
+probability of one feature given by a formula or a matrix. Questions raised by the third
+external review and in the discussion with the maintainer (2026-11-29):
+
+* Markov equivalent DAGs encode the same conditional independences; the data hardly
+  distinguish them (abn's scores are not exactly score equivalent, but nearly so). Summaries
+  at the level of equivalence classes (CPDAG) or, with banned and retained arcs, of maximally
+  oriented PDAGs (MPDAG) are needed, computed *after* sampling.
+* Scientists ask for "arc strength" or "arc relevance". Counting arcs over bootstrap samples
+  and thresholding can give a graph that is not a DAG. Averaging a feature over the sampled
+  DAGs is coherent: every sampled graph is a valid DAG. Proposed features: arc, arc directed
+  in the MPDAG, adjacency, membership in the Markov blanket (moral graph; the same for all DAGs
+  of a class, no direction).
+* `abn::essentialGraph()` is not a correct CPDAG: on the 543 DAGs with four nodes it differs
+  from the CPDAG for 228 (`PDAG = "minimal"`) and 216 (`"completed"`) DAGs. It treats every
+  node with two or more parents as a v-structure (also with adjacent parents) and does not
+  apply Meek's rules. It cannot be used.
+
+Principle: the sample is a set of DAGs; every summary is the average over the sample of a
+property of each DAG. Layer 1: functions of a single graph. Layer 2: summaries of a sample.
+Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor probabilities).
+
+## P1. `query()` is removed
+
+* Options: keep `query()`; keep it for the probability of one feature only; remove it.
+* **Decision:** remove `query()`. Its help topic is kept as `\alias{query}` on the help page of
+  the new functions, which says that `query()` was removed and what replaces it.
+* Decided by the maintainer, 2026-11-29.
+* Rationale: one name for two different outputs (a matrix or one number); no backward
+  compatibility needed (only the maintainer's group uses the package).
+
+## P2. Names
+
+* Options: `edgeProbabilities()` / `featureProbability()` / `graphFrequencies()` (rejected by
+  the maintainer: singular and plural of almost the same name are confusing);
+  `edgeProb()` / `featureProb()` / `graphFreq()`; one function `posterior(x, what = )`;
+  common prefix `posterior`.
+* **Decision:**
+  * `posteriorEdges(x, type = c("arc", "directed", "adjacency", "blanket"))`: matrix of the
+    posterior probabilities of the edge features of all pairs of nodes.
+  * `posteriorFeature(x, feature)`: posterior probability of one feature, given by a formula
+    or a matrix (as `query()`) or by a function of a DAG returning `TRUE`/`FALSE`.
+  * `posteriorGraphs(x, type = c("dag", "mpdag"))`: the distinct DAGs or MPDAGs of the sample
+    with their frequencies.
+  * `mpdag(dag, banned = NULL, retained = NULL)` with alias `cpdag()` (the CPDAG is the MPDAG
+    without banned and retained arcs); `moralGraph(dag)`.
+* Decided by the maintainer, 2026-11-29.
+* Rationale: the prefix says that the result is computed from the posterior sample, the noun
+  what is returned. For `score = "bic"`, `"aic"`, `"mdl"` the help says that the values are
+  score-based weights.
+
+## P3. Scope of version 1.1.0
+
+* **Decision:** layers 1 and 2 (P2). Layer 3 (consensus DAG, score-based arc strength,
+  ancestor probabilities) later, each with its own entry.
+* Decided by the maintainer, 2026-11-29.
+* Consequence: the output of `mcmcabn()` and `mcmcabnHeated()` stores the banned and retained
+  arcs of the cache (needed by `type = "directed"` and `type = "mpdag"`) and, for completeness,
+  `max.parents` (maintainer, 2026-11-29). Whether and how `max.parents` is taken into account
+  or checked for MPDAGs: P7.
+
+## P4. Version
+
+* **Decision:** development on branch `postprocessing` as `1.0.0.9000`, released as `1.1.0`.
+  NEWS lists the removal of `query()` under breaking changes.
+* Decided by the maintainer, 2026-11-29.
+
+## P5. Correct CPDAG/MPDAG for abn
+
+* Offer `mpdag()` to abn to replace `essentialGraph()`: later, not part of 1.1.0.
+* Decided by the maintainer, 2026-11-29.
+
+## P6. Query vignette
+
+* **Decision:** at the end, a detailed vignette on all post-processing functions and the
+  questions they answer, on the four-node example (`abnCache.sim4`), including the difficulties
+  (equivalent DAGs, direction versus adjacency, Markov blanket, constraints). The other
+  vignettes are updated at the same time. Possibly two vignettes, one on the four-node example
+  and one on the queries: to be decided when they are written.
+* Decided by the maintainer, 2026-11-29.
+
+## P7. `max.parents` and MPDAGs (*open*)
+
+* Banned and retained arcs are background knowledge about orientations, which Meek's rules
+  propagate. `max.parents` is not: it excludes DAGs with too many parents, which can remove
+  some members of a class (the remaining members need not form the class of an MPDAG).
+* Options: ignore it (document); report for each class whether all its members respect
+  `max.parents`; an argument to check or take it into account.
+* To be decided before `posteriorGraphs()` is written.
+
+## Verification (applies to all entries)
+
+* `mpdag()`: compared by enumeration with its definition (an edge is directed if and only if all
+  DAGs of the class that respect the constraints agree on its direction), for all DAGs with
+  four nodes, without and with random banned and retained arcs; and with `bnlearn::cpdag()`.
+* `posteriorEdges()`, `posteriorFeature()`, `posteriorGraphs()`: compared with exact values
+  from the enumeration of the 543 DAGs of the four-node example.

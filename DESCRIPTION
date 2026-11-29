@@ -1,6 +1,6 @@
 Package: mcmcabn
 Title: Flexible Implementation of a Structural MCMC Sampler for DAGs
-Version: 1.0.0
+Version: 1.0.0.9000
 Authors@R: c(
     person("Reinhard", "Furrer", role = c("aut", "cre"),
       email = "reinhard.furrer@math.uzh.ch",
