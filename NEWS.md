@@ -5,6 +5,9 @@
 * The output of `mcmcabn()` and `mcmcabnHeated()` contains the banned and retained arcs
   (`dag.banned`, `dag.retained`) and `max.parents` used for sampling.
 * New data `abnCache.sim4`: score cache of the first four nodes of `sim5`.
+* New functions `mpdag()` (alias `cpdag()`): the maximally oriented PDAG of a DAG given banned
+  and retained arcs (the CPDAG without them); `moralGraph()`: the moral graph (Markov
+  blankets) of a DAG.
 
 # mcmcabn 1.0.0
 

@@ -939,3 +939,21 @@ Help pages. No change of the sampled DAGs (no random numbers involved).
 **Checks.** New tests: banned arcs (cache with ones on the diagonal), retained arcs and a
 per-node `max.parents`, both samplers.
 
+### 12.c `mpdag()`, `cpdag()` and `moralGraph()` (P2, layer 1)
+
+**Issue.** Summaries of the sample at the level of Markov equivalence classes and of Markov
+blankets need the CPDAG/MPDAG and the moral graph of a DAG. `abn::essentialGraph()` is not a
+correct CPDAG (Design.md, background).
+**Change.** New file `R/graphs.R`, exported: `mpdag(dag, banned = NULL, retained = NULL)`
+(v-structures, arcs directed by banned and retained arcs, Meek's rules R1-R4), `cpdag(dag)`
+(`mpdag()` without constraints), `moralGraph(dag)`. Input checks (square 0/1 matrix, zero
+diagonal, acyclic, `dag` respects the constraints, named constraints matched by name, diagonal
+of `banned` ignored as in #51). Help pages `mpdag` (with `cpdag`) and `moralGraph`, pkgdown
+reference section "Graphs", NEWS.
+**Checks.** New tests: for all 543 DAGs with four nodes, `cpdag()` equals the definition (an
+edge is directed iff all DAGs of the class agree on its direction) and `bnlearn::cpdag()`;
+`mpdag()` equals the definition for ten random sets of banned and retained arcs; examples
+(triangle, v-structure with Meek R1, chain with a retained or banned arc), names and errors;
+`moralGraph()` equals `abn::mb()` for every node of the 543 DAGs and is the same for all DAGs
+of a class.
+

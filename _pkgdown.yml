@@ -34,6 +34,10 @@ reference:
   - print.mcmcabn
   - print.summary.mcmcabn
   - plot.mcmcabn
+- title: Graphs
+  contents:
+  - mpdag
+  - moralGraph
 - title: Data
   contents:
   - asia

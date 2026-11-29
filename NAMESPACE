@@ -1,5 +1,8 @@
 export(mcmcabn,
 mcmcabnHeated,
+mpdag,
+cpdag,
+moralGraph,
 query,
 plot.mcmcabn,
 summary.mcmcabn,

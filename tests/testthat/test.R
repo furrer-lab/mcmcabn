@@ -1218,6 +1218,126 @@ test_that("cache of abn with mixed distributions and a grouping variable", {
   }
 })
 
+## all DAGs with four nodes A, B, C, D (543), as matrices [child, parent]
+dags4 <- local({
+  v <- c("A", "B", "C", "D")
+  off <- which(row(diag(4)) != col(diag(4)))
+  bits <- as.matrix(expand.grid(rep(list(0:1), 12)))
+  all <- lapply(seq_len(nrow(bits)), function(k) {
+    d <- matrix(0L, 4, 4, dimnames = list(v, v))
+    d[off] <- bits[k, ]
+    d
+  })
+  all[sapply(all, mcmcabn:::isAcyclic)]
+})
+
+test_that("mpdag() and cpdag() agree with the definition (all DAGs with four nodes)", {
+  expect_length(dags4, 543)
+  ## Markov equivalence class: same skeleton and v-structures (Verma and Pearl, 1990)
+  eq.class <- function(d) {
+    skel <- (d + t(d)) > 0
+    v <- character(0)
+    for (k in 1:4) {
+      pa <- which(d[k, ] == 1)
+      if (length(pa) > 1) for (pr in combn(pa, 2, simplify = FALSE))
+        if (!skel[pr[1], pr[2]]) v <- c(v, paste(pr[1], k, pr[2]))
+    }
+    paste(paste(which(skel), collapse = "."), paste(v, collapse = ","))
+  }
+  cls <- sapply(dags4, eq.class)
+  ## an edge is directed in the MPDAG iff all DAGs of the class that respect the constraints
+  ## agree on its direction
+  by.definition <- function(k, ok) {
+    mem <- dags4[ok & cls == cls[k]]
+    s <- Reduce(`+`, mem)
+    n <- length(mem)
+    skel <- (s + t(s)) > 0
+    1L * ((s == n) | (skel & s > 0 & s < n) | (skel & t(s) > 0 & t(s) < n))
+  }
+  all.ok <- rep(TRUE, length(dags4))
+  for (k in seq_along(dags4)) {
+    expect_equal(unname(cpdag(dags4[[k]])), unname(by.definition(k, all.ok)))
+  }
+  expect_identical(lapply(dags4, cpdag), lapply(dags4, mpdag))
+  ## random banned and retained arcs
+  set.seed(3)
+  off <- which(row(diag(4)) != col(diag(4)))
+  for (r in 1:10) {
+    ban <- matrix(0L, 4, 4)
+    ban[sample(off, 2)] <- 1L
+    ret <- matrix(0L, 4, 4)
+    ret[sample(setdiff(off, c(which(ban == 1), which(t(ban) == 1))), 1)] <- 1L
+    ok <- sapply(dags4, function(d) all(d[ban == 1] == 0) && all(d[ret == 1] == 1))
+    for (k in which(ok)) {
+      expect_equal(unname(mpdag(dags4[[k]], banned = ban, retained = ret)),
+        unname(by.definition(k, ok)))
+    }
+  }
+})
+
+test_that("cpdag() agrees with bnlearn::cpdag()", {
+  skip_if_not_installed("bnlearn")
+  v <- c("A", "B", "C", "D")
+  for (d in dags4) {
+    g <- bnlearn::empty.graph(v)
+    bnlearn::amat(g) <- t(d)  # bnlearn: amat[from, to]
+    expect_equal(cpdag(d), t(bnlearn::amat(bnlearn::cpdag(g))))
+  }
+})
+
+test_that("mpdag(): examples, names and input checks", {
+  v <- c("A", "B", "C", "D")
+  g <- function(arcs) {
+    d <- matrix(0L, 4, 4, dimnames = list(v, v))
+    for (a in strsplit(arcs, "->")) d[a[2], a[1]] <- 1L
+    d
+  }
+  ## triangle without v-structure: all undirected
+  tri <- g(c("A->B", "A->C", "B->C"))
+  expect_equal(cpdag(tri), 1L * ((tri + t(tri)) > 0))
+  ## v-structure A -> C <- B and C -> D: all directed (Meek R1 for C -> D)
+  vs <- g(c("A->C", "B->C", "C->D"))
+  expect_equal(cpdag(vs), vs)
+  ## chain A -> B -> C: undirected; the retained arc A -> B orients B -> C as well (R1),
+  ## banning C -> B orients B -> C only
+  ch <- g(c("A->B", "B->C"))
+  expect_equal(cpdag(ch), 1L * ((ch + t(ch)) > 0))
+  expect_equal(mpdag(ch, retained = g("A->B")), ch)
+  expect_equal(mpdag(ch, banned = g("C->B")), g(c("A->B", "B->A", "B->C")))
+  ## named constraints are matched by name, the diagonal of the banned arcs is ignored
+  ban <- g("C->B")[4:1, 4:1]
+  diag(ban) <- 1L
+  expect_equal(mpdag(ch, banned = ban), mpdag(ch, banned = g("C->B")))
+  ## unnamed graphs work as well
+  expect_equal(mpdag(unname(ch), retained = unname(g("A->B"))), unname(ch))
+  ## errors
+  expect_error(cpdag(g(c("A->B", "B->C", "C->A"))), "acyclic")
+  expect_error(cpdag(matrix(0, 3, 4)), "square")
+  expect_error(cpdag(replace(ch, 1, NA)), "zeros and ones")
+  expect_error(cpdag(replace(ch, 1, 1)), "zero diagonal")
+  expect_error(mpdag(ch, banned = g("A->B")), "contains banned arcs")
+  expect_error(mpdag(ch, retained = g("A->C")), "does not contain all retained")
+  expect_error(mpdag(ch, banned = g("A->B"), retained = g("A->B")), "both banned and retained")
+  expect_error(mpdag(ch, banned = matrix(0, 3, 3)), "4 x 4")
+  expect_error(mpdag(ch, banned = `dimnames<-`(g("C->B"), list(letters[1:4], letters[1:4]))),
+    "names of the nodes")
+})
+
+test_that("moralGraph() agrees with abn::mb() and is the same within a class", {
+  dists <- list(A = "binomial", B = "gaussian", C = "binomial", D = "binomial")
+  for (d in dags4) {
+    m <- moralGraph(d)
+    expect_true(isSymmetric(m))
+    for (v in rownames(d)) {
+      expect_setequal(names(which(m[v, ] == 1)), as.character(suppressWarnings(abn::mb(d, v, dists))))
+    }
+  }
+  cls <- sapply(dags4, function(d) paste(cpdag(d), collapse = ""))
+  mor <- sapply(dags4, function(d) paste(moralGraph(d), collapse = ""))
+  expect_true(all(tapply(mor, cls, function(x) length(unique(x)) == 1)))
+  expect_error(moralGraph(matrix(c(0, 1, 1, 0), 2, 2)), "acyclic")
+})
+
 test_that("a single node", {
   ## abn cannot build such a cache, but a hand-built one must work
   c1 <- list(children = 1L, node.defn = matrix(0, 1, 1, dimnames = list(NULL, "A")), mlik = -10,
