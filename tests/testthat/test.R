@@ -1573,9 +1573,11 @@ test_that("posteriorGraphs() tabulates the DAGs and their classes", {
   ban[2, 1] <- ban[4, 3] <- 1L      # A -> B and C -> D banned
   ok <- sapply(dags4, function(d) all(d[ban == 1] == 0))
   check.classes(sample4(dags4[ok], banned = ban), ok)
-  ## objects of version 1.0.0: DAGs only
-  expect_equal(sum(posteriorGraphs(mcmc.2par.asia)$count), dim(mcmc.2par.asia$dags)[3])
-  expect_error(posteriorGraphs(mcmc.2par.asia, "mpdag"), "before version 1.1.0")
+  ## objects of version 1.0.0 (without the constraints): DAGs only
+  old <- mcmc.2par.asia
+  old[c("dag.banned", "dag.retained", "max.parents")] <- NULL
+  expect_equal(sum(posteriorGraphs(old)$count), dim(old$dags)[3])
+  expect_error(posteriorGraphs(old, "mpdag"), "before version 1.1.0")
   expect_error(posteriorGraphs(x, "mpdag", max.parents = "strict"), "not implemented")
 })
 
@@ -1606,6 +1608,17 @@ test_that("posteriorGraphs(): exact class posterior and max.parents flag (four n
   expect_silent(cl2 <- posteriorGraphs(x2, "mpdag", max.parents = "flag"))
   expect_false(any(cl2$max.parents.split))
   expect_null(posteriorGraphs(x2, "dag", max.parents = "flag")$max.parents.split)
+})
+
+test_that("the shipped asia samples contain the constraints", {
+  for (x in list(mcmc.2par.asia, mcmc.4par.asia)) {
+    v <- names(x$data.dists)
+    expect_identical(x$dag.banned, matrix(0L, 8, 8, dimnames = list(v, v)))
+    expect_identical(x$dag.retained, matrix(0L, 8, 8, dimnames = list(v, v)))
+    expect_equal(sum(posteriorGraphs(x, "mpdag")$count), dim(x$dags)[3])
+  }
+  expect_identical(mcmc.2par.asia$max.parents, setNames(rep(2L, 8), names(dist.asia)))
+  expect_identical(mcmc.4par.asia$max.parents, setNames(rep(4L, 8), names(dist.asia)))
 })
 
 test_that("a single node", {

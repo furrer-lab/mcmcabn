@@ -28,6 +28,8 @@
 * The diagonal of the banned arcs of the score cache is ignored: a cache built with
   `abn::buildScoreCache(..., dag.banned = 1 - allow)` (ones on the diagonal) was rejected.
 * New data `abnCache.sim4`: score cache of the first four nodes of `sim5`.
+* `mcmc.2par.asia` and `mcmc.4par.asia` are regenerated: they contain the constraints (same DAGs
+  and scores as before).
 
 # mcmcabn 1.0.0
 

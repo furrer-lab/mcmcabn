@@ -1030,3 +1030,14 @@ with the vignettes (P6). NEWS: section "Breaking changes", development section r
 `query()` (12.e) is replaced by a comparison with the corresponding function features and with
 direct averages over the sampled DAGs. Vignettes rebuilt by `R CMD check`.
 
+### 12.h Shipped samples regenerated (P3)
+
+**Issue.** `mcmc.2par.asia` and `mcmc.4par.asia` were created by version 1.0.0: without
+`dag.banned`, `dag.retained` and `max.parents`, `posteriorEdges(type = "directed")` and
+`posteriorGraphs(type = "mpdag")` fail on them.
+**Change.** Both samples recomputed with the calls of `makedata/makedata.R` on the shipped caches
+(unchanged), saved in `data/mcmc_asia.rda`. NEWS.
+**Checks.** All components of version 1.0.0 are identical (DAGs, scores, diagnostics,
+`identical()` component by component); only the three new components are added. New test: the
+shipped samples contain the constraints and can be summarised by class.
+
