@@ -996,3 +996,20 @@ in the Markov blanket, arc directed in the CPDAG) equal the averages computed in
 a formula equals the corresponding function, repeated DAGs are weighted; errors (return values,
 type of `feature`, two-sided formula, no arc, matrix entries and size, object).
 
+### 12.f `posteriorGraphs()` (P2, P7, P10)
+
+**Issue.** The sample is an array of DAGs; its distinct DAGs and their frequencies had to be
+computed by hand (as in the advanced vignette), and there was no summary by equivalence class.
+**Change.** Exported `posteriorGraphs(x, type = c("dag", "mpdag"), max.parents = c("ignore",
+"flag", "strict"))` in `R/posterior.R`: a data.frame ordered by decreasing frequency with
+`frequency`, `count`, `first`, and `score`, `arcs` (DAGs) or `n.dags`, `score.min`,
+`score.max`, `edges`, `undirected` (classes, MPDAG with the banned and retained arcs of the
+sample); attributes `graphs` (array of the graphs) and `type`; `"flag"`: column
+`max.parents.split` and a warning; `"strict"`: error. Help page, pkgdown, NEWS.
+**Checks.** New tests on the 543 DAGs with four nodes (sample with repetitions, scores a fixed
+function of the DAG): DAG counts, order, scores, arcs, first occurrences; classes give the same
+partition as the definition (skeleton and v-structures), also with banned arcs, with counts,
+numbers of DAGs, score ranges, MPDAGs, edges; a run of 20000 steps on `abnCache.sim4` within
+0.03 of the exact class posterior; the flag equals the enumeration for
+`max.parents = c(1, 1, 2, 2)` and is `FALSE` for a common `max.parents`; objects of 1.0.0.
+

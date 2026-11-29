@@ -1360,11 +1360,14 @@ test_that("the DAGs of an MPDAG are enumerated completely", {
   }
 })
 
+## a score of a DAG (any fixed function; different for most Markov equivalent DAGs)
+score4 <- function(d) -sum(d * seq_len(16))
 ## an object of class mcmcabn whose sample are the given DAGs (four nodes)
 sample4 <- function(dags, banned = matrix(0L, 4, 4), retained = matrix(0L, 4, 4),
                     max.parents = rep(3L, 4)) {
   v <- c("A", "B", "C", "D")
   structure(list(dags = array(unlist(lapply(dags, unname)), c(4, 4, length(dags))),
+    scores = sapply(dags, score4),
     data.dists = list(A = "binomial", B = "gaussian", C = "binomial", D = "binomial"),
     dag.banned = banned, dag.retained = retained, max.parents = setNames(max.parents, v)),
     class = "mcmcabn")
@@ -1504,6 +1507,87 @@ test_that("posteriorFeature() with functions equals the exact averages (four nod
   expect_error(posteriorFeature(x, matrix(2, 4, 4)), "entries should be")
   expect_error(posteriorFeature(x, matrix(0, 3, 3)), "square matrix")
   expect_error(posteriorFeature(list(dags = x$dags), ~ D | B), "class 'mcmcabn'")
+})
+
+test_that("posteriorGraphs() tabulates the DAGs and their classes", {
+  ## a sample with repetitions: DAG k occurs (k %% 3) + 1 times
+  idx <- rep(seq_along(dags4), (seq_along(dags4) %% 3) + 1)
+  x <- sample4(dags4[idx])
+  n <- length(idx)
+  g <- posteriorGraphs(x)
+  expect_identical(attr(g, "type"), "dag")
+  expect_equal(nrow(g), length(dags4))
+  expect_equal(sum(g$frequency), 1)
+  expect_true(all(diff(g$count) <= 0))
+  gr <- attr(g, "graphs")
+  expect_identical(dimnames(gr)[1:2], list(c("A", "B", "C", "D"), c("A", "B", "C", "D")))
+  k <- sapply(seq_len(nrow(g)), function(r)
+    which(sapply(dags4, function(d) identical(unname(d), unname(gr[, , r])))))
+  expect_equal(g$count, as.vector((k %% 3) + 1))
+  expect_equal(g$score, sapply(dags4[k], score4))
+  expect_equal(g$arcs, sapply(dags4[k], sum))
+  expect_equal(g$first, match(k, idx))
+
+  ## classes: the same partition as the definition (skeleton and v-structures)
+  check.classes <- function(x, ok) {
+    cl <- posteriorGraphs(x, "mpdag")
+    expect_identical(attr(cl, "type"), "mpdag")
+    idx.ok <- which(ok)
+    sampled <- match(apply(x$dags, 3, paste, collapse = ""),
+      sapply(dags4, function(d) paste(unname(d), collapse = "")))
+    expect_equal(sort(cl$count), sort(as.vector(table(cls4[sampled]))))
+    expect_equal(sum(cl$frequency), 1)
+    for (r in seq_len(nrow(cl))) {
+      k <- sampled[cl$first[r]]
+      in.class <- sampled[cls4[sampled] == cls4[k]]
+      expect_equal(cl$count[r], length(in.class))
+      expect_equal(cl$n.dags[r], length(unique(in.class)))
+      expect_equal(cl$score.min[r], min(sapply(dags4[in.class], score4)))
+      expect_equal(cl$score.max[r], max(sapply(dags4[in.class], score4)))
+      expect_equal(unname(attr(cl, "graphs")[, , r]), unname(mpdag4(k, ok)))
+      m <- mpdag4(k, ok)
+      expect_equal(cl$edges[r], sum((m + t(m)) > 0) / 2)
+      expect_equal(cl$undirected[r], sum(m == 1 & t(m) == 1) / 2)
+    }
+  }
+  check.classes(x, rep(TRUE, length(dags4)))
+  ban <- matrix(0L, 4, 4)
+  ban[2, 1] <- ban[4, 3] <- 1L      # A -> B and C -> D banned
+  ok <- sapply(dags4, function(d) all(d[ban == 1] == 0))
+  check.classes(sample4(dags4[ok], banned = ban), ok)
+  ## objects of version 1.0.0: DAGs only
+  expect_equal(sum(posteriorGraphs(mcmc.2par.asia)$count), dim(mcmc.2par.asia$dags)[3])
+  expect_error(posteriorGraphs(mcmc.2par.asia, "mpdag"), "before version 1.1.0")
+  expect_error(posteriorGraphs(x, "mpdag", max.parents = "strict"), "not implemented")
+})
+
+test_that("posteriorGraphs(): exact class posterior and max.parents flag (four nodes)", {
+  cache <- abnCache.sim4
+  key <- paste(cache$children, apply(cache$node.defn, 1, paste, collapse = ""))
+  lpost <- sapply(dags4, function(d) {
+    sum(cache$mlik[match(paste(1:4, apply(d, 1, paste, collapse = "")), key)]) -
+      sum(lchoose(3, rowSums(d)))
+  })
+  post <- exp(lpost - max(lpost))
+  exact <- tapply(post / sum(post), cls4, sum)
+  out <- mcmcabn(cache, mcmc.scheme = c(20001, 0, 1000), seed = 1)
+  cl <- posteriorGraphs(out, "mpdag")
+  sampled <- match(apply(out$dags[, , cl$first], 3, paste, collapse = ""),
+    sapply(dags4, function(d) paste(unname(d), collapse = "")))
+  expect_lt(max(abs(cl$frequency - exact[cls4[sampled]])), 0.03)
+  ## flag: classes that contain DAGs with more parents than a per-node max.parents allows
+  mp <- c(1L, 1L, 2L, 2L)
+  ok <- sapply(dags4, function(d) all(rowSums(d) <= mp))
+  x <- sample4(dags4[ok], max.parents = mp)
+  expect_warning(cl <- posteriorGraphs(x, "mpdag", max.parents = "flag"), "classes contain")
+  k <- which(ok)[cl$first]
+  expect_identical(cl$max.parents.split, unname(sapply(k, function(j)
+    any(sapply(members4(j, rep(TRUE, length(dags4))), function(d) any(rowSums(d) > mp))))))
+  expect_true(any(cl$max.parents.split))
+  x2 <- sample4(dags4[sapply(dags4, function(d) all(rowSums(d) <= 2))], max.parents = rep(2L, 4))
+  expect_silent(cl2 <- posteriorGraphs(x2, "mpdag", max.parents = "flag"))
+  expect_false(any(cl2$max.parents.split))
+  expect_null(posteriorGraphs(x2, "dag", max.parents = "flag")$max.parents.split)
 })
 
 test_that("a single node", {

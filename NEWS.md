@@ -15,6 +15,8 @@
 * New function `posteriorFeature(x, feature)`: the posterior probability of a feature given by a
   formula or a matrix (as `query()`) or by any function of a DAG returning `TRUE` or `FALSE`
   (e.g. a directed path, an arc directed in the MPDAG).
+* New function `posteriorGraphs(x, type)`: the distinct DAGs (`"dag"`) or Markov equivalence
+  classes (`"mpdag"`, as MPDAGs) of the sample with their frequencies and scores.
 
 # mcmcabn 1.0.0
 

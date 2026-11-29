@@ -141,6 +141,22 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   `FALSE`; the function is called once per distinct DAG and must depend on the DAG only; the
   result is one number. Several features at once (a list) are not supported.
 
+## P10. `posteriorGraphs()`: details
+
+* Output: a data.frame, one row per distinct graph, ordered by decreasing frequency (ties: first
+  occurrence), with the attribute `graphs`, a `p x p x K` array of the graphs in the same order
+  (DAGs or MPDAGs, `[child, parent]`), and the attribute `type`. Decided by the maintainer,
+  2026-11-29.
+* Scores: for `type = "mpdag"` the columns `score.min` and `score.max` over the sampled DAGs of
+  the class (abn's scores are not exactly score equivalent); for `type = "dag"` one column
+  `score`. Decided by the maintainer, 2026-11-29.
+* Proposed with the implementation (review at the commit): columns `frequency`, `count`,
+  `first` (index in `x$dags` of the first occurrence) for both types; `arcs` (number of arcs)
+  for `"dag"`; `n.dags` (distinct sampled DAGs of the class), `edges` and `undirected` (numbers
+  of edges and of undirected edges of the MPDAG) for `"mpdag"`; with `max.parents = "flag"`
+  (only for `"mpdag"`) a logical column `max.parents.split` and a warning if it is `TRUE` for a
+  class, as in `posteriorEdges()`; objects of 1.0.0 give an error for `"mpdag"` only.
+
 ## Verification (applies to all entries)
 
 * `mpdag()`: compared by enumeration with its definition (an edge is directed if and only if all

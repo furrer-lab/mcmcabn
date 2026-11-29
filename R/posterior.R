@@ -123,6 +123,63 @@ posteriorFeature <- function(x, feature) {
   return(list(present = present, absent = absent))
 }
 
+posteriorGraphs <- function(x, type = c("dag", "mpdag"),
+                            max.parents = c("ignore", "flag", "strict")) {
+  .checkSample(x)
+  type <- match.arg(type)
+  max.parents <- match.arg(max.parents)
+  if (max.parents == "strict") {
+    stop("max.parents = \"strict\" is not implemented yet.")
+  }
+  vars <- names(x$data.dists)
+  p <- length(vars)
+  s <- .distinctDags(x)
+  n <- dim(x$dags)[3]
+  count <- round(s$weight * n)
+  score <- as.vector(x$scores)[s$first]   # the same DAG has the same score
+
+  if (type == "dag") {
+    o <- order(-count, s$first)
+    graphs <- s$dags[o]
+    out <- data.frame(frequency = count[o] / n, count = count[o], score = score[o],
+      arcs = vapply(graphs, sum, numeric(1)), first = s$first[o])
+  } else {
+    cons <- .sampleConstraints(x)
+    m <- lapply(s$dags, mpdag, banned = cons$banned, retained = cons$retained)
+    key <- vapply(m, paste, character(1), collapse = "")
+    cls <- match(key, unique(key))         # class of each distinct DAG
+    cnt <- as.vector(tapply(count, cls, sum))
+    first <- as.vector(tapply(s$first, cls, min))
+    o <- order(-cnt, first)
+    graphs <- m[match(seq_along(cnt), cls)][o]
+    out <- data.frame(frequency = cnt[o] / n, count = cnt[o],
+      n.dags = tabulate(cls, length(cnt))[o],
+      score.min = as.vector(tapply(score, cls, min))[o],
+      score.max = as.vector(tapply(score, cls, max))[o],
+      edges = vapply(graphs, function(g) sum((g + t(g)) > 0) / 2, numeric(1)),
+      undirected = vapply(graphs, function(g) sum(g == 1 & t(g) == 1) / 2, numeric(1)),
+      first = first[o])
+    if (max.parents == "flag") {
+      mp <- cons$max.parents
+      out$max.parents.split <- if (length(unique(mp)) > 1) {
+        vapply(graphs, function(g) any(vapply(.mpdagMembers(g), function(d) any(rowSums(d) > mp),
+          logical(1))), logical(1))
+      } else {
+        rep(FALSE, length(graphs))
+      }
+      if (any(out$max.parents.split)) {
+        warning(sum(out$max.parents.split), " of the ", nrow(out), " classes contain DAGs with ",
+          "more parents than max.parents allows: some edges reported as undirected may be ",
+          "directed by max.parents.")
+      }
+    }
+  }
+  attr(out, "graphs") <- array(unlist(graphs), c(p, p, length(graphs)),
+    dimnames = list(vars, vars, NULL))
+  attr(out, "type") <- type
+  return(out)
+}
+
 ## an object of class mcmcabn
 .checkSample <- function(x) {
   if (!inherits(x, "mcmcabn")) {
