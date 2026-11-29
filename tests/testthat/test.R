@@ -1231,29 +1231,32 @@ dags4 <- local({
   all[sapply(all, mcmcabn:::isAcyclic)]
 })
 
+## Markov equivalence class: same skeleton and v-structures (Verma and Pearl, 1990)
+cls4 <- sapply(dags4, function(d) {
+  skel <- (d + t(d)) > 0
+  v <- character(0)
+  for (k in 1:4) {
+    pa <- which(d[k, ] == 1)
+    if (length(pa) > 1) for (pr in combn(pa, 2, simplify = FALSE))
+      if (!skel[pr[1], pr[2]]) v <- c(v, paste(pr[1], k, pr[2]))
+  }
+  paste(paste(which(skel), collapse = "."), paste(v, collapse = ","))
+})
+## the DAGs of the class of dags4[[k]] that respect the constraints (ok: logical over dags4),
+## and the MPDAG by its definition: an edge is directed iff all these DAGs agree on its direction
+members4 <- function(k, ok) dags4[ok & cls4 == cls4[k]]
+mpdag4 <- function(k, ok) {
+  mem <- members4(k, ok)
+  s <- Reduce(`+`, mem)
+  n <- length(mem)
+  skel <- (s + t(s)) > 0
+  1L * ((s == n) | (skel & s > 0 & s < n) | (skel & t(s) > 0 & t(s) < n))
+}
+
 test_that("mpdag() and cpdag() agree with the definition (all DAGs with four nodes)", {
   expect_length(dags4, 543)
-  ## Markov equivalence class: same skeleton and v-structures (Verma and Pearl, 1990)
-  eq.class <- function(d) {
-    skel <- (d + t(d)) > 0
-    v <- character(0)
-    for (k in 1:4) {
-      pa <- which(d[k, ] == 1)
-      if (length(pa) > 1) for (pr in combn(pa, 2, simplify = FALSE))
-        if (!skel[pr[1], pr[2]]) v <- c(v, paste(pr[1], k, pr[2]))
-    }
-    paste(paste(which(skel), collapse = "."), paste(v, collapse = ","))
-  }
-  cls <- sapply(dags4, eq.class)
-  ## an edge is directed in the MPDAG iff all DAGs of the class that respect the constraints
-  ## agree on its direction
-  by.definition <- function(k, ok) {
-    mem <- dags4[ok & cls == cls[k]]
-    s <- Reduce(`+`, mem)
-    n <- length(mem)
-    skel <- (s + t(s)) > 0
-    1L * ((s == n) | (skel & s > 0 & s < n) | (skel & t(s) > 0 & t(s) < n))
-  }
+  cls <- cls4
+  by.definition <- function(k, ok) mpdag4(k, ok)
   all.ok <- rep(TRUE, length(dags4))
   for (k in seq_along(dags4)) {
     expect_equal(unname(cpdag(dags4[[k]])), unname(by.definition(k, all.ok)))
@@ -1336,6 +1339,117 @@ test_that("moralGraph() agrees with abn::mb() and is the same within a class", {
   mor <- sapply(dags4, function(d) paste(moralGraph(d), collapse = ""))
   expect_true(all(tapply(mor, cls, function(x) length(unique(x)) == 1)))
   expect_error(moralGraph(matrix(c(0, 1, 1, 0), 2, 2)), "acyclic")
+})
+
+test_that("the DAGs of an MPDAG are enumerated completely", {
+  all.ok <- rep(TRUE, length(dags4))
+  key <- function(l) sort(sapply(l, function(d) paste(d, collapse = "")))
+  for (k in seq_along(dags4)) {
+    expect_identical(key(mcmcabn:::.mpdagMembers(cpdag(dags4[[k]]))), key(members4(k, all.ok)))
+  }
+  set.seed(4)
+  off <- which(row(diag(4)) != col(diag(4)))
+  for (r in 1:5) {
+    ban <- matrix(0L, 4, 4)
+    ban[sample(off, 2)] <- 1L
+    ok <- sapply(dags4, function(d) all(d[ban == 1] == 0))
+    for (k in which(ok)) {
+      expect_identical(key(mcmcabn:::.mpdagMembers(mpdag(dags4[[k]], banned = ban))),
+        key(members4(k, ok)))
+    }
+  }
+})
+
+## an object of class mcmcabn whose sample are the given DAGs (four nodes)
+sample4 <- function(dags, banned = matrix(0L, 4, 4), retained = matrix(0L, 4, 4),
+                    max.parents = rep(3L, 4)) {
+  v <- c("A", "B", "C", "D")
+  structure(list(dags = array(unlist(lapply(dags, unname)), c(4, 4, length(dags))),
+    data.dists = list(A = "binomial", B = "gaussian", C = "binomial", D = "binomial"),
+    dag.banned = banned, dag.retained = retained, max.parents = setNames(max.parents, v)),
+    class = "mcmcabn")
+}
+
+test_that("posteriorEdges() equals the averages of the edge features", {
+  dists <- list(A = "binomial", B = "gaussian", C = "binomial", D = "binomial")
+  ## blanket by abn::mb(), independent of moralGraph()
+  mb <- function(d) {
+    m <- d * 0L
+    for (v in rownames(d)) m[v, as.character(suppressWarnings(abn::mb(d, v, dists)))] <- 1L
+    m
+  }
+  directed <- function(m) m * (1L - t(m))
+  bare <- function(e) matrix(c(e), nrow(e))   # values only (no names, no attribute type)
+  check <- function(ok, banned, retained) {
+    x <- sample4(dags4[ok], banned, retained)
+    mean.of <- function(f) unname(Reduce(`+`, lapply(which(ok), f)) / sum(ok))
+    expect_equal(bare(posteriorEdges(x)), mean.of(function(k) dags4[[k]]))
+    expect_equal(bare(posteriorEdges(x, "adjacency")),
+      mean.of(function(k) 1 * ((dags4[[k]] + t(dags4[[k]])) > 0)))
+    expect_equal(bare(posteriorEdges(x, "blanket")), mean.of(function(k) mb(dags4[[k]])))
+    expect_equal(bare(posteriorEdges(x, "directed")),
+      mean.of(function(k) directed(mpdag4(k, ok))))
+  }
+  check(rep(TRUE, length(dags4)), matrix(0L, 4, 4), matrix(0L, 4, 4))
+  ban <- matrix(0L, 4, 4, dimnames = list(c("A", "B", "C", "D"), c("A", "B", "C", "D")))
+  ban["A", "B"] <- ban["C", "D"] <- 1L
+  ret <- ban * 0L
+  ret["D", "B"] <- 1L
+  check(sapply(dags4, function(d) all(d[ban == 1] == 0) && all(d[ret == 1] == 1)), ban, ret)
+  x <- sample4(dags4)
+  e <- posteriorEdges(x, "adjacency")
+  expect_identical(attr(e, "type"), "adjacency")
+  expect_identical(dimnames(e), list(c("A", "B", "C", "D"), c("A", "B", "C", "D")))
+  expect_true(isSymmetric(unclass(posteriorEdges(x, "blanket")), check.attributes = FALSE))
+  ## type = "arc" is query() of version 1.0.0
+  expect_equal(c(posteriorEdges(x)), c(query(x)))
+})
+
+test_that("posteriorEdges() reproduces the exact posterior (four nodes)", {
+  cache <- abnCache.sim4
+  key <- paste(cache$children, apply(cache$node.defn, 1, paste, collapse = ""))
+  lpost <- sapply(dags4, function(d) {
+    sum(cache$mlik[match(paste(1:4, apply(d, 1, paste, collapse = "")), key)]) -
+      sum(lchoose(3, rowSums(d)))                     # default prior.choice = 2
+  })
+  post <- exp(lpost - max(lpost))
+  post <- post / sum(post)
+  all.ok <- rep(TRUE, length(dags4))
+  exact <- list(
+    arc = Reduce(`+`, Map(`*`, dags4, post)),
+    directed = Reduce(`+`, Map(function(k, w) w * mpdag4(k, all.ok) * (1L - t(mpdag4(k, all.ok))),
+      seq_along(dags4), post)),
+    adjacency = Reduce(`+`, Map(function(d, w) w * ((d + t(d)) > 0), dags4, post)),
+    blanket = Reduce(`+`, Map(function(d, w) w * moralGraph(d), dags4, post)))
+  out <- mcmcabn(cache, mcmc.scheme = c(20001, 0, 1000), seed = 1)
+  for (type in names(exact)) {
+    expect_lt(max(abs(posteriorEdges(out, type) - exact[[type]])), 0.05)
+  }
+})
+
+test_that("posteriorEdges(): max.parents flag and errors", {
+  mp <- c(1L, 1L, 2L, 2L)
+  ok <- sapply(dags4, function(d) all(rowSums(d) <= mp))
+  x <- sample4(dags4[ok], max.parents = mp)
+  ## proportion of sampled DAGs whose class contains DAGs with too many parents
+  split <- sapply(which(ok), function(k)
+    any(sapply(members4(k, rep(TRUE, length(dags4))), function(g) any(rowSums(g) > mp))))
+  expect_warning(e <- posteriorEdges(x, "directed", max.parents = "flag"), "may be directed")
+  expect_equal(attr(e, "max.parents.split"), mean(split))
+  expect_true(mean(split) > 0)
+  ## a common max.parents never splits a class
+  x2 <- sample4(dags4[sapply(dags4, function(d) all(rowSums(d) <= 2))], max.parents = rep(2L, 4))
+  expect_silent(e2 <- posteriorEdges(x2, "directed", max.parents = "flag"))
+  expect_identical(attr(e2, "max.parents.split"), 0)
+  ## "flag" only concerns type = "directed"; "strict" is not implemented
+  expect_null(attr(posteriorEdges(x, "arc", max.parents = "flag"), "max.parents.split"))
+  expect_error(posteriorEdges(x, "directed", max.parents = "strict"), "not implemented")
+  expect_error(posteriorEdges(list(dags = x$dags)), "class 'mcmcabn'")
+  expect_error(posteriorEdges(x, "loops"), "should be one of")
+  old <- x
+  old$dag.banned <- NULL
+  expect_error(posteriorEdges(old, "directed"), "before version 1.1.0")
+  expect_equal(posteriorEdges(old, "adjacency"), posteriorEdges(x, "adjacency"))
 })
 
 test_that("a single node", {

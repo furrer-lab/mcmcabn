@@ -29,6 +29,7 @@ reference:
   - mcmcabnHeated
 - title: Post-processing
   contents:
+  - posteriorEdges
   - query
   - summary.mcmcabn
   - print.mcmcabn

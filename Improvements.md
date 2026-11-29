@@ -957,3 +957,25 @@ edge is directed iff all DAGs of the class agree on its direction) and `bnlearn:
 `moralGraph()` equals `abn::mb()` for every node of the 543 DAGs and is the same for all DAGs
 of a class.
 
+### 12.d `posteriorEdges()` (P2, P7, P8)
+
+**Issue.** `query(x)` gives only the probabilities of arcs, which depend on directions the data
+cannot determine; scientists ask for the strength or relevance of edges.
+**Change.** New file `R/posterior.R`, exported `posteriorEdges(x, type = c("arc", "directed",
+"adjacency", "blanket"), max.parents = c("ignore", "flag", "strict"))`: the average over the
+sampled DAGs of the arcs, the directed arcs of their MPDAGs (banned and retained arcs of the
+sample), the skeleton and the moral graph; each distinct DAG is handled once. `"flag"`
+(directed only): attribute `max.parents.split` and a warning when a per-node `max.parents`
+excludes some DAGs of the classes of the sample; `"strict"` gives an error (not implemented).
+Objects of 1.0.0 (no constraints stored) give an error for `"directed"` only. Internal
+`.meekClosure()` (factored out of `mpdag()`) and `.mpdagMembers()` (the DAGs of an MPDAG, by
+orienting one undirected edge after the other and closing under Meek's rules). Help page with
+the question each type answers; pkgdown, NEWS.
+**Checks.** New tests on the 543 DAGs with four nodes: `.mpdagMembers()` gives exactly the DAGs
+of the class (also with random banned arcs); on a sample of all DAGs (with and without
+constraints) each type equals the average computed independently (blanket by `abn::mb()`,
+directed by the definition of the MPDAG), `"arc"` equals `query()`; a run of 20000 steps on
+`abnCache.sim4` is within 0.05 of the exact posterior for all types; the flag equals the
+proportion computed by enumeration for `max.parents = c(1, 1, 2, 2)` and is 0 (no warning) for
+a common `max.parents`; errors.
+

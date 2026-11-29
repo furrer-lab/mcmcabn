@@ -38,31 +38,7 @@ mpdag <- function(dag, banned = NULL, retained = NULL) {
   ## background knowledge: retained arcs, and arcs whose reverse is banned
   D <- D | (A & t(ret == 1)) | (A & ban == 1)
 
-  ## Meek's rules R1-R4 (Meek, 1995) until no edge can be oriented further
-  repeat {
-    U <- adj & !D & !t(D)  # undirected edges
-    changed <- FALSE
-    for (a in seq_len(p)) {
-      for (b in which(U[a, ])) {
-        if (!U[a, b]) next
-        orient <-
-          ## R1: c -> a - b, c and b not adjacent
-          any(D[, a] & !adj[, b] & seq_len(p) != b) ||
-          ## R2: a -> c -> b
-          any(D[a, ] & D[, b]) ||
-          ## R3: a - c -> b, a - d -> b, c and d not adjacent
-          .meekR3(a, b, U, D, adj) ||
-          ## R4: a - c -> d -> b, c and b not adjacent, a and d adjacent
-          .meekR4(a, b, U, D, adj)
-        if (orient) {
-          D[a, b] <- TRUE
-          U[a, b] <- U[b, a] <- FALSE
-          changed <- TRUE
-        }
-      }
-    }
-    if (!changed) break
-  }
+  D <- .meekClosure(D, adj)
   U <- adj & !D & !t(D)
   out <- t(D | U) * 1L
   dimnames(out) <- dimnames(dag)
@@ -88,6 +64,61 @@ moralGraph <- function(dag) {
   out <- m * 1L
   dimnames(out) <- dimnames(dag)
   return(out)
+}
+
+## closure under Meek's rules R1-R4 (Meek, 1995): D[i, j] TRUE for the directed arc i -> j,
+## adj the (symmetric) skeleton; edges are oriented until no rule applies
+.meekClosure <- function(D, adj) {
+  p <- nrow(D)
+  repeat {
+    U <- adj & !D & !t(D)  # undirected edges
+    changed <- FALSE
+    for (a in seq_len(p)) {
+      for (b in which(U[a, ])) {
+        if (!U[a, b]) next
+        orient <-
+          ## R1: c -> a - b, c and b not adjacent
+          any(D[, a] & !adj[, b] & seq_len(p) != b) ||
+          ## R2: a -> c -> b
+          any(D[a, ] & D[, b]) ||
+          ## R3: a - c -> b, a - d -> b, c and d not adjacent
+          .meekR3(a, b, U, D, adj) ||
+          ## R4: a - c -> d -> b, c and b not adjacent, a and d adjacent
+          .meekR4(a, b, U, D, adj)
+        if (orient) {
+          D[a, b] <- TRUE
+          U[a, b] <- U[b, a] <- FALSE
+          changed <- TRUE
+        }
+      }
+    }
+    if (!changed) break
+  }
+  D
+}
+
+## all DAGs represented by an MPDAG m ([child, parent], undirected edges symmetric): orient
+## one undirected edge in both directions and close under Meek's rules, recursively. By the
+## completeness of Meek's rules (Meek, 1995) every orientation of an undirected edge of an
+## MPDAG is part of some DAG of it, so every branch ends in a different DAG of the class.
+.mpdagMembers <- function(m) {
+  A <- t(m == 1)
+  adj <- A | t(A)
+  members <- function(D) {
+    U <- adj & !D & !t(D)
+    if (!any(U)) {
+      out <- t(D) * 1L
+      dimnames(out) <- dimnames(m)
+      return(list(out))
+    }
+    e <- which(U, arr.ind = TRUE)[1, ]
+    D1 <- D
+    D1[e[1], e[2]] <- TRUE
+    D2 <- D
+    D2[e[2], e[1]] <- TRUE
+    c(members(.meekClosure(D1, adj)), members(.meekClosure(D2, adj)))
+  }
+  members(A & !t(A))
 }
 
 ## R3: a - c -> b and a - d -> b with c and d not adjacent

@@ -8,6 +8,10 @@
 * New functions `mpdag()` (alias `cpdag()`): the maximally oriented PDAG of a DAG given banned
   and retained arcs (the CPDAG without them); `moralGraph()`: the moral graph (Markov
   blankets) of a DAG.
+* New function `posteriorEdges(x, type)`: the posterior probabilities, for all pairs of nodes,
+  of an arc (`"arc"`, as `query(x)`), of an arc directed in the MPDAG of the sampled DAG
+  (`"directed"`), of an arc in either direction (`"adjacency"`) and of Markov blanket membership
+  (`"blanket"`).
 
 # mcmcabn 1.0.0
 
