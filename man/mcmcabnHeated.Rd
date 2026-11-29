@@ -168,6 +168,11 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
     i.e. the returned DAG comes from another chain (\code{NA} for the first element).}
   \item{swap.acceptance}{matrix of the proportions of accepted exchanges for each pair of
     chains after the burn-in (\code{NA} if a pair was never proposed).}
+  \item{dag.banned, dag.retained}{the banned and retained arcs of the cache, 0/1 matrices
+    \code{[child, parent]} named by the variables (zero matrices if the cache has none; the
+    diagonal is zero).}
+  \item{max.parents}{the maximal number of parents of each node used for sampling, an integer
+    vector named by the variables.}
 }
 
 \references{

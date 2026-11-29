@@ -747,3 +747,14 @@ rowMatch <- function(mat, vec) {
   k <- which(rowSums(mat != matrix(vec, nrow(mat), ncol(mat), byrow = TRUE)) == 0)
   if (length(k) == 0) NA_integer_ else k[1]
 }
+
+## constraints of the sample, stored in the output (needed to compute MPDAGs of the sampled
+## DAGs, Design.md P3): banned and retained arcs as 0/1 matrices [child, parent] and the
+## per-node max.parents, named by the variables
+.constraintsOutput <- function(ban, retain, max.parents, data.dists) {
+  vars <- names(data.dists)
+  n.var <- length(vars)
+  as01 <- function(m) matrix(1L * (m != 0), n.var, n.var, dimnames = list(vars, vars))
+  list(dag.banned = as01(ban), dag.retained = as01(retain),
+    max.parents = setNames(rep_len(as.integer(max.parents), n.var), vars))
+}

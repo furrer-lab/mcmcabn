@@ -14,7 +14,7 @@ print.mcmcabn
        importFrom(ggpubr, theme_pubr)
        importFrom(cowplot, ggdraw, axis_canvas, insert_yaxis_grob)
        importFrom(graphics, plot)
-importFrom("stats", "runif", "as.formula", "dist", "quantile", "sd",
+importFrom("stats", "runif", "as.formula", "dist", "quantile", "sd", "setNames",
            "rbinom", "acf")
 
 #methods for class mcmcabn

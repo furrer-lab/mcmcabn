@@ -2,6 +2,8 @@
 
 * The diagonal of the banned arcs of the score cache is ignored: a cache built with
   `abn::buildScoreCache(..., dag.banned = 1 - allow)` (ones on the diagonal) was rejected.
+* The output of `mcmcabn()` and `mcmcabnHeated()` contains the banned and retained arcs
+  (`dag.banned`, `dag.retained`) and `max.parents` used for sampling.
 * New data `abnCache.sim4`: score cache of the first four nodes of `sim5`.
 
 # mcmcabn 1.0.0

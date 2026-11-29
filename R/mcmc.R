@@ -307,6 +307,7 @@ mcmcabn <- function(
     rejection = out.rejection, iterations = (mcmc.scheme[1] - 1) * (mcmc.scheme[2] + 1),
     thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name,
     heating = out.heating, moves = moves)
+  out <- c(out, .constraintsOutput(ban, retain, max.parents, data.dists))
 
   class(out) <- "mcmcabn"
 

@@ -375,6 +375,7 @@ mcmcabnHeated <- function(
     thinning = mcmc.scheme[2], burnin = mcmc.scheme[3], data.dists = data.dists, score = score.name,
     heating = heating.para, score.coupled = out.scores.coupled, swap = out.swap,
     swap.acceptance = swap.acceptance, moves = moves)
+  out <- c(out, .constraintsOutput(ban, retain, max.parents, data.dists))
 
   class(out) <- "mcmcabn"
 

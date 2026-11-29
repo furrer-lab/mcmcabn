@@ -926,3 +926,16 @@ with an example.
 **Checks.** Identical to the four-node sub-cache of the five-node cache of the validation
 vignette (32 rows, largest difference of `mlik` 0); `sim5`, `dist.sim5` and `dag.sim5` in
 `data/sim5.rda` unchanged (`identical()`).
+
+### 12.b Constraints in the output of the samplers (P3, P7)
+
+**Issue.** The output does not record the banned and retained arcs nor `max.parents`, which
+the MPDAGs of the sampled DAGs need (and which document the sample).
+**Change.** New components `dag.banned`, `dag.retained` (0/1 integer matrices
+`[child, parent]` named by the variables, zero diagonal, zero matrices if the cache has none)
+and `max.parents` (integer vector of the maximal numbers of parents used, named by the
+variables), for `mcmcabn()` and `mcmcabnHeated()` (shared helper `.constraintsOutput()`).
+Help pages. No change of the sampled DAGs (no random numbers involved).
+**Checks.** New tests: banned arcs (cache with ones on the diagonal), retained arcs and a
+per-node `max.parents`, both samplers.
+

@@ -163,6 +163,11 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
     An unavailable move is one for which no valid proposal exists (MC3: no neighbour of the
     chosen type; REV: no reversible arc or no admissible new parent set; MBR: no admissible
     new parent set); the chain stays, and the move also counts as proposed, not accepted.}
+  \item{dag.banned, dag.retained}{the banned and retained arcs of the cache, 0/1 matrices
+    \code{[child, parent]} named by the variables (zero matrices if the cache has none; the
+    diagonal is zero).}
+  \item{max.parents}{the maximal number of parents of each node used for sampling, an integer
+    vector named by the variables.}
 }
 
 \references{

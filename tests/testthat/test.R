@@ -1161,6 +1161,31 @@ test_that("banned arcs built as 1 - allow matrix (ones on the diagonal)", {
     expect_identical(o$dags, o0$dags)
     expect_true(all(o$dags[1, , ] == 0))
     expect_true(all(o$dags[5, 1:3, ] == 0))
+    ## the output stores the constraints (diagonal of the banned arcs zero)
+    ban <- 1 - allow
+    diag(ban) <- 0
+    expect_identical(o$dag.banned, matrix(as.integer(ban), 5, 5, dimnames = dimnames(allow)))
+    expect_identical(o$dag.retained, matrix(0L, 5, 5, dimnames = dimnames(allow)))
+    expect_identical(o$max.parents, c(A = 2L, B = 2L, C = 2L, D = 2L, E = 2L))
+  }
+})
+
+test_that("max.parents and retained arcs are stored in the output", {
+  ret <- matrix(0, 4, 4, dimnames = list(names(dist.sim5)[1:4], names(dist.sim5)[1:4]))
+  ret["D", "B"] <- 1
+  bsc <- abnCache.sim4
+  bsc$dag.retained <- ret
+  keep <- bsc$node.defn[, "B"] == 1 | bsc$children != 4   # parent sets of D contain B
+  bsc$node.defn <- bsc$node.defn[keep, ]
+  bsc$children <- bsc$children[keep]
+  bsc$mlik <- bsc$mlik[keep]
+  mp <- c(A = 0L, B = 1L, C = 2L, D = 3L)
+  for (sampler in list(mcmcabn, mcmcabnHeated)) {
+    o <- sampler(score.cache = bsc, max.parents = unname(mp), mcmc.scheme = c(20, 0, 0))
+    expect_identical(o$max.parents, mp)
+    expect_identical(o$dag.retained, `storage.mode<-`(ret, "integer"))
+    expect_true(all(o$dags[4, 2, ] == 1))
+    expect_true(all(apply(o$dags, 3, function(g) all(rowSums(g) <= mp))))
   }
 })
 
