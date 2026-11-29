@@ -16,7 +16,9 @@
   formula or a matrix (as `query()`) or by any function of a DAG returning `TRUE` or `FALSE`
   (e.g. a directed path, an arc directed in the MPDAG).
 * New function `posteriorGraphs(x, type)`: the distinct DAGs (`"dag"`) or Markov equivalence
-  classes (`"mpdag"`, as MPDAGs) of the sample with their frequencies and scores.
+  classes (`"mpdag"`, as MPDAGs) of the sample with their frequencies, cumulative frequencies,
+  scores and log Bayes factors against the best DAG; with `window`, only those that the data do
+  not distinguish from the best one (Occam's window).
 * New functions `mpdag()` (alias `cpdag()`): the maximally oriented PDAG of a DAG given banned
   and retained arcs (the CPDAG without them); `moralGraph()`: the moral graph (Markov
   blankets) of a DAG.
@@ -28,6 +30,10 @@
 * The diagonal of the banned arcs of the score cache is ignored: a cache built with
   `abn::buildScoreCache(..., dag.banned = 1 - allow)` (ones on the diagonal) was rejected.
 * New data `abnCache.sim4`: score cache of the first four nodes of `sim5`.
+* New vignette "Questions to the sample: edges, features and equivalence classes"
+  (`vignette("mcmcabn-queries")`): the post-processing functions and the questions they answer,
+  Markov equivalence, CPDAG and MPDAG, on a four-node example with exact values. The
+  introduction is shorter; the parts of the advanced vignette on queries moved there.
 * `mcmc.2par.asia` and `mcmc.4par.asia` are regenerated: they contain the constraints (same DAGs
   and scores as before).
 

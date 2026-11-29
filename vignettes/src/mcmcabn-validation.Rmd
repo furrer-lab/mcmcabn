@@ -415,7 +415,8 @@ lab <- paste0(names(dat)[col(exact.arc)[off]], "->", names(dat)[row(exact.arc)[o
 o <- order(-exact.arc[off])
 df.arc <- data.frame(arc = factor(rep(lab[o], 2), levels = lab[o]),
                      prob = c(exact.arc[off][o], mcmc.arc[off][o]),
-                     source = rep(c("exact", "MCMC (posteriorEdges())"), each = length(off)))
+                     source = rep(c("exact", "MCMC (posteriorEdges())"),
+                                  each = length(off)))
 true.arc <- lab[o][G.true[off][o] == 1]       # arcs of the data-generating DAG
 ggplot(df.arc, aes(x = arc, y = prob, fill = source)) +
   geom_col(position = "dodge", width = 0.8) +

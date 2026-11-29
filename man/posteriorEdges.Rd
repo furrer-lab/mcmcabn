@@ -62,9 +62,8 @@ score-based weights rather than posterior probabilities (see \code{score} in
 }
 
 \value{A square matrix \code{[child, parent]} (symmetric for \code{"adjacency"} and
-  \code{"blanket"}) named by the variables, with the attribute \code{type} and, for
-  \code{type = "directed"} and \code{max.parents = "flag"}, the attribute
-  \code{max.parents.split}.}
+  \code{"blanket"}) named by the variables, with, for \code{type = "directed"} and
+  \code{max.parents = "flag"}, the attribute \code{max.parents.split}.}
 
 \seealso{\code{\link{mpdag}}, \code{\link{moralGraph}}}
 

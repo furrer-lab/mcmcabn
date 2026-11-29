@@ -1401,7 +1401,7 @@ test_that("posteriorEdges() equals the averages of the edge features", {
   check(sapply(dags4, function(d) all(d[ban == 1] == 0) && all(d[ret == 1] == 1)), ban, ret)
   x <- sample4(dags4)
   e <- posteriorEdges(x, "adjacency")
-  expect_identical(attr(e, "type"), "adjacency")
+  expect_null(attr(e, "type"))
   expect_identical(dimnames(e), list(c("A", "B", "C", "D"), c("A", "B", "C", "D")))
   expect_true(isSymmetric(unclass(posteriorEdges(x, "blanket")), check.attributes = FALSE))
   ## type = "arc" is the mean of the sampled DAGs (query(x) of version 1.0.0)
@@ -1579,6 +1579,41 @@ test_that("posteriorGraphs() tabulates the DAGs and their classes", {
   expect_equal(sum(posteriorGraphs(old)$count), dim(old$dags)[3])
   expect_error(posteriorGraphs(old, "mpdag"), "before version 1.1.0")
   expect_error(posteriorGraphs(x, "mpdag", max.parents = "strict"), "not implemented")
+})
+
+test_that("posteriorGraphs(): cumulative frequency, log Bayes factor and window", {
+  idx <- rep(seq_along(dags4), (seq_along(dags4) %% 3) + 1)
+  x <- sample4(dags4[idx])
+  sc <- sapply(dags4, score4)
+  for (type in c("dag", "mpdag")) {
+    g <- posteriorGraphs(x, type)
+    expect_equal(g$cumulative, cumsum(g$frequency))
+    expect_equal(g$cumulative[nrow(g)], 1)
+    ## log Bayes factor against the best sampled DAG (for a class: its best DAG)
+    best <- if (type == "dag") g$score else g$score.max
+    expect_equal(g$log.bf, max(sc) - best)
+    expect_equal(min(g$log.bf), 0)
+    for (w in c(0, 0.5, 2, Inf)) {
+      gw <- posteriorGraphs(x, type, window = w)
+      keep <- g$log.bf <= w
+      expect_equal(gw$frequency, g$frequency[keep])
+      expect_equal(gw$first, g$first[keep])
+      expect_equal(gw$cumulative, cumsum(g$frequency[keep]))
+      expect_identical(rownames(gw), as.character(seq_len(sum(keep))))
+      expect_equal(attr(gw, "graphs"), attr(g, "graphs")[, , keep, drop = FALSE])
+    }
+  }
+  expect_equal(nrow(posteriorGraphs(x, window = 0)), 1)
+  ## bic, aic, mdl: smaller is better, log target -score/2
+  xb <- x
+  xb$score <- "bic"
+  xb$scores <- -2 * x$scores
+  gb <- posteriorGraphs(xb)
+  expect_equal(gb$log.bf, posteriorGraphs(x)$log.bf)
+  expect_equal(posteriorGraphs(xb, "mpdag")$log.bf, posteriorGraphs(x, "mpdag")$log.bf)
+  for (w in list(-1, NA, c(1, 2), "1")) {
+    expect_error(posteriorGraphs(x, window = w), "non-negative number")
+  }
 })
 
 test_that("posteriorGraphs(): exact class posterior and max.parents flag (four nodes)", {

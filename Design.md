@@ -86,6 +86,13 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   (equivalent DAGs, direction versus adjacency, Markov blanket, constraints). The other
   vignettes are updated at the same time. Possibly two vignettes, one on the four-node example
   and one on the queries: to be decided when they are written.
+* **Decision (2026-11-29):** one new vignette, no separate four-node vignette. The vignettes are:
+  (1) the introduction, short and motivating; (2) the advanced vignette (model and sampler
+  choices), whose parts on queries and on the landscape of sampled DAGs move to (3); (3) the
+  query vignette on the four-node example, with definitions and examples of CPDAG and MPDAG and
+  exact values for comparison; (4) the extensive validation vignette, shipped as PDF only.
+  Decided by the maintainer.
+* Implemented: Improvements 12.i.
 * Decided by the maintainer, 2026-11-29.
 
 ## P7. `max.parents` and MPDAGs
@@ -133,6 +140,9 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   `query()`); `"adjacency"` and `"blanket"` are symmetric; the result has the dimnames of the
   variables and an attribute `type`; the MPDAG is computed once per distinct DAG; objects of
   1.0.0 (without `dag.banned`, `dag.retained`) give an error for `type = "directed"`.
+* Changed while writing the vignettes (2026-11-29): no attribute `type`, as it is printed with
+  every matrix and the caller knows the type asked for (`posteriorGraphs()` keeps it: attributes
+  of a data.frame are not printed).
 
 ## P9. `posteriorFeature()`: details
 
@@ -157,6 +167,28 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   of edges and of undirected edges of the MPDAG) for `"mpdag"`; with `max.parents = "flag"`
   (only for `"mpdag"`) a logical column `max.parents.split` and a warning if it is `TRUE` for a
   class, as in `posteriorEdges()`; objects of 1.0.0 give an error for `"mpdag"` only.
+
+## P11. Occam's window and cumulative frequency
+
+* Question of the maintainer (2026-11-29): a grouping of the DAGs that the data do not
+  distinguish significantly (abn's scores are not score equivalent, so the DAGs of a class differ
+  slightly in score, and DAGs of different classes can be nearly as good). Options discussed:
+  (a) Occam's window (Madigan and Raftery, 1994), the DAGs or classes within a log Bayes factor
+  `window` of the best; (b) greedy classes; (c) connected components of one-arc neighbours
+  within the window; (d) the window on classes. "Not significantly different" is not
+  transitive, so only (a)/(d) need no arbitrary rule. Decided by the maintainer, 2026-11-29:
+  (a), for DAGs and classes, as an argument of `posteriorGraphs()`.
+* Decided by the maintainer, 2026-11-29: wherever there is a column `frequency`, also a
+  cumulative frequency; explain the column `first` in the query vignette.
+* Proposed with the implementation (review at the commit): argument `window = NULL` (all rows)
+  or a non-negative number; new column `log.bf` (always), the natural log Bayes factor of the
+  best sampled DAG against the DAG (for a class: against its best sampled DAG), i.e. the
+  difference of the log marginal likelihoods, or half the difference of bic/aic/mdl (the log
+  target of the sampler); without the structural prior (evidence of the data only); rows with
+  `log.bf <= window` are kept, in the order by frequency. Column `cumulative` after
+  `frequency`: `cumsum(frequency)` over the rows returned (after the window). Only sampled DAGs
+  are considered; in the four-node example the sample contains all DAGs of the windows 1, 3 and
+  5 (checked by enumeration in the query vignette).
 
 ## Verification (applies to all entries)
 

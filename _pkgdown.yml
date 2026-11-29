@@ -19,6 +19,8 @@ navbar:
       menu:
       - text: Advanced use
         href: articles/mcmcabn-advanced.html
+      - text: "Questions to the sample: edges, features and equivalence classes"
+        href: articles/mcmcabn-queries.html
       - text: Validation against an exact posterior (PDF)
         href: https://github.com/furrer-lab/mcmcabn/blob/master/vignettes/mcmcabn-validation.pdf
 

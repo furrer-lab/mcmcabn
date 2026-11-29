@@ -1041,3 +1041,48 @@ direct averages over the sampled DAGs. Vignettes rebuilt by `R CMD check`.
 `identical()` component by component); only the three new components are added. New test: the
 shipped samples contain the constraints and can be summarised by class.
 
+### 12.i Vignettes (P6)
+
+**Issue.** The vignettes used `query()` (replaced mechanically in 12.g) and did not explain the
+new functions, Markov equivalence, CPDAGs and MPDAGs.
+**Change.**
+* New vignette `mcmcabn-queries` ("Questions to the sample: edges, features and equivalence
+  classes") on `abnCache.sim4`: a run of 20000 steps and the exact posterior of the 543 DAGs
+  (a helper `exact(f)` gives the exact probability of any property `f`); which DAGs are probable
+  (`posteriorGraphs()`); Markov equivalence (Verma and Pearl), CPDAG with figure of the class of
+  the data-generating DAG, Meek's rules, MPDAG with banned arcs (propagation in a chain),
+  `max.parents` (covered arc reversals), the classes of the sample with their exact
+  probabilities; edges (`posteriorEdges()`, all four types, a table per pair, how to read it,
+  arc strength versus bootstrap counts and thresholds); features (`posteriorFeature()`:
+  formula, matrix, directed path, arcs into a node directed in the MPDAG and why this is not
+  the v-structure, conditional probabilities); a run with an exogenous node (banned arcs); other
+  scores; summary table. Every claim checked against the render, numbers inline.
+* Introduction shortened and motivated: three steps; Smoking-Bronchitis (adjacent in all DAGs,
+  direction uncertain); the best DAG of `abn::mostProbable()` (now with `prior.choice = 2`, the
+  prior of the sampler; same DAG here) is 8% of the sample and alone in its class, whereas the
+  most probable class (3 DAGs) has 16%; pointers to the other vignettes. The second trace plot,
+  the arc heatmap and the list of formula examples removed (they are in the query vignette).
+* Advanced vignette: "Queries in detail" and "The landscape of sampled DAGs" replaced by a short
+  section "Questions to the sample" with `posteriorGraphs()` and a pointer.
+* Validation vignette (static PDF): re-rendered with the new functions.
+* pkgdown menu, NEWS.
+* `posteriorEdges()` no longer sets the attribute `type` (printed with every matrix; Design.md
+  P8); test and help page adjusted.
+
+### 12.j Occam's window and cumulative frequency in `posteriorGraphs()` (P11)
+
+**Issue.** `posteriorGraphs()` lists the DAGs or classes by frequency, but does not say which of
+them the data cannot distinguish from the best one; abn's scores differ slightly within a class
+and between nearly equally good classes. The credible set (rows up to a cumulative frequency)
+had to be computed by hand.
+**Change.** New argument `window` (log Bayes factor; default `NULL`, all rows) and columns
+`log.bf` (log Bayes factor of the best sampled DAG against the DAG or the best DAG of the class;
+half the score difference for bic/aic/mdl) and `cumulative` (cumulative frequency over the rows
+returned). Help page (details with the scale of Kass and Raftery, 1995, and references), NEWS.
+Query vignette: the columns of `posteriorGraphs()` explained (including `first` and
+`cumulative`), new section "Which DAGs can the data not tell apart? Occam's window"; the exact
+enumeration now keeps the log marginal likelihoods (`log.ml`).
+**Checks.** New tests: `cumulative` is the cumulative sum, `log.bf` equals the score
+differences for DAGs and classes, the window keeps exactly the rows with `log.bf <= window`
+(graphs attribute subset consistently), bic scale, invalid `window`. In the vignette, the windows
+1, 3 and 5 of the sample contain all DAGs of these windows among the 543 DAGs (exact).

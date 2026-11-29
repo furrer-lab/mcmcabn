@@ -34,7 +34,6 @@ posteriorEdges <- function(x, type = c("arc", "directed", "adjacency", "blanket"
     out <- out + s$weight[k] * feature(s$dags[[k]])
   }
   dimnames(out) <- list(vars, vars)
-  attr(out, "type") <- type
 
   ## a per-node max.parents can exclude some DAGs of a class (Design.md P7, P8)
   if (type == "directed" && max.parents == "flag") {
@@ -124,12 +123,16 @@ posteriorFeature <- function(x, feature) {
 }
 
 posteriorGraphs <- function(x, type = c("dag", "mpdag"),
-                            max.parents = c("ignore", "flag", "strict")) {
+                            max.parents = c("ignore", "flag", "strict"), window = NULL) {
   .checkSample(x)
   type <- match.arg(type)
   max.parents <- match.arg(max.parents)
   if (max.parents == "strict") {
     stop("max.parents = \"strict\" is not implemented yet.")
+  }
+  if (!is.null(window) && (!is.numeric(window) || length(window) != 1 || is.na(window) ||
+    window < 0)) {
+    stop("window should be NULL or a non-negative number (a log Bayes factor).")
   }
   vars <- names(x$data.dists)
   p <- length(vars)
@@ -137,12 +140,21 @@ posteriorGraphs <- function(x, type = c("dag", "mpdag"),
   n <- dim(x$dags)[3]
   count <- round(s$weight * n)
   score <- as.vector(x$scores)[s$first]   # the same DAG has the same score
+  ## log Bayes factor of the best sampled DAG against a DAG of score sc: the difference of the
+  ## log marginal likelihoods, or half the difference of bic, aic or mdl (the log target)
+  lower.better <- isTRUE(x[["score"]] %in% c("bic", "aic", "mdl"))
+  logBf <- if (lower.better) {
+    function(sc) (sc - min(score)) / 2
+  } else {
+    function(sc) max(score) - sc
+  }
 
   if (type == "dag") {
     o <- order(-count, s$first)
     graphs <- s$dags[o]
-    out <- data.frame(frequency = count[o] / n, count = count[o], score = score[o],
-      arcs = vapply(graphs, sum, numeric(1)), first = s$first[o])
+    out <- data.frame(frequency = count[o] / n, cumulative = 0, count = count[o],
+      score = score[o], log.bf = logBf(score[o]), arcs = vapply(graphs, sum, numeric(1)),
+      first = s$first[o])
   } else {
     cons <- .sampleConstraints(x)
     m <- lapply(s$dags, mpdag, banned = cons$banned, retained = cons$retained)
@@ -152,10 +164,11 @@ posteriorGraphs <- function(x, type = c("dag", "mpdag"),
     first <- as.vector(tapply(s$first, cls, min))
     o <- order(-cnt, first)
     graphs <- m[match(seq_along(cnt), cls)][o]
-    out <- data.frame(frequency = cnt[o] / n, count = cnt[o],
-      n.dags = tabulate(cls, length(cnt))[o],
-      score.min = as.vector(tapply(score, cls, min))[o],
-      score.max = as.vector(tapply(score, cls, max))[o],
+    score.min <- as.vector(tapply(score, cls, min))[o]
+    score.max <- as.vector(tapply(score, cls, max))[o]
+    out <- data.frame(frequency = cnt[o] / n, cumulative = 0, count = cnt[o],
+      n.dags = tabulate(cls, length(cnt))[o], score.min = score.min, score.max = score.max,
+      log.bf = logBf(if (lower.better) score.min else score.max),
       edges = vapply(graphs, function(g) sum((g + t(g)) > 0) / 2, numeric(1)),
       undirected = vapply(graphs, function(g) sum(g == 1 & t(g) == 1) / 2, numeric(1)),
       first = first[o])
@@ -174,6 +187,13 @@ posteriorGraphs <- function(x, type = c("dag", "mpdag"),
       }
     }
   }
+  if (!is.null(window)) {
+    keep <- out$log.bf <= window
+    out <- out[keep, , drop = FALSE]
+    graphs <- graphs[keep]
+    rownames(out) <- NULL
+  }
+  out$cumulative <- cumsum(out$frequency)
   attr(out, "graphs") <- array(unlist(graphs), c(p, p, length(graphs)),
     dimnames = list(vars, vars, NULL))
   attr(out, "type") <- type

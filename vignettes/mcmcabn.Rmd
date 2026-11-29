@@ -32,7 +32,8 @@ The workflow has three steps:
 
 1. compute the scores of all parent sets with `abn::buildScoreCache()`,
 2. sample DAGs with `mcmcabn()`,
-3. ask questions to the sample with `posteriorEdges()` and `posteriorFeature()`.
+3. ask questions to the sample with `posteriorEdges()`, `posteriorFeature()` and
+   `posteriorGraphs()`.
 
 # The example: asia
 
@@ -71,119 +72,96 @@ library(mcmcabn)
 samp <- mcmcabn(score.cache = abnCache.2par.asia)
 ```
 
-Only the score cache needs to be given; everything else has a default. The MCMC scheme returns
-1000 DAGs (after a burn-in of 4000 steps and discarding 15 steps between them).
-The score is the log marginal likelihood (`mlik`), the maximum number of parents is taken
-from the cache, the start is a random DAG, and the structural prior gives all parent sets
-of the same size the same prior probability. See the advanced vignette for these choices.
-
-A quick check that the chain has settled: the score of the sampled DAGs should fluctuate around a
-stable level, without trend.
+Only the score cache needs to be given; everything else has a default: 1000 returned DAGs after
+a burn-in of 4000 steps, discarding 15 steps between them, the log marginal likelihood as score,
+the maximum number of parents of the cache, a random start DAG, and a structural prior that
+gives all parent sets of the same size the same probability (see `vignette("mcmcabn-advanced")`
+for these choices). The scores of the sampled DAGs should fluctuate around a stable level,
+without trend; `summary(samp)` gives more diagnostics, among them the effective sample size, the
+number of independent DAGs the sample is worth:
 
 ```{r}
 plot(samp)
-```
-
-The best score found so far, along the sample, shows how quickly the sampler reached the region
-of high scores:
-
-```{r}
-plot(samp, max.score = TRUE)
-```
-
-`summary()` gives the score distribution of the returned DAGs, how often the moves of the
-sampler were accepted (over all steps after the burn-in), and the effective sample size, i.e.
-the number of independent DAGs the sample is worth:
-
-```{r}
-summary(samp)
+coda::effectiveSize(samp$scores)
 ```
 
 # Step 3: questions to the sample
 
-Each question is answered by the proportion of sampled DAGs that have the feature, an estimate
-of its posterior probability. `posteriorEdges()` gives the probability of every arc as
-a matrix (rows are children, columns are parents), shown here as a heatmap:
-
-```{r, fig.height = 5.5}
-library(ggplot2)
-p <- posteriorEdges(samp)
-arcs <- data.frame(child = factor(rownames(p)[row(p)], levels = rev(rownames(p))),
-  parent = factor(colnames(p)[col(p)], levels = colnames(p)), prob = c(p))
-ggplot(arcs, aes(x = parent, y = child, fill = prob)) +
-  geom_tile(colour = "grey90") +
-  geom_text(aes(label = ifelse(prob >= 0.05, round(prob, 2), "")), size = 3) +
-  scale_fill_gradient(low = "white", high = "steelblue", limits = c(0, 1),
-    name = "probability") +
-  labs(x = "parent", y = "child") +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
-```
-
-**Is there an arc Smoking -> LungCancer?** A formula `~ child|parent` describes an arc:
+Every question is answered by the proportion of sampled DAGs that have the property asked for,
+an estimate of its posterior probability. **Does smoking cause bronchitis?** A formula
+`~ child|parent` asks for an arc:
 
 ```{r}
-posteriorFeature(samp, ~ LungCancer|Smoking)
-posteriorFeature(samp, ~ Smoking|LungCancer)
+posteriorFeature(samp, ~ Bronchitis|Smoking)
+posteriorFeature(samp, ~ Smoking|Bronchitis)
 ```
 
 ```{r, include = FALSE}
-sl <- posteriorFeature(samp, ~ LungCancer|Smoking)
-ls <- posteriorFeature(samp, ~ Smoking|LungCancer)
+sb <- posteriorFeature(samp, ~ Bronchitis|Smoking)
+bs <- posteriorFeature(samp, ~ Smoking|Bronchitis)
 ```
 
-The arc is supported in one direction in `r round(100 * sl)`%
-and in the other in `r round(100 * ls)`% of the DAGs. Data alone
-often cannot tell the direction of an arc: several DAGs describe the same dependencies and fit
-the data equally well. The dependence itself, in either direction, is in
-`r round(100 * (sl + ls))`% of
-the DAGs. Compare with an arc that the data support clearly, Bronchitis -> Dyspnea:
+The arc points from Smoking to Bronchitis in `r round(100 * sb)`% and in the opposite direction
+in `r round(100 * bs)`% of the DAGs; together, the two variables are directly connected in
+`r round(100 * (sb + bs))`% of them. The data are sure about the dependence, but not about its
+direction: observational data often cannot tell the direction of an arc. `posteriorEdges()`
+answers such questions for all pairs of nodes at once, e.g. whether two nodes are directly
+connected:
 
 ```{r}
-posteriorFeature(samp, ~ Dyspnea|Bronchitis)
-```
-
-**Several arcs jointly**, here Smoking as a parent of both LungCancer and Bronchitis
-(`+` combines arcs):
-
-```{r}
-posteriorFeature(samp, ~ LungCancer|Smoking + Bronchitis|Smoking)
-```
-
-**An arc that is absent** (`-` in front of a term):
-
-```{r}
-posteriorFeature(samp, ~ -Tuberculosis|Asia)
+round(posteriorEdges(samp, "adjacency"), 2)
 ```
 
 # One best DAG or a sample?
 
-`abn::mostProbable()` finds the single DAG with the highest posterior probability (exactly, for
-small networks). How often does the sampler visit it?
+`abn::mostProbable()` finds the single DAG with the highest posterior probability (with the
+default prior of the sampler, `prior.choice = 2`). How much of the sample is it?
 
 ```{r, results = "hide"}
-best <- abn::mostProbable(abnCache.2par.asia)$dag
+best <- abn::mostProbable(abnCache.2par.asia, prior.choice = 2)$dag
 ```
 
 ```{r}
-mean(apply(samp$dags, 3, function(d) all(d == best)))
+posteriorFeature(samp, function(dag) all(dag == best))
 ```
 
-The best DAG is only a small part of the sample: many other DAGs are almost as probable. This is
-why conclusions should be based on the probabilities of the features of interest, such as the
-arcs above, rather than on one network.
+Many DAGs describe the same conditional independences and differ only in the direction of some
+arcs; they are *Markov equivalent* and form an equivalence class, which the data can hardly
+split up. `posteriorGraphs()` lists the distinct DAGs or, with `type = "mpdag"`, the equivalence
+classes of the sample with their frequencies:
 
-# Practical rules
+```{r}
+dags <- posteriorGraphs(samp)
+classes <- posteriorGraphs(samp, type = "mpdag")
+c(DAGs = nrow(dags), classes = nrow(classes))
+head(classes[, c("frequency", "n.dags", "edges", "undirected")], 3)
+## the class of the best DAG
+which(sapply(1:nrow(classes), function(k)
+  identical(unname(cpdag(best)), unname(attr(classes, "graphs")[, , k]))))
+```
 
-- Use a burn-in and check the trace plot; when in doubt, increase the burn-in.
-- Return enough DAGs and thin, so that the effective sample size is large enough for the
-  precision needed (the example above is kept short).
-- Run a second chain with another `seed`: the arc probabilities should agree.
+```{r, include = FALSE}
+best.dag <- posteriorFeature(samp, function(dag) all(dag == best))
+best.k <- which(sapply(1:nrow(classes), function(k)
+  identical(unname(cpdag(best)), unname(attr(classes, "graphs")[, , k]))))
+```
 
-The advanced vignette (`vignette("mcmcabn-advanced")`) covers priors, the moves of the sampler,
-start DAGs, diagnostics, heating and parallel tempering, and queries in more detail. The
-validation vignette (`vignette("mcmcabn-validation")`) checks the sampler against an exactly
-computed posterior.
+The best DAG is `r round(100 * best.dag)`% of the sample. Its class contains no other DAG (all
+its arcs are directed in its CPDAG) and is the class of rank `r best.k`. The most probable class
+is a different one: with `r classes$n.dags[1]` DAGs of nearly the same score it has a
+probability of `r round(100 * classes$frequency[1])`%. The single best DAG is therefore not even
+part of the most probable class. Conclusions should rest on the probabilities of the features
+of interest rather than on one network, and on features that the data can determine.
+
+# Further reading
+
+- `vignette("mcmcabn-queries")`: all questions to the sample, i.e. edges, directions, Markov
+  blankets, equivalence classes (CPDAG, MPDAG) and arbitrary features, on an example small
+  enough to compare every answer with its exact value.
+- `vignette("mcmcabn-advanced")`: the choices of the model and of the sampler (scores, priors,
+  constraints, moves, start DAG, heating and parallel tempering) and how to check a run.
+- `vignette("mcmcabn-validation")`: the sampling procedure and its validation against exactly
+  computed posteriors.
 
 # References
 
