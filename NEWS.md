@@ -1,4 +1,4 @@
-# mcmcabn (development version)
+# mcmcabn 1.1.0
 
 ## Breaking changes
 
