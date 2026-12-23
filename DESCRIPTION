@@ -25,5 +25,6 @@ LazyData: true
 Imports: abn (>= 3.0.0), coda, gRbase, ggplot2, cowplot, ggpubr
 Suggests: bnlearn, knitr, rmarkdown, ggdag, testthat, R.rsp
 VignetteBuilder: knitr, R.rsp
+Remotes: furrer-lab/abn
 URL: https://github.com/furrer-lab/mcmcabn, https://furrer-lab.github.io/mcmcabn/
 BugReports: https://github.com/furrer-lab/mcmcabn/issues

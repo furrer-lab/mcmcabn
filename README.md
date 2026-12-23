@@ -22,8 +22,10 @@ taken from the score cache.
 
 ## Installation
 
-`mcmcabn` depends on `abn`, which needs the Bioconductor packages `graph` and `Rgraphviz` and
-the [INLA](https://www.r-inla.org/) package:
+`mcmcabn` depends on `abn`, which is no longer on CRAN; `install_github()` installs it from
+[furrer-lab/abn](https://github.com/furrer-lab/abn). `abn` needs the Bioconductor packages
+`graph` and `Rgraphviz`, the [INLA](https://www.r-inla.org/) package and the system library
+[JAGS](https://mcmc-jags.sourceforge.io/) (for `rjags`):
 
 ``` r
 install.packages("BiocManager")

@@ -1202,3 +1202,12 @@ system with INLA; for the same reason no `tests/Examples/mcmcabn-Ex.Rout.save`. 
 version 1.1.0. `_pkgdown.yml`: the link to the validation PDF points to branch `main` (the
 repository moves to GitHub with branch `main`).
 **Checks.** Clean build and `R CMD check`.
+
+### 13.j Installing abn from GitHub
+
+**Issue.** abn is archived on CRAN: the pkgdown workflow on GitHub stopped with "Can't install
+dependency abn (>= 3.0.0)", and `remotes::install_github("furrer-lab/mcmcabn")` as given in the
+README fails for the same reason.
+**Change.** DESCRIPTION: `Remotes: furrer-lab/abn` (used by remotes, pak and the workflow; abn
+3.1.13, as tested locally). README: abn comes from GitHub and needs JAGS.
+**Checks.** Clean build and `R CMD check`; pkgdown workflow on GitHub.
