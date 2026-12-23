@@ -196,44 +196,6 @@ test_that("REV", {
     prob.rev = 1,
     prob.mbr = 0,
     prior.choice = 1), "no MC3 moves")
-
-  ## test theoretical
-
-  dist <- list(A = "binomial",
-    B = "binomial",
-    C = "binomial")
-
-  data.param <- matrix(data = c(0, 1, 0, 0, 0, 0, 0, 0, 0), nrow = 3L, ncol = 3L, byrow = TRUE)
-
-  diag(data.param) <- 1
-  colnames(data.param) <- rownames(data.param) <- names(dist)
-
-  object <- patchSimulateAbn(data.dists = dist, data.param = 0.4 * data.param)
-  out.sim.0 <- invisible(simulateAbn(object, n.chains = 1L,
-    n.adapt = 1000L, n.thin = 1L, n.iter = 10L, seed = 132L))
-
-  bsc.compute.0 <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2)
-
-  #
-  start.m <- matrix(data = c(0, 0, 0, 1, 0, 0, 0, 0, 0), nrow = 3L, ncol = 3L, byrow = TRUE)
-
-  retain.m <- matrix(data = c(0, 0, 0, 0, 0, 0, 0, 0, 0), nrow = 3L, ncol = 3L, byrow = TRUE)
-
-  ban.m <- matrix(data = c(0, 0, 0, 0, 0, 0, 0, 0, 0), nrow = 3L, ncol = 3L, byrow = TRUE)
-
-  colnames(start.m) <- rownames(start.m) <- names(dist)
-
-  tmp <- bsc.compute.0$node.defn[, 1:3]
-  colnames(tmp) <- 1:3
-  sc <- cbind(tmp, bsc.compute.0[["mlik"]])
-
-  mcmcabn:::REV(n.var = 3L, dag.tmp = start.m, retain = retain.m, ban = ban.m, max.parents = 3,
-    sc = sc, score.cache = bsc.compute.0, score = -10, verbose = TRUE, heating = 1)
-
-  start.m <- matrix(data = c(0, 1, 0, 1, 0, 1, 0, 0, 0), nrow = 3L, ncol = 3L, byrow = TRUE)
-
-  mcmcabn:::REV(n.var = 3L, dag.tmp = start.m, retain = retain.m, ban = ban.m, max.parents = 3,
-    sc = sc, score.cache = bsc.compute.0, score = -10, verbose = TRUE, heating = 1)
 })
 
 test_that("MBR", {
@@ -311,7 +273,7 @@ test_that("mcmcabn", {
   ## score must be in the cache; mcmc.scheme whole numbers with >= 1 returned DAG; start.dag type
   expect_error(mcmcabn(score.cache = bsc.compute.0, score = "bic",
     max.parents = 2, mcmc.scheme = c(5, 0, 0), prior.choice = 1), "does not contain 'bic'")
-  for (ms in list(c(0, 0, 0), c(2.5, 0, 0), c(2, 0, NA), c(2, 0))) {
+  for (ms in list(c(0, 0, 0), c(-1, 0, 0), c(2.5, 0, 0), c(2, 0, NA), c(2, 0))) {
     expect_error(mcmcabn(score.cache = bsc.compute.0, score = "mlik",
       max.parents = 2, mcmc.scheme = ms, prior.choice = 1), "MCMC scheme")
   }
@@ -556,64 +518,17 @@ test_that("mcmcabn", {
   expect_warning(mcmcabn(score.cache = bsc.compute.0, score = "mlik", max.parents = 2,
     mcmc.scheme = c(2, 0, 0), prior.lambda = 2), "ignored without prior.dag")
 
-  expect_error(mcmcabn(score.cache = bsc.compute.0,
-    score = "blabla",
-    max.parents = 2,
-    mcmc.scheme = c(5, 0, 0),
-    seed = 2343,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = 0,
-    prob.mbr = 0,
-    prior.choice = 1))
-
-  expect_error(mcmcabn(score.cache = bsc.compute.0,
-    score = "mlik",
-    max.parents = 0,
-    mcmc.scheme = c(-1, 0, 0),
-    seed = 2343,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = 0,
-    prob.mbr = 0,
-    prior.choice = 1))
-
-  expect_error(mcmcabn(score.cache = bsc.compute.0,
-    score = "mlik",
-    max.parents = 2,
-    mcmc.scheme = c(1, 0, 0),
-    seed = 2343,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = 0,
-    prob.mbr = 0,
-    prior.choice = 15))
-
-  expect_error(mcmcabn(score.cache = bsc.compute.0,
-    score = "mlik",
-    max.parents = 2,
-    mcmc.scheme = c(1, 0, 0),
-    seed = 2343,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = -0.1,
-    prob.mbr = 0,
-    prior.choice = 1))
-
-
-  expect_error(mcmcabn(score.cache = bsc.compute.0,
-    score = "mlik",
-    max.parents = 2,
-    mcmc.scheme = c(1, 0, 0),
-    seed = 2343,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = -0.1,
-    prob.mbr = 0,
-    prior.choice = 1))
+  ## unknown score, prior.choice and move probabilities
+  run0 <- function(...) {
+    mcmcabn(score.cache = bsc.compute.0, max.parents = 2, mcmc.scheme = c(1, 0, 0), ...)
+  }
+  expect_error(run0(score = "blabla"), "should be provided and be one of")
+  expect_error(run0(prior.choice = 15), "prior.choice should be")
+  expect_error(run0(prob.rev = -0.1), "prob.rev should be a probability")
+  expect_error(run0(prob.rev = 0.6, prob.mbr = 0.6), "should not exceed one")
 })
 
-test_that("mcmcabn: asia, marks and gaussian.test (bnlearn data)", {
+test_that("mcmcabn() and mcmcabnHeated() reach the optimum: asia, marks, gaussian.test", {
   skip_if_not_installed("bnlearn")
 
   ## asia
@@ -665,6 +580,18 @@ test_that("mcmcabn: asia, marks and gaussian.test (bnlearn data)", {
 
   expect_equal(max(mcmc.out.asia$scores), fitAbn(object = dag)$mlik)
 
+  mcmc.out.asia <- mcmcabnHeated(score.cache = bsc.compute.asia,
+    score = "mlik",
+    max.parents = 2,
+    mcmc.scheme = c(2000, 0, 0),
+    seed = 9,
+    verbose = FALSE,
+    start.dag = "random",
+    prob.rev = 0.1,
+    prob.mbr = 0.1,
+    prior.choice = 1, heating = 5, n.chains = 4)
+  expect_equal(max(mcmc.out.asia$score.coupled), fitAbn(object = dag)$mlik, tol = 5)
+
   ## marks datasets
 
   dist.marks <- list(MECH = "gaussian",
@@ -694,6 +621,18 @@ test_that("mcmcabn: asia, marks and gaussian.test (bnlearn data)", {
   # maximum scoring network using exact search (not MCMC based)
   dag <- mostProbable(score.cache = bsc.compute.marks)
   expect_equal(max(mcmc.out.marks$scores), fitAbn(object = dag)$mlik)
+
+  mcmc.out.marks <- mcmcabnHeated(score.cache = bsc.compute.marks,
+    score = "mlik",
+    max.parents = 2,
+    mcmc.scheme = c(1000, 0, 0),
+    seed = 415654,
+    verbose = FALSE,
+    start.dag = "random",
+    prob.rev = 0.1,
+    prob.mbr = 0.1, n.chains = 4, heating = 5,
+    prior.choice = 1)
+  expect_equal(max(mcmc.out.marks$scores), fitAbn(object = dag)$mlik, tol = 0.5)
 
   ## tests
 
@@ -730,61 +669,6 @@ test_that("mcmcabn: asia, marks and gaussian.test (bnlearn data)", {
   expect_equal(max(mcmc.out.gaussian.test$scores), fitAbn(object = dag)$mlik, tol = 10)
 })
 
-test_that("posteriorEdges() and posteriorFeature(): formulas and matrices", {
-  skip_if_not_installed("bnlearn")
-  dist.gaussian.test <- list(A = "gaussian",
-    B = "gaussian",
-    C = "gaussian",
-    D = "gaussian",
-    E = "gaussian",
-    G = "gaussian",
-    H = "gaussian")
-
-  colnames(gaussian.test) <- c("A", "B", "C", "D", "E", "G", "H")
-
-  bsc.compute.gaussian.test <- buildScoreCache(data.df = gaussian.test,
-    data.dists = dist.gaussian.test,
-    max.parents = 2)
-
-
-  mcmc.out.gaussian.test <- mcmcabn(score.cache = bsc.compute.gaussian.test,
-    score = "mlik",
-    max.parents = 2,
-    mcmc.scheme = c(100, 0, 0),
-    seed = 623178,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = 0.1,
-    prob.mbr = 0.1,
-    prior.choice = 2)
-
-  expect_true(is.matrix(posteriorEdges(mcmc.out.gaussian.test)))
-
-  expect_equal(posteriorEdges(mcmc.out.gaussian.test)[1, 2],
-    posteriorFeature(mcmc.out.gaussian.test, ~ A | B))
-  expect_equal(posteriorEdges(mcmc.out.gaussian.test)[2, 3],
-    posteriorFeature(mcmc.out.gaussian.test, ~ B | C))
-  expect_equal(posteriorEdges(mcmc.out.gaussian.test)[6, 1],
-    posteriorFeature(mcmc.out.gaussian.test, ~ G | A))
-
-  ## named feature matrix is matched by names
-  vv <- names(dist.gaussian.test)
-  qm <- matrix(0, 7, 7, dimnames = list(vv, vv))
-  qm["A", "B"] <- 1
-  expect_equal(posteriorFeature(mcmc.out.gaussian.test, qm[7:1, 7:1]),
-    posteriorFeature(mcmc.out.gaussian.test, ~ A | B))
-
-  ## malformed formulas are errors, not silently ignored terms
-  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~A), "child|parent", fixed = TRUE)
-  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | B + C),
-    "child|parent", fixed = TRUE)
-  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | B - C),
-    "child|parent", fixed = TRUE)
-  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | A),
-    "does not specify any arc")
-  expect_error(posteriorFeature(mcmc.out.gaussian.test, ~ A | Z), "variables not used")
-})
-
 test_that("posteriorFeature(): variable names", {
   ## names are matched exactly: x.1 and x_1 are different variables ('.' alone is all)
   nm <- c("x_1", "x.1", "y")
@@ -813,70 +697,6 @@ test_that("posteriorFeature(): variable names", {
   m[3, 1] <- -1
   expect_equal(posteriorFeature(fake, ~ `g h` | `c+d|e:f` - `g h` | `a-b`), posteriorFeature(fake, m))
   expect_error(posteriorFeature(fake, ~ `g h` | a), "need backticks")
-})
-
-test_that("mcmcabnHeated", {
-  skip_if_not_installed("bnlearn")
-  dist.asia <- list(Asia = "binomial",
-    Smoking = "binomial",
-    Tuberculosis = "binomial",
-    LungCancer = "binomial",
-    Bronchitis = "binomial",
-    Either = "binomial",
-    XRay = "binomial",
-    Dyspnea = "binomial")
-
-  colnames(asia) <- c("Asia", "Smoking", "Tuberculosis", "LungCancer", "Bronchitis", "Either",
-    "XRay", "Dyspnea")
-
-
-  bsc.compute.asia <- buildScoreCache(data.df = asia,
-    data.dists = dist.asia,
-    max.parents = 2)
-
-
-  mcmc.out.asia <- mcmcabnHeated(score.cache = bsc.compute.asia,
-    score = "mlik",
-    max.parents = 2,
-    mcmc.scheme = c(2000, 0, 0),
-    seed = 9,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = 0.1,
-    prob.mbr = 0.1,
-    prior.choice = 1, heating = 5, n.chains = 4)
-
-  # maximum scoring network using exact search (not MCMC based)
-  dag <- mostProbable(score.cache = bsc.compute.asia)
-  expect_equal(max(mcmc.out.asia$score.coupled), fitAbn(object = dag)$mlik, tol = 5)
-
-
-  dist.marks <- list(MECH = "gaussian",
-    VECT = "gaussian",
-    ALG = "gaussian",
-    ANL = "gaussian",
-    STAT = "gaussian")
-
-
-  bsc.compute.marks <- buildScoreCache(data.df = marks,
-    data.dists = dist.marks,
-    max.parents = 2)
-
-
-  mcmc.out.marks <- mcmcabnHeated(score.cache = bsc.compute.marks,
-    score = "mlik",
-    max.parents = 2,
-    mcmc.scheme = c(1000, 0, 0),
-    seed = 415654,
-    verbose = FALSE,
-    start.dag = "random",
-    prob.rev = 0.1,
-    prob.mbr = 0.1, n.chains = 4, heating = 5,
-    prior.choice = 1)
-
-  # maximum scoring network using exact search (not MCMC based)
-  dag <- mostProbable(score.cache = bsc.compute.marks)
-  expect_equal(max(mcmc.out.marks$scores), fitAbn(object = dag)$mlik, tol = 0.5)
 })
 
 test_that("swap acceptance includes the structural prior", {
@@ -1139,9 +959,6 @@ test_that("scalar arguments, start.dag entries and the sample object are checked
   s2 <- st == 1
   s2["LungCancer", "Smoking"] <- TRUE
   expect_equal(run(start.dag = s2, prob.rev = 0, prob.mbr = 0)$dags[4, 2, 1], 1)
-  ## posteriorFeature() and posteriorEdges() need an mcmcabn object
-  expect_error(posteriorFeature(NULL, ~ A | B), "class 'mcmcabn'")
-  expect_error(posteriorEdges(list(dags = 1)), "class 'mcmcabn'")
 })
 
 test_that("banned arcs built as 1 - allow matrix (ones on the diagonal)", {
@@ -1408,15 +1225,21 @@ test_that("posteriorEdges() equals the averages of the edge features", {
   expect_equal(c(posteriorEdges(x)), c(apply(x$dags, 1:2, mean)))
 })
 
-test_that("posteriorEdges() reproduces the exact posterior (four nodes)", {
-  cache <- abnCache.sim4
-  key <- paste(cache$children, apply(cache$node.defn, 1, paste, collapse = ""))
+## exact posterior of the DAGs of abnCache.sim4 (default prior.choice = 2) and a sample of it,
+## shared by the tests of posteriorEdges() and posteriorGraphs()
+post4 <- local({
+  key <- paste(abnCache.sim4$children, apply(abnCache.sim4$node.defn, 1, paste, collapse = ""))
   lpost <- sapply(dags4, function(d) {
-    sum(cache$mlik[match(paste(1:4, apply(d, 1, paste, collapse = "")), key)]) -
-      sum(lchoose(3, rowSums(d)))                     # default prior.choice = 2
+    sum(abnCache.sim4$mlik[match(paste(1:4, apply(d, 1, paste, collapse = "")), key)]) -
+      sum(lchoose(3, rowSums(d)))
   })
   post <- exp(lpost - max(lpost))
-  post <- post / sum(post)
+  post / sum(post)
+})
+out4 <- mcmcabn(abnCache.sim4, mcmc.scheme = c(20001, 0, 1000), seed = 1)
+
+test_that("posteriorEdges() reproduces the exact posterior (four nodes)", {
+  post <- post4
   all.ok <- rep(TRUE, length(dags4))
   exact <- list(
     arc = Reduce(`+`, Map(`*`, dags4, post)),
@@ -1424,9 +1247,8 @@ test_that("posteriorEdges() reproduces the exact posterior (four nodes)", {
       seq_along(dags4), post)),
     adjacency = Reduce(`+`, Map(function(d, w) w * ((d + t(d)) > 0), dags4, post)),
     blanket = Reduce(`+`, Map(function(d, w) w * moralGraph(d), dags4, post)))
-  out <- mcmcabn(cache, mcmc.scheme = c(20001, 0, 1000), seed = 1)
   for (type in names(exact)) {
-    expect_lt(max(abs(posteriorEdges(out, type) - exact[[type]])), 0.05)
+    expect_lt(max(abs(posteriorEdges(out4, type) - exact[[type]])), 0.05)
   }
 })
 
@@ -1522,6 +1344,11 @@ test_that("posteriorFeature() with functions equals the exact averages (four nod
   expect_error(posteriorFeature(x, "D|B"), "formula, a matrix or a function")
   expect_error(posteriorFeature(x, D ~ B), "one-sided")
   expect_error(posteriorFeature(x, ~ A | A), "does not specify any arc")
+  ## malformed formulas are errors, not silently ignored terms
+  expect_error(posteriorFeature(x, ~A), "child|parent", fixed = TRUE)
+  expect_error(posteriorFeature(x, ~ A | B + C), "child|parent", fixed = TRUE)
+  expect_error(posteriorFeature(x, ~ A | B - C), "child|parent", fixed = TRUE)
+  expect_error(posteriorFeature(x, ~ A | Z), "variables not used")
   expect_error(posteriorFeature(x, matrix(2, 4, 4)), "entries should be")
   expect_error(posteriorFeature(x, matrix(0, 3, 3)), "square matrix")
   expect_error(posteriorFeature(list(dags = x$dags), ~ D | B), "class 'mcmcabn'")
@@ -1617,17 +1444,9 @@ test_that("posteriorGraphs(): cumulative frequency, log Bayes factor and window"
 })
 
 test_that("posteriorGraphs(): exact class posterior and max.parents flag (four nodes)", {
-  cache <- abnCache.sim4
-  key <- paste(cache$children, apply(cache$node.defn, 1, paste, collapse = ""))
-  lpost <- sapply(dags4, function(d) {
-    sum(cache$mlik[match(paste(1:4, apply(d, 1, paste, collapse = "")), key)]) -
-      sum(lchoose(3, rowSums(d)))
-  })
-  post <- exp(lpost - max(lpost))
-  exact <- tapply(post / sum(post), cls4, sum)
-  out <- mcmcabn(cache, mcmc.scheme = c(20001, 0, 1000), seed = 1)
-  cl <- posteriorGraphs(out, "mpdag")
-  sampled <- match(apply(out$dags[, , cl$first], 3, paste, collapse = ""),
+  exact <- tapply(post4, cls4, sum)
+  cl <- posteriorGraphs(out4, "mpdag")
+  sampled <- match(apply(out4$dags[, , cl$first], 3, paste, collapse = ""),
     sapply(dags4, function(d) paste(unname(d), collapse = "")))
   expect_lt(max(abs(cl$frequency - exact[cls4[sampled]])), 0.03)
   ## flag: classes that contain DAGs with more parents than a per-node max.parents allows

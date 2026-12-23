@@ -1105,3 +1105,21 @@ quoted typo "favourise" (8.g) are kept.
 **Change.** README: Applied Statistics Group, <https://dm3l.uzh.ch/workgroup/furrer>
 (Department of Mathematical Modeling and Machine Learning); pkgdown author link
 <https://dm3l.uzh.ch/member/furrer>. Both checked (HTTP 200).
+
+### 13.c Redundancies in the tests
+
+**Issue.** Some tests repeated each other or checked nothing; two tests ran the same long chain.
+**Change.** (a) The exact posterior of `abnCache.sim4` and the sample of 20001 DAGs are computed
+once for the tests of `posteriorEdges()` and `posteriorGraphs()`. (b) The bnlearn tests of
+`mcmcabn()` and `mcmcabnHeated()` (asia, marks) are merged and share their score caches.
+(c) Test "posteriorEdges() and posteriorFeature(): formulas and matrices" (gaussian.test)
+removed: its comparisons are in the exact four-node and asia tests; its four unique formula
+errors moved to the four-node test. (d) Two calls of `REV(verbose = TRUE)` without any
+expectation removed (covered by the exact transition kernels). (e) Five unnamed
+`expect_error()` calls (one an exact duplicate, two duplicating earlier checks) replaced by
+checks of the messages; new check of `prob.rev + prob.mbr > 1`; `mcmc.scheme = c(-1, 0, 0)` in
+the loop of invalid schemes. (f) The duplicated "class 'mcmcabn'" checks removed.
+The "reaches the optimum" tests (mc3, REV, MBR, asia, marks) are kept: weak, but the only ones
+with `simulateAbn()`, Gaussian data and full-size caches.
+**Checks.** 38 -> 35 tests, 12550 -> 12542 expectations, all pass; 64 s -> 57 s;
+`tests/testthat.Rout.save` updated. `R CMD check` of a clean copy: Status OK after this update.
