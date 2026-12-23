@@ -475,7 +475,7 @@ test_that("mcmcabn", {
   "not in the score cache")
 
   ## start.dag = "hc": a local optimum of the log posterior (for bic: smallest bic with the
-  ## uniform prior) in the MC3 neighbourhood, as good as the best searchHeuristic() result
+  ## uniform prior) in the MC3 neighborhood, as good as the best searchHeuristic() result
   bsc.mle <- buildScoreCache(data.df = out.sim.0, data.dists = dist, max.parents = 2,
     method = "mle")
   hc <- searchHeuristic(score.cache = bsc.mle, score = "bic", num.searches = 100, max.steps = 500,
@@ -492,7 +492,7 @@ test_that("mcmcabn", {
     }
     b0 <- bic(d)
     for (mv in c("addition", "removal", "reversal")) {
-      for (g in mcmcabn:::mc3Neighbours(d, mv, retain, ban, mp)) {
+      for (g in mcmcabn:::mc3Neighbors(d, mv, retain, ban, mp)) {
         if (bic(g) < b0 - 1e-8) return(FALSE)
       }
     }
@@ -910,8 +910,8 @@ test_that("scalar max.parents in internal helpers", {
   d[2, 1] <- d[3, 1] <- 1
   Z <- matrix(0, 4, 4)
   for (mv in c("addition", "removal", "reversal")) {
-    expect_identical(mcmcabn:::mc3Neighbours(d, mv, Z, Z, 2),
-      mcmcabn:::mc3Neighbours(d, mv, Z, Z, rep(2, 4)))
+    expect_identical(mcmcabn:::mc3Neighbors(d, mv, Z, Z, 2),
+      mcmcabn:::mc3Neighbors(d, mv, Z, Z, rep(2, 4)))
   }
   expect_identical(mcmcabn:::mc3MoveTypes(d, 4, 2), mcmcabn:::mc3MoveTypes(d, 4, rep(2, 4)))
   set.seed(1)
@@ -962,9 +962,9 @@ test_that("local scores kept by the moves equal a full rescoring", {
   }
 })
 
-test_that("MC3 move counting equals the reference neighbourhoods", {
-  ## all DAGs on 4 nodes; mc3Moves() + mc3Apply() must give exactly the neighbours of
-  ## mc3Neighbours(), in the same order
+test_that("MC3 move counting equals the reference neighborhoods", {
+  ## all DAGs on 4 nodes; mc3Moves() + mc3Apply() must give exactly the neighbors of
+  ## mc3Neighbors(), in the same order
   p <- 4
   off <- which(diag(p) == 0)
   dags <- Filter(mcmcabn:::isAcyclic, lapply(0:(2^length(off) - 1), function(code) {
@@ -988,7 +988,7 @@ test_that("MC3 move counting equals the reference neighbourhoods", {
         new <- lapply(seq_len(nrow(V)), function(k) {
           mcmcabn:::mc3Apply(d, mv, a = V[k, 2], b = V[k, 1])
         })
-        expect_identical(new, mcmcabn:::mc3Neighbours(d, mv, cn[[1]], cn[[2]], cn[[3]]))
+        expect_identical(new, mcmcabn:::mc3Neighbors(d, mv, cn[[1]], cn[[2]], cn[[3]]))
       }
     }
   }
@@ -1728,7 +1728,7 @@ test_that("exact transition kernels leave the (tempered) posterior invariant", {
     for (a in 1:M) {
       types <- ns$mc3MoveTypes(dags[[a]], p, 2)
       for (t in types) {
-        nbs <- ns$mc3Neighbours(dags[[a]], t, Z, Z, 2)
+        nbs <- ns$mc3Neighbors(dags[[a]], t, Z, Z, 2)
         if (!length(nbs)) {
           K.mc3[a, a] <- K.mc3[a, a] + 1 / length(types)
           next
@@ -1736,7 +1736,7 @@ test_that("exact transition kernels leave the (tempered) posterior invariant", {
         for (g in nbs) {
           K.mc3 <- add(K.mc3, a, idx(g), -log(length(types)) - log(length(nbs)),
             -log(length(ns$mc3MoveTypes(g, p, 2))) -
-              log(length(ns$mc3Neighbours(g, rev.type[[t]], Z, Z, 2))))
+              log(length(ns$mc3Neighbors(g, rev.type[[t]], Z, Z, 2))))
         }
       }
     }

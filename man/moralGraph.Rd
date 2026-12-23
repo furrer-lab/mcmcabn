@@ -17,7 +17,7 @@ moralGraph(dag)
 
 \details{
 The moral graph connects the nodes that are adjacent in \code{dag} and "marries" the parents of
-every node. The neighbours of a node in the moral graph form its Markov blanket: given these
+every node. The neighbors of a node in the moral graph form its Markov blanket: given these
 nodes, the node is independent of all other nodes. Two nodes are joined if and only if they are
 dependent given all other nodes (for distributions that are faithful to the DAG). Markov
 equivalent DAGs have the same moral graph, so it carries no information on the direction of

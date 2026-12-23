@@ -12,7 +12,7 @@
 }
 
 \details{
-Bayesian network modelling is suited to messy, highly correlated and complex data. Its focus is
+Bayesian network modeling is suited to messy, highly correlated and complex data. Its focus is
 structure discovery: finding the graphical model that describes the relations between the
 variables. When the data do not determine a single structure, reporting only the best DAG hides
 this uncertainty. \pkg{mcmcabn} samples the DAGs instead.
@@ -24,7 +24,7 @@ reversal of an arc) with the new edge reversal (REV) of Grzegorczyk and Husmeier
 of Koivisto and Sood (2004), a uniform prior and a user-defined prior. Banned and retained arcs
 and the maximum number of parents are taken from the score cache. \code{\link{mcmcabnHeated}}
 runs coupled heated chains (parallel tempering) for multimodal posteriors. The samples are
-analysed with \code{\link{posteriorEdges}}, \code{\link{posteriorFeature}} and
+analyzed with \code{\link{posteriorEdges}}, \code{\link{posteriorFeature}} and
 \code{\link{posteriorGraphs}} (edges, features and equivalence classes; graph functions
 \code{\link{mpdag}} and \code{\link{moralGraph}}), \code{\link{summary.mcmcabn}} and \code{\link{plot.mcmcabn}}.
 

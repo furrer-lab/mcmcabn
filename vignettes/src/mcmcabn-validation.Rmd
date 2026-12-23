@@ -50,7 +50,7 @@ Section 1 describes the target distribution, the three Metropolis-Hastings moves
 MBR) and tempering. Section 2 explains why a real data set says little about the correctness of
 a sampler. Sections 3 and 4 introduce a small synthetic problem whose posterior can be computed
 exactly, by enumerating all DAGs, and compare the sampler with it. Section 5 looks at what each
-move contributes on its own, Section 6 at larger samples, and Section 7 summarises the results
+move contributes on its own, Section 6 at larger samples, and Section 7 summarizes the results
 and gives recommendations for the use of the sampler.
 
 ```{r}
@@ -61,7 +61,7 @@ library(ggplot2)
 
 ```{r draw-dag, include = FALSE}
 ## Drawing a DAG with base graphics (convention dag[child, parent] = 1). Arcs in 'new' are
-## drawn in colour, arcs in 'removed' dashed in grey, nodes in 'focus' are filled.
+## drawn in color, arcs in 'removed' dashed in gray, nodes in 'focus' are filled.
 xy5 <- cbind(x = c(0, -1, 1, 0, 0), y = c(2, 1, 1, 0, -1))   # layout of the nodes A, ..., E
 draw.dag <- function(d, main = "", new = NULL, removed = NULL, focus = NULL,
                      labels = LETTERS[1:nrow(d)], xy = xy5, node.bg = "white") {
@@ -74,13 +74,13 @@ draw.dag <- function(d, main = "", new = NULL, removed = NULL, focus = NULL,
     arrows(from[1] + r * u[1], from[2] + r * u[2], to[1] - 1.1 * r * u[1], to[2] - 1.1 * r * u[2],
            length = 0.07, col = col, lty = lty, lwd = 1.6)
   }
-  if (!is.null(removed)) for (k in which(removed != 0)) arc(row(d)[k], col(d)[k], "grey60", 2)
+  if (!is.null(removed)) for (k in which(removed != 0)) arc(row(d)[k], col(d)[k], "gray60", 2)
   for (k in which(d != 0)) {
     is.new <- !is.null(new) && new[k] != 0
-    arc(row(d)[k], col(d)[k], if (is.new) "#D55E00" else "grey20", 1)
+    arc(row(d)[k], col(d)[k], if (is.new) "#D55E00" else "gray20", 1)
   }
   bg <- rep(node.bg, length.out = nrow(d)); bg[focus] <- "#F0E442"
-  symbols(xy[, 1], xy[, 2], circles = rep(r, nrow(d)), inches = FALSE, add = TRUE, bg = bg, fg = "grey30")
+  symbols(xy[, 1], xy[, 2], circles = rep(r, nrow(d)), inches = FALSE, add = TRUE, bg = bg, fg = "gray30")
   text(xy[, 1], xy[, 2], labels, cex = 0.85)
 }
 dag.of <- function(arcs, p = 5) {             # arcs as c("A->B", ...)
@@ -138,7 +138,7 @@ $\pi^\beta$, so does any mixture of them. Figure \ref{fig:moves} shows examples 
   reversal$\}$ of a single arc. $T(G)$ is the set of types available in $G$: only addition from
   the empty DAG, otherwise all three. $n_t(G)$ is the number of DAGs obtained from $G$ by one move
   of type $t$ that respect `max.parents`, the banned and retained arcs and acyclicity. MC3 picks
-  $t \in T(G)$ uniformly and then one of these $n_t(G)$ neighbours uniformly:
+  $t \in T(G)$ uniformly and then one of these $n_t(G)$ neighbors uniformly:
   $q(G \to G') = 1 / \big(|T(G)|\, n_t(G)\big)$. The reverse move has the reverse type $t'$
   (addition $\leftrightarrow$ removal, reversal $\leftrightarrow$ reversal), hence
   $$
@@ -162,7 +162,7 @@ $\pi^\beta$, so does any mixture of them. Figure \ref{fig:moves} shows examples 
   child in the current graph. $q(G \to G')$ is $1/(p\, |\mathrm{ch}_G(i)|!)$ times the product
   of the $Q$'s; the reverse move starts from the same $G_0$ with the same order.
 
-```{r moves, echo = FALSE, fig.width = 7, fig.height = 4, fig.cap = "Proposals of the three moves from the DAG $G$ (top left). Arcs of the parent sets drawn by the move are in colour, deleted arcs dashed (hidden where an arc is reversed). REV of $i \\to j$: new parent set of $i$ containing $j$, then of $j$; MBR of $i$ (filled node): new parent set of $i$, then of each child of $i$ (containing $i$)."}
+```{r moves, echo = FALSE, fig.width = 7, fig.height = 4, fig.cap = "Proposals of the three moves from the DAG $G$ (top left). Arcs of the parent sets drawn by the move are in color, deleted arcs dashed (hidden where an arc is reversed). REV of $i \\to j$: new parent set of $i$ containing $j$, then of $j$; MBR of $i$ (filled node): new parent set of $i$, then of each child of $i$ (containing $i$)."}
 G <- dag.of(c("A->B", "A->C", "B->D", "C->D", "D->E"))
 op <- par(mfrow = c(2, 4), mar = c(0.3, 0.3, 1.4, 0.3))
 draw.dag(G, main = "current DAG G")
@@ -214,7 +214,7 @@ The `asia` example shipped with the package [@Lauritzen1988; data from @Scutari2
 $n = 5000$ observations. (The score caches and samples shipped with the package use a random
 subsample of 1000 observations, see `?abnCache.asia`; here we use all 5000 and sample as for
 the shipped `mcmc.2par.asia`.) Log scores of
-neighbouring DAGs then differ by tens or hundreds of units, e.g. for the parent sets of
+neighboring DAGs then differ by tens or hundreds of units, e.g. for the parent sets of
 `LungCancer`:
 
 ```{r}
@@ -261,9 +261,9 @@ G.true <- matrix(0, p, p, dimnames = list(names(dat), names(dat)))
 G.true["B", "A"] <- G.true["C", "A"] <- G.true["D", "B"] <- G.true["D", "C"] <- G.true["E", "D"] <- 1
 ```
 
-```{r truedag, echo = FALSE, fig.width = 2.2, fig.height = 2.6, fig.cap = "The data-generating DAG. Binary nodes white, Gaussian nodes grey."}
+```{r truedag, echo = FALSE, fig.width = 2.2, fig.height = 2.6, fig.cap = "The data-generating DAG. Binary nodes white, Gaussian nodes gray."}
 par(mar = c(0.3, 0.3, 0.3, 0.3))
-draw.dag(G.true, node.bg = c("white", "grey85", "white", "white", "grey85"))
+draw.dag(G.true, node.bg = c("white", "gray85", "white", "white", "gray85"))
 ```
 
 Fitting the data-generating DAG with `abn::fitAbn()` (maximum likelihood, on the original
@@ -333,13 +333,13 @@ dag.logscores <- function(codes, cache, p) {
   }
   total
 }
-normalise <- function(l) { w <- exp(l - max(l)); w / sum(w) }
+normalize <- function(l) { w <- exp(l - max(l)); w / sum(w) }
 ```
 
 ```{r enumerate}
 codes <- enumerate.dags(p)
 logscore <- dag.logscores(codes, cache, p)
-post <- normalise(logscore)
+post <- normalize(logscore)
 c(n.dags = length(codes), largest = max(post), n.above.1pct = sum(post > 0.01),
   effective.n = 1 / sum(post^2))
 ```
@@ -388,12 +388,12 @@ ggplot(data.frame(rank = rep(1:20, 2), prob = c(post[top20], mcmc.freq[top20]),
                   source = rep(c("exact", "MCMC"), each = 20)),
        aes(x = rank, y = prob, fill = source)) +
   geom_col(position = "dodge", width = 0.8) +
-  scale_fill_manual(values = c(exact = "grey60", MCMC = "#56B4E9")) +
+  scale_fill_manual(values = c(exact = "gray60", MCMC = "#56B4E9")) +
   labs(x = "DAG (ordered by exact posterior probability)", y = "probability", fill = NULL) +
   theme_minimal()
 ```
 
-```{r top3, echo = FALSE, fig.width = 6, fig.height = 2.6, fig.cap = "The three most probable DAGs with their exact posterior probability and MCMC frequency. Arcs that are not in the data-generating DAG in colour, arcs of the data-generating DAG that are missing dashed."}
+```{r top3, echo = FALSE, fig.width = 6, fig.height = 2.6, fig.cap = "The three most probable DAGs with their exact posterior probability and MCMC frequency. Arcs that are not in the data-generating DAG in color, arcs of the data-generating DAG that are missing dashed."}
 op <- par(mfrow = c(1, 3), mar = c(0.3, 0.3, 2.2, 0.3))
 for (k in 1:3) {
   d <- code.to.dag(codes[top20[k]], p)
@@ -424,7 +424,7 @@ ggplot(df.arc, aes(x = arc, y = prob, fill = source)) +
              aes(x = arc, y = prob, shape = "arc of the data-generating DAG"),
              inherit.aes = FALSE, size = 2.5) +
   scale_shape_manual(values = 17, name = NULL) +
-  scale_fill_manual(values = c("exact" = "grey60", "MCMC (posteriorEdges())" = "#56B4E9")) +
+  scale_fill_manual(values = c("exact" = "gray60", "MCMC (posteriorEdges())" = "#56B4E9")) +
   labs(x = NULL, y = "posterior probability of the arc", fill = NULL) +
   theme_minimal() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5))
 max(abs(exact.arc - mcmc.arc))
@@ -486,11 +486,11 @@ tv.curve <- function(s) sapply(ms, function(m) tv(freq(s[1:m]), post))
 iid.curve <- sapply(ms, tv.iid, target = post)
 ggplot(data.frame(m = rep(ms, 2), TV = c(tv.curve(s.all), iid.curve),
                   source = rep(c("MCMC", "i.i.d. reference"), each = length(ms))),
-       aes(x = m, y = TV, colour = source)) +
+       aes(x = m, y = TV, color = source)) +
   geom_line() + geom_point() +
   scale_x_log10() + scale_y_log10() +
-  scale_colour_manual(values = c("MCMC" = "#56B4E9", "i.i.d. reference" = "grey40")) +
-  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", colour = NULL) +
+  scale_color_manual(values = c("MCMC" = "#56B4E9", "i.i.d. reference" = "gray40")) +
+  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", color = NULL) +
   theme_minimal()
 ```
 
@@ -522,11 +522,11 @@ coupled <- function(prior)
                        max.parents = p - 1, mcmc.scheme = c(N2 + 1, 0, 500), seed = 7,
                        prior.choice = prior,
                        heating = 1, n.chains = 4)
-targets <- list("Koivisto prior" = normalise(logscore + lp.koivisto),
-                "user prior" = normalise(logscore + lp.user),
-                "heating = 0.5" = normalise(0.5 * logscore),
+targets <- list("Koivisto prior" = normalize(logscore + lp.koivisto),
+                "user prior" = normalize(logscore + lp.user),
+                "heating = 0.5" = normalize(0.5 * logscore),
                 "coupled, uniform prior" = post,
-                "coupled, Koivisto prior" = normalise(logscore + lp.koivisto))
+                "coupled, Koivisto prior" = normalize(logscore + lp.koivisto))
 samples <- list("Koivisto prior" = run(prior = 2), "user prior" = run(prior = 3),
                 "heating = 0.5" = run(heating = 0.5),
                 "coupled, uniform prior" = coupled(1), "coupled, Koivisto prior" = coupled(2))
@@ -575,11 +575,11 @@ ggplot(data.frame(m = rep(ms, length(single) + 1),
                   TV = c(unlist(lapply(s.single, tv.curve)), iid.curve),
                   sampler = factor(rep(c(names(single), "i.i.d. reference"), each = length(ms)),
                                    levels = c(names(single), "i.i.d. reference"))),
-       aes(x = m, y = TV, colour = sampler)) +
+       aes(x = m, y = TV, color = sampler)) +
   geom_line() + geom_point() +
   scale_x_log10() + scale_y_log10() +
-  scale_colour_manual(values = c("#56B4E9", "#E69F00", "#CC79A7", "#009E73", "grey40")) +
-  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", colour = NULL) +
+  scale_color_manual(values = c("#56B4E9", "#E69F00", "#CC79A7", "#009E73", "gray40")) +
+  labs(x = "number of samples (log scale)", y = "TV distance (log scale)", color = NULL) +
   theme_minimal()
 ```
 
@@ -626,7 +626,7 @@ p4 <- 4
 codes4 <- enumerate.dags(p4)
 dags4 <- lapply(codes4, code.to.dag, p = p4)
 lp4 <- dag.logscores(codes4, cache4, p4)
-post4 <- normalise(lp4)
+post4 <- normalize(lp4)
 M4 <- length(codes4)
 idx4 <- function(d) match(dag.to.code(d), codes4)
 
@@ -656,13 +656,13 @@ K.mc3 <- matrix(0, M4, M4)
 for (a in 1:M4) {
   types <- ns$mc3MoveTypes(dags4[[a]], p4, 3)
   for (t in types) {
-    nbs <- ns$mc3Neighbours(dags4[[a]], t, Z, Z, 3)
+    nbs <- ns$mc3Neighbors(dags4[[a]], t, Z, Z, 3)
     if (!length(nbs)) { K.mc3[a, a] <- K.mc3[a, a] + 1 / length(types); next }
     for (g in nbs)
       K.mc3 <- add.transition(K.mc3, a, idx4(g),
         log.q.fwd = -log(length(types)) - log(length(nbs)),
         log.q.rev = -log(length(ns$mc3MoveTypes(g, p4, 3))) -
-                    log(length(ns$mc3Neighbours(g, reverse.type[[t]], Z, Z, 3))))
+                    log(length(ns$mc3Neighbors(g, reverse.type[[t]], Z, Z, 3))))
   }
 }
 ```
@@ -805,8 +805,8 @@ ggplot(data.frame(iteration = rep(0:2000, length(asia)),
                   score = unlist(lapply(asia, `[[`, "scores")),
                   sampler = factor(rep(names(asia), each = 2001), levels = names(asia))),
        aes(x = iteration, y = score)) +
-  geom_hline(yintercept = best, linetype = "dashed", colour = "grey40") +
-  geom_line(colour = "#56B4E9") +
+  geom_hline(yintercept = best, linetype = "dashed", color = "gray40") +
+  geom_line(color = "#56B4E9") +
   facet_wrap(~sampler, scales = "free_y") +
   labs(y = "log score of the current DAG") +
   theme_minimal()
@@ -823,7 +823,7 @@ above, about $10^5$ iterations, has the maximum score
 `r sprintf("%.2f", max(mcmc.2par.asia$scores))`). Figure \ref{fig:asiadags} compares the best DAGs
 visited by MC3 alone, MBR alone and the default mixture with the optimal DAG.
 
-```{r asiadags, echo = FALSE, fig.width = 7, fig.height = 2.4, fig.cap = "asia data: the optimal DAG (left) and the best DAG visited in the first 2000 iterations by MC3 alone, MBR alone and the default mixture, with their scores. Arcs that are not in the optimal DAG in colour, arcs of the optimal DAG that are missing dashed. A: Asia, S: Smoking, T: Tuberculosis, L: LungCancer, B: Bronchitis, E: Either, X: XRay, D: Dyspnea."}
+```{r asiadags, echo = FALSE, fig.width = 7, fig.height = 2.4, fig.cap = "asia data: the optimal DAG (left) and the best DAG visited in the first 2000 iterations by MC3 alone, MBR alone and the default mixture, with their scores. Arcs that are not in the optimal DAG in color, arcs of the optimal DAG that are missing dashed. A: Asia, S: Smoking, T: Tuberculosis, L: LungCancer, B: Bronchitis, E: Either, X: XRay, D: Dyspnea."}
 xy.asia <- cbind(x = c(0, 3, 0, 1.5, 4, 1, 0, 3), y = c(3, 3, 2, 2.5, 1.5, 1, 0, 0))
 best.dag <- function(o) o$dags[, , which.max(o$scores)]
 opt <- unname(opt)
@@ -853,7 +853,7 @@ true.code <- dag.to.code(G.true)
 res.n <- lapply(ns.obs, function(n) {
   dat.n <- sim.data(n)
   cache.n <- buildScoreCache(data.df = dat.n, data.dists = dists, max.parents = p - 1)
-  post.n <- normalise(dag.logscores(codes, cache.n, p))
+  post.n <- normalize(dag.logscores(codes, cache.n, p))
   out.n <- mcmcabn(score.cache = cache.n, score = "mlik",
                    max.parents = p - 1, mcmc.scheme = c(N + 1, 0, 500), seed = 1,
                    prior.choice = 1)
@@ -870,7 +870,7 @@ top.n$n <- factor(top.n$n, levels = paste("n =", n.all))
 ggplot(top.n, aes(x = factor(rank), y = prob, fill = source)) +
   geom_col(position = "dodge", width = 0.8) +
   facet_wrap(~n, nrow = 1, scales = "free_y") +
-  scale_fill_manual(values = c(exact = "grey60", MCMC = "#56B4E9")) +
+  scale_fill_manual(values = c(exact = "gray60", MCMC = "#56B4E9")) +
   labs(x = "DAG (rank for n = 75)", y = "probability", fill = NULL) +
   theme_minimal()
 set.seed(1)

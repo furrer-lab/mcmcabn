@@ -14,7 +14,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 8 | `MC3()` reversal (`R/mc3.R`) | Arc reversal requires `retain[a,b]` to be TRUE, i.e. only *retained* arcs may be reversed; without constraints MC3 never proposes a reversal. | `retain[a,b] != 1`. |
 | 9 | `CoupledHeatedmcmcabn()` swap (`R/mcmc-heated.R`) | Swap acceptance has the sign of the score difference inverted (and overflows to NaN); in burn-in the 'swap' copies one chain over the other. | `min(1, exp((beta1 - beta2)(s2 - s1)))` on log scale in `.swap.alpha()`; real exchange in burn-in. |
 | 10 | `MC3()` acceptance (`R/mc3.R`) | `alpha = min(1, exp((s' - s) * n.G/n.G' * prior'/prior))`: proposal and prior ratios multiply the log-score difference inside `exp()`; prior computed as an underflowing product; heating applied to the proposal ratio too. | `log alpha = heating * (dlogscore + dlogprior) + log(n.G/n.G')`; new `log.prior.dag()`. |
-| 11 | `MC3()` proposal ratio (`R/mc3.R`) | `n.Gprime` counts neighbours of G' of the *same* move type (removal after removal, addition after addition, built partly from G and ignoring constraints) instead of the reverse move; the move-type probabilities are ignored. | Shared helpers `mc3.move.types()` / `mc3.neighbours()`; Hastings ratio from the reverse move type. |
+| 11 | `MC3()` proposal ratio (`R/mc3.R`) | `n.Gprime` counts neighbors of G' of the *same* move type (removal after removal, addition after addition, built partly from G and ignoring constraints) instead of the reverse move; the move-type probabilities are ignored. | Shared helpers `mc3.move.types()` / `mc3.neighbors()`; Hastings ratio from the reverse move type. |
 | 12 | `REV()` (`R/REV.R`) | Acceptance `exp((s' - s) * N/N~)` is not the Metropolis-Hastings ratio of the move (proposal probabilities of the sampled parent sets ignored, ratio in the exponent); structural prior ignored; new parent sets sampled with ad-hoc linear weights. | Rewritten after Grzegorczyk & Husmeier (2008): parent sets drawn proportional to the tempered local posterior, exact forward/reverse proposal probabilities, prior included. |
 | 13 | `MBR()` (`R/MBR.R`) | Co-parents are deleted but never resampled (loop result discarded, loop over wrong indices); parents of *all descendants* deleted; new parent set of i must be a superset of the old one; acceptance not the MH ratio; prior ignored; latent crashes. | Rewritten after Su & Borsuk (2016) with exact forward/reverse proposal probabilities and prior. |
 | 14 | Dead code (`R/mcmcabn-utiles.R`) | `range01()`, `exponent()`, `descendents()`, `is.integer0()` no longer used after #10-#13. | Removed. |
@@ -47,7 +47,7 @@ Each entry: the bug, why it is a bug, and the fix.
 | 41 | Single node (`R/mcmcabn-utiles.R`, `R/mcmc-heated.R`) | `1:(n.var - 1)` is `c(1, 0)` and 1 x 1 matrices drop to scalars: a one-node cache fails in the random start and in the coupled sampler. | `seq_len()`, `drop = FALSE`, explicit matrices. |
 | 42 | Consistency of the score cache (`R/mcmcabn-utiles.R`) | MC3 needs every admissible parent set in the cache, REV/MBR draw from the cache rows without checking them: a cache with missing, duplicated or inadmissible parent sets (banned arc, self-parent, too many parents) gives an error mid-run, a different model space per move, or an arbitrary one of two scores. | Checked at the start: format, admissibility, uniqueness and completeness of the parent sets. |
 | 43 | Tests without bnlearn (`tests/testthat/test.R`) | `data(asia, package = "bnlearn")` etc. at the top level, although bnlearn is only suggested: `R CMD check` without suggested packages fails. | Data loaded only if available; tests using them skipped otherwise. |
-| 44 | Colours in `plot()` (`R/plot-mcmcabn.R`) | Unnamed manual colours are assigned to the move types present, in alphabetical order: REV is yellow without MBR moves and blue with them. | Named colours per move type; points only drawn if there are REV/MBR moves. |
+| 44 | Colors in `plot()` (`R/plot-mcmcabn.R`) | Unnamed manual colors are assigned to the move types present, in alphabetical order: REV is yellow without MBR moves and blue with them. | Named colors per move type; points only drawn if there are REV/MBR moves. |
 | 45 | Vignettes (`vignettes/mcmcabn.Rmd`, `vignettes/mcmcabn-advanced.Rmd`) | The user prior matrix is described transposed (rows parents, columns children), as is the query matrix; an "Ellis prior" that does not exist; `prior.choice = 1` described as "all cardinalities equally likely"; query matrix "should not be named"; Markov blanket queries claimed; typo "Flate". | Text aligned with the code and help pages; example of a user prior. |
 
 ## 1. Input validation in `.tests.mcmcabn()`
@@ -157,7 +157,7 @@ counts and errors or mislabels them.
 warning on every call (ggplot2 4.0.3 here), on the path to removal. The label layer has
 constant aesthetics but inherits the 1001-row data, so the same text is drawn 1001 times on
 top of itself (ggplot2 warns "All aesthetics have length 1, but the data has 1001 rows"); it
-is also centred on x = 0, so its left part is cut off.
+is also centered on x = 0, so its left part is cut off.
 
 **Fix.** Use `aes()` with the `.data` pronoun, `annotate("text", ..., hjust = 0)` for the
 label (one row, left-aligned) and `cummax()` instead of the explicit running-maximum loop.
@@ -165,19 +165,19 @@ Checked that both plot variants render without warnings.
 
 ## 8. MC3 arc reversal test inverted
 
-**Bug.** The reversal neighbourhood in `MC3()` is built with
+**Bug.** The reversal neighborhood in `MC3()` is built with
 `if ((dag.tmp[a, b] == 1 & sum(dag.tmp[b, ]) <= (max.parents - 1)) && retain[a,b] && ban[b,a] != 1)`.
 
 **Why it is a bug.** `retain[a, b]` is TRUE exactly for arcs that must be *kept*; the removal
 move correctly uses `retain[a, b] != 1`. As written, only retained arcs may be reversed (which
 violates the constraint) and, in the default unconstrained case (`retain` all zero), no arc can
-ever be reversed. On the 1001 DAGs of `mcmc.2par.asia` the reversal neighbourhood is empty for
+ever be reversed. On the 1001 DAGs of `mcmc.2par.asia` the reversal neighborhood is empty for
 every DAG (mean 0) versus 4.08 reversible arcs on average with the fix. Since MC3 picks
 removal/addition/reversal uniformly, about a third of all MC3 steps propose nothing and are
 recorded as rejections, slowing mixing and deflating the reported acceptance rate.
 
 **Fix.** Use `retain[a, b] != 1`, as in the removal move. (The MC3 Hastings ratio, which also
-depends on these neighbourhoods, is fixed in a later change.)
+depends on these neighborhoods, is fixed in a later change.)
 
 Note: the suspected crash paths in `MBR()` (`nrow == 0` fall-through, `new.parent.i` typo in
 the child loop) turned out to be latent / in dead code (the child loop result is never used);
@@ -238,8 +238,8 @@ reported there.
 ## 11. MC3 proposal (Hastings) ratio
 
 **Bug.** MC3 first picks a move type (removal / addition / reversal; only addition from the
-empty DAG, only removal from a DAG with `n.var * max.parents` arcs), then a neighbour of that
-type uniformly; `n.G` is the number of such neighbours. `n.Gprime` is computed by repeating the
+empty DAG, only removal from a DAG with `n.var * max.parents` arcs), then a neighbor of that
+type uniformly; `n.G` is the number of such neighbors. `n.Gprime` is computed by repeating the
 *same* move type on G': after a removal it counts the removals of G', after an addition the
 additions - and the addition/reversal conditions test `dag.tmp` (G) instead of `dag.gprime`,
 while retained/banned arcs are ignored. The probability of the move-type choice is not part
@@ -250,12 +250,12 @@ to G is of the *reverse* type: an addition is undone by a removal and vice versa
 a reversal). With
 `q(G -> G') = 1/|T(G)| * 1/n_t(G)` (T = available move types), the correct ratio is
 `|T(G)| n_t(G) / (|T(G')| n_t'(G'))` with `t'` the reverse type. Counting the wrong
-neighbourhood biases the chain, e.g. towards sparse or dense DAGs depending on the
+neighborhood biases the chain, e.g. towards sparse or dense DAGs depending on the
 number of possible additions vs. existing arcs; the mixed G/G' conditions also count
-neighbours that do not exist (and, with `tmp[a, b] <- 1` on an already present arc, G' itself).
+neighbors that do not exist (and, with `tmp[a, b] <- 1` on an already present arc, G' itself).
 
 **Fix.** Two helpers used for both directions: `mc3.move.types(dag)` (available move types) and
-`mc3.neighbours(dag, move, retain, ban, max.parents)` (all DAGs one move away, with the
+`mc3.neighbors(dag, move, retain, ban, max.parents)` (all DAGs one move away, with the
 constraint and acyclicity checks); the Hastings ratio uses the reverse move type on G'. The
 MC3 code shrinks from ~160 to ~100 lines.
 
@@ -505,7 +505,7 @@ result): `max.parents` may be a single number, a vector with one value per node 
 `abn::buildScoreCache()`); names are matched to `names(data.dists)`; values `>= n.var` are reduced
 to `n.var - 1` as in abn. The values must equal those of the cache (`score.cache$max.parents`, or
 the largest parent set per node in `node.defn` if absent), otherwise an error states both.
-The new default `max.parents = NULL` takes them from the cache. MC3 (`mc3.neighbours()`,
+The new default `max.parents = NULL` takes them from the cache. MC3 (`mc3.neighbors()`,
 `mc3.move.types()`), the random start DAG and the `start.dag` check use the per-node limits.
 For a scalar `max.parents` the random start draws exactly as before: re-running the
 `makedata/makedata.R` call for `mcmc.2par.asia` gives identical DAGs and scores.
@@ -570,7 +570,7 @@ user start violating a ban); they fail on the old code (7 failures). Test suite:
 **Bug.** With `start.dag = "hc"` both samplers run `abn::searchHeuristic()` (100 searches) and
 take `dags[[which.max(unlist(scores))]]`.
 
-**Why it is a bug.** `searchHeuristic()` maximises `-score` internally for bic/aic/mdl but
+**Why it is a bug.** `searchHeuristic()` maximizes `-score` internally for bic/aic/mdl but
 returns the scores on the abn scale again (`-x`), where smaller is better. `which.max()` thus
 selects the worst of the 100 local optima. Asia data, `method = "mle"`, 2 parents: the bic
 results range from 22281.43 to 27389.08 and the chain started at bic 27389.08 (aic: 29392.04
@@ -840,7 +840,7 @@ cache"; the same with `max.parents = c(1, 2, ..., 2)`, after 50 warnings
 "no non-missing arguments to min". A banned arc fails whenever the search happens to use it.
 
 **Fix.** New internal `hillClimbDag()`: 100 greedy climbs, each from a random start DAG
-(`randomStartDag()`), moving to the best MC3 neighbour (`mc3Moves()`, i.e. the neighbourhood of
+(`randomStartDag()`), moving to the best MC3 neighbor (`mc3Moves()`, i.e. the neighborhood of
 the sampler: banned/retained arcs, per-node `max.parents` of the possibly restricted cache) as
 long as the log posterior (log score + log structural prior, the target of the sampler)
 improves; the best local optimum is the start DAG. Its parent sets are in the cache by
@@ -951,18 +951,18 @@ blocks with `skip_if_not_installed("bnlearn")`: the asia/marks/gaussian.test par
 block, the "mcmcabnHeated" block is skipped as a whole. No test changed. With bnlearn hidden:
 `[ FAIL 0 | WARN 0 | SKIP 3 | PASS 2134 ]`; with bnlearn: 2150/2150 pass.
 
-## 44. Colours of the move types in `plot()` (C13)
+## 44. Colors of the move types in `plot()` (C13)
 
 **Bug.** `plot.mcmcabn()` used `scale_color_manual(values = c("#F2C500", "#56B4E9"))` for the
-REV/MBR points and three unnamed colours for the score densities per move type; ggplot assigns
+REV/MBR points and three unnamed colors for the score densities per move type; ggplot assigns
 unnamed values to the levels present, in alphabetical order.
 
-**Why it is a bug.** The colour of a move type depends on which types occur: REV points are
+**Why it is a bug.** The color of a move type depends on which types occur: REV points are
 yellow (`#F2C500`, otherwise MBR) in a run without MBR moves and blue with them, so plots of
 different runs cannot be compared and a reader can mistake REV for MBR.
 
-**Fix.** Named colours `c(MBR = "#F2C500", MC3 = "#37454B", REV = "#56B4E9")` for points and
-densities (the colours of runs with all three types are unchanged). The REV/MBR point layer, its
+**Fix.** Named colors `c(MBR = "#F2C500", MC3 = "#37454B", REV = "#56B4E9")` for points and
+densities (the colors of runs with all three types are unchanged). The REV/MBR point layer, its
 scale and the legend title are added only if such moves occur (otherwise ggplot warned about the
 named scale without data). Checked: REV is `#56B4E9` with and without MBR moves; MC3-only runs,
 `max.score = TRUE` and the shipped `mcmc.2par.asia` plot without warnings. Test suite: 2150/2150
@@ -983,7 +983,7 @@ blanket of another", which a single conjunction of arcs cannot express.
 
 **Why it is a bug.** (a) A user who follows the vignette enters the prior transposed and
 silently gets a prior on the reversed arcs, i.e. the wrong target distribution; the same for
-query matrices. (b)-(e) describe features or behaviour the package does not have.
+query matrices. (b)-(e) describe features or behavior the package does not have.
 
 **Fix.** (a) Rows are children, columns parents; $B_{ij}$ refers to the arc $j \to i$; a short
 example (`prior["LungCancer", "Smoking"] <- 1  # [child, parent]`); the same convention for the

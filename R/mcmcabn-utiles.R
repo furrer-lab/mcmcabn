@@ -577,10 +577,10 @@ randomTopoOrder <- function(amat) {
 }
 
 ## start.dag = "hc": greedy hill climbing on the log posterior (log score + log structural
-## prior) with the MC3 neighbourhood of the sampler (mc3Moves()), so that the result respects
+## prior) with the MC3 neighborhood of the sampler (mc3Moves()), so that the result respects
 ## the banned and retained arcs and max.parents of the (possibly restricted) cache. Each of
 ## 'num.searches' climbs starts from a random DAG (randomStartDag()) and moves to the best
-## neighbour as long as it improves; the best local optimum is returned.
+## neighbor as long as it improves; the best local optimum is returned.
 hillClimbDag <- function(n.var, retain, ban, max.parents, score.cache, sc, prior.choice,
                          prior.lambda, prior.dag, num.searches = 100, max.steps = 500) {
   ## the log posterior is a sum over nodes of local log score + local log prior: a move only
@@ -609,7 +609,7 @@ hillClimbDag <- function(n.var, retain, ban, max.parents, score.cache, sc, prior
       toggle[a, b] - cur[a]
     }
     for (step in seq_len(max.steps)) {
-      ## best neighbour (first one in case of ties), in the order addition, removal, reversal
+      ## best neighbor (first one in case of ties), in the order addition, removal, reversal
       best.delta <- 0
       best.move <- NULL
       for (move in c("addition", "removal", "reversal")) {

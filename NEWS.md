@@ -90,7 +90,7 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   `aic` or `mdl` started from the worst instead of the best hill-climbing result, and failed
   with banned or retained arcs or a per-node `max.parents` (`abn::searchHeuristic()` ignores
   them): it is now an internal hill climber on the log posterior with the MC3 moves of the
-  sampler. Unlike abn's searches, which use the score alone, it maximises score plus structural
+  sampler. Unlike abn's searches, which use the score alone, it maximizes score plus structural
   prior (the target of the sampler). A matrix `start.dag` must contain only zeros and ones and
   have a zero diagonal (it was silently changed). A burn-in is advised with `"hc"` or a user-defined start DAG.
 * The score cache is checked at the start: every parent set allowed by `max.parents` and the
@@ -147,7 +147,7 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 ## Performance
 
 * Local scores are looked up through an index of the cache and updated incrementally; MC3
-  counts the neighbours without building them. About 2.5-3.5 times faster on asia, 10-25 times
+  counts the neighbors without building them. About 2.5-3.5 times faster on asia, 10-25 times
   for networks with 15-20 nodes; identical samples for the same seed.
 * The hill climber of `start.dag = "hc"` rescores only the nodes a move changes (about 5 times
   faster on 15 nodes, same result).

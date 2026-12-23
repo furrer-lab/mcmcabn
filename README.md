@@ -71,5 +71,5 @@ enumerated posterior.
 
 Run `citation("mcmcabn")` in R.
 
-`mcmcabn` is developed by the [Applied Statistics Group](https://www.math.uzh.ch/as/) of the
-University of Zurich.
+`mcmcabn` is developed by the [Applied Statistics Group](https://dm3l.uzh.ch/workgroup/furrer)
+of the Department of Mathematical Modeling and Machine Learning, University of Zurich.

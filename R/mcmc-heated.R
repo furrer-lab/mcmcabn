@@ -398,7 +398,7 @@ mcmcabnHeated <- function(
   return(exp(min(0, log.alpha)))
 }
 
-## unnormalised log posterior (log score + log structural prior) of the state of each chain
+## unnormalized log posterior (log score + log structural prior) of the state of each chain
 .chainLogPost <- function(dags, scores, prior.choice, prior.lambda = NULL, prior.dag = NULL) {
   scores + vapply(seq_along(scores), function(k) {
     logPriorDag(matrix(dags[, , k], dim(dags)[1]), prior.choice, prior.lambda, prior.dag)

@@ -61,11 +61,11 @@ Three priors are available (`prior.choice`):
 1. the uniform prior: all DAGs are equally probable;
 2. the prior of Koivisto and Sood (2004), the default: all parent sets of a node with the same
    number of parents are equally probable, $p(G) \propto \prod_{i} \binom{n-1}{|G_i|}^{-1}$
-   with $n$ nodes and $|G_i|$ parents of node $i$. It favours parent sets with very few or very
+   with $n$ nodes and $|G_i|$ parents of node $i$. It favors parent sets with very few or very
    many parents;
 3. a user-defined prior (Werhli and Husmeier, 2007), see below.
 
-The two first priors differ in how many arcs they favour:
+The two first priors differ in how many arcs they favor:
 
 ```{r}
 unif <- mcmcabn(score.cache = abnCache.2par.asia, prior.choice = 1)
@@ -243,7 +243,7 @@ pt$heating
 round(pt$swap.acceptance, 2)
 ```
 
-The main diagnostic is the acceptance of the exchanges between neighbouring chains: if it is
+The main diagnostic is the acceptance of the exchanges between neighboring chains: if it is
 low, the temperatures are too far apart and `heating` should be smaller. `pt$swap` marks the
 returned DAGs that came from an exchange (here `r round(100 * mean(pt$swap[-1]))`%). The cold
 chain estimates the same probabilities as `mcmcabn()`, up to Monte Carlo error:

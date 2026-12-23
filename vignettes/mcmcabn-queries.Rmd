@@ -41,11 +41,11 @@ exactly, and every answer of the sample is shown next to its exact value.
 
 ```{r draw, include = FALSE}
 ## Drawing a DAG or an MPDAG with base graphics (convention m[child, parent] = 1; an undirected
-## edge has a one in both directions and is drawn as a line). Arcs in 'new' are drawn in colour,
-## arcs in 'removed' dashed in grey.
+## edge has a one in both directions and is drawn as a line). Arcs in 'new' are drawn in color,
+## arcs in 'removed' dashed in gray.
 xy4 <- cbind(x = c(0, -1, 1, 0), y = c(1, 0, 0, -1))       # layout of the nodes A, B, C, D
 draw.graph <- function(m, main = "", new = NULL, removed = NULL, xy = xy4,
-                       node.bg = c("white", "grey85", "white", "white")) {
+                       node.bg = c("white", "gray85", "white", "white")) {
   r <- 0.27
   plot.new()
   plot.window(xlim = range(xy[, 1]) + c(-0.4, 0.4), ylim = range(xy[, 2]) + c(-0.4, 0.4),
@@ -59,17 +59,17 @@ draw.graph <- function(m, main = "", new = NULL, removed = NULL, xy = xy4,
     else segments(x0, y0, x1, y1, col = col, lty = lty, lwd = 1.6)
   }
   if (!is.null(removed)) {
-    for (k in which(removed != 0)) edge(row(m)[k], col(m)[k], "grey60", 2, TRUE)
+    for (k in which(removed != 0)) edge(row(m)[k], col(m)[k], "gray60", 2, TRUE)
   }
   for (k in which(m != 0)) {
     i <- row(m)[k]; j <- col(m)[k]
     undirected <- m[j, i] != 0
     if (undirected && i < j) next                        # draw undirected edges once
     is.new <- !is.null(new) && new[k] != 0
-    edge(i, j, if (is.new) "#D55E00" else "grey20", 1, !undirected)
+    edge(i, j, if (is.new) "#D55E00" else "gray20", 1, !undirected)
   }
   symbols(xy[, 1], xy[, 2], circles = rep(r, nrow(m)), inches = FALSE, add = TRUE,
-          bg = node.bg, fg = "grey30")
+          bg = node.bg, fg = "gray30")
   text(xy[, 1], xy[, 2], rownames(m), cex = 0.85)
 }
 ```
@@ -89,7 +89,7 @@ vars <- names(cache$data.dists)
 G.true <- dag.sim5[vars, vars]       # the data-generating DAG, restricted to A, B, C, D
 ```
 
-```{r truedag, echo = FALSE, fig.width = 2.2, fig.height = 2.2, out.width = "30%", fig.cap = "Figure 1: The data-generating DAG. Binary nodes white, the Gaussian node grey."}
+```{r truedag, echo = FALSE, fig.width = 2.2, fig.height = 2.2, out.width = "30%", fig.cap = "Figure 1: The data-generating DAG. Binary nodes white, the Gaussian node gray."}
 par(mar = c(0.3, 0.3, 0.3, 0.3))
 draw.graph(G.true)
 ```
@@ -176,7 +176,7 @@ probability of only `r round(100 * g$exact[1])`%. Many DAGs share the posterior,
 have almost the same probability (Figure 2). A single "best" DAG, as a search for the highest
 score returns it, is a poor summary of what the data say.
 
-```{r topdags, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 2: The four most frequent DAGs of the sample with their frequency and exact probability. Arcs not in the data-generating DAG in colour (also reversed ones), arcs of the data-generating DAG without counterpart dashed."}
+```{r topdags, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 2: The four most frequent DAGs of the sample with their frequency and exact probability. Arcs not in the data-generating DAG in color (also reversed ones), arcs of the data-generating DAG without counterpart dashed."}
 op <- par(mfrow = c(1, 4), mar = c(0.3, 0.3, 1.8, 0.3))
 for (k in 1:4) {
   d <- top[, , k]
@@ -318,7 +318,7 @@ most probable DAG. Within a class the scores differ by at most
 `r round(max(head(cl$score.max - cl$score.min, 5)), 2)` log units among the five most frequent
 classes. Figure 4 shows the MPDAGs of the four most probable classes.
 
-```{r classes, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 4: The MPDAGs of the four most probable classes with their frequency and exact probability. Undirected edges are drawn as lines; edges not in the data-generating DAG in colour."}
+```{r classes, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 4: The MPDAGs of the four most probable classes with their frequency and exact probability. Undirected edges are drawn as lines; edges not in the data-generating DAG in color."}
 op <- par(mfrow = c(1, 4), mar = c(0.3, 0.3, 1.8, 0.3))
 for (k in 1:4) {
   m <- mp[, , k]
@@ -485,7 +485,7 @@ $A \to B$, $B \to C$ and $C \to A$, every arc has frequency 2/3. Thresholds on a
 probabilities give an undirected graph, which is always the skeleton of some DAG, and thresholds
 on blanket probabilities an undirected graph, which is always a valid undirected graphical
 model; the directions of the adjacencies can then be read from the `"directed"` probabilities.
-Such thresholded graphs summarise pairs of nodes one at a time and need not be among the sampled
+Such thresholded graphs summarize pairs of nodes one at a time and need not be among the sampled
 graphs.
 
 # Any other property: features

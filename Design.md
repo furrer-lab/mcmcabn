@@ -174,7 +174,7 @@ Layer 3: further summaries (consensus DAG, score-based arc strength, ancestor pr
   distinguish significantly (abn's scores are not score equivalent, so the DAGs of a class differ
   slightly in score, and DAGs of different classes can be nearly as good). Options discussed:
   (a) Occam's window (Madigan and Raftery, 1994), the DAGs or classes within a log Bayes factor
-  `window` of the best; (b) greedy classes; (c) connected components of one-arc neighbours
+  `window` of the best; (b) greedy classes; (c) connected components of one-arc neighbors
   within the window; (d) the window on classes. "Not significantly different" is not
   transitive, so only (a)/(d) need no arbitrary rule. Decided by the maintainer, 2026-11-29:
   (a), for DAGs and classes, as an argument of `posteriorGraphs()`.
