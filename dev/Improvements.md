@@ -1211,3 +1211,17 @@ README fails for the same reason.
 **Change.** DESCRIPTION: `Remotes: furrer-lab/abn` (used by remotes, pak and the workflow; abn
 3.1.13, as tested locally). README: abn comes from GitHub and needs JAGS.
 **Checks.** Clean build and `R CMD check`; pkgdown workflow on GitHub.
+
+### 13.k License file, contributing guide, GitHub settings
+
+**Issue.** GitHub detected no license (R packages declare `License: GPL-3` only in
+DESCRIPTION) and the repository had no contributing guide. The pkgdown workflow ran on every
+push, pull request and release, and rendered the source of the static validation vignette as
+an article (6 of 8 minutes); rjags 5 does not build against the JAGS 4.3 of Ubuntu.
+**Change.** `LICENSE.md` (GPL-3 text, as in abn) and `CONTRIBUTING.md` (modeled on abn's:
+issues, pull requests, setup with INLA, conventions, `dev/` notes, testing, validation
+vignette, releases, use of generative AI), both in `.Rbuildignore`. Workflow: runs only on
+pushes to `main` that change files shown on the site (or by hand), skips `vignettes/src`,
+deploys with `clean: true`, installs rjags 4-18, `actions/checkout@v5`. Repository: description,
+website and topics set, GitHub Pages from `gh-pages`. Tag `v1.1.0` moved to this commit.
+**Checks.** Clean build and `R CMD check`; pkgdown workflow on GitHub.

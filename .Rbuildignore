@@ -20,3 +20,5 @@
 ^ReviewTriage\.md$
 ^eval.*\.md$
 ^paper$
+^LICENSE\.md$
+^CONTRIBUTING\.md$
