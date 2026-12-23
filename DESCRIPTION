@@ -3,13 +3,13 @@ Title: Flexible Implementation of a Structural MCMC Sampler for DAGs
 Version: 1.1.0
 Authors@R: c(
     person("Reinhard", "Furrer", role = c("aut", "cre"),
-      email = "reinhard.furrer@math.uzh.ch",
+      email = "reinhard.furrer@uzh.ch",
       comment = c(ORCID = "0000-0002-6319-2332")),
     person("Gilles", "Kratzer", role = "aut",
       email = "gilles.kratzer@gmail.com",
       comment = c(ORCID = "0000-0002-5929-8935")),
     person("Annina", "Cincera", role = "ctb",
-      email = "annina.cincera@math.uzh.ch"),
+      email = "annina.cincera@sunrise.ch"),
     person("Georg R.", "Spinner", role = "ctb",
       email = "georg.spinner@zhaw.ch",
       comment = c(ORCID = "0000-0001-9640-8155")),
