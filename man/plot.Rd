@@ -16,7 +16,7 @@
     cumulative maximum for \code{"mlik"}, the cumulative minimum for \code{"bic"},
     \code{"aic"} and \code{"mdl"} (smaller is better), titled "Best score so far".}
   \item{mark.moves}{logical; if \code{TRUE}, the trace plot marks each returned DAG with the
-    type of the last move before it (MC3, REV or MBR, by colour), filled if this move was
+    type of the last move before it (MC3, REV or MBR, by color), filled if this move was
     accepted and open if it was rejected. With thinning this is only one of the
     \code{thinning + 1} moves between two returned DAGs; the counts of all moves are given by
     \code{\link{summary.mcmcabn}}. Not used with \code{max.score = TRUE}.}

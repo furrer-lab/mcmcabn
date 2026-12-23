@@ -5,7 +5,7 @@
 ##  1. exact transition kernels of MC3, REV, MBR and mixtures on a 4-node subproblem:
 ##     stationarity, detailed balance, no inadmissible DAG proposed;
 ##  2. MCMC frequencies against the exact posterior on the 5-node problem (TV distance).
-## Results are documented in Improvements.md (item 3).
+## Results are documented in dev/Improvements.md (item 3).
 ##
 ## Run from the package root with the current version of mcmcabn installed:
 ##   Rscript makedata/validation-constraints.R
@@ -40,7 +40,7 @@ codes4 <- enumerate.dags(p4)
 lp4 <- dag.logscores(codes4, cache4, p4)
 codes4 <- codes4[!is.na(lp4)]; lp4 <- lp4[!is.na(lp4)]  # admissible DAGs only
 dags4 <- lapply(codes4, code.to.dag, p = p4)
-post4 <- normalise(lp4)
+post4 <- normalize(lp4)
 M4 <- length(codes4)
 idx4 <- function(d) {
   k <- match(dag.to.code(d), codes4)
@@ -68,13 +68,13 @@ K.mc3 <- matrix(0, M4, M4)
 for (a in 1:M4) {
   types <- ns$mc3MoveTypes(dags4[[a]], p4, 3)
   for (t in types) {
-    nbs <- ns$mc3Neighbours(dags4[[a]], t, R4, B4, 3)
+    nbs <- ns$mc3Neighbors(dags4[[a]], t, R4, B4, 3)
     if (!length(nbs)) { K.mc3[a, a] <- K.mc3[a, a] + 1 / length(types); next }
     for (g in nbs)
       K.mc3 <- add.transition(K.mc3, a, idx4(g),
         log.q.fwd = -log(length(types)) - log(length(nbs)),
         log.q.rev = -log(length(ns$mc3MoveTypes(g, p4, 3))) -
-                    log(length(ns$mc3Neighbours(g, reverse.type[[t]], R4, B4, 3))))
+                    log(length(ns$mc3Neighbors(g, reverse.type[[t]], R4, B4, 3))))
   }
 }
 
@@ -183,7 +183,7 @@ ls2 <- dag.logscores(codes, cc, p); ok <- !is.na(ls2); codes2 <- codes[ok]
 log.prior <- function(pc, lam = NULL, pd = NULL)
   sapply(codes2, function(cd) ns$logPriorDag(code.to.dag(cd, p), pc, lam, pd))
 pd <- matrix(0.5, p, p, dimnames = list(vars, vars)); pd["D", "C"] <- 0; pd["E", "B"] <- 1
-post <- list(KS = normalise(ls2[ok] + log.prior(2)), user = normalise(ls2[ok] + log.prior(3, 1, pd)))
+post <- list(KS = normalize(ls2[ok] + log.prior(2)), user = normalize(ls2[ok] + log.prior(3, 1, pd)))
 cat("\n2. Exact posterior, retained A -> B, banned C -> A, E -> D, B -> D:", length(codes2),
     "admissible DAGs, effective number (Koivisto prior)", round(1 / sum(post$KS^2), 1), "\n")
 

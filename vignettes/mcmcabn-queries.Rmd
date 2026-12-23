@@ -1,6 +1,6 @@
 ---
 title: "Questions to the sample: edges, features and equivalence classes"
-author: "Reinhard Furrer with the help of Claude"
+author: "Reinhard Furrer; written with the assistance of Claude (Anthropic)"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Questions to the sample: edges, features and equivalence classes}
@@ -41,11 +41,11 @@ exactly, and every answer of the sample is shown next to its exact value.
 
 ```{r draw, include = FALSE}
 ## Drawing a DAG or an MPDAG with base graphics (convention m[child, parent] = 1; an undirected
-## edge has a one in both directions and is drawn as a line). Arcs in 'new' are drawn in colour,
-## arcs in 'removed' dashed in grey.
+## edge has a one in both directions and is drawn as a line). Arcs in 'new' are drawn in color,
+## arcs in 'removed' dashed in gray.
 xy4 <- cbind(x = c(0, -1, 1, 0), y = c(1, 0, 0, -1))       # layout of the nodes A, B, C, D
 draw.graph <- function(m, main = "", new = NULL, removed = NULL, xy = xy4,
-                       node.bg = c("white", "grey85", "white", "white")) {
+                       node.bg = c("white", "gray85", "white", "white")) {
   r <- 0.27
   plot.new()
   plot.window(xlim = range(xy[, 1]) + c(-0.4, 0.4), ylim = range(xy[, 2]) + c(-0.4, 0.4),
@@ -59,17 +59,17 @@ draw.graph <- function(m, main = "", new = NULL, removed = NULL, xy = xy4,
     else segments(x0, y0, x1, y1, col = col, lty = lty, lwd = 1.6)
   }
   if (!is.null(removed)) {
-    for (k in which(removed != 0)) edge(row(m)[k], col(m)[k], "grey60", 2, TRUE)
+    for (k in which(removed != 0)) edge(row(m)[k], col(m)[k], "gray60", 2, TRUE)
   }
   for (k in which(m != 0)) {
     i <- row(m)[k]; j <- col(m)[k]
     undirected <- m[j, i] != 0
     if (undirected && i < j) next                        # draw undirected edges once
     is.new <- !is.null(new) && new[k] != 0
-    edge(i, j, if (is.new) "#D55E00" else "grey20", 1, !undirected)
+    edge(i, j, if (is.new) "#D55E00" else "gray20", 1, !undirected)
   }
   symbols(xy[, 1], xy[, 2], circles = rep(r, nrow(m)), inches = FALSE, add = TRUE,
-          bg = node.bg, fg = "grey30")
+          bg = node.bg, fg = "gray30")
   text(xy[, 1], xy[, 2], rownames(m), cex = 0.85)
 }
 ```
@@ -89,7 +89,7 @@ vars <- names(cache$data.dists)
 G.true <- dag.sim5[vars, vars]       # the data-generating DAG, restricted to A, B, C, D
 ```
 
-```{r truedag, echo = FALSE, fig.width = 2.2, fig.height = 2.2, out.width = "30%", fig.cap = "Figure 1: The data-generating DAG. Binary nodes white, the Gaussian node grey."}
+```{r truedag, echo = FALSE, fig.width = 2.2, fig.height = 2.2, out.width = "30%", fig.cap = "Figure 1: The data-generating DAG. Binary nodes white, the Gaussian node gray."}
 par(mar = c(0.3, 0.3, 0.3, 0.3))
 draw.graph(G.true)
 ```
@@ -107,9 +107,14 @@ matrices of zeros and ones off the diagonal, of which 543 are acyclic. The poste
 of a DAG is proportional to the product of its local marginal likelihoods (from the cache) and
 its prior probability. The exact probability of any property `f` of a DAG (a function that
 returns `TRUE` or `FALSE`) is then the sum of the posterior probabilities of the DAGs that have
-it:
+it, i.e. `exact(function(d) <does DAG d have the property?>)`, e.g.
+`exact(function(d) d["D", "B"] == 1)` is the exact probability of the arc $B \to D$.
+Throughout the vignette, `dags` (the list of all 543 DAGs) and `post` (their exact posterior
+probabilities, in the same order) are the two objects the exact answers are computed from:
 
 ```{r}
+## exact(f): exact posterior probability of a property f of a DAG, a function returning TRUE
+## or FALSE, e.g. exact(function(d) d["D", "B"] == 1) for the arc B -> D
 off <- which(row(diag(4)) != col(diag(4)))          # positions of the 12 possible arcs
 bits <- as.matrix(expand.grid(rep(list(0:1), 12)))
 dags <- lapply(seq_len(nrow(bits)), function(k) {
@@ -125,13 +130,13 @@ is.dag <- function(d) {                             # remove nodes without paren
   }
   TRUE
 }
-dags <- dags[sapply(dags, is.dag)]
+dags <- dags[sapply(dags, is.dag)]                  # dags: all 543 DAGs
 key <- paste(cache$children, apply(cache$node.defn, 1, paste, collapse = ""))
 log.ml <- sapply(dags, function(d)                  # log marginal likelihood
   sum(cache$mlik[match(paste(1:4, apply(d, 1, paste, collapse = "")), key)]))
 log.post <- log.ml - sapply(dags, function(d) sum(lchoose(3, rowSums(d))))  # + default prior
 post <- exp(log.post - max(log.post))
-post <- post / sum(post)
+post <- post / sum(post)                            # post: exact posterior of each DAG
 exact <- function(f) sum(post[sapply(dags, f)])
 c(DAGs = length(dags), total = exact(function(d) TRUE))
 ```
@@ -163,7 +168,10 @@ The columns are:
   first time late in the run indicates that the chain needed long to find it, and that a longer
   run or burn-in may be needed.
 
-The exact probability of a DAG is that of the property "is this DAG":
+For the exact probability of one particular DAG $G$, the property is "equal to $G$": the
+function `function(d) all(d == G)` is `TRUE` for $G$ only, so `exact()` returns the posterior
+probability of $G$. Below, $G$ runs through the sampled DAGs `top[, , k]` in the order of the
+rows of `g`:
 
 ```{r}
 top <- attr(g, "graphs")
@@ -176,7 +184,7 @@ probability of only `r round(100 * g$exact[1])`%. Many DAGs share the posterior,
 have almost the same probability (Figure 2). A single "best" DAG, as a search for the highest
 score returns it, is a poor summary of what the data say.
 
-```{r topdags, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 2: The four most frequent DAGs of the sample with their frequency and exact probability. Arcs not in the data-generating DAG in colour (also reversed ones), arcs of the data-generating DAG without counterpart dashed."}
+```{r topdags, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 2: The four most frequent DAGs of the sample with their frequency and exact probability. Arcs not in the data-generating DAG in color (also reversed ones), arcs of the data-generating DAG without counterpart dashed."}
 op <- par(mfrow = c(1, 4), mar = c(0.3, 0.3, 1.8, 0.3))
 for (k in 1:4) {
   d <- top[, , k]
@@ -318,7 +326,7 @@ most probable DAG. Within a class the scores differ by at most
 `r round(max(head(cl$score.max - cl$score.min, 5)), 2)` log units among the five most frequent
 classes. Figure 4 shows the MPDAGs of the four most probable classes.
 
-```{r classes, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 4: The MPDAGs of the four most probable classes with their frequency and exact probability. Undirected edges are drawn as lines; edges not in the data-generating DAG in colour."}
+```{r classes, echo = FALSE, fig.height = 2.6, fig.cap = "Figure 4: The MPDAGs of the four most probable classes with their frequency and exact probability. Undirected edges are drawn as lines; edges not in the data-generating DAG in color."}
 op <- par(mfrow = c(1, 4), mar = c(0.3, 0.3, 1.8, 0.3))
 for (k in 1:4) {
   m <- mp[, , k]
@@ -420,7 +428,17 @@ blk <- posteriorEdges(out, "blanket")
 
 For a pair of nodes $i, j$ the arc probabilities in both directions add up to the adjacency
 probability, and the adjacency splits into a directed part (in one of the two directions) and an
-undirected part, `adj - dir - t(dir)`. A table per pair, with the exact values of the adjacency:
+undirected part, `adj - dir - t(dir)`. A table per pair of nodes (`pair`: first-second), with
+the columns
+
+* `adjacency`: proportion of sampled DAGs in which the two nodes are joined by an arc (in either
+  direction); `adj.exact`: its exact value, the property `d[i, j] + d[j, i] > 0`;
+* `arc.fwd`, `arc.bwd`: the arc first $\to$ second and second $\to$ first; they add up to
+  `adjacency`;
+* `dir.fwd`, `dir.bwd`: the same arcs, directed in the MPDAG of the sampled DAG;
+* `undirected`: adjacent, but the edge is undirected in the MPDAG;
+  `dir.fwd + dir.bwd + undirected = adjacency`;
+* `blanket`: each node is in the Markov blanket of the other.
 
 ```{r}
 pairs <- t(combn(4, 2))
@@ -485,7 +503,7 @@ $A \to B$, $B \to C$ and $C \to A$, every arc has frequency 2/3. Thresholds on a
 probabilities give an undirected graph, which is always the skeleton of some DAG, and thresholds
 on blanket probabilities an undirected graph, which is always a valid undirected graphical
 model; the directions of the adjacencies can then be read from the `"directed"` probabilities.
-Such thresholded graphs summarise pairs of nodes one at a time and need not be among the sampled
+Such thresholded graphs summarize pairs of nodes one at a time and need not be among the sampled
 graphs.
 
 # Any other property: features
@@ -511,10 +529,14 @@ posteriorFeature(out, m)
 ```
 
 Any other property is given as a function of a DAG (a matrix `[child, parent]` named by the
-variables) that returns `TRUE` or `FALSE`. **Does $A$ influence $D$?** In a causal reading this
-requires a directed path from $A$ to $D$, possibly through other nodes:
+variables) that returns `TRUE` or `FALSE`. **Is $D$ a descendant of $A$?** That is, is there a
+directed path from $A$ to $D$, possibly through other nodes:
 
 ```{r}
+## path(from, to) returns a function of a DAG that is TRUE if the DAG has a directed path
+## from 'from' to 'to': starting from 'from', it adds the children of the nodes reached so far
+## (rows with a one in their columns, as dag is [child, parent]) until no new node is reached,
+## then checks whether 'to' is among the reached nodes
 path <- function(from, to) function(dag) {
   reached <- from
   repeat {
@@ -527,7 +549,7 @@ c(sample = posteriorFeature(out, path("A", "D")), exact = exact(path("A", "D")))
 c(sample = posteriorFeature(out, path("D", "A")), exact = exact(path("D", "A")))
 ```
 
-The influence in the opposite direction has a similar probability: the directions are poorly
+A path in the opposite direction has a similar probability: the directions are poorly
 determined in this example, as seen above. Class-level properties use `mpdag()` inside the
 function. **Are both arcs into $D$ directed in the MPDAG?**
 

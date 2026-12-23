@@ -16,7 +16,7 @@ plot.mcmcabn <- function(x, max.score = FALSE, mark.moves = FALSE, ...) {
       vjust = label.vjust, color = "red"))
 
   if (!max.score) {
-    ## one colour per move type, whichever types occur; filled: accepted, open: rejected
+    ## one color per move type, whichever types occur; filled: accepted, open: rejected
     move.points <- NULL
     if (mark.moves) {
       mv <- dta[!is.na(dta$method), ]
@@ -38,7 +38,7 @@ plot.mcmcabn <- function(x, max.score = FALSE, mark.moves = FALSE, ...) {
       theme_pubr()
 
     y_density <- axis_canvas(original_plot, axis = "y", coord_flip = TRUE) +
-      geom_density(data = dta, aes(x = .data$scores), fill = "grey50", color = NA,
+      geom_density(data = dta, aes(x = .data$scores), fill = "gray50", color = NA,
         alpha = 0.3) +
       coord_flip()
 

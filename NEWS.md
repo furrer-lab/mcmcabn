@@ -36,13 +36,18 @@
   introduction is shorter; the parts of the advanced vignette on queries moved there.
 * `mcmc.2par.asia` and `mcmc.4par.asia` are regenerated: they contain the constraints (same DAGs
   and scores as before).
+* Documentation in US English. Validation vignette: smaller code font, linked cross-references.
+* Links to the Applied Statistics Group (<https://dm3l.uzh.ch/workgroup/furrer>). The development
+  notes (`BugFixes.md`, `Improvements.md`, `Design.md`) are in `dev/` of the source repository.
 
 # mcmcabn 1.0.0
 
 First release since 0.6 (the bug-fix version 0.7 was not released and is included here). The
 sampler now targets the posterior distribution: results differ from earlier versions. Details of
-every change are in `BugFixes.md` and `Improvements.md` of the source repository. The package
-moved to <https://github.com/furrer-lab/mcmcabn>.
+every change are in `dev/BugFixes.md` and `dev/Improvements.md` of the source repository. The
+package moved to <https://github.com/furrer-lab/mcmcabn>. This version and the following ones
+were developed with the AI coding assistant Claude (Anthropic); the maintainer reviewed every
+change and is responsible for the package (see the README).
 
 ## Breaking changes
 
@@ -90,9 +95,10 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   `aic` or `mdl` started from the worst instead of the best hill-climbing result, and failed
   with banned or retained arcs or a per-node `max.parents` (`abn::searchHeuristic()` ignores
   them): it is now an internal hill climber on the log posterior with the MC3 moves of the
-  sampler. Unlike abn's searches, which use the score alone, it maximises score plus structural
+  sampler. Unlike abn's searches, which use the score alone, it maximizes score plus structural
   prior (the target of the sampler). A matrix `start.dag` must contain only zeros and ones and
-  have a zero diagonal (it was silently changed). A burn-in is advised with `"hc"` or a user-defined start DAG.
+  have a zero diagonal (it was silently changed). A burn-in is advised with `"hc"` or a
+  user-defined start DAG.
 * The score cache is checked at the start: every parent set allowed by `max.parents` and the
   banned and retained arcs must be in it, exactly once, and no other (REV and MBR draw parent
   sets from the cache, MC3 needs all of them). The banned and retained arcs of the cache must be
@@ -147,7 +153,7 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 ## Performance
 
 * Local scores are looked up through an index of the cache and updated incrementally; MC3
-  counts the neighbours without building them. About 2.5-3.5 times faster on asia, 10-25 times
+  counts the neighbors without building them. About 2.5-3.5 times faster on asia, 10-25 times
   for networks with 15-20 nodes; identical samples for the same seed.
 * The hill climber of `start.dag = "hc"` rescores only the nodes a move changes (about 5 times
   faster on 15 nodes, same result).
@@ -165,8 +171,8 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
   The exact transition kernels are also a unit test (with priors and heating).
 * Vignettes: the user prior and query matrices are `[child, parent]` (described transposed), the
   priors of the package are described correctly; the returned components are listed completely.
-  The help pages state that with `bic`, `aic`
-  and `mdl` the sample gives score-based weights, not posterior probabilities.
+  The help pages state that with `bic`, `aic` and `mdl` the sample gives score-based weights,
+  not posterior probabilities.
 * The tests run without the suggested package bnlearn. The FCV analysis script
   (`inst/FCV-analysis`) is kept as written for the article; it does not run with the current
   versions of abn and mcmcabn (see its README).
@@ -185,26 +191,29 @@ moved to <https://github.com/furrer-lab/mcmcabn>.
 
 # mcmcabn 0.6
 
-* update to be in line with abn 3.0.0
+* Updated for abn 3.0.0.
 
 # mcmcabn 0.5
 
-* change of maintainer 
+* Change of maintainer.
 
 # mcmcabn 0.4
 
-* update mcmcabn for interaction with abn 2.4
+* Updated for abn 2.4.
 
 # mcmcabn 0.3
 
-* update mcmcabn to make it compatible with constraints imported from the cache of scores. Heating parameter to increase or decrease acceptance probability.
-* new function CoupledHeatedmcmcabn() implementing parallel tempering
-* new published article (preferred reference): Bayesian Network Modeling Applied to Feline Calicivirus Infection Among Cats in Switzerland in Front. Vet. Sci.
+* Constraints (banned and retained arcs) are imported from the score cache.
+* New argument `heating` to increase or decrease the acceptance probability.
+* New function `CoupledHeatedmcmcabn()` implementing parallel tempering.
+* New published article (preferred reference): Bayesian network modeling applied to feline
+  calicivirus infection among cats in Switzerland, Front. Vet. Sci. (2020)
+  <doi:10.3389/fvets.2020.00073>.
 
 # mcmcabn 0.2
 
-* patch to make compatible with abn 2.0
+* Updated for abn 2.0.
 
 # mcmcabn 0.1
 
-* mcmcabn(), query(), summary(), print() and plot() functions
+* First version: functions `mcmcabn()`, `query()`, `summary()`, `print()` and `plot()`.

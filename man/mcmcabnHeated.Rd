@@ -87,7 +87,7 @@ The sampler runs \code{mcmc.scheme[3]} burn-in steps and returns the state at th
 burn-in and then a DAG every \code{mcmc.scheme[2] + 1} steps, \code{mcmc.scheme[1]} DAGs in
 total. The element
 \code{swap.acceptance} is the main diagnostic of the temperatures: if exchanges between
-neighbouring chains are rarely accepted, \code{heating} should be decreased.
+neighboring chains are rarely accepted, \code{heating} should be decreased.
 }
 
 \section{Moves}{
@@ -109,12 +109,12 @@ moves and checks them against an exactly enumerated posterior.
 
 \section{Start DAG}{
 With \code{start.dag = "random"} a random DAG that respects \code{max.parents}, the banned and
-the retained arcs is drawn (sparse DAGs are favoured). With \code{"hc"} the best of 100
-greedy hill-climbing searches, each from a random DAG, is used: they maximise the log posterior
+the retained arcs is drawn (sparse DAGs are favored). With \code{"hc"} the best of 100
+greedy hill-climbing searches, each from a random DAG, is used: they maximize the log posterior
 (log score plus log structural prior) with the MC3 moves of the sampler, so the result respects
 \code{max.parents} and the banned and retained arcs. Note that the structural prior is part of
 the objective, as in the target of the sampler, whereas the searches of \pkg{abn} (e.g.
-\code{abn::searchHeuristic()}) maximise the score alone; the search budget (100 restarts, at
+\code{abn::searchHeuristic()}) maximize the score alone; the search budget (100 restarts, at
 most 500 steps each) is fixed. For a start DAG from another search, e.g. on the score alone,
 compute it with \pkg{abn} and give it as a matrix. A user-defined
 start DAG is a square matrix of zeros and ones (or \code{FALSE}/\code{TRUE};
@@ -133,7 +133,7 @@ draw from the posterior, so a burn-in (\code{mcmc.scheme[3] > 0}) is advisable.
 Koivisto and Sood (2004, p. 554): all parent sets with the same number of parents are equally
 probable, i.e. the prior of a parent set \eqn{P} of a node is proportional to
 \eqn{1/\binom{n-1}{|P|}}{1/choose(n - 1, |P|)}, where \eqn{n} is the number of nodes. This
-favours parent sets with very few or very many parents. \code{prior.choice = 3} is the
+favors parent sets with very few or very many parents. \code{prior.choice = 3} is the
 user-defined prior of Werhli and Husmeier (2007) given by \code{prior.dag} and
 \code{prior.lambda}. If \code{prior.dag} is given, the user prior is used (with a warning if
 another \code{prior.choice} was given explicitly) and \code{prior.lambda} defaults to one;
@@ -162,7 +162,7 @@ without \code{prior.dag}, \code{prior.lambda} is ignored (with a warning).
   \item{moves}{array of the numbers of proposed, accepted and unavailable moves of each type,
     over all steps of the burn-in and of the sampling phase, for each chain
     (\code{[type, c("proposed", "accepted", "unavailable"), c("burnin", "sampling"), chain]}).
-    An unavailable move is one for which no valid proposal exists (MC3: no neighbour of the
+    An unavailable move is one for which no valid proposal exists (MC3: no neighbor of the
     chosen type; REV: no reversible arc or no admissible new parent set; MBR: no admissible
     new parent set); the chain stays, and the move also counts as proposed, not accepted.}
   \item{swap}{logical: whether the cold chain took part in an accepted swap after this move,

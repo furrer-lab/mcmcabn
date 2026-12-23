@@ -6,12 +6,12 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
   alpha <- 0
   rejection <- 1
 
-  ## choose the type of move, then a neighbour of that type uniformly
+  ## choose the type of move, then a neighbor of that type uniformly
   moves.G <- mc3MoveTypes(dag.tmp, n.var, max.parents)
   mc.move <- if (length(moves.G) == 1) moves.G else sample(x = moves.G, size = 1)
 
-  ## valid moves of this type as (b, a) pairs, in the order of mc3Neighbours()
-  ## (a outer, b inner); only the chosen neighbour is built (Improvements 5.c)
+  ## valid moves of this type as (b, a) pairs, in the order of mc3Neighbors()
+  ## (a outer, b inner); only the chosen neighbor is built (Improvements 5.c)
   valid.G <- which(t(mc3Moves(dag.tmp, mc.move, retain, ban, max.parents)), arr.ind = TRUE)
 
   n.G <- nrow(valid.G)
@@ -21,7 +21,7 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
 
     ## proposal probability of the reverse move G' -> G:
     ## the reverse type (addition <-> removal, reversal <-> reversal) chosen among the
-    ## move types available in G', then G among the neighbours of that type of G'
+    ## move types available in G', then G among the neighbors of that type of G'
     reverse.move <- c(removal = "addition", addition = "removal", reversal = "reversal")[[mc.move]]
     moves.Gprime <- mc3MoveTypes(dag.gprime, n.var, max.parents)
     n.Gprime <- sum(mc3Moves(dag.gprime, reverse.move, retain, ban, max.parents))
@@ -53,7 +53,7 @@ MC3 <- function(n.var, dag.tmp, retain, ban, max.parents, sc, score.cache, score
     }
   }
 
-  ## available: a valid neighbour of the chosen type exists (otherwise the chain stays)
+  ## available: a valid neighbor of the chosen type exists (otherwise the chain stays)
   return(list(dag.tmp = dag.tmp, score = score, alpha = alpha, rejection = rejection,
     local = local, available = n.G > 0))
 }  # EOF
@@ -77,10 +77,10 @@ mc3MoveTypes <- function(dag, n.var, max.parents) {
   return(c("removal", "addition", "reversal"))
 }
 
-## valid moves of the given type as a logical matrix V[a, b] (a, b as in mc3Neighbours():
+## valid moves of the given type as a logical matrix V[a, b] (a, b as in mc3Neighbors():
 ## addition b -> a, removal of b -> a, reversal of b -> a), from the reachability of the
-## DAG instead of building and sorting every neighbour; V has exactly the neighbours of
-## mc3Neighbours(), which is kept as the reference implementation (Improvements 5.c)
+## DAG instead of building and sorting every neighbor; V has exactly the neighbors of
+## mc3Neighbors(), which is kept as the reference implementation (Improvements 5.c)
 mc3Moves <- function(dag, move, retain, ban, max.parents) {
   n.var <- nrow(dag)
   max.parents <- nodeVector(max.parents, n.var)
@@ -112,7 +112,7 @@ dagReach <- function(A) {
   return(D)
 }
 
-## the neighbour of 'dag' for the move of the given type at (a, b), as in mc3Neighbours()
+## the neighbor of 'dag' for the move of the given type at (a, b), as in mc3Neighbors()
 mc3Apply <- function(dag, move, a, b) {
   if (move == "removal") {
     dag[a, b] <- 0
@@ -127,7 +127,7 @@ mc3Apply <- function(dag, move, a, b) {
 
 ## all DAGs reachable from 'dag' with one move of the given type
 ## (adjacency convention: dag[child, parent] == 1)
-mc3Neighbours <- function(dag, move, retain, ban, max.parents) {
+mc3Neighbors <- function(dag, move, retain, ban, max.parents) {
   n.var <- nrow(dag)
   max.parents <- nodeVector(max.parents, n.var)
   out <- list()
