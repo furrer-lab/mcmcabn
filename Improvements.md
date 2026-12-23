@@ -1123,3 +1123,33 @@ The "reaches the optimum" tests (mc3, REV, MBR, asia, marks) are kept: weak, but
 with `simulateAbn()`, Gaussian data and full-size caches.
 **Checks.** 38 -> 35 tests, 12550 -> 12542 expectations, all pass; 64 s -> 57 s;
 `tests/testthat.Rout.save` updated. `R CMD check` of a clean copy: Status OK after this update.
+
+### 13.d NEWS of versions 0.1-0.6
+
+**Change.** Full sentences, code in backticks, lines of at most 100 characters, DOI of the
+article; two lines of 1.0.0 rewrapped.
+
+### 13.e Layout of the validation vignette
+
+**Issue.** Many code lines wrapped; cross-references "Section n" were plain text; links in black.
+**Change.** Code and output one font size smaller (`\small`, fvextra); links, URLs and
+citations in dark blue; every "Section n" links to its section (section labels `sec-*`).
+Re-rendered (`vignettes/mcmcabn-validation.pdf`).
+
+### 13.g Wording of the vignettes
+
+**Issue.** The introduction asked "Does smoking cause bronchitis?" and the query vignette "Does
+A influence D? In a causal reading ...", although the sampler makes no causal claim; in the
+query vignette the helper `exact()`, the objects `dags` and `post`, the property "is this DAG",
+the columns of the edge table and the function `path()` were not explained enough; in the
+advanced vignette the percentage of returned DAGs that came from an exchange (22%) could not be
+related to the swap acceptances shown.
+**Change.** Introduction: "Are smoking and bronchitis directly linked, and in which direction
+does the arc point?" and a remark that an arc is not by itself a causal statement. Query
+vignette: usage of `exact()` with an example, `dags` and `post` marked as the two objects of the
+exact answers, the property "equal to G" explained, the columns of the edge table listed, the
+question "Is D a descendant of A?" and a comment explaining `path()`. Advanced vignette: what
+`swap` records (the exchange in the step before the returned DAG involved the cold chain and was
+accepted) and its expected value from the acceptances of the pairs 1-2 and 1-3 (21%, observed
+22%).
+**Checks.** The three vignettes render; the inline values read correctly.

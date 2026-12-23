@@ -88,8 +88,8 @@ coda::effectiveSize(samp$scores)
 # Step 3: questions to the sample
 
 Every question is answered by the proportion of sampled DAGs that have the property asked for,
-an estimate of its posterior probability. **Does smoking cause bronchitis?** A formula
-`~ child|parent` asks for an arc:
+an estimate of its posterior probability. **Are smoking and bronchitis directly linked, and in
+which direction does the arc point?** A formula `~ child|parent` asks for an arc:
 
 ```{r}
 posteriorFeature(samp, ~ Bronchitis|Smoking)
@@ -104,7 +104,8 @@ bs <- posteriorFeature(samp, ~ Smoking|Bronchitis)
 The arc points from Smoking to Bronchitis in `r round(100 * sb)`% and in the opposite direction
 in `r round(100 * bs)`% of the DAGs; together, the two variables are directly connected in
 `r round(100 * (sb + bs))`% of them. The data are sure about the dependence, but not about its
-direction: observational data often cannot tell the direction of an arc. `posteriorEdges()`
+direction: observational data often cannot tell the direction of an arc. (An arc describes
+how the joint distribution factorizes; it is not by itself a causal statement.) `posteriorEdges()`
 answers such questions for all pairs of nodes at once, e.g. whether two nodes are directly
 connected:
 

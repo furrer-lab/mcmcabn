@@ -107,9 +107,14 @@ matrices of zeros and ones off the diagonal, of which 543 are acyclic. The poste
 of a DAG is proportional to the product of its local marginal likelihoods (from the cache) and
 its prior probability. The exact probability of any property `f` of a DAG (a function that
 returns `TRUE` or `FALSE`) is then the sum of the posterior probabilities of the DAGs that have
-it:
+it, i.e. `exact(function(d) <does DAG d have the property?>)`, e.g.
+`exact(function(d) d["D", "B"] == 1)` is the exact probability of the arc $B \to D$.
+Throughout the vignette, `dags` (the list of all 543 DAGs) and `post` (their exact posterior
+probabilities, in the same order) are the two objects the exact answers are computed from:
 
 ```{r}
+## exact(f): exact posterior probability of a property f of a DAG, a function returning TRUE
+## or FALSE, e.g. exact(function(d) d["D", "B"] == 1) for the arc B -> D
 off <- which(row(diag(4)) != col(diag(4)))          # positions of the 12 possible arcs
 bits <- as.matrix(expand.grid(rep(list(0:1), 12)))
 dags <- lapply(seq_len(nrow(bits)), function(k) {
@@ -125,13 +130,13 @@ is.dag <- function(d) {                             # remove nodes without paren
   }
   TRUE
 }
-dags <- dags[sapply(dags, is.dag)]
+dags <- dags[sapply(dags, is.dag)]                  # dags: all 543 DAGs
 key <- paste(cache$children, apply(cache$node.defn, 1, paste, collapse = ""))
 log.ml <- sapply(dags, function(d)                  # log marginal likelihood
   sum(cache$mlik[match(paste(1:4, apply(d, 1, paste, collapse = "")), key)]))
 log.post <- log.ml - sapply(dags, function(d) sum(lchoose(3, rowSums(d))))  # + default prior
 post <- exp(log.post - max(log.post))
-post <- post / sum(post)
+post <- post / sum(post)                            # post: exact posterior of each DAG
 exact <- function(f) sum(post[sapply(dags, f)])
 c(DAGs = length(dags), total = exact(function(d) TRUE))
 ```
@@ -163,7 +168,10 @@ The columns are:
   first time late in the run indicates that the chain needed long to find it, and that a longer
   run or burn-in may be needed.
 
-The exact probability of a DAG is that of the property "is this DAG":
+For the exact probability of one particular DAG $G$, the property is "equal to $G$": the
+function `function(d) all(d == G)` is `TRUE` for $G$ only, so `exact()` returns the posterior
+probability of $G$. Below, $G$ runs through the sampled DAGs `top[, , k]` in the order of the
+rows of `g`:
 
 ```{r}
 top <- attr(g, "graphs")
@@ -420,7 +428,17 @@ blk <- posteriorEdges(out, "blanket")
 
 For a pair of nodes $i, j$ the arc probabilities in both directions add up to the adjacency
 probability, and the adjacency splits into a directed part (in one of the two directions) and an
-undirected part, `adj - dir - t(dir)`. A table per pair, with the exact values of the adjacency:
+undirected part, `adj - dir - t(dir)`. A table per pair of nodes (`pair`: first-second), with
+the columns
+
+* `adjacency`: proportion of sampled DAGs in which the two nodes are joined by an arc (in either
+  direction); `adj.exact`: its exact value, the property `d[i, j] + d[j, i] > 0`;
+* `arc.fwd`, `arc.bwd`: the arc first $\to$ second and second $\to$ first; they add up to
+  `adjacency`;
+* `dir.fwd`, `dir.bwd`: the same arcs, directed in the MPDAG of the sampled DAG;
+* `undirected`: adjacent, but the edge is undirected in the MPDAG;
+  `dir.fwd + dir.bwd + undirected = adjacency`;
+* `blanket`: each node is in the Markov blanket of the other.
 
 ```{r}
 pairs <- t(combn(4, 2))
@@ -511,10 +529,14 @@ posteriorFeature(out, m)
 ```
 
 Any other property is given as a function of a DAG (a matrix `[child, parent]` named by the
-variables) that returns `TRUE` or `FALSE`. **Does $A$ influence $D$?** In a causal reading this
-requires a directed path from $A$ to $D$, possibly through other nodes:
+variables) that returns `TRUE` or `FALSE`. **Is $D$ a descendant of $A$?** That is, is there a
+directed path from $A$ to $D$, possibly through other nodes:
 
 ```{r}
+## path(from, to) returns a function of a DAG that is TRUE if the DAG has a directed path
+## from 'from' to 'to': starting from 'from', it adds the children of the nodes reached so far
+## (rows with a one in their columns, as dag is [child, parent]) until no new node is reached,
+## then checks whether 'to' is among the reached nodes
 path <- function(from, to) function(dag) {
   reached <- from
   repeat {
@@ -527,7 +549,7 @@ c(sample = posteriorFeature(out, path("A", "D")), exact = exact(path("A", "D")))
 c(sample = posteriorFeature(out, path("D", "A")), exact = exact(path("D", "A")))
 ```
 
-The influence in the opposite direction has a similar probability: the directions are poorly
+A path in the opposite direction has a similar probability: the directions are poorly
 determined in this example, as seen above. Class-level properties use `mpdag()` inside the
 function. **Are both arcs into $D$ directed in the MPDAG?**
 

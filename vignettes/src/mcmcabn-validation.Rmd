@@ -9,9 +9,16 @@ bibliography: mcmcabn-validation.bib
 link-citations: yes
 papersize: a4
 geometry: margin=2cm
+colorlinks: true
+linkcolor: darkblue
+urlcolor: darkblue
+citecolor: darkblue
+filecolor: darkblue
 header-includes:
+  - \definecolor{darkblue}{rgb}{0,0,0.55}
   - \usepackage{fvextra}
-  - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+  - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\},fontsize=\small}
+  - \RecustomVerbatimEnvironment{verbatim}{Verbatim}{breaklines,fontsize=\small}
   - \usepackage{float}
 ---
 
@@ -46,11 +53,13 @@ This vignette explains how `mcmcabn()` [@mcmcabn; @Kratzer2020] samples the stru
 Bayesian networks, typically additive Bayesian networks fitted with the R package **abn**
 [@Kratzer2023], and how one can check that a structural MCMC sampler is *correct*, i.e. that the sampled DAGs follow the
 posterior distribution and not merely that the chain finds good DAGs.
-Section 1 describes the target distribution, the three Metropolis-Hastings moves (MC3, REV and
-MBR) and tempering. Section 2 explains why a real data set says little about the correctness of
-a sampler. Sections 3 and 4 introduce a small synthetic problem whose posterior can be computed
-exactly, by enumerating all DAGs, and compare the sampler with it. Section 5 looks at what each
-move contributes on its own, Section 6 at larger samples, and Section 7 summarizes the results
+[Section 1](#sec-procedure) describes the target distribution, the three Metropolis-Hastings
+moves (MC3, REV and MBR) and tempering. [Section 2](#sec-realdata) explains why a real data set
+says little about the correctness of a sampler. Sections [3](#sec-synthetic) and
+[4](#sec-comparison) introduce a small synthetic problem whose posterior can be computed
+exactly, by enumerating all DAGs, and compare the sampler with it. [Section 5](#sec-moves) looks
+at what each move contributes on its own, [Section 6](#sec-samplesize) at larger samples, and
+[Section 7](#sec-summary) summarizes the results
 and gives recommendations for the use of the sampler.
 
 ```{r}
@@ -90,7 +99,7 @@ dag.of <- function(arcs, p = 5) {             # arcs as c("A->B", ...)
 }
 ```
 
-# The sampling procedure
+# The sampling procedure {#sec-procedure}
 
 **Notation.** A DAG $G$ on the nodes $1, \dots, p$ is stored as an adjacency matrix with
 `dag[child, parent] = 1`. For a node $i$, $\mathrm{pa}_G(i)$, $\mathrm{ch}_G(i)$ and
@@ -99,8 +108,9 @@ $s_i(P)$ is the local (log) network score of $i$ given $P$ and $\log p_i(P)$ the
 $i$ to the log structural prior; $w_i(P) = s_i(P) + \log p_i(P)$ is the local log posterior.
 $P$ is *admissible* if it is in the score cache, i.e. has at most `max.parents` elements,
 contains the retained and none of the banned parents of $i$. $\beta \le 1$ is the inverse
-temperature (Sections 1.3 and 1.4; $\beta = 1$ without tempering). REV and MBR draw parent sets
-from the local posterior: for a set $\mathcal{P}$ of admissible candidates, $P \in \mathcal{P}$
+temperature (Sections [1.3](#sec-tempering) and [1.4](#sec-parallel); $\beta = 1$ without
+tempering). REV and MBR draw parent sets from the local posterior:
+for a set $\mathcal{P}$ of admissible candidates, $P \in \mathcal{P}$
 is drawn with probability
 $$
 Q_i(P \mid \mathcal{P}) = \frac{\exp\{\beta\, w_i(P)\}}{\sum_{P' \in \mathcal{P}} \exp\{\beta\, w_i(P')\}}.
@@ -183,22 +193,22 @@ draw.dag(dag.of(c("A->B", "A->C", "A->D", "D->E", "C->E")), new = dag.of(c("A->D
 par(op)
 ```
 
-## Tempering of a single chain
+## Tempering of a single chain {#sec-tempering}
 
 * `heating` $= \beta < 1$ in `mcmcabn()` targets the flattened distribution $\pi^\beta$.
 * `heating` $= H > 1$ in `mcmcabn()` lowers the temperature $1/\beta$ linearly from $H$ to one
   over the first $H$ steps (burn-in first); afterwards $\beta = 1$. Only the samples after
   these $H$ steps follow $\pi$.
 
-## Parallel tempering
+## Parallel tempering {#sec-parallel}
 
 `mcmcabnHeated()` is a different sampler, based on parallel tempering [@Geyer1991]: it runs `n.chains` chains in parallel, chain $c$
-with inverse temperature $\beta_c = 1/(1 + \text{heating}\,(c-1))$, i.e. targeting
-$\pi^{\beta_c}$. Each iteration makes one move (MC3, REV or MBR as above) in every chain and then
-proposes to exchange the states $G_1$, $G_2$ of two randomly chosen chains with inverse
-temperatures $\beta_1$, $\beta_2$. The exchange is accepted with probability
+with inverse temperature $\beta_c = 1/(1 + H \cdot (c-1))$, i.e. targeting
+$\pi^{\beta_c}$ ($H=$ `heating`). Each iteration makes one move (MC3, REV or MBR as above) in every chain and then
+proposes to exchange the states $G_i$, $G_j$ of two randomly chosen chains with inverse
+temperatures $\beta_i$, $\beta_j$, $i,j=1,\dots,$`n.chains`. The exchange is accepted with probability
 $$
-\min\big\{1, \exp[(\beta_1-\beta_2)(\ell_2-\ell_1)]\big\},
+\min\big\{1, \exp[(\beta_i-\beta_j)(\ell_i-\ell_j)]\big\},
 \qquad \ell_c = \log p(D \mid G_c) + \log p(G_c),
 $$
 the log posterior (up to a constant) of the state of chain $c$; it includes the structural prior,
@@ -208,7 +218,7 @@ chain. Only the first, cold chain ($\beta_1 = 1$) is returned in `dags` and `sco
 targets $\pi$. The element `swap.acceptance` gives the proportion of accepted exchanges per pair
 of chains, the main diagnostic of the temperatures.
 
-# Why a real data set cannot validate the sampler
+# Why a real data set cannot validate the sampler {#sec-realdata}
 
 The `asia` example shipped with the package [@Lauritzen1988; data from @Scutari2010] has
 $n = 5000$ observations. (The score caches and samples shipped with the package use a random
@@ -234,7 +244,7 @@ $=$ score of `abn::mostProbable()`) are of this kind; versions up to 0.6 passed 
 the chain did not sample from the posterior. To test correctness we need a posterior that
 puts noticeable mass on many DAGs, and we need to know it exactly.
 
-# A synthetic problem with a known posterior
+# A synthetic problem with a known posterior {#sec-synthetic}
 
 ## Data: three binary and two Gaussian nodes
 
@@ -359,9 +369,9 @@ data.frame(DAG = sapply(top, function(k) arcs(code.to.dag(codes[k], p))),
            posterior = round(post[top], 4))
 ```
 
-# Comparing the sampler with the exact posterior
+# Comparing the sampler with the exact posterior {#sec-comparison}
 
-## One run
+## One run {#sec-onerun}
 
 ```{r run}
 N <- 20000
@@ -551,7 +561,7 @@ s.heat <- sampled.index(samples[["heating = 0.5"]])
 c(TV = tv(freq(s.heat), post), max.arc.error = arc.error(s.heat, post))
 ```
 
-# One move at a time
+# One move at a time {#sec-moves}
 
 `mcmcabn()` combines three moves. Each of them leaves the posterior invariant on its own, but
 they explore the space of DAGs very differently. We look at this from three angles: the
@@ -601,7 +611,7 @@ The three moves behave very differently (Figure \ref{fig:single}):
 Whether a poor single-move result reflects a wrong acceptance probability or only slow mixing
 cannot be decided from a finite run. For that we compute the transition matrices exactly.
 
-## Exact transition kernels
+## Exact transition kernels {#sec-kernels}
 
 For a problem with a few hundred DAGs the transition matrix $K$ of a move can be computed
 exactly by going through all random choices the move makes. A move is correct if $\pi K = \pi$;
@@ -839,11 +849,11 @@ for (nm in c("MC3 only", "MBR only", "default mixture")) {
 par(op)
 ```
 
-# Increasing the sample size
+# Increasing the sample size {#sec-samplesize}
 
 With more observations the posterior concentrates on fewer DAGs, and the sampler has to
-reproduce it all the same. We repeat the comparison of Section 4.1 for data sets with
-$n = 150$, $1500$ and $5000$ observations from the same model. Figure \ref{fig:largen} shows,
+reproduce it all the same. We repeat the comparison of [Section 4.1](#sec-onerun) for data
+sets with $n = 150$, $1500$ and $5000$ observations from the same model. Figure \ref{fig:largen} shows,
 for all four sample sizes, the ten DAGs that are most probable for $n = 75$ (in this order; the
 first three are those of Figure \ref{fig:top3}).
 
@@ -886,7 +896,8 @@ tab10
 ## the two most probable DAGs for n = 5000
 t2 <- order(res.n[[3]]$post, decreasing = TRUE)[1:2]
 data.frame(DAG = sapply(t2, function(k) arcs(code.to.dag(codes[k], p))),
-           posterior = round(res.n[[3]]$post[t2], 3), rank.n.75 = match(t2, order(post, decreasing = TRUE)))
+           posterior = round(res.n[[3]]$post[t2], 3),
+           rank.n.75 = match(t2, order(post, decreasing = TRUE)))
 ```
 
 The first table gives, for each $n$, the largest posterior probability, the effective number of
@@ -901,7 +912,7 @@ distance then mainly measures how evenly the chain divides its time between thes
 chain switches between them only occasionally, so the TV distance is several times the i.i.d.
 reference and fluctuates with the run length, but it remains small.
 
-# Summary and recommendations
+# Summary and recommendations {#sec-summary}
 
 **What was validated.** On a problem small enough to enumerate:
 
@@ -938,8 +949,8 @@ mixing.
 
 # Appendix: code of the exact transition kernels {-}
 
-The kernels of Section 5.2 are built as follows. `draws()` lists all parent sets a move can draw
-for a node together with their log proposal probabilities; `add.transition()` adds a proposal
+The kernels of [Section 5.2](#sec-kernels) are built as follows. `draws()` lists all parent
+sets a move can draw for a node together with their log proposal probabilities; `add.transition()` adds a proposal
 and its acceptance to the kernel; the MC3, REV and MBR kernels go through all random choices of
 the moves.
 
