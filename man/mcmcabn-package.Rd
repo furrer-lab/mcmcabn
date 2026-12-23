@@ -46,6 +46,13 @@ Kratzer, G. and Furrer, R. (2019). Is a single unique Bayesian network enough to
 represent your data? arXiv preprint arXiv:1902.06641.
 }
 
+\section{Development}{
+Since version 1.0.0 the package has been developed by Reinhard Furrer with extensive use of the
+AI coding assistant Claude (Anthropic). Bug fixes, new functions, tests, help pages and
+vignettes were drafted with it; the maintainer reviewed every change, validated the sampler
+(\code{vignette("mcmcabn-validation")}) and is responsible for the package.
+}
+
 \author{Gilles Kratzer, Reinhard Furrer}
 
 \examples{

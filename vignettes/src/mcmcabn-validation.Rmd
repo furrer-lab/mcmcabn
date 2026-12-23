@@ -1,6 +1,6 @@
 ---
 title: "Validating the mcmcabn sampler against an exact posterior"
-author: "Reinhard Furrer with the help of Claude"
+author: "Reinhard Furrer; written with the assistance of Claude (Anthropic)"
 date: "2026-11-21"
 output:
   pdf_document:

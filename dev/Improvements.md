@@ -1,7 +1,8 @@
 # Improvements (branch `bugfix-sampler`)
 
 Changes that are not bug fixes (new output, warnings, usability). Each entry: the issue, why it
-matters, and the change. Bug fixes are listed in `BugFixes.md`.
+matters, and the change. Bug fixes are listed in `BugFixes.md`, which also explains how the
+changes were made (with the AI coding assistant Claude) and which reviews were AI-generated.
 
 | # | Area | Issue | Change |
 |---|------|-------|--------|
@@ -9,11 +10,11 @@ matters, and the change. Bug fixes are listed in `BugFixes.md`.
 | 2 | Prior arguments overridden or ignored silently (`R/mcmc.R`, `R/mcmc-heated.R`) | A given `prior.dag` replaces an explicit `prior.choice = 1/2` by 3 without notice; `prior.lambda` without `prior.dag` is ignored without notice. | Warnings in both cases (not when `prior.choice` is left at its default). |
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
 | 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbors()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
-| 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighborhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbor counting without building the graphs; each with identical samples for the same seed. |
+| 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighborhood of G and of G' only to count it (external AI-generated review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbor counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 | 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette; 8.f version 1.0.0, NEWS, CITATION; 8.g help pages. |
-| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; 9.e FCV script; 9.f shipped samples regenerated; 9.g packaging; 9.h NEWS; 9.i validation vignette re-rendered. |
+| 9 | Second external review of 1.0.0, AI-generated (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; 9.e FCV script; 9.f shipped samples regenerated; 9.g packaging; 9.h NEWS; 9.i validation vignette re-rendered. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
@@ -42,9 +43,9 @@ documented. Warning "prior.lambda is ignored without prior.dag." otherwise. The 
 (prior used) is unchanged. All calls in the help pages, vignettes and tests stay silent. Help
 pages document the rule; new tests. Test suite: 84/84 pass.
 
-## 3. Validation with banned/retained arcs and unit test of the swap (external review, C1/C5)
+## 3. Validation with banned/retained arcs and unit test of the swap (external AI-generated review, C1/C5)
 
-**Issue.** The external static review recommends (C5) to compare MC3, REV, MBR and their mixtures
+**Issue.** The external AI-generated static review recommends (C5) to compare MC3, REV, MBR and their mixtures
 with the exact posterior on a small network with banned and retained arcs, and (C1) to test the
 swap acceptance analytically with two DAGs of equal score and different priors. Our exactness
 checks covered the priors, per-node `max.parents` and tempering, but never a cache with
@@ -103,7 +104,7 @@ source stays unchanged; its kernel chunk runs again with the same results (stati
 detailed balance of all kernels to about 1e-16, 543 states). The samplers already pass vectors,
 so runs are unchanged. New test (scalar and vector give the same neighborhoods and move types).
 
-## 5. Performance of the moves (external review A9; branch `perf-scoring`)
+## 5. Performance of the moves (external AI-generated review A9; branch `perf-scoring`)
 
 Pure performance: the sampled DAGs and scores must stay identical for the same seed.
 
@@ -527,7 +528,7 @@ and references. Authors: Gilles Kratzer, Reinhard Furrer. File headers removed.
 **Checks.** All pages parse (`R CMD Rd2txt`); `R CMD check` (with the PDF manual): Status OK;
 the `\dontrun` bic example runs.
 
-## 9. Second external review of version 1.0.0
+## 9. Second external review of version 1.0.0 (AI-generated)
 
 Review findings that are not bugs (numbering G/C as in BugFixes.md #34).
 
@@ -646,7 +647,7 @@ the coupled runs); the inline bound on the arc errors reads 0.06 (was 0.07). All
 unchanged.
 
 
-## 10. Second iteration of the external reviews
+## 10. Second iteration of the external AI-generated reviews
 
 Items CB1-CB8 (Claude) and GB1-GB5 (ChatGPT) of the second iteration; triage in the local
 `ReviewTriage.md`.
@@ -894,7 +895,7 @@ earlier version, invalid `mark.moves`).
 **Checks.** Plots inspected: default, `mark.moves = TRUE`, MC3 only, `max.score = TRUE`, old
 `mcmc.2par.asia`.
 
-## 11. Third external review (technical final report on 1.0.0)
+## 11. Third external review (technical final report on 1.0.0, AI-generated, N1-N4)
 
 ### 11.a Test with an abn cache of mixed distributions and a grouping variable (N3)
 
@@ -1167,3 +1168,18 @@ question "Is D a descendant of A?" and a comment explaining `path()`. Advanced v
 accepted) and its expected value from the acceptances of the pairs 1-2 and 1-3 (21%, observed
 22%).
 **Checks.** The three vignettes render; the inline values read correctly.
+
+### 13.h Statement of the use of generative AI
+
+**Issue.** The contribution of the AI coding assistant Claude was visible only in the
+`Co-Authored-By` trailers of the commits and in three different wordings of the vignette
+bylines; the development notes called AI-generated reviews "external reviews" without saying so.
+**Change.** README: new section "Development" (developed with Claude, Anthropic; every change
+reviewed by the maintainer, who is responsible for the package; the external reviews generated
+with ChatGPT by Georg Spinner and by the maintainer, and with Claude by the maintainer). NEWS 1.0.0: one sentence.
+`?mcmcabn-package`: section "Development" (the README is not part of the built package).
+Vignette bylines in one form ("...; written with the assistance of Claude (Anthropic)"); the
+validation vignette re-rendered. `BugFixes.md`: section "How these changes were made" (the two
+ways of working, the AI-generated reviews, the maintainer's review and approval of
+2026-11-22); the reviews are called "external AI-generated" throughout `dev/`. Claude is not
+listed in `Authors@R`: it cannot take responsibility for the package.

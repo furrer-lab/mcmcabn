@@ -45,7 +45,9 @@
 First release since 0.6 (the bug-fix version 0.7 was not released and is included here). The
 sampler now targets the posterior distribution: results differ from earlier versions. Details of
 every change are in `dev/BugFixes.md` and `dev/Improvements.md` of the source repository. The
-package moved to <https://github.com/furrer-lab/mcmcabn>.
+package moved to <https://github.com/furrer-lab/mcmcabn>. This version and the following ones
+were developed with the AI coding assistant Claude (Anthropic); the maintainer reviewed every
+change and is responsible for the package (see the README).
 
 ## Breaking changes
 

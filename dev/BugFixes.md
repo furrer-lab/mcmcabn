@@ -2,6 +2,31 @@
 
 Each entry: the bug, why it is a bug, and the fix.
 
+## How these changes were made
+
+The changes in `BugFixes.md`, `Improvements.md` and `Design.md` were made with the AI coding
+assistant Claude (Anthropic, used through Claude Code), in one of two ways: (1) a single task
+discussed with the maintainer, implemented, approved and committed; or (2) a list of tasks
+discussed and approved by the maintainer, implemented and refined, and committed in quick
+succession after the maintainer had reviewed the diffs. Commits made with AI assistance carry a
+`Co-Authored-By` trailer. Many of the bugs came up in the discussions between the maintainer and
+Claude during this work; others were found by the external reviews below.
+
+The external reviews cited here were generated with AI, outside the development sessions:
+
+* "mcmcabn: Offene Befunde nach den Bugfixes" (2026-11-16, version 0.7, findings A1-A9) and
+  "mcmcabn 1.0.0 - Bewertung der revidierten Sampling-Implementierung", the technical final
+  report (2026-11-25, findings N1-N4): done by Georg Spinner with ChatGPT (OpenAI);
+* the static audit of version 1.0.0 (G1-G15): done by the maintainer with ChatGPT (OpenAI);
+* the review of version 1.0.0 with exact posterior checks (C1-C16): done by the maintainer with
+  Claude (web version, outside Claude Code).
+
+The responses to G and C (BugFixes #34-#50, Improvements 9-10) were made in the second way; the
+maintainer reviewed the diffs, settled the open questions D1-D11 and approved publication on
+2026-11-22.
+
+## Overview
+
 | # | Area | Bug | Fix |
 |---|------|-----|-----|
 | 1 | `.tests.mcmcabn()` (`R/mcmcabn-utiles.R`) | Checks `prob.rev > 1 && prob.rev < 0` (same for `prob.mbr`) can never be TRUE; `heating = 0` is accepted. | Use `||`; require scalar numerics; add `prob.rev + prob.mbr <= 1`; require `heating > 0`. |
@@ -705,7 +730,7 @@ vignettes and tests use valid values. New tests. Test suite: 95/95 pass.
 
 ## 32. Missing parent sets in `score.dag()` and the `n.chains` check
 
-Both points are from an external static review (findings A4 and A8 of
+Both points are from the external AI-generated static review (findings A4 and A8 of
 "mcmcabn: Offene Befunde nach den Bugfixes").
 
 **Bug.** (a) `score.dag()` looks up each parent set with `min(score[match])`; without a match
@@ -728,7 +753,7 @@ whole number >= 2. New tests.
 
 ## 33. Non-finite local scores in the score cache
 
-From the external static review (finding A6).
+From the external AI-generated static review (finding A6).
 
 **Bug.** The samplers use the cache scores as they are. A non-finite local score (`NA`, `NaN`,
 `-Inf`, `+Inf`, e.g. from a failed model fit) propagates: MC3 computes `NA` or `±Inf` DAG scores
@@ -747,11 +772,12 @@ finite and otherwise stop, giving the number of non-finite scores and the nodes 
 change the model space. The shipped caches contain only finite scores. New test (NA, NaN, -Inf,
 Inf). Test suite: 104/104 pass.
 
-## Second external review of version 1.0.0
+## Second external review of version 1.0.0 (AI-generated)
 
-Two external reviews of the 1.0.0 sources (a static audit, numbered G1-G15 here, and a review
-with exact posterior checks, C1-C16, numbered as in their final tables). Findings that are not
-bugs or need a decision are not fixed here; the triage is kept with the reviews (local).
+Two external AI-generated reviews of the 1.0.0 sources, both by the maintainer: a static audit
+with ChatGPT (G1-G15) and a review with exact posterior checks with Claude (C1-C16), numbered as
+in their final tables. Findings that are not bugs or need a decision are not fixed here; the
+triage is kept with the reviews (local).
 
 ## 34. Heating schedule after burn-in (G3, C2)
 

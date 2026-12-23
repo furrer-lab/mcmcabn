@@ -1,6 +1,6 @@
 ---
 title: "Getting started with mcmcabn"
-author: "Reinhard Furrer, based on input from Gilles Kratzer and Claude"
+author: "Reinhard Furrer, with input from Gilles Kratzer; written with the assistance of Claude (Anthropic)"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting started with mcmcabn}

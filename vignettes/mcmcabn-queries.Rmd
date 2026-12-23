@@ -1,6 +1,6 @@
 ---
 title: "Questions to the sample: edges, features and equivalence classes"
-author: "Reinhard Furrer with the help of Claude"
+author: "Reinhard Furrer; written with the assistance of Claude (Anthropic)"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Questions to the sample: edges, features and equivalence classes}
