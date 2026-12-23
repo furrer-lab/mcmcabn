@@ -31,6 +31,9 @@ current version of mcmcabn installed):
 
   rmarkdown::render("vignettes/src/mcmcabn-validation.Rmd")
   file.copy("vignettes/src/mcmcabn-validation.pdf", "vignettes/", overwrite = TRUE)
+  tools::compactPDF("vignettes/mcmcabn-validation.pdf", gs_quality = "ebook")
+
+(compactPDF() reduces the size by half; the figures are vector graphics, nothing is lost.)
 
 This directory is excluded from the package build (.Rbuildignore).
 -->

@@ -1183,3 +1183,22 @@ validation vignette re-rendered. `BugFixes.md`: section "How these changes were 
 ways of working, the AI-generated reviews, the maintainer's review and approval of
 2026-11-22); the reviews are called "external AI-generated" throughout `dev/`. Claude is not
 listed in `Authors@R`: it cannot take responsibility for the package.
+
+### 13.i Findings of win-builder (R-devel), CITATION, branch main
+
+**Issue.** win-builder (R-devel, 2026-12-23): 2 WARNINGs, 1 NOTE. (a) "Please use permanent DOI
+markup" for the dl.acm.org link of Koivisto and Sood (2004); "pre" flagged as misspelled.
+(b) The shipped validation PDF could be compacted from 522 KB to 225 KB. (c) The test output
+differs from `tests/testthat.Rout.save`: without INLA five abn-based tests are skipped, and
+`abn::mostProbable()` prints progress messages. Not fixable here: abn is not on CRAN (archived),
+and the pkgdown site gives 404 until it is deployed. `inst/CITATION` still gave version 1.0.0.
+**Change.** (a) DESCRIPTION links the JMLR page of Koivisto and Sood (2004) (the 10.5555
+"DOI" is an ACM placeholder, not a registered DOI); "precomputed" in DESCRIPTION, README and
+`?abnCache.asia`. (b) `vignettes/mcmcabn-validation.pdf` compacted with
+`tools::compactPDF(gs_quality = "ebook")` (522 KB -> 236 KB, vector figures, no visible change);
+the command is in the header comment of the Rmd. (c) `tests/testthat.Rout.save` removed: with
+testthat a failing test already fails the check, and the saved output can only agree on a
+system with INLA; for the same reason no `tests/Examples/mcmcabn-Ex.Rout.save`. CITATION:
+version 1.1.0. `_pkgdown.yml`: the link to the validation PDF points to branch `main` (the
+repository moves to GitHub with branch `main`).
+**Checks.** Clean build and `R CMD check`.

@@ -1,7 +1,7 @@
 # mcmcabn: a structural MCMC sampler for DAGs
 
 `mcmcabn` samples directed acyclic graphs (DAGs) from their posterior distribution, given a
-cache of pre-computed network scores from the [abn](https://github.com/furrer-lab/abn) package.
+cache of precomputed network scores from the [abn](https://github.com/furrer-lab/abn) package.
 Instead of reporting a single best structure, it quantifies the uncertainty about the
 structure: posterior probabilities of arcs, paths or any other structural feature, averaged
 over all supported DAGs.

@@ -4,7 +4,7 @@
 \alias{abnCache.2par.asia}
 \alias{abnCache.4par.asia}
 
-\title{Caches of pre-computed scores for the asia data}
+\title{Caches of precomputed scores for the asia data}
 \description{Caches of local scores for a random subsample of 1000 of the 5000 observations of
   the \code{\link{asia}} data, with at most two and at most four parents per node.
 }

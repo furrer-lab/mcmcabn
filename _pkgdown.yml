@@ -22,7 +22,7 @@ navbar:
       - text: "Questions to the sample: edges, features and equivalence classes"
         href: articles/mcmcabn-queries.html
       - text: Validation against an exact posterior (PDF)
-        href: https://github.com/furrer-lab/mcmcabn/blob/master/vignettes/mcmcabn-validation.pdf
+        href: https://github.com/furrer-lab/mcmcabn/blob/main/vignettes/mcmcabn-validation.pdf
 
 reference:
 - title: Sampling
