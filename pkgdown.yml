@@ -1,0 +1,12 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  mcmcabn-advanced: mcmcabn-advanced.html
+  mcmcabn-queries: mcmcabn-queries.html
+  src/mcmcabn-validation: src/mcmcabn-validation.html
+  mcmcabn: mcmcabn.html
+last_built: 2026-12-23T16:05Z
+urls:
+  reference: https://furrer-lab.github.io/mcmcabn/reference
+  article: https://furrer-lab.github.io/mcmcabn/articles
