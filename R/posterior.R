@@ -1,6 +1,6 @@
 ## -------------------------------------------------------------------------
-## Summaries of a sample of DAGs (Design.md P2, layer 2): every summary is the average over the
-## sampled DAGs of a property of each DAG. All DAGs of x$dags are used (the state at the end of
+## Summaries of a sample of DAGs (dev/Design.md P2, layer 2): every summary is the average over
+## the sampled DAGs of a property of each DAG. All DAGs of x$dags are used (the state at the end of
 ## the burn-in and the returned DAGs), as query() of version 1.0.0.
 ## -------------------------------------------------------------------------
 
@@ -35,7 +35,7 @@ posteriorEdges <- function(x, type = c("arc", "directed", "adjacency", "blanket"
   }
   dimnames(out) <- list(vars, vars)
 
-  ## a per-node max.parents can exclude some DAGs of a class (Design.md P7, P8)
+  ## a per-node max.parents can exclude some DAGs of a class (dev/Design.md P7, P8)
   if (type == "directed" && max.parents == "flag") {
     mp <- .sampleConstraints(x)$max.parents
     if (length(unique(mp)) > 1) {

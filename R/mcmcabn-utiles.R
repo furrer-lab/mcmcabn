@@ -744,7 +744,7 @@ rowMatch <- function(mat, vec) {
 }
 
 ## constraints of the sample, stored in the output (needed to compute MPDAGs of the sampled
-## DAGs, Design.md P3): banned and retained arcs as 0/1 matrices [child, parent] and the
+## DAGs, dev/Design.md P3): banned and retained arcs as 0/1 matrices [child, parent] and the
 ## per-node max.parents, named by the variables
 .constraintsOutput <- function(ban, retain, max.parents, data.dists) {
   vars <- names(data.dists)

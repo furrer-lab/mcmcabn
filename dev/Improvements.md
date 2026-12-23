@@ -1136,6 +1136,20 @@ article; two lines of 1.0.0 rewrapped.
 citations in dark blue; every "Section n" links to its section (section labels `sec-*`).
 Re-rendered (`vignettes/mcmcabn-validation.pdf`).
 
+### 13.f Files of the repository
+
+**Issue.** The root holds development notes next to the package files; pkgdown renders every
+top-level `.md` as a page; local files (reviews, paper, notes) risk being copied to GitHub.
+**Change.** `BugFixes.md`, `Improvements.md` and `Design.md` moved to `dev/` (references in
+NEWS and comments updated, `^dev$` in `.Rbuildignore`). `.Rbuildignore` cleaned (stale entries
+`README.Rmd`, `.gitlab-ci.yml`, `model.bug`, `pkgdown` removed, patterns anchored). Untracked
+leftovers `makedata/mcmc-4pat-asia.Rd`, `makedata/mcmc-out-asia.Rd` (superseded by
+`man/mcmc_asia.Rd`) and `makedata/makedata.R~` deleted. The local-only files are listed in
+`LocalOnly.txt` (itself local, as are the reviews, `paper/` and `CLAUDE.md`, all in
+`.git/info/exclude`).
+The rendered copy `vignettes/src/mcmcabn-validation.pdf` is no longer tracked (duplicate of the
+shipped `vignettes/mcmcabn-validation.pdf`; local only).
+
 ### 13.g Wording of the vignettes
 
 **Issue.** The introduction asked "Does smoking cause bronchitis?" and the query vignette "Does

@@ -37,14 +37,15 @@
 * `mcmc.2par.asia` and `mcmc.4par.asia` are regenerated: they contain the constraints (same DAGs
   and scores as before).
 * Documentation in US English. Validation vignette: smaller code font, linked cross-references.
-* Links to the Applied Statistics Group (<https://dm3l.uzh.ch/workgroup/furrer>).
+* Links to the Applied Statistics Group (<https://dm3l.uzh.ch/workgroup/furrer>). The development
+  notes (`BugFixes.md`, `Improvements.md`, `Design.md`) are in `dev/` of the source repository.
 
 # mcmcabn 1.0.0
 
 First release since 0.6 (the bug-fix version 0.7 was not released and is included here). The
 sampler now targets the posterior distribution: results differ from earlier versions. Details of
-every change are in `BugFixes.md` and `Improvements.md` of the source repository. The package
-moved to <https://github.com/furrer-lab/mcmcabn>.
+every change are in `dev/BugFixes.md` and `dev/Improvements.md` of the source repository. The
+package moved to <https://github.com/furrer-lab/mcmcabn>.
 
 ## Breaking changes
 

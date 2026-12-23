@@ -5,7 +5,7 @@
 ##  1. exact transition kernels of MC3, REV, MBR and mixtures on a 4-node subproblem:
 ##     stationarity, detailed balance, no inadmissible DAG proposed;
 ##  2. MCMC frequencies against the exact posterior on the 5-node problem (TV distance).
-## Results are documented in Improvements.md (item 3).
+## Results are documented in dev/Improvements.md (item 3).
 ##
 ## Run from the package root with the current version of mcmcabn installed:
 ##   Rscript makedata/validation-constraints.R

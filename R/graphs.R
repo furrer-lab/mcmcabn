@@ -1,5 +1,5 @@
 ## -------------------------------------------------------------------------
-## Functions of a single graph (Design.md P2, layer 1): the maximally oriented PDAG (MPDAG)
+## Functions of a single graph (dev/Design.md P2, layer 1): the maximally oriented PDAG (MPDAG)
 ## of a DAG given banned and retained arcs (the CPDAG without them) and the moral graph.
 ## Convention of the package: dag[child, parent] = 1.
 ## -------------------------------------------------------------------------
