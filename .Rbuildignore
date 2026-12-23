@@ -17,6 +17,7 @@
 ^\.claude$
 ^CLAUDE\.md$
 ^LocalOnly\.txt$
+^GitHubMove\.md$
 ^ReviewTriage\.md$
 ^eval.*\.md$
 ^paper$

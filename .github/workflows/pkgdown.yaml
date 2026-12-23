@@ -13,6 +13,8 @@ on:
       - "DESCRIPTION"
       - "README.md"
       - "NEWS.md"
+      - "CONTRIBUTING.md"
+      - "LICENSE.md"
       - "_pkgdown.yml"
       - ".github/workflows/pkgdown.yaml"
   workflow_dispatch:
