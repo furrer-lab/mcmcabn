@@ -67,9 +67,20 @@ enumerated posterior.
 - Changes: [NEWS.md](NEWS.md)
 - Bug reports: <https://github.com/furrer-lab/mcmcabn/issues>
 
+## Development
+
+Since version 1.0.0, `mcmcabn` has been developed by Reinhard Furrer with extensive use of the
+AI coding assistant Claude (Anthropic, used through Claude Code). Bug fixes, new functions,
+tests, help pages and vignettes were drafted with it; the maintainer reviewed every change,
+tested and validated the sampler (including against exactly enumerated posteriors) and is
+responsible for the package. The external reviews of version 1.0.0 cited in the development
+notes (`dev/`) were generated with AI, outside the development sessions: with ChatGPT (OpenAI)
+by Georg Spinner and by the maintainer, and with Claude by the maintainer. Commits made with AI
+assistance carry a `Co-Authored-By` trailer.
+
 ## Citation
 
 Run `citation("mcmcabn")` in R.
 
-`mcmcabn` is developed by the [Applied Statistics Group](https://www.math.uzh.ch/as/) of the
-University of Zurich.
+`mcmcabn` is developed by the [Applied Statistics Group](https://dm3l.uzh.ch/workgroup/furrer)
+of the Department of Mathematical Modeling and Machine Learning, University of Zurich.

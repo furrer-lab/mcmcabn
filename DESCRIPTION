@@ -20,6 +20,7 @@ Description: Flexible implementation of a structural MCMC sampler for Directed A
 Depends: R (>= 3.5.0)
 License: GPL-3
 Encoding: UTF-8
+Language: en-US
 LazyData: true
 Imports: abn (>= 3.0.0), coda, gRbase, ggplot2, cowplot, ggpubr
 Suggests: bnlearn, knitr, rmarkdown, ggdag, testthat, R.rsp

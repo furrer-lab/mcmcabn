@@ -110,14 +110,14 @@ for (i in 1:11) {
 pdf(file = paste0(out.save,"bic.pdf"))
 plot(1:max.par, -bic.values, xlab = "Parent max limit", ylab = "Network score (BIC)",
      type = "b", col="red", ylim=range(-bic.values))
-abline(v=which(-bic.values==max(-bic.values))[1], col="grey", lty=2, lwd=4)
+abline(v=which(-bic.values==max(-bic.values))[1], col="gray", lty=2, lwd=4)
 dev.off()
 # BIC 7 parents needed
 
 pdf(file = paste0(out.save,"aic.pdf"))
 plot(1:max.par, -aic.values, xlab = "Parent max limit", ylab = "Network score (AIC)",
      type = "b", col="red", ylim=range(-aic.values))
-abline(v=which(-aic.values==max(-aic.values))[1], col="grey", lty=2, lwd=4)
+abline(v=which(-aic.values==max(-aic.values))[1], col="gray", lty=2, lwd=4)
 dev.off()
 # AIC 10 parents needed
 
@@ -251,7 +251,7 @@ original_plot <- ggplot(data = dta, aes_string(x = "X", y="value", color = "vari
   geom_line(alpha = 0.8,lwd=1.1) +
   geom_hline(yintercept = max.score,linetype = "dashed", color = "red", alpha = 1) +
   geom_text(aes(25, max.score, label = round(max.score,digits = 2), vjust = -0.5), color = "red", check_overlap = TRUE) +
-  labs(x = "DAG index", y = "DAG scores", colour = "MCMC:") +
+  labs(x = "DAG index", y = "DAG scores", color = "MCMC:") +
   theme_pubr() + ylim(-6450,-6400) +
   annotate("rect", xmin=0, xmax=50, ymin=-6450, ymax=max.score,
            alpha = .3) +
@@ -304,7 +304,7 @@ infoDag(dag.boot.50)
 h <- apply(mcmc.out, 3, sum)
 
 pdf(file = paste0(out.save,"arcs.pdf"),width = 7,height = 4)
-barplot(table(h),col = "grey",xlab = "Number of arcs in the DAG", ylab = "Number of DAGs")
+barplot(table(h),col = "gray",xlab = "Number of arcs in the DAG", ylab = "Number of DAGs")
 dev.off()
 
 u.list.dag <- unique.array(x = mcmc.out,MARGIN = 3)
@@ -441,9 +441,9 @@ xx <- barplot(table(mice_output$Outdoor)/300, ylim=c(0,1.2), main="Outdoor", yla
 text(x = xx, y = table(mice_output$Outdoor)/300, label = table(mice_output$Outdoor), pos = 3, cex = 0.8, col = "red")
 xx <- barplot(table(mice_output$Sex)/300, ylim=c(0,1.2), main="Sex", ylab="proportion", col.main = "gray50")
 text(x = xx, y = table(mice_output$Sex)/300, label = table(mice_output$Sex), pos = 3, cex = 0.8, col = "red")
-hist(mice_output$GroupSize, xlab="", main="Group size",prob=TRUE,col="grey",border="white", col.main = "gray50",xlim = c(1,18), ylim = c(0,0.6),breaks = 18)
+hist(mice_output$GroupSize, xlab="", main="Group size",prob=TRUE,col="gray",border="white", col.main = "gray50",xlim = c(1,18), ylim = c(0,0.6),breaks = 18)
 lines(density(mice_output$GroupSize),lwd=1.5)
-hist(mice_output$Age, xlab="", main="Age",prob=TRUE,col="grey",border="white", col.main = "gray50", ylim = c(0,0.6))
+hist(mice_output$Age, xlab="", main="Age",prob=TRUE,col="gray",border="white", col.main = "gray50", ylim = c(0,0.6))
 lines(density(mice_output$Age),lwd=1.5)
 
 dev.off()

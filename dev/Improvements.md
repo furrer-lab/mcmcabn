@@ -1,25 +1,26 @@
 # Improvements (branch `bugfix-sampler`)
 
 Changes that are not bug fixes (new output, warnings, usability). Each entry: the issue, why it
-matters, and the change. Bug fixes are listed in `BugFixes.md`.
+matters, and the change. Bug fixes are listed in `BugFixes.md`, which also explains how the
+changes were made (with the AI coding assistant Claude) and which reviews were AI-generated.
 
 | # | Area | Issue | Change |
 |---|------|-------|--------|
 | 1 | Swap diagnostic (`R/mcmc-heated.R`) | Follow-up of BugFixes.md #27: the swap acceptance is no longer reported, so there is no diagnostic of the exchange between the tempered chains. | New output `swap.acceptance`: proportion of accepted swaps per pair of chains after burn-in. |
 | 2 | Prior arguments overridden or ignored silently (`R/mcmc.R`, `R/mcmc-heated.R`) | A given `prior.dag` replaces an explicit `prior.choice = 1/2` by 3 without notice; `prior.lambda` without `prior.dag` is ignored without notice. | Warnings in both cases (not when `prior.choice` is left at its default). |
 | 3 | Validation with constraints, swap unit test (`tests/testthat/test.R`) | The exactness checks covered priors, per-node limits and tempering, but no banned/retained arcs; the swap was only checked against an exact posterior, and the vignette only ran the coupled sampler with a uniform prior. | Script `makedata/validation-constraints.R`: exact-kernel and exact-posterior checks with banned/retained arcs; analytic unit test of the swap acceptance with prior. |
-| 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
-| 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighbourhood of G and of G' only to count it (external review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbour counting without building the graphs; each with identical samples for the same seed. |
+| 4 | Scalar `max.parents` in internal helpers (`R/mc3.R`, `R/mcmcabn-utiles.R`) | Since BugFixes #22 `mc3.move.types()`, `mc3.neighbors()` and `random.start.dag()` require a per-node vector; a scalar gives `NA` comparisons (e.g. in the kernel chunk of the validation vignette). | A single number is used for all nodes (`node.vector()`), as in abn. |
+| 5 | Performance of the moves (branch `perf-scoring`; `R/mcmcabn-utiles.R`, `R/mc3.R`, `R/REV.R`, `R/MBR.R`) | `score.dag()` rescores whole DAGs by linear search of the cache (twice per MC3 step), MC3 builds the full neighborhood of G and of G' only to count it (external AI-generated review A9). | Three commits: 5.a cache index, 5.b incremental local scores, 5.c MC3 neighbor counting without building the graphs; each with identical samples for the same seed. |
 | 6 | Code style (`R/`, `tests/`) | Inconsistent layout: 4-space indentation, `if` bodies without braces, garbled file headers, missing spaces after commas, `#` and around operators, single quotes and `;` in the tests; commented-out code, `1:length()` loops. | Commits with the parsed code unchanged (6.a-6.g) or unchanged for every reachable input (6.h): 6.a indentation, 6.b braces, 6.c file headers, 6.d spacing after commas and `#`, 6.e operator spacing, 6.f quotes and semicolons in the tests, 6.g commented-out code, 6.h `seq_along()`. |
 | 7 | Names and interface closer to abn, release 1.0.0 (stage 3, after tag `stage2-style`) | Internal function names that R takes for S3 methods (`formula.mcmcabn`, `update.local`, ...), a local copy of an abn function. | 7.a camelCase for the S3 look-alikes, `strsplits` from abn; 7.b camelCase for the other internal functions; 7.c `mcmcabnHeated()`; 7.d `query(object = )`; 7.e output `data.dists`; 7.f scores on the abn scale, output `score`; 7.g `data.dists` and `max.parents` from the cache; 7.h line length 100. |
 | 8 | Release 1.0.0: DESCRIPTION, documentation, data, site (stage 4, after tag `stage3-abn-names`) | Authors, links and documentation still describe the archived CRAN version 0.x hosted at math.uzh.ch. | 8.a authors and maintainer; 8.b links and README; 8.c pkgdown site on GitHub pages; 8.d data regenerated, new data set `sim5`; 8.e advanced vignette; 8.f version 1.0.0, NEWS, CITATION; 8.g help pages. |
-| 9 | Second external review of 1.0.0 (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; 9.e FCV script; 9.f shipped samples regenerated; 9.g packaging; 9.h NEWS; 9.i validation vignette re-rendered. |
+| 9 | Second external review of 1.0.0, AI-generated (G1-G15, C1-C16, see BugFixes.md #34) | Findings that are not bugs: tests check implementation consistency more than the invariant distribution; acceptance statistics, warnings, documentation of the target, packaging. | 9.a exact-kernel unit test; 9.b move counts over all steps; 9.c warning without MC3 moves; 9.d target with bic/aic/mdl documented; 9.e FCV script; 9.f shipped samples regenerated; 9.g packaging; 9.h NEWS; 9.i validation vignette re-rendered. |
 
 ## 1. Swap acceptance of `CoupledHeatedmcmcabn()` (follow-up of BugFixes.md #27; commit message: BugFixes.md #29)
 
 **Issue.** Since BugFixes.md #27 `alpha` refers to the cold chain's move; the swap acceptance probability,
 previously (inconsistently) returned as `alpha`, is not reported at all. Swap acceptance is the
-main diagnostic of parallel tempering: too few accepted swaps between chains of neighbouring
+main diagnostic of parallel tempering: too few accepted swaps between chains of neighboring
 temperatures means the hot chains do not help the cold one (temperatures too far apart).
 
 **Change.** The sampler counts proposed and accepted swaps per pair of chains after the burn-in
@@ -38,13 +39,13 @@ effect. In both cases the run silently uses a different prior than the call sugg
 **Change.** Warning "prior.dag is given: the user prior (prior.choice = 3) is used instead of
 prior.choice = k." if `prior.choice` was given explicitly (`!missing(prior.choice)`) and is not
 3; no warning when it is left at its default, so `mcmcabn(..., prior.dag = G)` stays silent as
-documented. Warning "prior.lambda is ignored without prior.dag." otherwise. The behaviour
+documented. Warning "prior.lambda is ignored without prior.dag." otherwise. The behavior
 (prior used) is unchanged. All calls in the help pages, vignettes and tests stay silent. Help
 pages document the rule; new tests. Test suite: 84/84 pass.
 
-## 3. Validation with banned/retained arcs and unit test of the swap (external review, C1/C5)
+## 3. Validation with banned/retained arcs and unit test of the swap (external AI-generated review, C1/C5)
 
-**Issue.** The external static review recommends (C5) to compare MC3, REV, MBR and their mixtures
+**Issue.** The external AI-generated static review recommends (C5) to compare MC3, REV, MBR and their mixtures
 with the exact posterior on a small network with banned and retained arcs, and (C1) to test the
 swap acceptance analytically with two DAGs of equal score and different priors. Our exactness
 checks covered the priors, per-node `max.parents` and tempering, but never a cache with
@@ -91,25 +92,25 @@ posterior on the 5-node problem (2 932 admissible DAGs, effective number 8.3), T
 ## 4. Scalar `max.parents` in the internal helpers
 
 **Issue.** Since BugFixes #22 the samplers pass `max.parents` as a vector with one value per
-node, and the internal helpers `mc3.move.types()`, `mc3.neighbours()` and `random.start.dag()`
+node, and the internal helpers `mc3.move.types()`, `mc3.neighbors()` and `random.start.dag()`
 index it per node. Called with a single number (as abn allows for `max.parents`), they compare
 with `max.parents[a] = NA` for `a > 1` and fail. This broke the exact-kernel chunk of the
-validation vignette, which calls `mc3.move.types(dag, p4, 3)` and `mc3.neighbours(..., 3)` (the
+validation vignette, which calls `mc3.move.types(dag, p4, 3)` and `mc3.neighbors(..., 3)` (the
 shipped PDF was rendered before #22).
 
 **Change.** New helper `node.vector()`: a single `max.parents` is expanded to
 `rep(max.parents, n.var)` in these helpers, coherent with `abn::buildScoreCache()`. The vignette
 source stays unchanged; its kernel chunk runs again with the same results (stationarity and
 detailed balance of all kernels to about 1e-16, 543 states). The samplers already pass vectors,
-so runs are unchanged. New test (scalar and vector give the same neighbourhoods and move types).
+so runs are unchanged. New test (scalar and vector give the same neighborhoods and move types).
 
-## 5. Performance of the moves (external review A9; branch `perf-scoring`)
+## 5. Performance of the moves (external AI-generated review A9; branch `perf-scoring`)
 
 Pure performance: the sampled DAGs and scores must stay identical for the same seed.
 
 **Profile (before).** `mcmcabn()` on asia, 8 nodes, 4-parent cache, 2 000 steps, default mix
 (90 % MC3): 1.8 s, about 0.9 ms per step. Shares of the run time: `MC3()` 78 %,
-`score.dag()` 42 % (of which `row.match()` 29 %), `mc3.neighbours()` 35 % (of which
+`score.dag()` 42 % (of which `row.match()` 29 %), `mc3.neighbors()` 35 % (of which
 `topoSortMAT()` 7 %), REV + MBR 13 %.
 
 **Where the time goes.**
@@ -119,14 +120,14 @@ Pure performance: the sampled DAGs and scores must stay identical for the same s
    differs from G in one node (addition/removal) or two (reversal); REV changes two nodes, MBR
    the node and its children. Cost per call about n x (rows per node) x n instead of a lookup of
    one or two local scores.
-2. MC3 builds the whole neighbourhood twice to count it: `mc3.neighbours()` loops over all n^2
+2. MC3 builds the whole neighborhood twice to count it: `mc3.neighbors()` loops over all n^2
    ordered pairs, builds a full n x n copy for each admissible one and runs a topological sort
-   (cycle check) on it; once for G (to draw a neighbour) and once for G', only for the count
+   (cycle check) on it; once for G (to draw a neighbor) and once for G', only for the count
    n_t'(G') in the Hastings ratio: O(n^2) copies and up to O(n^2) sorts of cost O(n^2), twice
    per step.
 
 Both are negligible on asia but grow quickly with the number of nodes and parents: the cache has
-about n * choose(n - 1, k) rows (about 23 000 for 20 nodes and 3 parents), the neighbourhood
+about n * choose(n - 1, k) rows (about 23 000 for 20 nodes and 3 parents), the neighborhood
 construction grows roughly like n^4.
 
 **5.a Cache index.** At the start encode each parent set as an integer key (bit j set if node j
@@ -146,7 +147,7 @@ configurations (asia 2/4 parents, priors 1-3, heating < 1 and schedule > 1, bic 
 retained/banned arcs, coupled sampler, the `makedata/makedata.R` call reproducing
 `mcmc.2par.asia`); new test comparing indexed and unindexed lookups. Time: factor 1.5-1.9 on
 asia (e.g. 4 parents 2.47 s -> 1.47 s; `makedata` call 78.5 s -> 42.1 s). Profile after 5.a
-(same run as above: 1.0 s): `score.dag()` 8 % (was 42 %), `mc3.neighbours()` 50 % (of which
+(same run as above: 1.0 s): `score.dag()` 8 % (was 42 %), `mc3.neighbors()` 50 % (of which
 `topoSortMAT()` 18 %), `local.candidates()` 9 %.
 
 **5.b Incremental local scores.** The state of the chain becomes the DAG plus the vector of its n
@@ -170,26 +171,26 @@ new test that the kept local scores and scores equal a full rescoring after ever
 Time on asia: 4 parents 2.47 s (before 5.a) -> 1.47 s (5.a) -> 1.27 s; `makedata` call 78.5 s ->
 42.1 s -> 37.0 s. Synthetic cache with 15 nodes, up to 3 parents (7 050 rows, random scores),
 500 steps: 2.5 s -> 0.6 s, identical samples; profile there: scoring 70 % -> about 3 %, the MC3
-neighbourhood construction is now 70 % (`topoSortMAT()` 21 %).
+neighborhood construction is now 70 % (`topoSortMAT()` 21 %).
 
-**5.c MC3 neighbour counting.** One transitive closure (reachability between nodes, O(n^3) or
+**5.c MC3 neighbor counting.** One transitive closure (reachability between nodes, O(n^3) or
 cheaper) gives the valid moves as logical matrices: removals = non-retained arcs (no cycle check
 needed); additions b -> a = admissible (not banned, room for a parent) and a does not reach b;
 reversals of a -> b = admissible and b not reachable from a except via the direct arc. The
 count is the sum, the drawn move an index into them; only the chosen G' is built, and the same
 computation on G' gives the count of the reverse move.
 
-*Done (5.c).* New helpers `dag.reach()` (transitive closure, n Warshall steps of vectorised
+*Done (5.c).* New helpers `dag.reach()` (transitive closure, n Warshall steps of vectorized
 n x n operations), `mc3.moves()` (valid moves of one type as a logical matrix: removals = arcs
 not retained; additions b -> a without a path a -> ... -> b; reversals of b -> a without another
 child of b reaching a, i.e. `(A %*% D)[b, a] == 0`; plus the existing parent-limit, ban and
-retain conditions) and `mc3.apply()` (builds the chosen neighbour). `MC3()` draws an index into
-the valid pairs, listed in the order of the double loop of `mc3.neighbours()` (a outer, b inner),
+retain conditions) and `mc3.apply()` (builds the chosen neighbor). `MC3()` draws an index into
+the valid pairs, listed in the order of the double loop of `mc3.neighbors()` (a outer, b inner),
 with the same `sample()` call, and counts the reverse moves of G' as `sum(mc3.moves(...))`;
-only the chosen G' is built. `mc3.neighbours()` is kept as reference (exact-kernel code of the
+only the chosen G' is built. `mc3.neighbors()` is kept as reference (exact-kernel code of the
 vignette and of `makedata/validation-constraints.R`). Checks: exhaustive comparison on all 543
 DAGs on 4 nodes, all move types, `max.parents` 3, 2 and per node (1, 3, 2, 1), without and with
-retained/banned arcs: identical neighbour lists including their order in all 6 939 cases (part
+retained/banned arcs: identical neighbor lists including their order in all 6 939 cases (part
 of it as new test); the 9 configurations of 5.a bit-identical to the code before 5.a; synthetic
 caches bit-identical. Test suite: 2 090/2 090 pass (30 s).
 
@@ -208,11 +209,11 @@ Profile after 5.c (15 nodes): no dominant part left (`MC3()` 39 % in total, REV 
 
 **Guarantees and checks (each commit).**
 - Same random draws: the same RNG calls in the same order; valid moves enumerated in the order
-  of the current double loop (a outer, b inner), so `sample()` picks the same neighbour.
+  of the current double loop (a outer, b inner), so `sample()` picks the same neighbor.
 - Identical output: the `makedata/makedata.R` call reproduces `mcmc.2par.asia` (DAGs and
   scores), plus seed-identical comparison of old and new code for both samplers, all moves and
   priors, with and without banned/retained arcs (`makedata/validation-constraints.R` setting).
-- Reference implementations: `mc3.neighbours()`, `mc3.move.types()` and `local.candidates()` are
+- Reference implementations: `mc3.neighbors()`, `mc3.move.types()` and `local.candidates()` are
   kept (used by the exact-kernel checks of the validation vignette and of
   `makedata/validation-constraints.R`); new tests compare the fast counts with them on all DAGs of
   the 4-node problems, with and without constraints.
@@ -317,7 +318,7 @@ tests, `makedata/` and vignettes exist in the installed package; tests pass
 
 **Change.** The remaining 25 internal functions follow abn's camelCase: `scoreDag`,
 `localScores`, `localScoreOf`, `localCandidates`, `localLogWeights`, `logPriorDag`, `mc3Apply`,
-`mc3Moves`, `mc3MoveTypes`, `mc3Neighbours`, `dagDescendants`, `dagReach`, `isAcyclic`, `rowMatch`,
+`mc3Moves`, `mc3MoveTypes`, `mc3Neighbors`, `dagDescendants`, `dagReach`, `isAcyclic`, `rowMatch`,
 `nodeVector`, `randomStartDag`, `randomTopoOrder`, and with leading dot `.testsMcmcabn`,
 `.cacheIndex`, `.chainLogPost`, `.checkStartSupport`, `.matchNames`, `.maxParentsCheck`,
 `.querySupport`, `.swapAlpha` (formerly `score.dag`, ..., `.swap.alpha`). Also in the tests,
@@ -527,7 +528,7 @@ and references. Authors: Gilles Kratzer, Reinhard Furrer. File headers removed.
 **Checks.** All pages parse (`R CMD Rd2txt`); `R CMD check` (with the PDF manual): Status OK;
 the `\dontrun` bic example runs.
 
-## 9. Second external review of version 1.0.0
+## 9. Second external review of version 1.0.0 (AI-generated)
 
 Review findings that are not bugs (numbering G/C as in BugFixes.md #34).
 
@@ -536,7 +537,7 @@ Review findings that are not bugs (numbering G/C as in BugFixes.md #34).
 **Issue.** The exactness of the moves (detailed balance of the exact transition kernels, MCMC
 frequencies against the exact posterior) is shown in the validation vignette and in
 `makedata/validation-constraints.R`, but neither runs with the tests: the test suite checks
-implementation details (neighbourhoods, scores, constraints) and that runs reach the optimum,
+implementation details (neighborhoods, scores, constraints) and that runs reach the optimum,
 so a change that biases the target would go unnoticed (G15). The reviews ask for exact
 detailed-balance tests of REV and MBR with non-uniform priors and temperatures (G6, G7).
 **Change.** New test: 3 nodes (all 25 DAGs), complete cache with random local scores; for the
@@ -561,7 +562,7 @@ acceptance rate. With the default thinning of 1000, 99.9% of the moves are not c
 (`[type, c("proposed", "accepted"), c("burnin", "sampling")]`; `mcmcabnHeated()` with a fourth
 dimension for the chains). `summary()` reports in `AR` the moves of the sampling phase (of the
 cold chain), the types used only; the print method computes the global acceptance rate from
-them and says so. Objects of earlier versions (without `moves`) are summarised as before.
+them and says so. Objects of earlier versions (without `moves`) are summarized as before.
 `alpha`, `method`, `rejection` unchanged. Help pages (`mcmcabn`, `mcmcabnHeated`, `summary`).
 **Checks.** Samples of `mcmcabn()` identical to the previous commit. New tests: counts add up to
 the number of steps per phase (and chain), accepted <= proposed, `summary()` uses them, a
@@ -646,7 +647,7 @@ the coupled runs); the inline bound on the arc errors reads 0.06 (was 0.07). All
 unchanged.
 
 
-## 10. Second iteration of the external reviews
+## 10. Second iteration of the external AI-generated reviews
 
 Items CB1-CB8 (Claude) and GB1-GB5 (ChatGPT) of the second iteration; triage in the local
 `ReviewTriage.md`.
@@ -662,13 +663,13 @@ top-level files).
 
 **Issue.** `.Rbuildignore` contained `^NEWS.md$`, so the changelog (updated in 9.h) was not in
 the tarball and `news(package = "mcmcabn")` was empty, although 1.0.0 changes user-visible
-behaviour.
+behavior.
 **Change.** Line removed from `.Rbuildignore`. **Checks.** `NEWS.md` parses with R's NEWS.md
 reader (versions 1.0.0, 0.6, ..., 0.1).
 
 ### 10.c Unavailable moves counted separately (GB4)
 
-**Issue.** A move for which no valid proposal exists (MC3: no neighbour of the chosen type;
+**Issue.** A move for which no valid proposal exists (MC3: no neighbor of the chosen type;
 REV: no reversible arc, or no admissible new parent set; MBR: no admissible new parent set)
 leaves the chain where it is and was counted as a rejected move, together with the
 Metropolis-Hastings rejections. A high rejection rate could thus mean either low acceptance
@@ -690,14 +691,14 @@ unavailable; unavailable <= proposed - accepted; column names of `summary()$AR`.
 
 ### 10.d Faster hill climbing for `start.dag = "hc"` (CB5, GB3)
 
-**Issue.** `hillClimbDag()` (#38) evaluated every neighbour by building the whole DAG, updating
+**Issue.** `hillClimbDag()` (#38) evaluated every neighbor by building the whole DAG, updating
 the local scores and recomputing the full log posterior and structural prior: about 8 s on a
 15-node cache with at most two parents, against 0.3 s for 1000 sampler steps.
 **Change.** The log posterior is a sum of per-node terms (local log score + local log prior;
 this holds for all three priors), and a move changes one node's term (two for a reversal). The
 climber keeps the current terms and, per node, the term after adding or removing each arc
 (computed when first needed and recomputed only for the nodes whose parent sets change).
-Neighbours are visited in the same order and compared with the same arithmetic, so the result
+Neighbors are visited in the same order and compared with the same arithmetic, so the result
 is unchanged; the search budget (100 restarts, at most 500 steps) is unchanged (decision D11).
 **Checks.** Start DAGs identical to the previous commit for both asia caches, a per-node
 `max.parents`, the three priors and three seeds (27 cases) and a synthetic 15-node cache. Time:
@@ -886,7 +887,7 @@ move is one of `thinning + 1` and the split density is essentially arbitrary; MC
 marked. Both plots were titled "Trace plot", and the label of the best score was placed outside
 the panel for `mlik` (cut at the top).
 **Change.** New argument `mark.moves = FALSE`; with `TRUE` every returned DAG is marked by the
-type of its last move (colour: MC3, REV, MBR), filled if accepted and open if rejected; only in
+type of its last move (color: MC3, REV, MBR), filled if accepted and open if rejected; only in
 the trace plot. The density on the right is that of all scores. `max.score = TRUE` is titled
 "Best score so far" (y axis likewise); x axis "Returned DAG". The label of the best score is
 placed inside the panel. Help page, vignettes, NEWS. New tests (all variants, an object of an
@@ -894,7 +895,7 @@ earlier version, invalid `mark.moves`).
 **Checks.** Plots inspected: default, `mark.moves = TRUE`, MC3 only, `max.score = TRUE`, old
 `mcmc.2par.asia`.
 
-## 11. Third external review (technical final report on 1.0.0)
+## 11. Third external review (technical final report on 1.0.0, AI-generated, N1-N4)
 
 ### 11.a Test with an abn cache of mixed distributions and a grouping variable (N3)
 
@@ -1039,7 +1040,7 @@ direct averages over the sampled DAGs. Vignettes rebuilt by `R CMD check`.
 (unchanged), saved in `data/mcmc_asia.rda`. NEWS.
 **Checks.** All components of version 1.0.0 are identical (DAGs, scores, diagnostics,
 `identical()` component by component); only the three new components are added. New test: the
-shipped samples contain the constraints and can be summarised by class.
+shipped samples contain the constraints and can be summarized by class.
 
 ### 12.i Vignettes (P6)
 
@@ -1086,3 +1087,99 @@ enumeration now keeps the log marginal likelihoods (`log.ml`).
 differences for DAGs and classes, the window keeps exactly the rows with `log.bf <= window`
 (graphs attribute subset consistently), bic scale, invalid `window`. In the vignette, the windows
 1, 3 and 5 of the sample contain all DAGs of these windows among the 543 DAGs (exact).
+
+## 13. Finalization before the move to GitHub (branch `postprocessing`)
+
+### 13.a US English
+
+**Issue.** British and US spelling mixed (neighbour/neighbor, colour, maximise, summarise,
+modelling, grey, ...), in help pages, vignettes, NEWS, comments and messages.
+**Change.** US English throughout (UZH standard), recorded as `Language: en-US` in DESCRIPTION
+(used by spell checkers). Internal `mc3Neighbours()` is `mc3Neighbors()`; ggplot2 arguments
+`color`, `scale_color_manual()`, colors `"grayNN"`. No exported name, argument or output
+component has a spelling variant, so no aliases are needed. abn's argument `centre` and the
+quoted typo "favourise" (8.g) are kept.
+**Checks.** Tests pass.
+
+### 13.b Links to the group and the maintainer
+
+**Change.** README: Applied Statistics Group, <https://dm3l.uzh.ch/workgroup/furrer>
+(Department of Mathematical Modeling and Machine Learning); pkgdown author link
+<https://dm3l.uzh.ch/member/furrer>. Both checked (HTTP 200).
+
+### 13.c Redundancies in the tests
+
+**Issue.** Some tests repeated each other or checked nothing; two tests ran the same long chain.
+**Change.** (a) The exact posterior of `abnCache.sim4` and the sample of 20001 DAGs are computed
+once for the tests of `posteriorEdges()` and `posteriorGraphs()`. (b) The bnlearn tests of
+`mcmcabn()` and `mcmcabnHeated()` (asia, marks) are merged and share their score caches.
+(c) Test "posteriorEdges() and posteriorFeature(): formulas and matrices" (gaussian.test)
+removed: its comparisons are in the exact four-node and asia tests; its four unique formula
+errors moved to the four-node test. (d) Two calls of `REV(verbose = TRUE)` without any
+expectation removed (covered by the exact transition kernels). (e) Five unnamed
+`expect_error()` calls (one an exact duplicate, two duplicating earlier checks) replaced by
+checks of the messages; new check of `prob.rev + prob.mbr > 1`; `mcmc.scheme = c(-1, 0, 0)` in
+the loop of invalid schemes. (f) The duplicated "class 'mcmcabn'" checks removed.
+The "reaches the optimum" tests (mc3, REV, MBR, asia, marks) are kept: weak, but the only ones
+with `simulateAbn()`, Gaussian data and full-size caches.
+**Checks.** 38 -> 35 tests, 12550 -> 12542 expectations, all pass; 64 s -> 57 s;
+`tests/testthat.Rout.save` updated. `R CMD check` of a clean copy: Status OK after this update.
+
+### 13.d NEWS of versions 0.1-0.6
+
+**Change.** Full sentences, code in backticks, lines of at most 100 characters, DOI of the
+article; two lines of 1.0.0 rewrapped.
+
+### 13.e Layout of the validation vignette
+
+**Issue.** Many code lines wrapped; cross-references "Section n" were plain text; links in black.
+**Change.** Code and output one font size smaller (`\small`, fvextra); links, URLs and
+citations in dark blue; every "Section n" links to its section (section labels `sec-*`).
+Re-rendered (`vignettes/mcmcabn-validation.pdf`).
+
+### 13.f Files of the repository
+
+**Issue.** The root holds development notes next to the package files; pkgdown renders every
+top-level `.md` as a page; local files (reviews, paper, notes) risk being copied to GitHub.
+**Change.** `BugFixes.md`, `Improvements.md` and `Design.md` moved to `dev/` (references in
+NEWS and comments updated, `^dev$` in `.Rbuildignore`). `.Rbuildignore` cleaned (stale entries
+`README.Rmd`, `.gitlab-ci.yml`, `model.bug`, `pkgdown` removed, patterns anchored). Untracked
+leftovers `makedata/mcmc-4pat-asia.Rd`, `makedata/mcmc-out-asia.Rd` (superseded by
+`man/mcmc_asia.Rd`) and `makedata/makedata.R~` deleted. The local-only files are listed in
+`LocalOnly.txt` (itself local, as are the reviews, `paper/` and `CLAUDE.md`, all in
+`.git/info/exclude`).
+The rendered copy `vignettes/src/mcmcabn-validation.pdf` is no longer tracked (duplicate of the
+shipped `vignettes/mcmcabn-validation.pdf`; local only).
+
+### 13.g Wording of the vignettes
+
+**Issue.** The introduction asked "Does smoking cause bronchitis?" and the query vignette "Does
+A influence D? In a causal reading ...", although the sampler makes no causal claim; in the
+query vignette the helper `exact()`, the objects `dags` and `post`, the property "is this DAG",
+the columns of the edge table and the function `path()` were not explained enough; in the
+advanced vignette the percentage of returned DAGs that came from an exchange (22%) could not be
+related to the swap acceptances shown.
+**Change.** Introduction: "Are smoking and bronchitis directly linked, and in which direction
+does the arc point?" and a remark that an arc is not by itself a causal statement. Query
+vignette: usage of `exact()` with an example, `dags` and `post` marked as the two objects of the
+exact answers, the property "equal to G" explained, the columns of the edge table listed, the
+question "Is D a descendant of A?" and a comment explaining `path()`. Advanced vignette: what
+`swap` records (the exchange in the step before the returned DAG involved the cold chain and was
+accepted) and its expected value from the acceptances of the pairs 1-2 and 1-3 (21%, observed
+22%).
+**Checks.** The three vignettes render; the inline values read correctly.
+
+### 13.h Statement of the use of generative AI
+
+**Issue.** The contribution of the AI coding assistant Claude was visible only in the
+`Co-Authored-By` trailers of the commits and in three different wordings of the vignette
+bylines; the development notes called AI-generated reviews "external reviews" without saying so.
+**Change.** README: new section "Development" (developed with Claude, Anthropic; every change
+reviewed by the maintainer, who is responsible for the package; the external reviews generated
+with ChatGPT by Georg Spinner and by the maintainer, and with Claude by the maintainer). NEWS 1.0.0: one sentence.
+`?mcmcabn-package`: section "Development" (the README is not part of the built package).
+Vignette bylines in one form ("...; written with the assistance of Claude (Anthropic)"); the
+validation vignette re-rendered. `BugFixes.md`: section "How these changes were made" (the two
+ways of working, the AI-generated reviews, the maintainer's review and approval of
+2026-11-22); the reviews are called "external AI-generated" throughout `dev/`. Claude is not
+listed in `Authors@R`: it cannot take responsibility for the package.
